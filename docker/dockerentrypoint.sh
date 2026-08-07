@@ -69,10 +69,11 @@ CONF_LIST_VARS=" X3_AUTOJOIN_CHANNELS X3_SUPPORT_CHANNEL "
 #                           fail and are logged (x3ldap.c ldap_do_admin_bind)
 #   X3_LDAP_FIELD_OSLEVEL   the OpServ level is not stored in LDAP
 #                           (x3ldap.c and nickserv.c test *ldap_field_oslevel)
+#   X3_LDAP_FIELD_UUID      handles are not bound to their directory entry
 #   X3_LDAP_FILTER          accounts are searched by name alone, with no
 #                           extra filter (x3ldap.c builds "(&%s(attr=name))")
 #   X3_SUPPORT_CHANNEL      an empty list: no support channels
-EMPTY_OK=" X3_AUTOJOIN_CHANNELS X3_AUTO_OPER X3_AUTO_OPER_PRIVS X3_GENERAL_BIND_ADDRESS X3_LDAP_ADMIN_DN X3_LDAP_ADMIN_PASS X3_LDAP_FIELD_OSLEVEL X3_LDAP_FILTER X3_SUPPORT_CHANNEL "
+EMPTY_OK=" X3_AUTOJOIN_CHANNELS X3_AUTO_OPER X3_AUTO_OPER_PRIVS X3_GENERAL_BIND_ADDRESS X3_LDAP_ADMIN_DN X3_LDAP_ADMIN_PASS X3_LDAP_FIELD_OSLEVEL X3_LDAP_FIELD_UUID X3_LDAP_FILTER X3_SUPPORT_CHANNEL "
 
 # conf_escape VALUE: set REPLY to VALUE escaped for use between the double
 # quotes of an x3.conf string.
@@ -315,6 +316,9 @@ if [ "$generate" = yes ]; then
     # has no X3AccountLevel, and with ldap_writeback on a write of an
     # undefined attribute fails and every OpServ ACCESS change is refused.
     : "${X3_LDAP_FIELD_OSLEVEL=}"
+    # The attribute that names the directory entry for good (entryUUID on
+    # OpenLDAP, objectGUID on AD).  Empty = handles are not bound to it.
+    : "${X3_LDAP_FIELD_UUID=entryUUID}"
     : "${X3_LDAP_FILTER=(objectClass=inetOrgPerson)}"
     : "${X3_LDAP_AUTOCREATE=1}"
     : "${X3_LDAP_TIMEOUT=10}"
