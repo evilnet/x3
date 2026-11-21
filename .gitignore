@@ -39,3 +39,6 @@ _cov
 *.gcno
 *.gcda
 __pycache__
+src/kc/*.o
+src/kc/.deps/
+src/kc/.dirstamp
