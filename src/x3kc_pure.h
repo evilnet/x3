@@ -207,8 +207,10 @@ enum x3kc_stamp_step x3kc_stamp_step(enum x3kc_result res, int user_present, int
  *   - a source an account logged in from (correct password) within
  *     known_ttl seconds is exempt from the account limit (not from its own
  *     source limit), so the owner is not locked out by strangers.
- * Only failures Keycloak answered are counted (x3kc_throttle_counts()); a
- * refusal here counts nothing and a success resets nothing.  A limit or
+ * An attempt counts when it is let through (x3kc_throttle_admit()); it is
+ * given back only for answers that show it was no failed guess or that it
+ * never reached Keycloak (x3kc_throttle_counts()).  A refusal here counts
+ * nothing and a success resets nothing.  A limit or
  * period of 0 turns that limit off; a known_ttl of 0 turns the exemption
  * off.  Counters live in fixed-size tables keyed with a keyed hash
  * (x3kc_throttle_seed()); a full bucket drops its oldest entry. */
@@ -241,31 +243,36 @@ int x3kc_throttle_loc_source(const char *userhost, unsigned long long *out);
 /* has_src: whether src is known (no address: only the account limit, and
  * never the known-source exemption).  check records nothing.
  * admit is check, and when it answers X3KC_THROTTLE_OK the attempt is
- * counted as a failure at once (*acct_charged: the account's window was
- * charged), so logins in flight together cannot all pass a limit none of
- * them has reached yet; refund gives that back for an attempt admitted at
- * `at` (a correct password, or no answer), if the window it charged is
- * still the live one.  failed counts a failure outright (tests). */
+ * counted as a failure at once (*src_charged / *acct_charged: which
+ * windows were charged), so logins in flight together cannot all pass a
+ * limit none of them has reached yet; refund gives back what an attempt
+ * admitted at `at` was charged, if the window it charged is still the live
+ * one.  failed counts a failure outright (tests). */
 enum x3kc_throttle_verdict x3kc_throttle_check(unsigned long long acct, int has_src,
                                                unsigned long long src, time_t now,
                                                const struct x3kc_throttle_limits *lim);
 enum x3kc_throttle_verdict x3kc_throttle_admit(unsigned long long acct, int has_src,
                                                unsigned long long src, time_t now,
                                                const struct x3kc_throttle_limits *lim,
-                                               int *acct_charged);
-void x3kc_throttle_refund(unsigned long long acct, int has_src, unsigned long long src,
-                          time_t at, int acct_charged, time_t now,
+                                               int *src_charged, int *acct_charged);
+void x3kc_throttle_refund(unsigned long long acct, unsigned long long src, time_t at,
+                          int src_charged, int acct_charged, time_t now,
                           const struct x3kc_throttle_limits *lim);
 void x3kc_throttle_failed(unsigned long long acct, int has_src, unsigned long long src,
                           time_t now, const struct x3kc_throttle_limits *lim);
 void x3kc_throttle_succeeded(unsigned long long acct, int has_src, unsigned long long src,
                              time_t now, const struct x3kc_throttle_limits *lim);
 
-/* 1 for the Keycloak answers that count as a failed guess: a wrong
- * password, an unknown user, a disabled or refused account (Keycloak
- * reports a temporarily locked account as one of these).  0 for X3KC_OK
- * and for answers that say nothing about the password (busy, outage, not
- * set up). */
+/* SipHash-2-4 of in under the seeded key (exposed for x3kc-test). */
+unsigned long long x3kc_throttle_hash(const void *in, size_t len);
+
+/* 1 for the Keycloak answers that keep an admitted attempt's charge: a
+ * wrong password, an unknown user, a disabled or refused account (Keycloak
+ * reports a temporarily locked account as one of these), and
+ * X3KC_UNREACHABLE -- also the answer at keycloak_timeout, when the request
+ * was sent and Keycloak may still check the password and count it.  0 for
+ * X3KC_OK, X3KC_BUSY (never sent) and X3KC_NOT_SET_UP (said only for a
+ * right password). */
 int x3kc_throttle_counts(enum x3kc_result res);
 
 #endif /* X3KC_PURE_H */

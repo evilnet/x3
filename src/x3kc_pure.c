@@ -444,6 +444,12 @@ th_hash(const void *src, size_t len)
     return v0 ^ v1 ^ v2 ^ v3;
 }
 
+unsigned long long
+x3kc_throttle_hash(const void *in, size_t len)
+{
+    return th_hash(in, len);
+}
+
 void
 x3kc_throttle_seed(const unsigned char key[16])
 {
@@ -615,15 +621,17 @@ x3kc_throttle_failed(unsigned long long acct, int has_src, unsigned long long sr
 
 enum x3kc_throttle_verdict
 x3kc_throttle_admit(unsigned long long acct, int has_src, unsigned long long src, time_t now,
-                    const struct x3kc_throttle_limits *lim, int *acct_charged)
+                    const struct x3kc_throttle_limits *lim, int *src_charged, int *acct_charged)
 {
     enum x3kc_throttle_verdict v = x3kc_throttle_check(acct, has_src, src, now, lim);
 
-    *acct_charged = 0;
+    *src_charged = *acct_charged = 0;
     if (v != X3KC_THROTTLE_OK)
         return v;
-    if (has_src && TH_SRC_ON(lim))
+    if (has_src && TH_SRC_ON(lim)) {
         th_count(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, now, lim->src_period);
+        *src_charged = 1;
+    }
     if (TH_ACCT_ON(lim) && !th_is_known(acct, has_src, src, now, lim)) {
         th_count(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, now, lim->acct_period);
         *acct_charged = 1;
@@ -642,10 +650,12 @@ th_uncount(struct th_window *bucket, unsigned long long key, time_t at, time_t n
 }
 
 void
-x3kc_throttle_refund(unsigned long long acct, int has_src, unsigned long long src, time_t at,
-                     int acct_charged, time_t now, const struct x3kc_throttle_limits *lim)
+x3kc_throttle_refund(unsigned long long acct, unsigned long long src, time_t at,
+                     int src_charged, int acct_charged, time_t now,
+                     const struct x3kc_throttle_limits *lim)
 {
-    if (has_src && TH_SRC_ON(lim))
+    /* (A limit turned off since: its window, if still live, is unused.) */
+    if (src_charged && TH_SRC_ON(lim))
         th_uncount(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, at, now, lim->src_period);
     if (acct_charged && TH_ACCT_ON(lim))
         th_uncount(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, at, now, lim->acct_period);
@@ -691,6 +701,7 @@ x3kc_throttle_counts(enum x3kc_result res)
     case X3KC_DISABLED:
     case X3KC_NOT_FOUND:
     case X3KC_REJECTED:
+    case X3KC_UNREACHABLE:
         return 1;
     default:
         return 0;

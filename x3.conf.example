@@ -477,8 +477,11 @@
         //// in while strangers are refused.
         //"keycloak_known_source_ttl" "2592000";
         //// An attempt counts when it is let through; a correct password,
-        //// or no answer from Keycloak, takes it back off.  A refusal is
-        //// not counted.  0 turns a limit off.  The counts are in memory.
+        //// or a login that never reached Keycloak (busy), takes it back
+        //// off.  One Keycloak did not answer in time keeps its count:
+        //// Keycloak may still check it.  A refusal is not counted.  0
+        //// turns a limit off.  The counts are in memory, so a restart
+        //// forgets which addresses were known good.
         //// These bound what X3 sends Keycloak; Keycloak can still lock an
         //// account over time (its failure count resets only after its
         //// "Failure Reset Time" passes with no failure): set Keycloak's

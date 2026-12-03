@@ -3581,6 +3581,7 @@ nickserv_kc_autocreate(const char *name, const char *kcid, const char *email,
  * answer that says nothing about the password, gives the count back. */
 struct kc_throttle_ticket {
     int admitted;               /* settle once */
+    int src_charged;
     int acct_charged;
     int has_src;
     time_t at;
@@ -3641,16 +3642,19 @@ kc_throttle_admit(const char *account, const char *userhost, const char *ip,
     else if (ip)
         t->has_src = x3kc_throttle_source(ip, &t->src);
     t->at = now;
-    *verdict = x3kc_throttle_admit(t->acct, t->has_src, t->src, now, &lim, &t->acct_charged);
+    *verdict = x3kc_throttle_admit(t->acct, t->has_src, t->src, now, &lim,
+                                   &t->src_charged, &t->acct_charged);
     if (*verdict != X3KC_THROTTLE_OK)
         return 0;
     t->admitted = 1;
     return 1;
 }
 
-/* Keycloak's answer for an admitted attempt: a failed guess keeps its
- * count; a correct password gives it back and makes the address known
- * good for the account; anything else gives it back. */
+/* Keycloak's answer for an admitted attempt: a failed guess, or no answer
+ * in time (Keycloak may still have checked it), keeps its count; a correct
+ * password gives it back and makes the address known good for the
+ * account; an answer that shows it was never sent or no guess gives it
+ * back (x3kc_throttle_counts()). */
 static void
 kc_throttle_settle(struct kc_throttle_ticket *t, enum x3kc_result res)
 {
@@ -3662,7 +3666,7 @@ kc_throttle_settle(struct kc_throttle_ticket *t, enum x3kc_result res)
     if (x3kc_throttle_counts(res))
         return;
     kc_throttle_limits(&lim);
-    x3kc_throttle_refund(t->acct, t->has_src, t->src, t->at, t->acct_charged, now, &lim);
+    x3kc_throttle_refund(t->acct, t->src, t->at, t->src_charged, t->acct_charged, now, &lim);
     if (res == X3KC_OK)
         x3kc_throttle_succeeded(t->acct, t->has_src, t->src, now, &lim);
 }
