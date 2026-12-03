@@ -461,6 +461,30 @@
         //// slots, so a quarter (at least one, from 2 up) stays free for
         //// logins.  At least 1; 0 is refused.
         //"keycloak_max_pending" "64";
+        //// Failed password logins (AUTH, login-on-connect, SASL PLAIN)
+        //// refused before Keycloak is asked.  Keycloak sees every login
+        //// from X3's address, so its brute-force detection can only lock
+        //// the account -- anyone who knows a name could lock its owner out.
+        //// Per address (IPv6: per /64): this many failures per period.
+        //"keycloak_fail_source_limit" "10";
+        //"keycloak_fail_source_period" "600";
+        //// Per account, from addresses that have not logged in to it
+        //// lately: this many failures per period, all of them together.
+        //"keycloak_fail_account_limit" "3";
+        //"keycloak_fail_account_period" "600";
+        //// An address a correct password came from is exempt from the
+        //// account limit for this many seconds, so the owner can still log
+        //// in while strangers are refused.
+        //"keycloak_known_source_ttl" "2592000";
+        //// An attempt counts when it is let through; a correct password,
+        //// or no answer from Keycloak, takes it back off.  A refusal is
+        //// not counted.  0 turns a limit off.  The counts are in memory.
+        //// These bound what X3 sends Keycloak; Keycloak can still lock an
+        //// account over time (its failure count resets only after its
+        //// "Failure Reset Time" passes with no failure): set Keycloak's
+        //// "Quick Login Check Milliseconds" to 1, and its "Max Login
+        //// Failures" and "Failure Reset Time" so that IRC's rate cannot
+        //// reach a lock.
         //// Announce X3's SASL mechanism list to the network (the
         //// "SASL * * M :PLAIN,EXTERNAL" line), once linked and once per
         //// batch of servers linking.  Absent or empty: on exactly when

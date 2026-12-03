@@ -23,6 +23,7 @@
 #ifndef X3KC_PURE_H
 #define X3KC_PURE_H
 
+#include <time.h>
 #include <jansson.h>
 #include "x3kc.h"
 
@@ -192,5 +193,79 @@ int x3kc_stamp_may_create(const char *announced_id, unsigned long timestamp);
 enum x3kc_stamp_step x3kc_stamp_step(enum x3kc_result res, int user_present, int user_authed,
                                      const char *announced_id, unsigned long timestamp,
                                      const char *found_id, int handle_exists);
+
+/* Cross-connection limits on failed password logins in Keycloak mode (AUTH,
+ * login-on-connect, SASL PLAIN), checked before Keycloak is asked.
+ * Keycloak sees every login from X3's own address, so its brute-force
+ * detection can only lock the account -- and anyone who knows an account
+ * name can lock its owner out with wrong passwords.  These limits refuse a
+ * guess before it reaches Keycloak:
+ *   - per source address (an IPv4 address, an IPv6 /64): src_limit failures
+ *     per src_period seconds;
+ *   - per account, from sources it has not logged in from lately:
+ *     acct_limit failures per acct_period seconds, shared by all of them;
+ *   - a source an account logged in from (correct password) within
+ *     known_ttl seconds is exempt from the account limit (not from its own
+ *     source limit), so the owner is not locked out by strangers.
+ * Only failures Keycloak answered are counted (x3kc_throttle_counts()); a
+ * refusal here counts nothing and a success resets nothing.  A limit or
+ * period of 0 turns that limit off; a known_ttl of 0 turns the exemption
+ * off.  Counters live in fixed-size tables keyed with a keyed hash
+ * (x3kc_throttle_seed()); a full bucket drops its oldest entry. */
+struct x3kc_throttle_limits {
+    int src_limit, src_period;
+    int acct_limit, acct_period;
+    int known_ttl;
+};
+
+enum x3kc_throttle_verdict {
+    X3KC_THROTTLE_OK,
+    X3KC_THROTTLE_SOURCE,       /* the source used up its failures */
+    X3KC_THROTTLE_ACCOUNT       /* the account's unknown sources used up theirs */
+};
+
+/* Sets the hash key (16 random bytes) and empties every table. */
+void x3kc_throttle_seed(const unsigned char key[16]);
+
+/* The key for an account name (compared without ASCII case, as X3 does). */
+unsigned long long x3kc_throttle_account(const char *account);
+
+/* The key for a source address in text form (IPv4, IPv6, v4-mapped IPv6;
+ * an IPv6 address counts by its /64).  0 if text is not an address. */
+int x3kc_throttle_source(const char *text, unsigned long long *out);
+
+/* The address from a login-on-connect or SASL "ident@host:ip"
+ * ("ident@[host]:ip"), as x3kc_throttle_source().  0 if there is none. */
+int x3kc_throttle_loc_source(const char *userhost, unsigned long long *out);
+
+/* has_src: whether src is known (no address: only the account limit, and
+ * never the known-source exemption).  check records nothing.
+ * admit is check, and when it answers X3KC_THROTTLE_OK the attempt is
+ * counted as a failure at once (*acct_charged: the account's window was
+ * charged), so logins in flight together cannot all pass a limit none of
+ * them has reached yet; refund gives that back for an attempt admitted at
+ * `at` (a correct password, or no answer), if the window it charged is
+ * still the live one.  failed counts a failure outright (tests). */
+enum x3kc_throttle_verdict x3kc_throttle_check(unsigned long long acct, int has_src,
+                                               unsigned long long src, time_t now,
+                                               const struct x3kc_throttle_limits *lim);
+enum x3kc_throttle_verdict x3kc_throttle_admit(unsigned long long acct, int has_src,
+                                               unsigned long long src, time_t now,
+                                               const struct x3kc_throttle_limits *lim,
+                                               int *acct_charged);
+void x3kc_throttle_refund(unsigned long long acct, int has_src, unsigned long long src,
+                          time_t at, int acct_charged, time_t now,
+                          const struct x3kc_throttle_limits *lim);
+void x3kc_throttle_failed(unsigned long long acct, int has_src, unsigned long long src,
+                          time_t now, const struct x3kc_throttle_limits *lim);
+void x3kc_throttle_succeeded(unsigned long long acct, int has_src, unsigned long long src,
+                             time_t now, const struct x3kc_throttle_limits *lim);
+
+/* 1 for the Keycloak answers that count as a failed guess: a wrong
+ * password, an unknown user, a disabled or refused account (Keycloak
+ * reports a temporarily locked account as one of these).  0 for X3KC_OK
+ * and for answers that say nothing about the password (busy, outage, not
+ * set up). */
+int x3kc_throttle_counts(enum x3kc_result res);
 
 #endif /* X3KC_PURE_H */

@@ -386,6 +386,93 @@ test_stamp_step(void)
     /* The user gone or logged in still comes first. */
     assert(x3kc_stamp_step(X3KC_OK, 0, 0, "", 1700000000UL, A, 0) == X3KC_STAMP_DROP);
 }
+static void
+test_throttle(void)
+{
+    static const unsigned char key[16] = "0123456789abcde";
+    const struct x3kc_throttle_limits lim = { 3, 600, 2, 600, 86400 };
+    const time_t t0 = 1000000;
+    unsigned long long alice, bob, s1, s2, s3, home, x, y;
+    int c1, c2;
+
+    x3kc_throttle_seed(key);
+    alice = x3kc_throttle_account("Alice");
+    assert(alice == x3kc_throttle_account("aLICE"));
+    bob = x3kc_throttle_account("bob");
+    assert(alice != bob);
+
+    /* Sources: IPv4 and its v4-mapped form are one; an IPv6 /64 is one. */
+    assert(x3kc_throttle_source("192.0.2.1", &s1));
+    assert(x3kc_throttle_source("::ffff:192.0.2.1", &x) && x == s1);
+    assert(x3kc_throttle_source("2001:db8:1:2::1", &s2));
+    assert(x3kc_throttle_source("2001:db8:1:2:ffff::9", &x) && x == s2);
+    assert(x3kc_throttle_source("2001:db8:1:3::1", &x) && x != s2);
+    assert(!x3kc_throttle_source("not-an-address", &x));
+    assert(!x3kc_throttle_source(NULL, &x));
+    assert(x3kc_throttle_loc_source("id@host.example:192.0.2.1", &x) && x == s1);
+    assert(x3kc_throttle_loc_source("id@[2001:db8:1:2::1]:2001:db8:1:2::7", &x) && x == s2);
+    assert(!x3kc_throttle_loc_source("id@host.example", &x));
+    assert(!x3kc_throttle_loc_source(NULL, &x));
+    assert(x3kc_throttle_source("198.51.100.3", &s3));
+    assert(x3kc_throttle_source("203.0.113.9", &home));
+
+    /* Admitted attempts count at once: two in flight use up the account. */
+    assert(x3kc_throttle_admit(alice, 1, s1, t0, &lim, &c1) == X3KC_THROTTLE_OK && c1);
+    assert(x3kc_throttle_admit(alice, 1, s2, t0, &lim, &c2) == X3KC_THROTTLE_OK && c2);
+    assert(x3kc_throttle_admit(alice, 1, s3, t0, &lim, &c2) == X3KC_THROTTLE_ACCOUNT && !c2);
+    /* No address: the account limit still applies. */
+    assert(x3kc_throttle_check(alice, 0, 0, t0, &lim) == X3KC_THROTTLE_ACCOUNT);
+    /* A refund gives one back. */
+    x3kc_throttle_refund(alice, 1, s1, t0, 1, t0 + 1, &lim);
+    assert(x3kc_throttle_check(alice, 1, s3, t0 + 1, &lim) == X3KC_THROTTLE_OK);
+    /* The window ends period after it opened. */
+    x3kc_throttle_failed(alice, 1, s3, t0 + 1, &lim);
+    assert(x3kc_throttle_check(alice, 1, s3, t0 + 599, &lim) == X3KC_THROTTLE_ACCOUNT);
+    assert(x3kc_throttle_check(alice, 1, s3, t0 + 600, &lim) == X3KC_THROTTLE_OK);
+
+    /* A source an account logged in from is exempt from the account limit,
+     * and its own failures do not use the account's budget. */
+    x3kc_throttle_succeeded(bob, 1, home, t0, &lim);
+    x3kc_throttle_failed(bob, 1, s1, t0, &lim);
+    x3kc_throttle_failed(bob, 1, s2, t0, &lim);
+    assert(x3kc_throttle_check(bob, 1, s3, t0, &lim) == X3KC_THROTTLE_ACCOUNT);
+    assert(x3kc_throttle_admit(bob, 1, home, t0, &lim, &c1) == X3KC_THROTTLE_OK && !c1);
+    /* ... but not from its source limit. */
+    assert(x3kc_throttle_source("192.0.2.200", &y));
+    x3kc_throttle_failed(x3kc_throttle_account("u1"), 1, y, t0, &lim);
+    x3kc_throttle_failed(x3kc_throttle_account("u2"), 1, y, t0, &lim);
+    x3kc_throttle_failed(x3kc_throttle_account("u3"), 1, y, t0, &lim);
+    assert(x3kc_throttle_check(x3kc_throttle_account("u4"), 1, y, t0, &lim) == X3KC_THROTTLE_SOURCE);
+    /* The exemption ends known_ttl after the last success. */
+    assert(x3kc_throttle_check(bob, 1, home, t0 + 86400, &lim) == X3KC_THROTTLE_OK);
+    x3kc_throttle_failed(bob, 1, s3, t0 + 86400, &lim);
+    x3kc_throttle_failed(bob, 1, s3, t0 + 86400, &lim);
+    assert(x3kc_throttle_check(bob, 1, home, t0 + 86400, &lim) == X3KC_THROTTLE_ACCOUNT);
+
+    /* A refund for a window that has ended spares the new one. */
+    x3kc_throttle_seed(key);
+    assert(x3kc_throttle_admit(alice, 1, s1, t0, &lim, &c1) == X3KC_THROTTLE_OK);
+    assert(x3kc_throttle_admit(alice, 1, s2, t0 + 600, &lim, &c2) == X3KC_THROTTLE_OK);
+    assert(x3kc_throttle_admit(alice, 1, s3, t0 + 600, &lim, &c2) == X3KC_THROTTLE_OK);
+    x3kc_throttle_refund(alice, 1, s1, t0, c1, t0 + 601, &lim);
+    assert(x3kc_throttle_check(alice, 1, home, t0 + 601, &lim) == X3KC_THROTTLE_ACCOUNT);
+
+    /* Limits of 0 turn things off. */
+    {
+        const struct x3kc_throttle_limits off = { 0, 600, 0, 600, 0 };
+        assert(x3kc_throttle_admit(alice, 1, s1, t0 + 601, &off, &c1) == X3KC_THROTTLE_OK && !c1);
+    }
+
+    assert(x3kc_throttle_counts(X3KC_BAD_PASSWORD));
+    assert(x3kc_throttle_counts(X3KC_NOT_FOUND));
+    assert(x3kc_throttle_counts(X3KC_DISABLED));
+    assert(x3kc_throttle_counts(X3KC_REJECTED));
+    assert(!x3kc_throttle_counts(X3KC_OK));
+    assert(!x3kc_throttle_counts(X3KC_BUSY));
+    assert(!x3kc_throttle_counts(X3KC_UNREACHABLE));
+    assert(!x3kc_throttle_counts(X3KC_NOT_SET_UP));
+}
+
 #endif /* WITH_KEYCLOAK */
 
 /* The Keycloak-id decision a login makes once the account name is known to
@@ -548,7 +635,8 @@ int main(void)
 #ifdef WITH_KEYCLOAK
     test_seam();
     test_stamp_step();
-    puts("x3kc-test: ok (kcid, seam, stamp)");
+    test_throttle();
+    puts("x3kc-test: ok (kcid, seam, stamp, throttle)");
 #else
     puts("x3kc-test: ok (kcid; built without Keycloak)");
 #endif

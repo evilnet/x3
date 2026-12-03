@@ -376,6 +376,327 @@ x3kc_stamp_step(enum x3kc_result res, int user_present, int user_authed,
     return X3KC_STAMP_CREATE;
 }
 
+/* ---- Failed-login limits (x3kc_throttle_*; see x3kc_pure.h) ---- */
+
+#define TH_SRC_BITS 10
+#define TH_ACCT_BITS 12
+#define TH_KNOWN_BITS 13
+#define TH_DEPTH 4
+
+struct th_window {
+    unsigned long long key;
+    time_t start;               /* when the window opened */
+    int count;                  /* failures counted in it */
+    int in_use;
+};
+
+struct th_known {
+    unsigned long long acct, src;
+    time_t last;                /* last success from src for acct */
+    int in_use;
+};
+
+static struct th_window th_src[1 << TH_SRC_BITS][TH_DEPTH];
+static struct th_window th_acct[1 << TH_ACCT_BITS][TH_DEPTH];
+static struct th_known th_known[1 << TH_KNOWN_BITS][TH_DEPTH];
+static unsigned char th_key[16];
+
+#define ROTL64(x, b) (((x) << (b)) | ((x) >> (64 - (b))))
+#define SIPROUND do { \
+    v0 += v1; v1 = ROTL64(v1, 13); v1 ^= v0; v0 = ROTL64(v0, 32); \
+    v2 += v3; v3 = ROTL64(v3, 16); v3 ^= v2; \
+    v0 += v3; v3 = ROTL64(v3, 21); v3 ^= v0; \
+    v2 += v1; v1 = ROTL64(v1, 17); v1 ^= v2; v2 = ROTL64(v2, 32); \
+} while (0)
+
+/* SipHash-2-4 of src under th_key. */
+static unsigned long long
+th_hash(const void *src, size_t len)
+{
+    const unsigned char *m = src;
+    unsigned long long k0 = 0, k1 = 0, v0, v1, v2, v3, mi;
+    size_t i, blocks = len / 8;
+    int j;
+
+    for (j = 7; j >= 0; j--) {
+        k0 = (k0 << 8) | th_key[j];
+        k1 = (k1 << 8) | th_key[8 + j];
+    }
+    v0 = k0 ^ 0x736f6d6570736575ULL;
+    v1 = k1 ^ 0x646f72616e646f6dULL;
+    v2 = k0 ^ 0x6c7967656e657261ULL;
+    v3 = k1 ^ 0x7465646279746573ULL;
+    for (i = 0; i < blocks; i++) {
+        for (mi = 0, j = 7; j >= 0; j--)
+            mi = (mi << 8) | m[i * 8 + j];
+        v3 ^= mi;
+        SIPROUND; SIPROUND;
+        v0 ^= mi;
+    }
+    mi = (unsigned long long)len << 56;
+    for (j = (int)(len & 7) - 1; j >= 0; j--)
+        mi |= (unsigned long long)m[blocks * 8 + j] << (8 * j);
+    v3 ^= mi;
+    SIPROUND; SIPROUND;
+    v0 ^= mi;
+    v2 ^= 0xff;
+    SIPROUND; SIPROUND; SIPROUND; SIPROUND;
+    return v0 ^ v1 ^ v2 ^ v3;
+}
+
+void
+x3kc_throttle_seed(const unsigned char key[16])
+{
+    memcpy(th_key, key, sizeof(th_key));
+    memset(th_src, 0, sizeof(th_src));
+    memset(th_acct, 0, sizeof(th_acct));
+    memset(th_known, 0, sizeof(th_known));
+}
+
+unsigned long long
+x3kc_throttle_account(const char *account)
+{
+    unsigned char buf[300];
+    size_t n;
+
+    buf[0] = 'A';
+    for (n = 0; account && account[n] && n + 1 < sizeof(buf); n++) {
+        unsigned char ch = (unsigned char)account[n];
+        buf[n + 1] = (ch >= 'A' && ch <= 'Z') ? ch - 'A' + 'a' : ch;
+    }
+    return th_hash(buf, n + 1);
+}
+
+int
+x3kc_throttle_source(const char *text, unsigned long long *out)
+{
+    static const unsigned char v4mapped[12] = { 0,0,0,0, 0,0,0,0, 0,0,0xff,0xff };
+    unsigned char a[16], buf[9];
+
+    if (!text)
+        return 0;
+    if (inet_pton(AF_INET, text, a) == 1) {
+        buf[0] = '4';
+        memcpy(buf + 1, a, 4);
+        *out = th_hash(buf, 5);
+        return 1;
+    }
+    if (inet_pton(AF_INET6, text, a) != 1)
+        return 0;
+    if (!memcmp(a, v4mapped, 12)) {
+        buf[0] = '4';
+        memcpy(buf + 1, a + 12, 4);
+        *out = th_hash(buf, 5);
+        return 1;
+    }
+    /* One IPv6 /64 is one source: a host usually holds all of it. */
+    buf[0] = '6';
+    memcpy(buf + 1, a, 8);
+    *out = th_hash(buf, 9);
+    return 1;
+}
+
+int
+x3kc_throttle_loc_source(const char *userhost, unsigned long long *out)
+{
+    const char *at, *ip;
+
+    if (!userhost || !(at = strchr(userhost, '@')))
+        return 0;
+    if (at[1] == '[') {
+        if (!(ip = strchr(at + 2, ']')) || ip[1] != ':')
+            return 0;
+        ip += 2;
+    } else {
+        if (!(ip = strchr(at + 1, ':')))
+            return 0;
+        ip++;
+    }
+    return x3kc_throttle_source(ip, out);
+}
+
+/* The live window for key in bucket, or NULL. */
+static struct th_window *
+th_find(struct th_window *bucket, unsigned long long key, time_t now, int period)
+{
+    int i;
+
+    for (i = 0; i < TH_DEPTH; i++)
+        if (bucket[i].in_use && bucket[i].key == key && now - bucket[i].start < period)
+            return &bucket[i];
+    return NULL;
+}
+
+static void
+th_count(struct th_window *bucket, unsigned long long key, time_t now, int period)
+{
+    struct th_window *e = th_find(bucket, key, now, period);
+    int i;
+
+    if (e) {
+        e->count++;
+        return;
+    }
+    /* A free or expired slot first, else the oldest live window. */
+    for (i = 0; i < TH_DEPTH; i++) {
+        struct th_window *s = &bucket[i];
+
+        if (!s->in_use || now - s->start >= period) {
+            e = s;
+            break;
+        }
+        if (!e || s->start < e->start)
+            e = s;
+    }
+    e->key = key;
+    e->start = now;
+    e->count = 1;
+    e->in_use = 1;
+}
+
+static struct th_known *
+th_known_bucket(unsigned long long acct, unsigned long long src)
+{
+    unsigned long long h = acct ^ (src * 0x9e3779b97f4a7c15ULL);
+
+    return th_known[(h >> 7) & ((1u << TH_KNOWN_BITS) - 1)];
+}
+
+static int
+th_is_known(unsigned long long acct, int has_src, unsigned long long src, time_t now,
+            const struct x3kc_throttle_limits *lim)
+{
+    struct th_known *bucket;
+    int i;
+
+    if (!has_src || lim->known_ttl <= 0)
+        return 0;
+    bucket = th_known_bucket(acct, src);
+    for (i = 0; i < TH_DEPTH; i++)
+        if (bucket[i].in_use && bucket[i].acct == acct && bucket[i].src == src
+            && now - bucket[i].last < lim->known_ttl)
+            return 1;
+    return 0;
+}
+
+#define TH_SRC_ON(lim) ((lim)->src_limit > 0 && (lim)->src_period > 0)
+#define TH_ACCT_ON(lim) ((lim)->acct_limit > 0 && (lim)->acct_period > 0)
+
+enum x3kc_throttle_verdict
+x3kc_throttle_check(unsigned long long acct, int has_src, unsigned long long src, time_t now,
+                    const struct x3kc_throttle_limits *lim)
+{
+    struct th_window *e;
+
+    if (has_src && TH_SRC_ON(lim)) {
+        e = th_find(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, now, lim->src_period);
+        if (e && e->count >= lim->src_limit)
+            return X3KC_THROTTLE_SOURCE;
+    }
+    if (TH_ACCT_ON(lim) && !th_is_known(acct, has_src, src, now, lim)) {
+        e = th_find(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, now, lim->acct_period);
+        if (e && e->count >= lim->acct_limit)
+            return X3KC_THROTTLE_ACCOUNT;
+    }
+    return X3KC_THROTTLE_OK;
+}
+
+void
+x3kc_throttle_failed(unsigned long long acct, int has_src, unsigned long long src, time_t now,
+                     const struct x3kc_throttle_limits *lim)
+{
+    if (has_src && TH_SRC_ON(lim))
+        th_count(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, now, lim->src_period);
+    /* The owner's own typos from a known source do not use up the budget
+     * unknown sources share. */
+    if (TH_ACCT_ON(lim) && !th_is_known(acct, has_src, src, now, lim))
+        th_count(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, now, lim->acct_period);
+}
+
+enum x3kc_throttle_verdict
+x3kc_throttle_admit(unsigned long long acct, int has_src, unsigned long long src, time_t now,
+                    const struct x3kc_throttle_limits *lim, int *acct_charged)
+{
+    enum x3kc_throttle_verdict v = x3kc_throttle_check(acct, has_src, src, now, lim);
+
+    *acct_charged = 0;
+    if (v != X3KC_THROTTLE_OK)
+        return v;
+    if (has_src && TH_SRC_ON(lim))
+        th_count(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, now, lim->src_period);
+    if (TH_ACCT_ON(lim) && !th_is_known(acct, has_src, src, now, lim)) {
+        th_count(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, now, lim->acct_period);
+        *acct_charged = 1;
+    }
+    return v;
+}
+
+/* One count off key's live window, if that window was open at `at`. */
+static void
+th_uncount(struct th_window *bucket, unsigned long long key, time_t at, time_t now, int period)
+{
+    struct th_window *e = th_find(bucket, key, now, period);
+
+    if (e && e->start <= at && e->count > 0)
+        e->count--;
+}
+
+void
+x3kc_throttle_refund(unsigned long long acct, int has_src, unsigned long long src, time_t at,
+                     int acct_charged, time_t now, const struct x3kc_throttle_limits *lim)
+{
+    if (has_src && TH_SRC_ON(lim))
+        th_uncount(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, at, now, lim->src_period);
+    if (acct_charged && TH_ACCT_ON(lim))
+        th_uncount(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, at, now, lim->acct_period);
+}
+
+void
+x3kc_throttle_succeeded(unsigned long long acct, int has_src, unsigned long long src, time_t now,
+                        const struct x3kc_throttle_limits *lim)
+{
+    struct th_known *bucket, *e = NULL;
+    int i;
+
+    if (!has_src || lim->known_ttl <= 0)
+        return;
+    bucket = th_known_bucket(acct, src);
+    for (i = 0; i < TH_DEPTH; i++)
+        if (bucket[i].in_use && bucket[i].acct == acct && bucket[i].src == src) {
+            e = &bucket[i];
+            break;
+        }
+    if (!e)
+        for (i = 0; i < TH_DEPTH; i++) {
+            struct th_known *s = &bucket[i];
+
+            if (!s->in_use || now - s->last >= lim->known_ttl) {
+                e = s;
+                break;
+            }
+            if (!e || s->last < e->last)
+                e = s;
+        }
+    e->acct = acct;
+    e->src = src;
+    e->last = now;
+    e->in_use = 1;
+}
+
+int
+x3kc_throttle_counts(enum x3kc_result res)
+{
+    switch (res) {
+    case X3KC_BAD_PASSWORD:
+    case X3KC_DISABLED:
+    case X3KC_NOT_FOUND:
+    case X3KC_REJECTED:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 #else /* !WITH_KEYCLOAK */
 
 /* ISO C wants something in a translation unit. */
