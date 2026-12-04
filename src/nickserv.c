@@ -172,6 +172,7 @@
 #define KEY_KEYCLOAK_MAX_PENDING "keycloak_max_pending"
 #define KEY_KEYCLOAK_FAIL_SOURCE_LIMIT "keycloak_fail_source_limit"
 #define KEY_KEYCLOAK_FAIL_SOURCE_PERIOD "keycloak_fail_source_period"
+#define KEY_KEYCLOAK_FAIL_SHARED_SOURCES "keycloak_fail_shared_sources"
 #endif
 #define KEY_SASL_ANNOUNCE "sasl_announce"
 
@@ -3578,7 +3579,6 @@ nickserv_kc_autocreate(const char *name, const char *kcid, const char *email,
 struct kc_throttle_ticket {
     int admitted;               /* settle once */
     int src_charged;
-    int has_src;
     time_t at;
     unsigned long long src;
 };
@@ -3617,22 +3617,23 @@ kc_throttle_init(void)
 
 /* Admits a password attempt from the address in userhost
  * ("ident@host:ip", login-on-connect and SASL) or ip (AUTH); with neither,
- * it is never limited.  0 if the address used up its failures, or 1 with
- * t filled in. */
+ * or from an address in keycloak_fail_shared_sources, it is never limited
+ * or counted.  0 if the address used up its failures, or 1 with t filled
+ * in. */
 static int
 kc_throttle_admit(const char *userhost, const char *ip, struct kc_throttle_ticket *t)
 {
     struct x3kc_throttle_limits lim;
+    char text[INET6_ADDRSTRLEN + 1];
+    int has_src;
 
     kc_throttle_init();
     kc_throttle_limits(&lim);
     memset(t, 0, sizeof(*t));
     if (userhost)
-        t->has_src = x3kc_throttle_loc_source(userhost, &t->src);
-    else if (ip)
-        t->has_src = x3kc_throttle_source(ip, &t->src);
+        ip = x3kc_loc_address(userhost, text, sizeof(text)) ? text : NULL;
     t->at = now;
-    if (x3kc_throttle_admit(t->has_src, t->src, now, &lim, &t->src_charged) != X3KC_THROTTLE_OK)
+    if (x3kc_throttle_admit_text(ip, now, &lim, &has_src, &t->src, &t->src_charged) != X3KC_THROTTLE_OK)
         return 0;
     t->admitted = 1;
     return 1;
@@ -3803,7 +3804,7 @@ loc_auth_async(const char *sslfp, const char *handle, const char *password,
 
             if (!kc_throttle_admit(userhost, NULL, &t)) {
                 log_module(NS_LOG, LOG_INFO, "%s for %s (%s) refused without asking Keycloak: too many failed logins from this address (keycloak_fail_source_limit)",
-                           LOC_WHO, handle, userhost ? userhost : "no address");
+                           LOC_WHO, handle, userhost);
                 cb(NULL, data);
                 return;
             }
@@ -7604,6 +7605,15 @@ nickserv_conf_read(void)
     nickserv_conf.keycloak_fail_source_limit = str ? strtoul(str, NULL, 0) : 10;
     str = database_get_data(conf_node, KEY_KEYCLOAK_FAIL_SOURCE_PERIOD, RECDB_QSTRING);
     nickserv_conf.keycloak_fail_source_period = str ? strtoul(str, NULL, 0) : 600;
+    {
+        /* The shared addresses: all or nothing, the old list stays on a bad entry. */
+        struct string_list *shared = database_get_data(conf_node, KEY_KEYCLOAK_FAIL_SHARED_SOURCES, RECDB_STRING_LIST);
+        const char *bad = NULL;
+
+        if (!x3kc_cidrs_parse(shared ? (const char *const *)shared->list : NULL,
+                              shared ? shared->used : 0, &bad))
+            log_module(NS_LOG, LOG_ERROR, "keycloak_fail_shared_sources: bad entry \"%s\"; the list is not changed.", bad);
+    }
 
     nickserv_conf.keycloak_refused = 0;
     if (nickserv_conf.keycloak_enable) {

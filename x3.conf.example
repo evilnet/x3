@@ -472,6 +472,18 @@
         //// Keycloak may still check it.  A refusal is not counted.  A
         //// login with no address is never limited.  0 turns the limit
         //// off.  The counts are in memory, so a restart forgets them.
+        //// Shared addresses: some addresses have many unrelated users
+        //// behind them (IRCCloud, bouncer hosts, carrier NAT), and their
+        //// typos together would use up the address's limit and lock all of
+        //// them out.  Addresses listed here (CIDR ranges, or one address;
+        //// at most 64 entries, no host names) are not limited by X3 at all:
+        //// their logins go straight to Keycloak.  The list must be the same
+        //// as the `shared-addresses` setting of the Keycloak irc-brute-force
+        //// module (which counts such logins per account only); the two are
+        //// kept in step by hand.  A bad entry is an error in the log naming
+        //// it, and the previous list stays in force (the new one is used
+        //// only if every entry is valid).  Empty by default.
+        //"keycloak_fail_shared_sources" ("192.0.2.0/24", "2001:db8:1::/48");
         //// X3 only limits per address.  Locking per account is left to
         //// Keycloak's own brute-force detection, which needs the
         //// irc-brute-force Keycloak module to tell end users' addresses

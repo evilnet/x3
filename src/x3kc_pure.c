@@ -477,11 +477,15 @@ x3kc_throttle_source(const char *text, unsigned long long *out)
 }
 
 int
-x3kc_throttle_loc_source(const char *userhost, unsigned long long *out)
+x3kc_loc_address(const char *userhost, char *out, size_t outlen)
 {
     const char *at, *ip;
+    unsigned char a[16];
+    size_t len;
 
-    if (!userhost || !(at = strchr(userhost, '@')))
+    if (outlen)
+        out[0] = '\0';
+    if (!userhost || !outlen || !(at = strchr(userhost, '@')))
         return 0;
     if (at[1] == '[') {
         if (!(ip = strchr(at + 2, ']')) || ip[1] != ':')
@@ -492,7 +496,143 @@ x3kc_throttle_loc_source(const char *userhost, unsigned long long *out)
             return 0;
         ip++;
     }
-    return x3kc_throttle_source(ip, out);
+    len = strlen(ip);
+    if (len >= outlen)
+        return 0;
+    memcpy(out, ip, len + 1);
+    if (inet_pton(AF_INET, out, a) != 1 && inet_pton(AF_INET6, out, a) != 1) {
+        out[0] = '\0';
+        return 0;
+    }
+    return 1;
+}
+
+int
+x3kc_throttle_loc_source(const char *userhost, unsigned long long *out)
+{
+    char ip[INET6_ADDRSTRLEN + 1];
+
+    return x3kc_loc_address(userhost, ip, sizeof(ip)) && x3kc_throttle_source(ip, out);
+}
+
+/* ---- Shared addresses (x3kc_cidrs_*) ---- */
+
+/* An IPv4 entry is kept as its v4-mapped IPv6 form with 96 more bits. */
+static struct {
+    unsigned char addr[16];
+    int bits;
+} cidr_list[X3KC_CIDRS_MAX];
+static unsigned int cidr_count;
+
+/* Literal address text to 16 bytes (v4 mapped); *v4 says it was IPv4. */
+static int
+cidr_addr(const char *text, unsigned char out[16], int *v4)
+{
+    unsigned char a[16];
+
+    if (inet_pton(AF_INET, text, a) == 1) {
+        memset(out, 0, 10);
+        out[10] = out[11] = 0xff;
+        memcpy(out + 12, a, 4);
+        *v4 = 1;
+        return 1;
+    }
+    *v4 = 0;
+    return inet_pton(AF_INET6, text, out) == 1;
+}
+
+/* One entry (trimmed, non-empty) into *addr / *bits; 0 if invalid. */
+static int
+cidr_entry(const char *s, size_t len, unsigned char addr[16], int *bits)
+{
+    char text[INET6_ADDRSTRLEN + 1];
+    const char *slash = memchr(s, '/', len);
+    size_t alen = slash ? (size_t)(slash - s) : len, i;
+    int v4, max, n = 0;
+
+    if (!alen || alen >= sizeof(text))
+        return 0;
+    memcpy(text, s, alen);
+    text[alen] = '\0';
+    if (!cidr_addr(text, addr, &v4))
+        return 0;
+    max = v4 ? 32 : 128;
+    if (!slash)
+        n = max;
+    else {
+        const char *p = slash + 1;
+        size_t plen = len - alen - 1;
+
+        if (!plen || plen > 3 || (plen > 1 && *p == '0'))
+            return 0;
+        for (i = 0; i < plen; i++) {
+            if (p[i] < '0' || p[i] > '9')
+                return 0;
+            n = n * 10 + (p[i] - '0');
+        }
+        if (n > max)
+            return 0;
+    }
+    *bits = v4 ? n + 96 : n;
+    return 1;
+}
+
+int
+x3kc_cidrs_parse(const char *const *entries, unsigned int count, const char **bad)
+{
+    static struct {
+        unsigned char addr[16];
+        int bits;
+    } fresh[X3KC_CIDRS_MAX];
+    unsigned int i, n = 0;
+
+    for (i = 0; i < count; i++) {
+        const char *s = entries[i], *e;
+
+        while (*s == ' ' || *s == '\t')
+            s++;
+        e = s + strlen(s);
+        while (e > s && (e[-1] == ' ' || e[-1] == '\t'))
+            e--;
+        if (e == s)
+            continue;
+        if (n == X3KC_CIDRS_MAX) {
+            *bad = "more than 64 entries";
+            return 0;
+        }
+        if (!cidr_entry(s, (size_t)(e - s), fresh[n].addr, &fresh[n].bits)) {
+            *bad = entries[i];
+            return 0;
+        }
+        n++;
+    }
+    memcpy(cidr_list, fresh, n * sizeof(fresh[0]));
+    cidr_count = n;
+    return 1;
+}
+
+int
+x3kc_cidrs_contain(const char *address_text)
+{
+    unsigned char a[16];
+    unsigned int i;
+    int v4, k;
+
+    if (!address_text || !cidr_addr(address_text, a, &v4))
+        return 0;
+    for (i = 0; i < cidr_count; i++) {
+        int bits = cidr_list[i].bits;
+
+        for (k = 0; bits >= 8; k++, bits -= 8)
+            if (a[k] != cidr_list[i].addr[k])
+                break;
+        if (bits >= 8)
+            continue;
+        if (bits && ((a[k] ^ cidr_list[i].addr[k]) >> (8 - bits)))
+            continue;
+        return 1;
+    }
+    return 0;
 }
 
 /* The live window for key in bucket, or NULL. */
@@ -548,6 +688,20 @@ x3kc_throttle_check(int has_src, unsigned long long src, time_t now,
             return X3KC_THROTTLE_SOURCE;
     }
     return X3KC_THROTTLE_OK;
+}
+
+enum x3kc_throttle_verdict
+x3kc_throttle_admit_text(const char *address_text, time_t now,
+                         const struct x3kc_throttle_limits *lim,
+                         int *has_src, unsigned long long *src, int *src_charged)
+{
+    *has_src = 0;
+    *src_charged = 0;
+    if (!address_text || x3kc_cidrs_contain(address_text)
+        || !x3kc_throttle_source(address_text, src))
+        return X3KC_THROTTLE_OK;
+    *has_src = 1;
+    return x3kc_throttle_admit(1, *src, now, lim, src_charged);
 }
 
 void

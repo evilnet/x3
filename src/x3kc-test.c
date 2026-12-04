@@ -654,6 +654,100 @@ test_kcid_notice_limit(void)
     assert(kcid_notice_due(&lim) == 0);                 /* nothing held: no flush due */
 }
 
+/* Parses one comma-less list; returns x3kc_cidrs_parse()'s answer. */
+static int
+cidrs(const char *const *e, unsigned int n, const char **bad)
+{
+    return x3kc_cidrs_parse(e, n, bad);
+}
+
+static void
+test_shared_sources(void)
+{
+    const char *good[] = { "192.0.2.0/24", "2001:db8:1::/48", " 2001:db8:2:3:4::/80 ", "198.51.100.7", "" };
+    const char *bad33[] = { "192.0.2.0/24", "10.0.0.0/33" };
+    const char *badname[] = { "example.org/24" };
+    const char *lead0[] = { "10.0.0.0/08" }, *lead00[] = { "10.0.0.0/008" };
+    const char *zero[] = { "10.0.0.0/0" };
+    const char *junk[][1] = { { "10.0.0.0/" }, { "10.0.0.0/-1" }, { "10.0.0.0/2x" }, { "2001:db8::/129" }, { "10.0.0.0/24/8" } };
+    const char *toolong[65];
+    const char *bad = NULL, *e24[] = { "203.0.113.0/24" };
+    char buf[64];
+    const struct x3kc_throttle_limits lim = { 2, 600 };
+    unsigned long long src = 0;
+    int i, hs, sc;
+    time_t t0 = 5000;
+
+    /* empty list matches nothing */
+    assert(x3kc_cidrs_parse(NULL, 0, &bad) == 1);
+    assert(!x3kc_cidrs_contain("192.0.2.1"));
+
+    assert(cidrs(good, 5, &bad) == 1);
+    assert(x3kc_cidrs_contain("192.0.2.200"));
+    assert(!x3kc_cidrs_contain("192.0.3.1"));
+    assert(x3kc_cidrs_contain("198.51.100.7"));            /* bare address = /32 */
+    assert(!x3kc_cidrs_contain("198.51.100.8"));
+    assert(x3kc_cidrs_contain("2001:db8:1:ffff::1"));      /* shorter than /64 */
+    assert(x3kc_cidrs_contain("2001:db8:2:3:4::9"));       /* longer than /64 */
+    assert(!x3kc_cidrs_contain("2001:db8:2:3:5::9"));
+    assert(x3kc_cidrs_contain("::ffff:192.0.2.9"));        /* mapped IPv4 matches the v4 entry */
+    assert(!x3kc_cidrs_contain(NULL));
+    assert(!x3kc_cidrs_contain("example.org"));
+
+    /* a bad entry: named, and the old list stays */
+    bad = NULL;
+    assert(cidrs(bad33, 2, &bad) == 0 && bad && !strcmp(bad, "10.0.0.0/33"));
+    assert(x3kc_cidrs_contain("192.0.2.200") && !x3kc_cidrs_contain("10.0.0.1"));
+    bad = NULL;
+    assert(cidrs(badname, 1, &bad) == 0 && !strcmp(bad, "example.org/24"));   /* never a DNS lookup */
+    bad = NULL;
+    assert(cidrs(lead0, 1, &bad) == 0 && !strcmp(bad, "10.0.0.0/08"));
+    assert(cidrs(lead00, 1, &bad) == 0 && !strcmp(bad, "10.0.0.0/008"));
+    for (i = 0; i < 5; i++)
+        assert(cidrs(junk[i], 1, &bad) == 0 && !strcmp(bad, junk[i][0]));
+    assert(x3kc_cidrs_contain("192.0.2.200"));
+    assert(cidrs(zero, 1, &bad) == 1);                     /* /0 is valid */
+    assert(x3kc_cidrs_contain("8.8.8.8") && x3kc_cidrs_contain("::ffff:8.8.8.8"));
+
+    /* more than 64 entries: a load error, old list kept */
+    for (i = 0; i < 65; i++)
+        toolong[i] = "192.0.2.1";
+    bad = NULL;
+    assert(cidrs(toolong, 64, &bad) == 1);
+    bad = NULL;
+    assert(cidrs(toolong, 65, &bad) == 0 && bad && *bad);
+    assert(x3kc_cidrs_contain("192.0.2.1"));
+
+    /* addresses out of a login-on-connect / SASL "ident@host:ip" */
+    assert(x3kc_loc_address("ident@host.example:203.0.113.7", buf, sizeof buf) == 1 && !strcmp(buf, "203.0.113.7"));
+    assert(x3kc_loc_address("ident@[2001:db8::1]:2001:db8::1", buf, sizeof buf) == 1 && !strcmp(buf, "2001:db8::1"));
+    assert(x3kc_loc_address("ident@host.example", buf, sizeof buf) == 0 && buf[0] == '\0');
+    assert(x3kc_loc_address("ident@host.example:not-an-address", buf, sizeof buf) == 0);
+    assert(x3kc_loc_address(NULL, buf, sizeof buf) == 0);
+    assert(x3kc_loc_address("ident@host:203.0.113.7", buf, 4) == 0 && buf[0] == '\0');
+
+    /* a listed address is admitted without being counted */
+    assert(cidrs(e24, 1, &bad) == 1);
+    x3kc_throttle_seed((const unsigned char *)"0123456789abcdef");
+    for (i = 0; i < 10; i++) {
+        hs = 7; sc = 7;
+        assert(x3kc_throttle_admit_text("203.0.113.9", t0, &lim, &hs, &src, &sc) == X3KC_THROTTLE_OK);
+        assert(hs == 0 && sc == 0);
+    }
+    for (i = 0; i < 2; i++) {
+        assert(x3kc_throttle_admit_text("198.51.100.1", t0, &lim, &hs, &src, &sc) == X3KC_THROTTLE_OK);
+        assert(hs == 1 && sc == 1);
+    }
+    assert(x3kc_throttle_admit_text("198.51.100.1", t0, &lim, &hs, &src, &sc) == X3KC_THROTTLE_SOURCE);
+    hs = 7;
+    assert(x3kc_throttle_admit_text(NULL, t0, &lim, &hs, &src, &sc) == X3KC_THROTTLE_OK && hs == 0);
+    hs = 7;
+    assert(x3kc_throttle_admit_text("not-an-address", t0, &lim, &hs, &src, &sc) == X3KC_THROTTLE_OK && hs == 0);
+
+    assert(x3kc_cidrs_parse(NULL, 0, &bad) == 1);
+    assert(!x3kc_cidrs_contain("203.0.113.9"));
+}
+
 int main(void)
 {
     test_kcid_forms();
@@ -664,7 +758,8 @@ int main(void)
     test_seam();
     test_stamp_step();
     test_throttle();
-    puts("x3kc-test: ok (kcid, seam, stamp, throttle)");
+    test_shared_sources();
+    puts("x3kc-test: ok (kcid, seam, stamp, throttle, shared)");
 #else
     puts("x3kc-test: ok (kcid; built without Keycloak)");
 #endif

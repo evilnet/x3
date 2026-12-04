@@ -229,6 +229,24 @@ int x3kc_throttle_source(const char *text, unsigned long long *out);
  * ("ident@[host]:ip"), as x3kc_throttle_source().  0 if there is none. */
 int x3kc_throttle_loc_source(const char *userhost, unsigned long long *out);
 
+/* The address text from a login-on-connect or SASL "ident@host:ip"
+ * ("ident@[host]:ip"): 1 with out filled, or 0 with out[0] = '\0' (NULL, no
+ * address, not an address, or out too small: never a cut address). */
+int x3kc_loc_address(const char *userhost, char *out, size_t outlen);
+
+/* Shared addresses (IRCCloud, bouncer hosts, carrier NAT: many users behind
+ * one address): a login from one skips the per-address limit.  The list is
+ * CIDR entries ("192.0.2.0/24", "2001:db8::/48", a bare address is a host),
+ * at most X3KC_CIDRS_MAX, literals only (no DNS, ever).  Whitespace around
+ * an entry is ignored and an empty entry is skipped; a prefix has no leading
+ * zero.  parse replaces the list and answers 1, or answers 0 with *bad the
+ * offending entry (or a short text, if the list is too long) and keeps the
+ * old list; (NULL, 0) empties it.  contain matches the full address, before
+ * any /64 collapse; a v4-mapped IPv6 address matches an IPv4 entry. */
+#define X3KC_CIDRS_MAX 64
+int x3kc_cidrs_parse(const char *const *entries, unsigned int count, const char **bad);
+int x3kc_cidrs_contain(const char *address_text);
+
 /* has_src: whether src is known (no address: never limited).  check
  * records nothing.
  * admit is check, and when it answers X3KC_THROTTLE_OK the attempt is
@@ -246,6 +264,13 @@ enum x3kc_throttle_verdict x3kc_throttle_admit(int has_src, unsigned long long s
                                                int *src_charged);
 void x3kc_throttle_refund(unsigned long long src, time_t at, int src_charged, time_t now,
                           const struct x3kc_throttle_limits *lim);
+/* check/admit by address text.  No address, or one in the shared list:
+ * *has_src = 0, X3KC_THROTTLE_OK, nothing counted.  Otherwise *has_src = 1,
+ * *src the source key, and the answer and charge of x3kc_throttle_admit(). */
+enum x3kc_throttle_verdict x3kc_throttle_admit_text(const char *address_text, time_t now,
+                                                    const struct x3kc_throttle_limits *lim,
+                                                    int *has_src, unsigned long long *src,
+                                                    int *src_charged);
 void x3kc_throttle_failed(int has_src, unsigned long long src, time_t now,
                           const struct x3kc_throttle_limits *lim);
 
