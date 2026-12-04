@@ -1615,16 +1615,29 @@ static MODCMD_FUNC(cmd_modcmd) {
     return changed;
 }
 
-static void 
+/* The security override is the account's, and so is its expiry: the timer
+ * holds the account, not the user who sent GOD ON, so it runs whether or
+ * not that user is still here.  An account has at most one (cmd_god()
+ * replaces it), and a deleted account takes its own along
+ * (modcmd_god_forget()). */
+static void
 timeout_god(void *data)
 {
     extern struct userNode *chanserv;
-    struct userNode *user = data;
+    struct handle_info *hi = data;
+    struct userNode *user;
 
-    if(!user || !IsHelping(user)) return;
+    if(!hi || !HANDLE_FLAGGED(hi, HELPING)) return;
 
-    HANDLE_CLEAR_FLAG(user->handle_info, HELPING);
-    send_message(user, chanserv, "MCMSG_GOD_EXPIRED");
+    HANDLE_CLEAR_FLAG(hi, HELPING);
+    for (user = hi->users; user; user = user->next_authed)
+        send_message(user, chanserv, "MCMSG_GOD_EXPIRED");
+}
+
+void
+modcmd_god_forget(struct handle_info *hi)
+{
+    timeq_del(0, timeout_god, hi, TIMEQ_IGNORE_WHEN);
 }
 
 static MODCMD_FUNC(cmd_god) {
@@ -1653,11 +1666,12 @@ static MODCMD_FUNC(cmd_god) {
 
     if (helping) {
         HANDLE_SET_FLAG(user->handle_info, HELPING);
-        timeq_add(now + god_timeout, timeout_god, user);
+        modcmd_god_forget(user->handle_info);
+        timeq_add(now + god_timeout, timeout_god, user->handle_info);
         reply("MCMSG_NOW_HELPING");
     } else {
         HANDLE_CLEAR_FLAG(user->handle_info, HELPING);
-        timeq_del(0, timeout_god, user, TIMEQ_IGNORE_WHEN);
+        modcmd_god_forget(user->handle_info);
         reply("MCMSG_NOW_NOT_HELPING");
     }
 
