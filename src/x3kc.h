@@ -96,8 +96,12 @@ void x3kc_init(void);
  * claim (NULL when absent).  reason is Keycloak's own text for a refusal,
  * when it gave one.  X3KC_REJECTED: Keycloak accepted the password, but
  * for a user whose username ("preferred_username") is not account under
- * IRC case folding (logged).  The password is not kept. */
-void x3kc_login(const char *account, const char *password, x3kc_login_cb cb, void *data);
+ * IRC case folding (logged).  The password is not kept.
+ * client_addr is the end user's address as text (an IPv4 or IPv6 literal),
+ * which Keycloak's brute-force detector counts failures by; NULL when the
+ * user's address is not known.  It is copied before this returns. */
+void x3kc_login(const char *account, const char *password, const char *client_addr,
+                x3kc_login_cb cb, void *data);
 
 /* Looks a Keycloak user up by name: X3KC_OK with its id and email, or
  * X3KC_NOT_FOUND.  With `queue` set (a stamp's look-up) it waits behind the

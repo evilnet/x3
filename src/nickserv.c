@@ -3615,23 +3615,19 @@ kc_throttle_init(void)
     x3kc_throttle_seed(key);
 }
 
-/* Admits a password attempt from the address in userhost
- * ("ident@host:ip", login-on-connect and SASL) or ip (AUTH); with neither,
- * or from an address in keycloak_fail_shared_sources, it is never limited
- * or counted.  0 if the address used up its failures, or 1 with t filled
- * in. */
+/* Admits a password attempt from the address ip (text; NULL when there is
+ * none: the attempt is then never limited or counted, nor is one from an
+ * address in keycloak_fail_shared_sources).  0 if the address used up its
+ * failures, or 1 with t filled in. */
 static int
-kc_throttle_admit(const char *userhost, const char *ip, struct kc_throttle_ticket *t)
+kc_throttle_admit(const char *ip, struct kc_throttle_ticket *t)
 {
     struct x3kc_throttle_limits lim;
-    char text[INET6_ADDRSTRLEN + 1];
     int has_src;
 
     kc_throttle_init();
     kc_throttle_limits(&lim);
     memset(t, 0, sizeof(*t));
-    if (userhost)
-        ip = x3kc_loc_address(userhost, text, sizeof(text)) ? text : NULL;
     t->at = now;
     if (x3kc_throttle_admit_text(ip, now, &lim, &has_src, &t->src, &t->src_charged) != X3KC_THROTTLE_OK)
         return 0;
@@ -3788,6 +3784,8 @@ loc_auth_async(const char *sslfp, const char *handle, const char *password,
 #ifdef WITH_KEYCLOAK
     if (nickserv_conf.keycloak_enable) {
         struct loc_pending *lp;
+        char addrbuf[INET6_ADDRSTRLEN + 1];
+        const char *addr;
         struct handle_info *hi;
 
         if (!password || !*password || loc_auth_by_cert(sslfp, handle)) {
@@ -3802,7 +3800,9 @@ loc_auth_async(const char *sslfp, const char *handle, const char *password,
         {
             struct kc_throttle_ticket t;
 
-            if (!kc_throttle_admit(userhost, NULL, &t)) {
+            /* The same text goes to the throttle and to Keycloak. */
+            addr = (userhost && x3kc_loc_address(userhost, addrbuf, sizeof(addrbuf))) ? addrbuf : NULL;
+            if (!kc_throttle_admit(addr, &t)) {
                 log_module(NS_LOG, LOG_INFO, "%s for %s (%s) refused without asking Keycloak: too many failed logins from this address (keycloak_fail_source_limit)",
                            LOC_WHO, handle, userhost);
                 cb(NULL, data);
@@ -3820,7 +3820,7 @@ loc_auth_async(const char *sslfp, const char *handle, const char *password,
             loc_pending_head->prev = lp;
         loc_pending_head = lp;
         /* kc copies the password into its request; nothing here keeps it. */
-        x3kc_login(handle, password, loc_kc_done, lp);
+        x3kc_login(handle, password, addr, loc_kc_done, lp);
         return;
     }
 #endif
@@ -4268,6 +4268,8 @@ auth_begin_keycloak(struct userNode *user, struct svccmd *cmd, char **argv, int 
     const char *word;
     char command[MAXLEN];
     struct kc_throttle_ticket t;
+    char ipbuf[IRC_NTOP_MAX_SIZE];
+    const char *addr;
 
 #ifndef WITH_LDAP
     /* The checks the LDAP build makes above, in every mode. */
@@ -4294,10 +4296,9 @@ auth_begin_keycloak(struct userNode *user, struct svccmd *cmd, char **argv, int 
         return 0;
     }
     {
-        char ipbuf[IRC_NTOP_MAX_SIZE];
-
         irc_ntop(ipbuf, sizeof(ipbuf), &user->ip);
-        if (!kc_throttle_admit(NULL, irc_in_addr_is_valid(user->ip) ? ipbuf : NULL, &t)) {
+        addr = irc_in_addr_is_valid(user->ip) ? ipbuf : NULL;
+        if (!kc_throttle_admit(addr, &t)) {
             log_module(NS_LOG, LOG_INFO, "AUTH %s by %s refused without asking Keycloak: too many failed logins from this address (keycloak_fail_source_limit)",
                        handle, user->nick);
             argv[pw_arg] = "****";
@@ -4318,7 +4319,7 @@ auth_begin_keycloak(struct userNode *user, struct svccmd *cmd, char **argv, int 
     auth_pending_head = ap;
     /* kc copies the password into its request; nothing here keeps it.  The
      * answer may come before this returns (busy, Keycloak off). */
-    x3kc_login(handle, passwd, auth_kc_done, ap);
+    x3kc_login(handle, passwd, addr, auth_kc_done, ap);
     argv[pw_arg] = "****";
     /* Nothing for modcmd to log: auth_kc_done() writes the audit line. */
     return 0;

@@ -5,9 +5,9 @@ copy again and update this file.  tools/check-kc.sh guards both rules
 
 Source: Nefarious IRCd (evilnet/nefarious2, the ircv3.2-upgrade fork
 line), commit
-  a0e81fbdb0be00ff9c209c7e2c4495d0eaf4d599
-  ("kc: a timed-out request never waits for a stalled DNS lookup
-  (CURLOPT_QUICK_EXIT)")
+  b2842ded3feb022ee7569bdf28445f3247d171d2
+  ("kc: the password grant can carry the end user's address
+  (X-IRC-Client-Address)")
 
 Copied files (ircd path -> src/kc/<basename>):
   ircd/kc/kc.c

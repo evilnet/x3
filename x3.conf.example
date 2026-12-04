@@ -489,6 +489,10 @@
         //// irc-brute-force Keycloak module to tell end users' addresses
         //// apart (without it, Keycloak counts every X3 login as coming
         //// from X3's address and can only lock whole accounts).
+        //// X3 sends each login's user address to Keycloak in the
+        //// X-IRC-Client-Address header; Keycloak believes it only from a
+        //// client marked with the attribute irc.relay = true, so X3's
+        //// Keycloak client must carry that attribute.
         //// Announce X3's SASL mechanism list to the network (the
         //// "SASL * * M :PLAIN,EXTERNAL" line), once linked and once per
         //// batch of servers linking.  Absent or empty: on exactly when

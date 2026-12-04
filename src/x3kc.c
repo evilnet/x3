@@ -558,7 +558,8 @@ login_cb(int result, const struct kc_access_token *token, const char *reason, vo
 }
 
 void
-x3kc_login(const char *account, const char *password, x3kc_login_cb cb, void *data)
+x3kc_login(const char *account, const char *password, const char *client_addr,
+           x3kc_login_cb cb, void *data)
 {
     struct x3kc_rec *r;
 
@@ -583,8 +584,9 @@ x3kc_login(const char *account, const char *password, x3kc_login_cb cb, void *da
     if (rec_arm(r) != 0)
         return;
     rec_count(r);
-    /* kc copies the password into the request; nothing here keeps it. */
-    if (kc_user_verify_password(account, password, login_cb, r) != 0)
+    /* kc copies the password and the address into the request (the header
+     * is built inside the call); nothing here keeps either. */
+    if (kc_user_verify_password_from(account, password, client_addr, login_cb, r) != 0)
         rec_done(r, X3KC_UNREACHABLE, NULL, NULL, NULL);
     /* else r is kc's: it may be answered and freed already. */
 }
