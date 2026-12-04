@@ -666,6 +666,7 @@ free_handle_info(void *vhi)
     free(hi->fakehost);
     free(hi->kc_id);
     handle_kcid_forget_replaced(hi);
+    modcmd_god_forget(hi);
     if (hi->cookie) {
         timeq_del(hi->cookie->expires, nickserv_free_cookie, hi->cookie, 0);
         nickserv_free_cookie(hi->cookie);

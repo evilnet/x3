@@ -196,4 +196,9 @@ void modcmd_init(void);
  */
 void modcmd_finalize(void);
 
+/* Drop the pending expiry of @a hi's security override (GOD ON), if any:
+ * for an account that is being deleted. */
+struct handle_info;
+void modcmd_god_forget(struct handle_info *hi);
+
 #endif /* !defined(MODCMDS_H) */
