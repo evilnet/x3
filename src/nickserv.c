@@ -172,9 +172,6 @@
 #define KEY_KEYCLOAK_MAX_PENDING "keycloak_max_pending"
 #define KEY_KEYCLOAK_FAIL_SOURCE_LIMIT "keycloak_fail_source_limit"
 #define KEY_KEYCLOAK_FAIL_SOURCE_PERIOD "keycloak_fail_source_period"
-#define KEY_KEYCLOAK_FAIL_ACCOUNT_LIMIT "keycloak_fail_account_limit"
-#define KEY_KEYCLOAK_FAIL_ACCOUNT_PERIOD "keycloak_fail_account_period"
-#define KEY_KEYCLOAK_KNOWN_SOURCE_TTL "keycloak_known_source_ttl"
 #endif
 #define KEY_SASL_ANNOUNCE "sasl_announce"
 
@@ -400,7 +397,6 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_KC_NOT_SET_UP", "That account is not fully set up: %s" },
     { "NSMSG_KC_PENDING", "A login for this connection is already in progress." },
     { "NSMSG_KC_RATE_LIMITED_SOURCE", "Too many failed logins from your address; try again later." },
-    { "NSMSG_KC_RATE_LIMITED_ACCOUNT", "Too many failed logins to this account; try again later, or log in from an address you have used before." },
     { "NSMSG_KC_NO_EMAIL", "Your account has no email address at the account server, and this network requires one. Add one there, then log in again." },
     { "NSMSG_KC_NO_EMAIL_URL", "Your account has no email address at the account server, and this network requires one. Add one on the web: %s  Then log in again." },
     { "NSMSG_KC_WEB_REGISTER", "Accounts are registered on the web: %s  Then log in here with AUTH." },
@@ -3572,20 +3568,19 @@ nickserv_kc_autocreate(const char *name, const char *kcid, const char *email,
 /* ---- Failed password logins across connections (x3kc_throttle_*) ----
  *
  * Keycloak sees every login X3 asks about as coming from X3, so its
- * brute-force detection can only lock the account: with it on, anyone who
- * knows an account name keeps the owner out with wrong passwords.  AUTH,
- * login-on-connect and SASL PLAIN are counted here, per address and per
- * account, and an attempt over a limit is refused without asking Keycloak.
+ * brute-force detection cannot tell one end user from another by address.
+ * AUTH, login-on-connect and SASL PLAIN are counted here per address, and an
+ * attempt over the limit is refused without asking Keycloak; counting per
+ * account is left to Keycloak.
  * An attempt counts when it is let through (logins in flight together
  * cannot all pass a limit none has reached yet); a correct password, or an
  * answer that says nothing about the password, gives the count back. */
 struct kc_throttle_ticket {
     int admitted;               /* settle once */
     int src_charged;
-    int acct_charged;
     int has_src;
     time_t at;
-    unsigned long long acct, src;
+    unsigned long long src;
 };
 
 static void
@@ -3593,9 +3588,6 @@ kc_throttle_limits(struct x3kc_throttle_limits *lim)
 {
     lim->src_limit = (int)nickserv_conf.keycloak_fail_source_limit;
     lim->src_period = (int)nickserv_conf.keycloak_fail_source_period;
-    lim->acct_limit = (int)nickserv_conf.keycloak_fail_account_limit;
-    lim->acct_period = (int)nickserv_conf.keycloak_fail_account_period;
-    lim->known_ttl = (int)nickserv_conf.keycloak_known_source_ttl;
 }
 
 /* Seeds the hash key once, from the system's random source. */
@@ -3623,28 +3615,24 @@ kc_throttle_init(void)
     x3kc_throttle_seed(key);
 }
 
-/* Admits a password attempt for account from the address in userhost
+/* Admits a password attempt from the address in userhost
  * ("ident@host:ip", login-on-connect and SASL) or ip (AUTH); with neither,
- * the account limit only.  0 with what refused it in *verdict, or 1 with
+ * it is never limited.  0 if the address used up its failures, or 1 with
  * t filled in. */
 static int
-kc_throttle_admit(const char *account, const char *userhost, const char *ip,
-                  struct kc_throttle_ticket *t, enum x3kc_throttle_verdict *verdict)
+kc_throttle_admit(const char *userhost, const char *ip, struct kc_throttle_ticket *t)
 {
     struct x3kc_throttle_limits lim;
 
     kc_throttle_init();
     kc_throttle_limits(&lim);
     memset(t, 0, sizeof(*t));
-    t->acct = x3kc_throttle_account(account);
     if (userhost)
         t->has_src = x3kc_throttle_loc_source(userhost, &t->src);
     else if (ip)
         t->has_src = x3kc_throttle_source(ip, &t->src);
     t->at = now;
-    *verdict = x3kc_throttle_admit(t->acct, t->has_src, t->src, now, &lim,
-                                   &t->src_charged, &t->acct_charged);
-    if (*verdict != X3KC_THROTTLE_OK)
+    if (x3kc_throttle_admit(t->has_src, t->src, now, &lim, &t->src_charged) != X3KC_THROTTLE_OK)
         return 0;
     t->admitted = 1;
     return 1;
@@ -3652,8 +3640,7 @@ kc_throttle_admit(const char *account, const char *userhost, const char *ip,
 
 /* Keycloak's answer for an admitted attempt: a failed guess, or no answer
  * in time (Keycloak may still have checked it), keeps its count; a correct
- * password gives it back and makes the address known good for the
- * account; an answer that shows it was never sent or no guess gives it
+ * password, or an answer that shows it was never sent or no guess, gives it
  * back (x3kc_throttle_counts()). */
 static void
 kc_throttle_settle(struct kc_throttle_ticket *t, enum x3kc_result res)
@@ -3666,17 +3653,7 @@ kc_throttle_settle(struct kc_throttle_ticket *t, enum x3kc_result res)
     if (x3kc_throttle_counts(res))
         return;
     kc_throttle_limits(&lim);
-    x3kc_throttle_refund(t->acct, t->src, t->at, t->src_charged, t->acct_charged, now, &lim);
-    if (res == X3KC_OK)
-        x3kc_throttle_succeeded(t->acct, t->has_src, t->src, now, &lim);
-}
-
-static const char *
-kc_throttle_why(enum x3kc_throttle_verdict verdict)
-{
-    return verdict == X3KC_THROTTLE_SOURCE
-        ? "too many failed logins from this address (keycloak_fail_source_limit)"
-        : "too many failed logins to this account from new addresses (keycloak_fail_account_limit)";
+    x3kc_throttle_refund(t->src, t->at, t->src_charged, now, &lim);
 }
 
 /* A login-on-connect or SASL PLAIN login waiting for Keycloak.  There is no
@@ -3823,11 +3800,10 @@ loc_auth_async(const char *sslfp, const char *handle, const char *password,
         }
         {
             struct kc_throttle_ticket t;
-            enum x3kc_throttle_verdict verdict;
 
-            if (!kc_throttle_admit(handle, userhost, NULL, &t, &verdict)) {
-                log_module(NS_LOG, LOG_INFO, "%s for %s (%s) refused without asking Keycloak: %s",
-                           LOC_WHO, handle, userhost ? userhost : "no address", kc_throttle_why(verdict));
+            if (!kc_throttle_admit(userhost, NULL, &t)) {
+                log_module(NS_LOG, LOG_INFO, "%s for %s (%s) refused without asking Keycloak: too many failed logins from this address (keycloak_fail_source_limit)",
+                           LOC_WHO, handle, userhost ? userhost : "no address");
                 cb(NULL, data);
                 return;
             }
@@ -4291,7 +4267,6 @@ auth_begin_keycloak(struct userNode *user, struct svccmd *cmd, char **argv, int 
     const char *word;
     char command[MAXLEN];
     struct kc_throttle_ticket t;
-    enum x3kc_throttle_verdict verdict;
 
 #ifndef WITH_LDAP
     /* The checks the LDAP build makes above, in every mode. */
@@ -4321,12 +4296,11 @@ auth_begin_keycloak(struct userNode *user, struct svccmd *cmd, char **argv, int 
         char ipbuf[IRC_NTOP_MAX_SIZE];
 
         irc_ntop(ipbuf, sizeof(ipbuf), &user->ip);
-        if (!kc_throttle_admit(handle, NULL, irc_in_addr_is_valid(user->ip) ? ipbuf : NULL, &t, &verdict)) {
-            log_module(NS_LOG, LOG_INFO, "AUTH %s by %s refused without asking Keycloak: %s",
-                       handle, user->nick, kc_throttle_why(verdict));
+        if (!kc_throttle_admit(NULL, irc_in_addr_is_valid(user->ip) ? ipbuf : NULL, &t)) {
+            log_module(NS_LOG, LOG_INFO, "AUTH %s by %s refused without asking Keycloak: too many failed logins from this address (keycloak_fail_source_limit)",
+                       handle, user->nick);
             argv[pw_arg] = "****";
-            reply(verdict == X3KC_THROTTLE_SOURCE ? "NSMSG_KC_RATE_LIMITED_SOURCE"
-                                                  : "NSMSG_KC_RATE_LIMITED_ACCOUNT");
+            reply("NSMSG_KC_RATE_LIMITED_SOURCE");
             return 0;
         }
     }
@@ -7630,12 +7604,6 @@ nickserv_conf_read(void)
     nickserv_conf.keycloak_fail_source_limit = str ? strtoul(str, NULL, 0) : 10;
     str = database_get_data(conf_node, KEY_KEYCLOAK_FAIL_SOURCE_PERIOD, RECDB_QSTRING);
     nickserv_conf.keycloak_fail_source_period = str ? strtoul(str, NULL, 0) : 600;
-    str = database_get_data(conf_node, KEY_KEYCLOAK_FAIL_ACCOUNT_LIMIT, RECDB_QSTRING);
-    nickserv_conf.keycloak_fail_account_limit = str ? strtoul(str, NULL, 0) : 3;
-    str = database_get_data(conf_node, KEY_KEYCLOAK_FAIL_ACCOUNT_PERIOD, RECDB_QSTRING);
-    nickserv_conf.keycloak_fail_account_period = str ? strtoul(str, NULL, 0) : 600;
-    str = database_get_data(conf_node, KEY_KEYCLOAK_KNOWN_SOURCE_TTL, RECDB_QSTRING);
-    nickserv_conf.keycloak_known_source_ttl = str ? strtoul(str, NULL, 0) : 2592000;
 
     nickserv_conf.keycloak_refused = 0;
     if (nickserv_conf.keycloak_enable) {

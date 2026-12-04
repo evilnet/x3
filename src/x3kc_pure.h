@@ -194,43 +194,32 @@ enum x3kc_stamp_step x3kc_stamp_step(enum x3kc_result res, int user_present, int
                                      const char *announced_id, unsigned long timestamp,
                                      const char *found_id, int handle_exists);
 
-/* Cross-connection limits on failed password logins in Keycloak mode (AUTH,
+/* Cross-connection limit on failed password logins in Keycloak mode (AUTH,
  * login-on-connect, SASL PLAIN), checked before Keycloak is asked.
  * Keycloak sees every login from X3's own address, so its brute-force
- * detection can only lock the account -- and anyone who knows an account
- * name can lock its owner out with wrong passwords.  These limits refuse a
- * guess before it reaches Keycloak:
+ * detection cannot tell one end user from another by address; this limit
+ * refuses a guess before it reaches Keycloak:
  *   - per source address (an IPv4 address, an IPv6 /64): src_limit failures
- *     per src_period seconds;
- *   - per account, from sources it has not logged in from lately:
- *     acct_limit failures per acct_period seconds, shared by all of them;
- *   - a source an account logged in from (correct password) within
- *     known_ttl seconds is exempt from the account limit (not from its own
- *     source limit), so the owner is not locked out by strangers.
+ *     per src_period seconds.
+ * Nothing is counted per account here: that is left to Keycloak's own
+ * brute-force detection.  A login with no address is never limited.
  * An attempt counts when it is let through (x3kc_throttle_admit()); it is
  * given back only for answers that show it was no failed guess or that it
  * never reached Keycloak (x3kc_throttle_counts()).  A refusal here counts
- * nothing and a success resets nothing.  A limit or
- * period of 0 turns that limit off; a known_ttl of 0 turns the exemption
- * off.  Counters live in fixed-size tables keyed with a keyed hash
+ * nothing and a success resets nothing.  A limit or period of 0 turns the
+ * limit off.  Counters live in a fixed-size table keyed with a keyed hash
  * (x3kc_throttle_seed()); a full bucket drops its oldest entry. */
 struct x3kc_throttle_limits {
     int src_limit, src_period;
-    int acct_limit, acct_period;
-    int known_ttl;
 };
 
 enum x3kc_throttle_verdict {
     X3KC_THROTTLE_OK,
-    X3KC_THROTTLE_SOURCE,       /* the source used up its failures */
-    X3KC_THROTTLE_ACCOUNT       /* the account's unknown sources used up theirs */
+    X3KC_THROTTLE_SOURCE        /* the source used up its failures */
 };
 
-/* Sets the hash key (16 random bytes) and empties every table. */
+/* Sets the hash key (16 random bytes) and empties the table. */
 void x3kc_throttle_seed(const unsigned char key[16]);
-
-/* The key for an account name (compared without ASCII case, as X3 does). */
-unsigned long long x3kc_throttle_account(const char *account);
 
 /* The key for a source address in text form (IPv4, IPv6, v4-mapped IPv6;
  * an IPv6 address counts by its /64).  0 if text is not an address. */
@@ -240,28 +229,25 @@ int x3kc_throttle_source(const char *text, unsigned long long *out);
  * ("ident@[host]:ip"), as x3kc_throttle_source().  0 if there is none. */
 int x3kc_throttle_loc_source(const char *userhost, unsigned long long *out);
 
-/* has_src: whether src is known (no address: only the account limit, and
- * never the known-source exemption).  check records nothing.
+/* has_src: whether src is known (no address: never limited).  check
+ * records nothing.
  * admit is check, and when it answers X3KC_THROTTLE_OK the attempt is
- * counted as a failure at once (*src_charged / *acct_charged: which
- * windows were charged), so logins in flight together cannot all pass a
- * limit none of them has reached yet; refund gives back what an attempt
- * admitted at `at` was charged, if the window it charged is still the live
- * one.  failed counts a failure outright (tests). */
-enum x3kc_throttle_verdict x3kc_throttle_check(unsigned long long acct, int has_src,
-                                               unsigned long long src, time_t now,
+ * counted as a failure at once (*src_charged: whether the window was
+ * charged), so logins in flight together cannot all pass a limit none of
+ * them has reached yet; refund gives back what an attempt admitted at `at`
+ * was charged, if the window it charged is still the live one.  failed
+ * counts a failure outright (tests). */
+enum x3kc_throttle_verdict x3kc_throttle_check(int has_src, unsigned long long src,
+                                               time_t now,
                                                const struct x3kc_throttle_limits *lim);
-enum x3kc_throttle_verdict x3kc_throttle_admit(unsigned long long acct, int has_src,
-                                               unsigned long long src, time_t now,
+enum x3kc_throttle_verdict x3kc_throttle_admit(int has_src, unsigned long long src,
+                                               time_t now,
                                                const struct x3kc_throttle_limits *lim,
-                                               int *src_charged, int *acct_charged);
-void x3kc_throttle_refund(unsigned long long acct, unsigned long long src, time_t at,
-                          int src_charged, int acct_charged, time_t now,
+                                               int *src_charged);
+void x3kc_throttle_refund(unsigned long long src, time_t at, int src_charged, time_t now,
                           const struct x3kc_throttle_limits *lim);
-void x3kc_throttle_failed(unsigned long long acct, int has_src, unsigned long long src,
-                          time_t now, const struct x3kc_throttle_limits *lim);
-void x3kc_throttle_succeeded(unsigned long long acct, int has_src, unsigned long long src,
-                             time_t now, const struct x3kc_throttle_limits *lim);
+void x3kc_throttle_failed(int has_src, unsigned long long src, time_t now,
+                          const struct x3kc_throttle_limits *lim);
 
 /* SipHash-2-4 of in under the seeded key (exposed for x3kc-test). */
 unsigned long long x3kc_throttle_hash(const void *in, size_t len);

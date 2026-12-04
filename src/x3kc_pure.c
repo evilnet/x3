@@ -379,8 +379,6 @@ x3kc_stamp_step(enum x3kc_result res, int user_present, int user_authed,
 /* ---- Failed-login limits (x3kc_throttle_*; see x3kc_pure.h) ---- */
 
 #define TH_SRC_BITS 10
-#define TH_ACCT_BITS 12
-#define TH_KNOWN_BITS 13
 #define TH_DEPTH 4
 
 struct th_window {
@@ -390,15 +388,7 @@ struct th_window {
     int in_use;
 };
 
-struct th_known {
-    unsigned long long acct, src;
-    time_t last;                /* last success from src for acct */
-    int in_use;
-};
-
 static struct th_window th_src[1 << TH_SRC_BITS][TH_DEPTH];
-static struct th_window th_acct[1 << TH_ACCT_BITS][TH_DEPTH];
-static struct th_known th_known[1 << TH_KNOWN_BITS][TH_DEPTH];
 static unsigned char th_key[16];
 
 #define ROTL64(x, b) (((x) << (b)) | ((x) >> (64 - (b))))
@@ -455,22 +445,6 @@ x3kc_throttle_seed(const unsigned char key[16])
 {
     memcpy(th_key, key, sizeof(th_key));
     memset(th_src, 0, sizeof(th_src));
-    memset(th_acct, 0, sizeof(th_acct));
-    memset(th_known, 0, sizeof(th_known));
-}
-
-unsigned long long
-x3kc_throttle_account(const char *account)
-{
-    unsigned char buf[300];
-    size_t n;
-
-    buf[0] = 'A';
-    for (n = 0; account && account[n] && n + 1 < sizeof(buf); n++) {
-        unsigned char ch = (unsigned char)account[n];
-        buf[n + 1] = (ch >= 'A' && ch <= 'Z') ? ch - 'A' + 'a' : ch;
-    }
-    return th_hash(buf, n + 1);
 }
 
 int
@@ -560,36 +534,10 @@ th_count(struct th_window *bucket, unsigned long long key, time_t now, int perio
     e->in_use = 1;
 }
 
-static struct th_known *
-th_known_bucket(unsigned long long acct, unsigned long long src)
-{
-    unsigned long long h = acct ^ (src * 0x9e3779b97f4a7c15ULL);
-
-    return th_known[(h >> 7) & ((1u << TH_KNOWN_BITS) - 1)];
-}
-
-static int
-th_is_known(unsigned long long acct, int has_src, unsigned long long src, time_t now,
-            const struct x3kc_throttle_limits *lim)
-{
-    struct th_known *bucket;
-    int i;
-
-    if (!has_src || lim->known_ttl <= 0)
-        return 0;
-    bucket = th_known_bucket(acct, src);
-    for (i = 0; i < TH_DEPTH; i++)
-        if (bucket[i].in_use && bucket[i].acct == acct && bucket[i].src == src
-            && now - bucket[i].last < lim->known_ttl)
-            return 1;
-    return 0;
-}
-
 #define TH_SRC_ON(lim) ((lim)->src_limit > 0 && (lim)->src_period > 0)
-#define TH_ACCT_ON(lim) ((lim)->acct_limit > 0 && (lim)->acct_period > 0)
 
 enum x3kc_throttle_verdict
-x3kc_throttle_check(unsigned long long acct, int has_src, unsigned long long src, time_t now,
+x3kc_throttle_check(int has_src, unsigned long long src, time_t now,
                     const struct x3kc_throttle_limits *lim)
 {
     struct th_window *e;
@@ -599,42 +547,29 @@ x3kc_throttle_check(unsigned long long acct, int has_src, unsigned long long src
         if (e && e->count >= lim->src_limit)
             return X3KC_THROTTLE_SOURCE;
     }
-    if (TH_ACCT_ON(lim) && !th_is_known(acct, has_src, src, now, lim)) {
-        e = th_find(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, now, lim->acct_period);
-        if (e && e->count >= lim->acct_limit)
-            return X3KC_THROTTLE_ACCOUNT;
-    }
     return X3KC_THROTTLE_OK;
 }
 
 void
-x3kc_throttle_failed(unsigned long long acct, int has_src, unsigned long long src, time_t now,
+x3kc_throttle_failed(int has_src, unsigned long long src, time_t now,
                      const struct x3kc_throttle_limits *lim)
 {
     if (has_src && TH_SRC_ON(lim))
         th_count(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, now, lim->src_period);
-    /* The owner's own typos from a known source do not use up the budget
-     * unknown sources share. */
-    if (TH_ACCT_ON(lim) && !th_is_known(acct, has_src, src, now, lim))
-        th_count(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, now, lim->acct_period);
 }
 
 enum x3kc_throttle_verdict
-x3kc_throttle_admit(unsigned long long acct, int has_src, unsigned long long src, time_t now,
-                    const struct x3kc_throttle_limits *lim, int *src_charged, int *acct_charged)
+x3kc_throttle_admit(int has_src, unsigned long long src, time_t now,
+                    const struct x3kc_throttle_limits *lim, int *src_charged)
 {
-    enum x3kc_throttle_verdict v = x3kc_throttle_check(acct, has_src, src, now, lim);
+    enum x3kc_throttle_verdict v = x3kc_throttle_check(has_src, src, now, lim);
 
-    *src_charged = *acct_charged = 0;
+    *src_charged = 0;
     if (v != X3KC_THROTTLE_OK)
         return v;
     if (has_src && TH_SRC_ON(lim)) {
         th_count(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, now, lim->src_period);
         *src_charged = 1;
-    }
-    if (TH_ACCT_ON(lim) && !th_is_known(acct, has_src, src, now, lim)) {
-        th_count(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, now, lim->acct_period);
-        *acct_charged = 1;
     }
     return v;
 }
@@ -650,47 +585,12 @@ th_uncount(struct th_window *bucket, unsigned long long key, time_t at, time_t n
 }
 
 void
-x3kc_throttle_refund(unsigned long long acct, unsigned long long src, time_t at,
-                     int src_charged, int acct_charged, time_t now,
+x3kc_throttle_refund(unsigned long long src, time_t at, int src_charged, time_t now,
                      const struct x3kc_throttle_limits *lim)
 {
     /* (A limit turned off since: its window, if still live, is unused.) */
     if (src_charged && TH_SRC_ON(lim))
         th_uncount(th_src[src & ((1u << TH_SRC_BITS) - 1)], src, at, now, lim->src_period);
-    if (acct_charged && TH_ACCT_ON(lim))
-        th_uncount(th_acct[acct & ((1u << TH_ACCT_BITS) - 1)], acct, at, now, lim->acct_period);
-}
-
-void
-x3kc_throttle_succeeded(unsigned long long acct, int has_src, unsigned long long src, time_t now,
-                        const struct x3kc_throttle_limits *lim)
-{
-    struct th_known *bucket, *e = NULL;
-    int i;
-
-    if (!has_src || lim->known_ttl <= 0)
-        return;
-    bucket = th_known_bucket(acct, src);
-    for (i = 0; i < TH_DEPTH; i++)
-        if (bucket[i].in_use && bucket[i].acct == acct && bucket[i].src == src) {
-            e = &bucket[i];
-            break;
-        }
-    if (!e)
-        for (i = 0; i < TH_DEPTH; i++) {
-            struct th_known *s = &bucket[i];
-
-            if (!s->in_use || now - s->last >= lim->known_ttl) {
-                e = s;
-                break;
-            }
-            if (!e || s->last < e->last)
-                e = s;
-        }
-    e->acct = acct;
-    e->src = src;
-    e->last = now;
-    e->in_use = 1;
 }
 
 int

@@ -258,14 +258,9 @@ struct nickserv_config {
     unsigned int keycloak_timeout;      /* milliseconds, KEYCLOAK_TIMEOUT_MIN..MAX */
     unsigned int keycloak_max_pending;
     /* Failed password logins refused before Keycloak is asked
-     * (x3kc_throttle_*): per address, per account from addresses not
-     * known good for it, and how long a login makes an address known
-     * good.  0 turns a part off. */
+     * (x3kc_throttle_*): per address.  0 turns it off. */
     unsigned int keycloak_fail_source_limit;
     unsigned int keycloak_fail_source_period;
-    unsigned int keycloak_fail_account_limit;
-    unsigned int keycloak_fail_account_period;
-    unsigned int keycloak_known_source_ttl;
 #endif
     /* Announce the SASL mechanism list on the network (any backend). */
     unsigned int sasl_announce;

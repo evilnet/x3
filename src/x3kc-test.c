@@ -391,11 +391,12 @@ test_throttle(void)
 {
     static const unsigned char refkey[16] = { 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 };
     static const unsigned char key[16] = "0123456789abcde";
-    const struct x3kc_throttle_limits lim = { 3, 600, 2, 600, 86400 };
+    const struct x3kc_throttle_limits lim = { 3, 600 };
     const time_t t0 = 1000000;
-    unsigned long long alice, bob, s1, s2, s3, home, x, y;
+    unsigned long long s1, s2, s3, x, y;
     unsigned char msg[15];
-    int sc, ac, i;
+    char text[32];
+    int sc, i;
 
     /* SipHash-2-4 reference vectors (Aumasson & Bernstein, key 00..0f,
      * message 00 01 02 ...). */
@@ -407,10 +408,6 @@ test_throttle(void)
     assert(x3kc_throttle_hash(msg, 15) == 0xa129ca6149be45e5ULL);
 
     x3kc_throttle_seed(key);
-    alice = x3kc_throttle_account("Alice");
-    assert(alice == x3kc_throttle_account("aLICE"));
-    bob = x3kc_throttle_account("bob");
-    assert(alice != bob);
 
     /* Sources: IPv4 and its v4-mapped form are one; an IPv6 /64 is one. */
     assert(x3kc_throttle_source("192.0.2.1", &s1));
@@ -425,94 +422,73 @@ test_throttle(void)
     assert(!x3kc_throttle_loc_source("id@host.example", &x));
     assert(!x3kc_throttle_loc_source(NULL, &x));
     assert(x3kc_throttle_source("198.51.100.3", &s3));
-    assert(x3kc_throttle_source("203.0.113.9", &home));
     assert(x3kc_throttle_source("192.0.2.200", &y));
 
-    /* Admitted attempts count at once: two in flight use up the account. */
-    assert(x3kc_throttle_admit(alice, 1, s1, t0, &lim, &sc, &ac) == X3KC_THROTTLE_OK && sc && ac);
-    assert(x3kc_throttle_admit(alice, 1, s2, t0, &lim, &sc, &ac) == X3KC_THROTTLE_OK && ac);
-    assert(x3kc_throttle_admit(alice, 1, s3, t0, &lim, &sc, &ac) == X3KC_THROTTLE_ACCOUNT && !sc && !ac);
-    /* No address: the account limit still applies, nothing charged to a source. */
-    assert(x3kc_throttle_check(alice, 0, 0, t0, &lim) == X3KC_THROTTLE_ACCOUNT);
-    /* A refund gives the account's charge back. */
-    x3kc_throttle_refund(alice, s1, t0, 1, 1, t0 + 1, &lim);
-    assert(x3kc_throttle_check(alice, 1, s3, t0 + 1, &lim) == X3KC_THROTTLE_OK);
-    /* The window ends period after it opened. */
-    x3kc_throttle_failed(alice, 1, s3, t0 + 1, &lim);
-    assert(x3kc_throttle_check(alice, 1, s3, t0 + 599, &lim) == X3KC_THROTTLE_ACCOUNT);
-    assert(x3kc_throttle_check(alice, 1, s3, t0 + 600, &lim) == X3KC_THROTTLE_OK);
-
-    /* Source limit over several accounts; a refund gives the source's
-     * charge back too. */
-    x3kc_throttle_seed(key);
+    /* Admitted attempts count at once: three in flight use up the source. */
     for (i = 0; i < 3; i++)
-        assert(x3kc_throttle_admit(1000 + i, 1, y, t0, &lim, &sc, &ac) == X3KC_THROTTLE_OK && sc);
-    assert(x3kc_throttle_check(2000, 1, y, t0, &lim) == X3KC_THROTTLE_SOURCE);
-    x3kc_throttle_refund(1002, y, t0, 1, 1, t0, &lim);
-    assert(x3kc_throttle_check(2000, 1, y, t0, &lim) == X3KC_THROTTLE_OK);
-
-    /* A source an account logged in from is exempt from the account limit,
-     * its failures do not use the account's budget, it is not charged to
-     * the account on admission -- and a refund that says so leaves the
-     * account's window alone. */
-    x3kc_throttle_seed(key);
-    x3kc_throttle_succeeded(bob, 1, home, t0, &lim);
-    x3kc_throttle_failed(bob, 1, s1, t0, &lim);
-    x3kc_throttle_failed(bob, 1, s2, t0, &lim);
-    assert(x3kc_throttle_check(bob, 1, s3, t0, &lim) == X3KC_THROTTLE_ACCOUNT);
-    assert(x3kc_throttle_admit(bob, 1, home, t0, &lim, &sc, &ac) == X3KC_THROTTLE_OK && sc && !ac);
-    x3kc_throttle_refund(bob, home, t0, sc, ac, t0, &lim);
-    assert(x3kc_throttle_check(bob, 1, s3, t0, &lim) == X3KC_THROTTLE_ACCOUNT);
-    x3kc_throttle_failed(alice, 1, home, t0, &lim);
-    x3kc_throttle_seed(key);
-    x3kc_throttle_succeeded(bob, 1, home, t0, &lim);
-    for (i = 0; i < 2; i++)
-        x3kc_throttle_failed(bob, 1, home, t0, &lim);   /* the owner's typos */
-    assert(x3kc_throttle_check(bob, 1, s3, t0, &lim) == X3KC_THROTTLE_OK);
-    /* ... but its own source limit binds it. */
-    x3kc_throttle_failed(bob, 1, home, t0, &lim);
-    assert(x3kc_throttle_check(bob, 1, home, t0, &lim) == X3KC_THROTTLE_SOURCE);
-    /* The exemption ends known_ttl after the last success. */
-    x3kc_throttle_seed(key);
-    x3kc_throttle_succeeded(bob, 1, home, t0, &lim);
-    assert(x3kc_throttle_admit(bob, 1, home, t0 + 86399, &lim, &sc, &ac) == X3KC_THROTTLE_OK && !ac);
-    assert(x3kc_throttle_admit(bob, 1, home, t0 + 86400, &lim, &sc, &ac) == X3KC_THROTTLE_OK && ac);
+        assert(x3kc_throttle_admit(1, s1, t0, &lim, &sc) == X3KC_THROTTLE_OK && sc);
+    assert(x3kc_throttle_admit(1, s1, t0, &lim, &sc) == X3KC_THROTTLE_SOURCE && !sc);
+    assert(x3kc_throttle_check(1, s1, t0, &lim) == X3KC_THROTTLE_SOURCE);
+    /* Another source is not affected. */
+    assert(x3kc_throttle_check(1, s2, t0, &lim) == X3KC_THROTTLE_OK);
+    /* A refund gives the source's charge back. */
+    x3kc_throttle_refund(s1, t0, 1, t0 + 1, &lim);
+    assert(x3kc_throttle_check(1, s1, t0 + 1, &lim) == X3KC_THROTTLE_OK);
+    /* A refund for an attempt that charged nothing changes nothing. */
+    x3kc_throttle_refund(s1, t0, 0, t0 + 1, &lim);
+    x3kc_throttle_failed(1, s1, t0 + 1, &lim);
+    assert(x3kc_throttle_check(1, s1, t0 + 1, &lim) == X3KC_THROTTLE_SOURCE);
+    /* The window ends period after it opened. */
+    assert(x3kc_throttle_check(1, s1, t0 + 599, &lim) == X3KC_THROTTLE_SOURCE);
+    assert(x3kc_throttle_check(1, s1, t0 + 600, &lim) == X3KC_THROTTLE_OK);
 
     /* A refund for a window that has ended spares the new one. */
     x3kc_throttle_seed(key);
-    assert(x3kc_throttle_admit(alice, 1, s1, t0, &lim, &sc, &ac) == X3KC_THROTTLE_OK);
+    assert(x3kc_throttle_admit(1, s1, t0, &lim, &sc) == X3KC_THROTTLE_OK && sc);
     {
-        int sc2, ac2;
-        assert(x3kc_throttle_admit(alice, 1, s2, t0 + 600, &lim, &sc2, &ac2) == X3KC_THROTTLE_OK);
-        assert(x3kc_throttle_admit(alice, 1, s3, t0 + 600, &lim, &sc2, &ac2) == X3KC_THROTTLE_OK);
+        int sc2;
+        assert(x3kc_throttle_admit(1, s1, t0 + 600, &lim, &sc2) == X3KC_THROTTLE_OK);
+        assert(x3kc_throttle_admit(1, s1, t0 + 600, &lim, &sc2) == X3KC_THROTTLE_OK);
+        assert(x3kc_throttle_admit(1, s1, t0 + 600, &lim, &sc2) == X3KC_THROTTLE_OK);
     }
-    x3kc_throttle_refund(alice, s1, t0, sc, ac, t0 + 601, &lim);
-    assert(x3kc_throttle_check(alice, 1, home, t0 + 601, &lim) == X3KC_THROTTLE_ACCOUNT);
+    x3kc_throttle_refund(s1, t0, sc, t0 + 601, &lim);
+    assert(x3kc_throttle_check(1, s1, t0 + 601, &lim) == X3KC_THROTTLE_SOURCE);
 
-    /* A full bucket drops its oldest window.  Account keys are used as given
+    /* No account limit: many sources, one failure each, are all let through. */
+    x3kc_throttle_seed(key);
+    for (i = 0; i < 50; i++) {
+        snprintf(text, sizeof(text), "203.0.113.%d", i + 1);
+        assert(x3kc_throttle_source(text, &x));
+        assert(x3kc_throttle_admit(1, x, t0, &lim, &sc) == X3KC_THROTTLE_OK);
+    }
+    /* No address: never limited. */
+    for (i = 0; i < 50; i++)
+        assert(x3kc_throttle_admit(0, 0, t0, &lim, &sc) == X3KC_THROTTLE_OK && !sc);
+    assert(x3kc_throttle_check(0, 0, t0, &lim) == X3KC_THROTTLE_OK);
+
+    /* A full bucket drops its oldest window.  Source keys are used as given
      * for the bucket: these five share one. */
     x3kc_throttle_seed(key);
-    for (i = 0; i < 2; i++)
-        x3kc_throttle_failed(1, 0, 0, t0, &lim);
-    for (i = 0; i < 2; i++) {
-        x3kc_throttle_failed(1 + 4096, 0, 0, t0 + 1, &lim);
-        x3kc_throttle_failed(1 + 8192, 0, 0, t0 + 1, &lim);
-        x3kc_throttle_failed(1 + 12288, 0, 0, t0 + 1, &lim);
+    for (i = 0; i < 3; i++)
+        x3kc_throttle_failed(1, 1, t0, &lim);
+    for (i = 0; i < 3; i++) {
+        x3kc_throttle_failed(1, 1 + 1024, t0 + 1, &lim);
+        x3kc_throttle_failed(1, 1 + 2048, t0 + 1, &lim);
+        x3kc_throttle_failed(1, 1 + 3072, t0 + 1, &lim);
     }
-    x3kc_throttle_failed(1 + 16384, 0, 0, t0 + 2, &lim);
-    assert(x3kc_throttle_check(1, 0, 0, t0 + 2, &lim) == X3KC_THROTTLE_OK);
-    assert(x3kc_throttle_check(1 + 4096, 0, 0, t0 + 2, &lim) == X3KC_THROTTLE_ACCOUNT);
-    assert(x3kc_throttle_check(1 + 8192, 0, 0, t0 + 2, &lim) == X3KC_THROTTLE_ACCOUNT);
-    assert(x3kc_throttle_check(1 + 12288, 0, 0, t0 + 2, &lim) == X3KC_THROTTLE_ACCOUNT);
+    x3kc_throttle_failed(1, 1 + 4096, t0 + 2, &lim);
+    assert(x3kc_throttle_check(1, 1, t0 + 2, &lim) == X3KC_THROTTLE_OK);
+    assert(x3kc_throttle_check(1, 1 + 1024, t0 + 2, &lim) == X3KC_THROTTLE_SOURCE);
+    assert(x3kc_throttle_check(1, 1 + 2048, t0 + 2, &lim) == X3KC_THROTTLE_SOURCE);
+    assert(x3kc_throttle_check(1, 1 + 3072, t0 + 2, &lim) == X3KC_THROTTLE_SOURCE);
 
-    /* Limits of 0 turn things off. */
+    /* A limit of 0 turns it off. */
     {
-        const struct x3kc_throttle_limits off = { 0, 600, 0, 600, 0 };
+        const struct x3kc_throttle_limits off = { 0, 600 };
         x3kc_throttle_seed(key);
         for (i = 0; i < 20; i++)
-            assert(x3kc_throttle_admit(alice, 1, s1, t0, &off, &sc, &ac) == X3KC_THROTTLE_OK && !sc && !ac);
-        x3kc_throttle_succeeded(alice, 1, s1, t0, &off);
-        assert(x3kc_throttle_check(alice, 1, s2, t0, &lim) == X3KC_THROTTLE_OK);
+            assert(x3kc_throttle_admit(1, s1, t0, &off, &sc) == X3KC_THROTTLE_OK && !sc);
+        assert(x3kc_throttle_check(1, s1, t0, &lim) == X3KC_THROTTLE_OK);
     }
 
     assert(x3kc_throttle_counts(X3KC_BAD_PASSWORD));
