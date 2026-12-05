@@ -363,7 +363,11 @@
         // the ircd's) with direct access grants enabled and the "email"
         // scope on its tokens, and a service account holding the
         // realm-management role manage-users (it covers every read and
-        // write X3 makes; nothing wider is needed).  For the addresses
+        // write X3 makes; nothing wider is needed).  On Keycloak 26.6 and
+        // newer the client also needs the client scope "kc-admin-api" as
+        // one of its default client scopes: without it Keycloak answers
+        // every admin call with 401 (looking an account up, auto-create,
+        // writeback) while password logins still work.  For the addresses
         // below to be useful the realm should allow self-registration and
         // password reset ("Forgot password").
         //
