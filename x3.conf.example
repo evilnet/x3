@@ -482,7 +482,18 @@
         //// module (which counts such logins per account only); the two are
         //// kept in step by hand.  A bad entry is an error in the log naming
         //// it, and the previous list stays in force (the new one is used
-        //// only if every entry is valid).  Empty by default.
+        //// only if every entry is valid).  The value must be a list, in
+        //// parentheses, even for one entry: a plain string is an error and
+        //// keeps the previous list too.  Every read of the conf logs how
+        //// many entries are in force ("keycloak_fail_shared_sources: N
+        //// entries in force."); check that line.  Empty by default.
+        //// Put the list in the live conf BEFORE this X3 version first
+        //// starts: the per-address limit is on by default, and a shared
+        //// address (IRCCloud, a bouncer host, a NAT, a test network's
+        //// gateway) reaches it within minutes, after which every login
+        //// from that address is refused, the admin's own AUTH included
+        //// (so the REHASH that would load the list cannot be reached that
+        //// way either).
         //"keycloak_fail_shared_sources" ("192.0.2.0/24", "2001:db8:1::/48");
         //// X3 only limits per address.  Locking per account is left to
         //// Keycloak's own brute-force detection, which needs the

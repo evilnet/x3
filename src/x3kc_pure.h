@@ -239,13 +239,16 @@ int x3kc_loc_address(const char *userhost, char *out, size_t outlen);
  * CIDR entries ("192.0.2.0/24", "2001:db8::/48", a bare address is a host),
  * at most X3KC_CIDRS_MAX, literals only (no DNS, ever).  Whitespace around
  * an entry is ignored and an empty entry is skipped; a prefix has no leading
- * zero.  parse replaces the list and answers 1, or answers 0 with *bad the
+ * zero; a v4-mapped literal (::ffff:a.b.c.d) counts its 96 mapping bits, so
+ * its prefix is at least 96 (as the Keycloak module reads it).  parse replaces the list and answers 1, or answers 0 with *bad the
  * offending entry (or a short text, if the list is too long) and keeps the
  * old list; (NULL, 0) empties it.  contain matches the full address, before
  * any /64 collapse; a v4-mapped IPv6 address matches an IPv4 entry. */
 #define X3KC_CIDRS_MAX 64
 int x3kc_cidrs_parse(const char *const *entries, unsigned int count, const char **bad);
 int x3kc_cidrs_contain(const char *address_text);
+/* The number of entries in the list in force. */
+unsigned int x3kc_cidrs_count(void);
 
 /* has_src: whether src is known (no address: never limited).  check
  * records nothing.

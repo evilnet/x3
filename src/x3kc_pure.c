@@ -572,6 +572,12 @@ cidr_entry(const char *s, size_t len, unsigned char addr[16], int *bits)
         }
         if (n > max)
             return 0;
+        /* A v4-mapped IPv6 literal (::ffff:a.b.c.d): its prefix counts the
+         * 96 mapping bits.  Below 96 it would cover more than IPv4 (/24
+         * matches every IPv4 address); the Keycloak module refuses it. */
+        if (!v4 && n < 96 && addr[10] == 0xff && addr[11] == 0xff
+            && !memcmp(addr, "\0\0\0\0\0\0\0\0\0\0", 10))
+            return 0;
     }
     *bits = v4 ? n + 96 : n;
     return 1;
@@ -609,6 +615,12 @@ x3kc_cidrs_parse(const char *const *entries, unsigned int count, const char **ba
     memcpy(cidr_list, fresh, n * sizeof(fresh[0]));
     cidr_count = n;
     return 1;
+}
+
+unsigned int
+x3kc_cidrs_count(void)
+{
+    return cidr_count;
 }
 
 int

@@ -669,6 +669,8 @@ test_shared_sources(void)
     const char *badname[] = { "example.org/24" };
     const char *lead0[] = { "10.0.0.0/08" }, *lead00[] = { "10.0.0.0/008" };
     const char *zero[] = { "10.0.0.0/0" };
+    const char *mapped24[] = { "::ffff:1.2.3.0/24" }, *mapped95[] = { "::ffff:1.2.3.0/95" };
+    const char *mapped120[] = { "::ffff:192.0.2.0/120" }, *mapped96[] = { "::ffff:0.0.0.0/96" };
     const char *junk[][1] = { { "10.0.0.0/" }, { "10.0.0.0/-1" }, { "10.0.0.0/2x" }, { "2001:db8::/129" }, { "10.0.0.0/24/8" } };
     const char *toolong[65];
     const char *bad = NULL, *e24[] = { "203.0.113.0/24" };
@@ -681,8 +683,10 @@ test_shared_sources(void)
     /* empty list matches nothing */
     assert(x3kc_cidrs_parse(NULL, 0, &bad) == 1);
     assert(!x3kc_cidrs_contain("192.0.2.1"));
+    assert(x3kc_cidrs_count() == 0);
 
     assert(cidrs(good, 5, &bad) == 1);
+    assert(x3kc_cidrs_count() == 4);                       /* the empty entry is skipped */
     assert(x3kc_cidrs_contain("192.0.2.200"));
     assert(!x3kc_cidrs_contain("192.0.3.1"));
     assert(x3kc_cidrs_contain("198.51.100.7"));            /* bare address = /32 */
@@ -698,6 +702,21 @@ test_shared_sources(void)
     bad = NULL;
     assert(cidrs(bad33, 2, &bad) == 0 && bad && !strcmp(bad, "10.0.0.0/33"));
     assert(x3kc_cidrs_contain("192.0.2.200") && !x3kc_cidrs_contain("10.0.0.1"));
+    assert(x3kc_cidrs_count() == 4);                       /* the count of the list kept */
+    /* a v4-mapped literal's prefix counts its 96 mapping bits: below 96 it
+     * would cover more than IPv4 (/24 matches every IPv4 address), and the
+     * Keycloak module refuses it, so X3 refuses it too */
+    bad = NULL;
+    assert(cidrs(mapped24, 1, &bad) == 0 && bad && !strcmp(bad, "::ffff:1.2.3.0/24"));
+    bad = NULL;
+    assert(cidrs(mapped95, 1, &bad) == 0 && bad && !strcmp(bad, "::ffff:1.2.3.0/95"));
+    assert(!x3kc_cidrs_contain("8.8.8.8") && x3kc_cidrs_contain("192.0.2.200"));
+    assert(cidrs(mapped120, 1, &bad) == 1);                /* = 192.0.2.0/24 */
+    assert(x3kc_cidrs_contain("192.0.2.77") && x3kc_cidrs_contain("::ffff:192.0.2.77"));
+    assert(!x3kc_cidrs_contain("192.0.3.1") && !x3kc_cidrs_contain("2001:db8::1"));
+    assert(cidrs(mapped96, 1, &bad) == 1);                 /* = 0.0.0.0/0: all of IPv4 */
+    assert(x3kc_cidrs_contain("8.8.8.8") && !x3kc_cidrs_contain("2001:db8::1"));
+    assert(cidrs(good, 5, &bad) == 1);
     bad = NULL;
     assert(cidrs(badname, 1, &bad) == 0 && !strcmp(bad, "example.org/24"));   /* never a DNS lookup */
     bad = NULL;
@@ -746,6 +765,7 @@ test_shared_sources(void)
 
     assert(x3kc_cidrs_parse(NULL, 0, &bad) == 1);
     assert(!x3kc_cidrs_contain("203.0.113.9"));
+    assert(x3kc_cidrs_count() == 0);
 }
 
 int main(void)

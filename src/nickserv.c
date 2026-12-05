@@ -7607,13 +7607,21 @@ nickserv_conf_read(void)
     str = database_get_data(conf_node, KEY_KEYCLOAK_FAIL_SOURCE_PERIOD, RECDB_QSTRING);
     nickserv_conf.keycloak_fail_source_period = str ? strtoul(str, NULL, 0) : 600;
     {
-        /* The shared addresses: all or nothing, the old list stays on a bad entry. */
-        struct string_list *shared = database_get_data(conf_node, KEY_KEYCLOAK_FAIL_SHARED_SOURCES, RECDB_STRING_LIST);
+        /* The shared addresses: all or nothing, the old list stays on a bad
+         * entry or on a value that is not a list (a plain string reads as
+         * no list and would empty it).  The count in force is logged on
+         * every read, so an admin can see the list took effect. */
+        struct record_data *rd = database_get_path(conf_node, KEY_KEYCLOAK_FAIL_SHARED_SOURCES);
+        struct string_list *shared = rd ? GET_RECORD_STRING_LIST(rd) : NULL;
         const char *bad = NULL;
 
-        if (!x3kc_cidrs_parse(shared ? (const char *const *)shared->list : NULL,
-                              shared ? shared->used : 0, &bad))
+        if (rd && !shared)
+            log_module(NS_LOG, LOG_ERROR, "keycloak_fail_shared_sources: the value is not a list (write it as (\"192.0.2.0/24\", ...)); the list is not changed.");
+        else if (!x3kc_cidrs_parse(shared ? (const char *const *)shared->list : NULL,
+                                   shared ? shared->used : 0, &bad))
             log_module(NS_LOG, LOG_ERROR, "keycloak_fail_shared_sources: bad entry \"%s\"; the list is not changed.", bad);
+        log_module(NS_LOG, LOG_INFO, "keycloak_fail_shared_sources: %u entr%s in force.",
+                   x3kc_cidrs_count(), x3kc_cidrs_count() == 1 ? "y" : "ies");
     }
 
     nickserv_conf.keycloak_refused = 0;
