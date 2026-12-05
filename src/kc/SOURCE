@@ -5,9 +5,9 @@ copy again and update this file.  tools/check-kc.sh guards both rules
 
 Source: Nefarious IRCd (evilnet/nefarious2, the ircv3.2-upgrade fork
 line), commit
-  b2842ded3feb022ee7569bdf28445f3247d171d2
-  ("kc: the password grant can carry the end user's address
-  (X-IRC-Client-Address)")
+  8c33df88e766001d519354c0d3e4c1256e168e5a
+  ("sasl: the unspecified address is not sent as a source;
+  kc_keycloak.c includes <netinet/in.h>")
 
 Copied files (ircd path -> src/kc/<basename>):
   ircd/kc/kc.c
