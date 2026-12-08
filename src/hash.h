@@ -448,7 +448,7 @@ void SVSNickChange(struct userNode* user, const char *new_nick);
 typedef void (*account_func_t) (struct userNode *user, const char *stamp);
 void reg_account_func(account_func_t handler);
 void call_account_func(struct userNode *user, const char *stamp);
-void StampUser(struct userNode *user, const char *stamp, time_t timestamp);
+void StampUser(struct userNode *user, const char *stamp, time_t timestamp, const char *kc_id);
 void assign_fakehost(struct userNode *user, const char *host, int announce);
 void set_geoip_info(struct userNode *user);
 

@@ -1279,8 +1279,13 @@ set_user_handle_info(struct userNode *user, struct handle_info *hi, int stamp)
                     }
                 }
             }
-            /* send the account to the ircd */
-            StampUser(user, id, hi->registered);
+            /* Send the account to the ircd, with the Keycloak id the
+             * handle is bound to: a login made through AuthServ (AUTH,
+             * a cookie) then carries the account's identity on the
+             * network like a Keycloak SASL login does, instead of none.
+             * The ircd's session checks can then tell this account's
+             * owner from a later owner of the name. */
+            StampUser(user, id, hi->registered, hi->kc_id);
         }
 
         /* Stop trying to kick this user off their nick */
