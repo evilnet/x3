@@ -286,6 +286,8 @@
         // ldap_writeback: let X3 write to LDAP -- new registrations (incl. credentials)
         // and later password, email and OpServ level changes. Required for SASL when
         // LDAP is authoritative: without it accounts land in saxdb only (credential-less).
+        // An account bound to a directory entry (ldap_field_uuid) writes, renames or
+        // deletes only while the entry with its name is still that one.
         "ldap_writeback" "%X3_LDAP_WRITEBACK%";
         "ldap_uri" "%X3_LDAP_URI%";
         "ldap_base" "%X3_LDAP_BASE%";
