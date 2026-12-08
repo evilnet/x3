@@ -148,6 +148,7 @@
         " $bRENAME$b Rename an account.",
         " $bMERGE$b Merge one account into another.",
         " $bREBIND$b Set or clear the Keycloak id an account is bound to.",
+        " $bLDAPUNBIND$b Clear the directory entry an account is bound to.",
         " $bOREGISTER$b Create an account for someone else.",
         " $bOUNREGISTER$b Remove an account by name.",
         " $bODELCOOKIE$b Deletes a pending cookie.",
@@ -597,6 +598,14 @@
         "This command is only accessible to helpers and IRC operators.",
         "$uSee Also:$u merge"
 );
+"LDAPUNBIND" (
+        "/msg $N LDAPUNBIND <nick|*account>",
+        "Clears the directory entry an account is bound to (with ldap_field_uuid set, each account is bound to the entry of its first LDAP password login, and a login that proves another entry's password is refused). The account's next LDAP password login binds the entry it proves.",
+        "Use it for repairs that do not hand the account to someone else: after the directory was re-imported (its entries got new ids), after a move to another directory or ldap_field_uuid attribute, or once you have confirmed that a refused login is the account's owner. Nothing else changes: the Keycloak id, credentials, sessions and registration date stay. To give the account to someone else, use REBIND.",
+        "This command is only accessible to IRC operators with an $O access level of 800 or higher, and only on an account they outrank.",
+        "$uSee Also:$u rebind, accountinfo"
+);
+
 "REBIND" (
         "/msg $N REBIND <nick|*account> <keycloak-id|*>",
         "Sets or clears the Keycloak user id an account is bound to. Give the id either as the UUID from the Keycloak admin console or in the 22-character form $N itself shows (in ACCOUNTINFO and in the notices about a refused login), or * to clear the binding so the next login adopts one.",
@@ -604,8 +613,9 @@
         "The id it replaces is remembered with the earlier replaced ids (the last sixteen), as after a reset: sessions still announcing one of them are refused rather than reset.",
         "Setting an id other than the stored one, or clearing a stored one with *, detaches the sessions logged in at the time, since they authenticated as the previous id: they are not disconnected and stay logged in on the network, but $N no longer treats them as logged in to the account until they reconnect (a connection the ircd holds the account on cannot log in again).",
         "The same two cases remove what was set under the previous id: the account's client certificate fingerprints, which would let the previous owner in without asking Keycloak, and its hostmasks, which start over as a new account's (*@* when default_hostmask is on); the reply says what was removed. The password is left as it is.",
-        "They also clear the account's password, its email address and any pending cookie, so the previous owner cannot log in with the old password or have a new one mailed with RESETPASS. The new owner logs in through Keycloak; an oper can set a password with OSET PASSWORD.",
+        "They also clear the account's password, its email address and any pending cookie, so the previous owner cannot log in with the old password or have a new one mailed with RESETPASS. The new owner logs in with their own credentials (Keycloak or the directory); an oper can set a password with OSET PASSWORD.",
         "A cleared id is remembered as a replaced one too, so a session of the previous owner that is still connected cannot hand it back to the account; the account adopts the id of the next login that carries a different one. To go back to a replaced id, set it with REBIND <id>.",
+        "Any change of the stored id, a first binding included, gives the account a new registration date (ACCOUNTINFO shows opers the first one): sessions of whoever had the account before, on servers that send no Keycloak id, no longer match it and are refused at the next burst. Replacing or clearing an id also clears the account's directory entry binding, so the new owner's next LDAP login binds theirs; REBIND * clears that binding on an account with no Keycloak id too.",
         "This command is only accessible to IRC operators with an $O access level of 800 or higher, and only on an account they outrank.",
         "$uSee Also:$u accountinfo"
 );

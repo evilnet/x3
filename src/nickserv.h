@@ -120,10 +120,18 @@ struct handle_info {
     /* Directory identity key (entryUUID) this handle was bound to, or NULL for
      * handles that predate identity binding. The handle NAME is a reusable
      * label; this is what actually identifies the account. See
-     * nickserv_verify_ldap_identity().
+     * nickserv_check_ldap_identity().
      */
     char *ldap_uuid;
     time_t registered;
+    time_t first_registered; /* the date before the account first changed
+                              * hands (REBIND); 0 = registered is the first */
+    time_t identity_notice;  /* last oper notice about a refused identity
+                              * (not saved) */
+    unsigned char changed_hands; /* REBIND or a reset gave it to someone else */
+    unsigned char kc_adopt_once; /* X3 made it and no Keycloak id has bound it:
+                                  * the first id may bind it even with
+                                  * keycloak_id_adopt off */
     time_t lastseen;
     int karma;
     unsigned short flags;
