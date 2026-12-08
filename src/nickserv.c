@@ -121,6 +121,7 @@
 #define KEY_KC_ID "kc_id"
 #define KEY_KC_ID_PREV "kc_id_prev"
 #define KEY_KC_ID_RESET "keycloak_id_reset"
+#define KEY_KC_ID_ADOPT "keycloak_id_adopt"
 #define KEY_NOTE_NOTE "note"
 #define KEY_NOTE_SETTER "setter"
 #define KEY_NOTE_DATE "date"
@@ -364,6 +365,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_REBIND_BADID", "Give the account's Keycloak ID -- the UUID from the admin console (e.g. 6ba7b810-9dad-11d1-80b4-00c04fd430c8) or the 22-character form $N shows (e.g. a6e4EJ2tEdGAtADAT9QwyA) -- or * to clear." },
     { "NSMSG_IDENTITY_RESET", "Account $b%s$b was recreated in Keycloak (id %s, was %s): its data has been reset." },
     { "NSMSG_IDENTITY_STALE", "Account $b%s$b was announced with the Keycloak id it had before (%s, now %s): login refused." },
+    { "NSMSG_IDENTITY_UNBOUND", "Account $b%s$b was announced with Keycloak id %s, but it has no id bound and keycloak_id_adopt is off: login refused. REBIND the account to that id if it is its owner's." },
     { "NSMSG_IDENTITY_MISMATCH", "Account $b%s$b was announced with a different Keycloak id (%s, stored %s): login refused. REBIND the account if the user was recreated." },
     { "NSMSG_IDENTITY_SUSPENDED", "Account $b%s$b was announced with a different Keycloak id (%s, stored %s): login refused. The account is suspended, so it was not reset." },
     { "NSMSG_RECLAIMED_NONE", "You cannot manually reclaim a nick." },
@@ -5932,6 +5934,8 @@ nickserv_conf_read(void)
     nickserv_conf.email_enabled = str ? enabled_string(str) : 0;
     str = database_get_data(conf_node, KEY_KC_ID_RESET, RECDB_QSTRING);
     nickserv_conf.kc_id_reset = str ? enabled_string(str) : 0;
+    str = database_get_data(conf_node, KEY_KC_ID_ADOPT, RECDB_QSTRING);
+    nickserv_conf.kc_id_adopt = str ? enabled_string(str) : 1;
     str = database_get_data(conf_node, KEY_SYNC_LOG, RECDB_QSTRING);
     nickserv_conf.sync_log = str ? enabled_string(str) : 0;
     str = database_get_data(conf_node, KEY_COOKIE_TIMEOUT, RECDB_QSTRING);
@@ -6271,6 +6275,7 @@ handle_account(struct userNode *user, const char *stamp)
 {
     struct handle_info *hi;
     char *colon;
+    int created = 0;                  /* made by the LDAP autocreate below */
 
 #ifdef WITH_PROTOCOL_P10
     time_t timestamp = 0;
@@ -6431,6 +6436,7 @@ handle_account(struct userNode *user, const char *stamp)
 
         /* Now try to register the handle */
         if (cont && (hi = nickserv_register(user, user, stamp, NULL, 1))) {
+            created = 1;
             if(nickserv_conf.default_hostmask)
                 mask = "*@*";
             else
@@ -6456,9 +6462,34 @@ handle_account(struct userNode *user, const char *stamp)
 #ifdef WITH_PROTOCOL_P10
         /* Adopt the announced id only now that the login goes through: on
          * first use, or for a handle the LDAP autocreate made just now.  A
-         * refused login (timestamp, suspension) must not bind the handle. */
-        if (!hi->kc_id && wire_id[0])
+         * refused login (timestamp, suspension) must not bind the handle.
+         *
+         * Adopting is trust on first use: if the name's owner was deleted
+         * and someone else registered it before the handle was ever bound,
+         * the newcomer's id is the first one seen.  With keycloak_id_adopt
+         * off, an existing handle with no id is never bound by a login:
+         * the login is refused, opers are told (at most once a minute),
+         * and an oper binds the handle with REBIND -- for a network that
+         * has bound its handles beforehand.  A handle the autocreate made
+         * for this login is the login's own, and binds either way. */
+        if (!hi->kc_id && wire_id[0]) {
+            if (!nickserv_conf.kc_id_adopt && !created) {
+                static time_t unbound_notice;
+
+                log_module(MAIN_LOG, LOG_WARNING,
+                           "%s announced account %s with Keycloak id %s, but the "
+                           "account has none bound: bind refused "
+                           "(keycloak_id_adopt is off)",
+                           user->nick, hi->handle, wire_id);
+                if (now - unbound_notice >= 60) {
+                    unbound_notice = now;
+                    global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_UNBOUND",
+                                        hi->handle, wire_id);
+                }
+                return;
+            }
             hi->kc_id = strdup(wire_id);
+        }
 #endif
         set_user_handle_info(user, hi, 0);
     } else {

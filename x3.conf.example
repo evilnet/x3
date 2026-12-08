@@ -280,6 +280,16 @@
         // without an id are refused until the user reconnects.
         "keycloak_id_reset" "0";
 
+        // keycloak_id_adopt: an account with no Keycloak id bound takes the
+        // id of its first login that carries one (1, the default).  That is
+        // trust on first use: if the name's owner was deleted and the name
+        // registered again before the account was ever bound, the newcomer
+        // gets it.  0 = such a login is refused and opers are told; an oper
+        // binds the account with REBIND.  Turn it off only once the accounts
+        // that matter are bound.  An account the LDAP autocreate makes for
+        // the login is bound either way.
+        "keycloak_id_adopt" "1";
+
         // LDAP configuration(s)
         // THIS IS EXPERIMENTAL! DO NOT USE IT IF YOU ARNT'T A DEVELOPER!!
         // LDAP stands for light directory access protocol. its what many larger orgs use for central user/password management. Its also the core technology behind windows active directory.

@@ -298,6 +298,8 @@ if [ "$generate" = yes ]; then
 
     # Keycloak identity: the reset on a different id is off unless overridden
     : "${X3_KC_ID_RESET=0}"
+    # An unbound account takes the id of its first login unless overridden
+    : "${X3_KC_ID_ADOPT=1}"
 
     # LDAP defaults (disabled unless overridden)
     : "${X3_LDAP_ENABLE=0}"
