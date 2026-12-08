@@ -242,13 +242,38 @@ int ldap_get_user_uuid(const char *account, char **uuid)
 
     entry = ldap_first_entry(ld, res);
     value = ldap_get_values_len(ld, entry, nickserv_conf.ldap_field_uuid);
-    if(!value || !value[0]) {
+    if(!value || !value[0] || !value[0]->bv_len) {
         if(value)
           ldap_value_free_len(value);
         return(LDAP_NO_SUCH_ATTRIBUTE);
     }
-    if(uuid)
-      *uuid = strdup(value[0]->bv_val);
+    if(uuid) {
+      /* entryUUID is text, but objectGUID (AD) is 16 raw bytes, with no
+       * terminating NUL and possibly NULs inside: a value that is not all
+       * printable is stored as hex.  Either way it is a stable string, which
+       * is all the comparison needs. */
+      ber_len_t ii, len = value[0]->bv_len;
+      const unsigned char *bytes = (const unsigned char *) value[0]->bv_val;
+      int printable = 1;
+
+      for (ii = 0; ii < len && printable; ii++)
+        if (bytes[ii] < 0x21 || bytes[ii] > 0x7e)
+          printable = 0;
+      if (printable) {
+        *uuid = malloc(len + 1);
+        memcpy(*uuid, bytes, len);
+        (*uuid)[len] = '\0';
+      } else {
+        static const char hex[] = "0123456789abcdef";
+
+        *uuid = malloc(2 * len + 1);
+        for (ii = 0; ii < len; ii++) {
+          (*uuid)[2 * ii] = hex[bytes[ii] >> 4];
+          (*uuid)[2 * ii + 1] = hex[bytes[ii] & 15];
+        }
+        (*uuid)[2 * len] = '\0';
+      }
+    }
     ldap_value_free_len(value);
     return(LDAP_SUCCESS);
 }

@@ -264,6 +264,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_HANDLEINFO_FLAGS", "Flags: %s" },
     { "NSMSG_HANDLEINFO_OPSERV_LEVEL", "Opserv level: %d " },
     { "NSMSG_HANDLEINFO_KC_ID", "Keycloak ID: %s" },
+    { "NSMSG_HANDLEINFO_LDAP_UUID", "Directory entry: %s" },
     { "NSMSG_HANDLEINFO_KC_ID_PREV", "Previous Keycloak IDs (replaced by a reset or by REBIND, newest first): %s" },
     { "NSMSG_HANDLEINFO_EPITHET", "Epithet: %s" },
     { "NSMSG_HANDLEINFO_NOTE", "Note (by %s on %s): %s " },
@@ -354,7 +355,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_RECLAIM_WARN", "%s is a registered nick - you must auth to account %s or change your nick." },
     { "NSMSG_RECLAIM_HOWTO", "To auth to account %s you must use /msg %s@%s AUTH %s <password>" },
     { "NSMSG_RECLAIM_KILL", "Unauthenticated user of nick." },
-    { "NSMSG_REBIND_CLEARED", "Keycloak id binding cleared for account %s; the next login will adopt one." },
+    { "NSMSG_REBIND_CLEARED", "Keycloak id and directory entry bindings cleared for account %s; the next login will adopt one." },
     { "NSMSG_REBIND_SET", "Keycloak id set for account %s." },
     { "NSMSG_REBIND_DETACHED", "%d session(s) logged in under the previous id were detached." },
     { "NSMSG_REBIND_CREDENTIALS", "Removed the account's client certificate fingerprints (%u) and hostmasks (%u), which came with the previous id; hostmasks now: %s." },
@@ -1979,6 +1980,8 @@ static NICKSERV_FUNC(cmd_handleinfo)
     if (IsOper(user)) {
         if (hi->kc_id)
             reply("NSMSG_HANDLEINFO_KC_ID", hi->kc_id);
+        if (hi->ldap_uuid)
+            reply("NSMSG_HANDLEINFO_LDAP_UUID", hi->ldap_uuid);
         /* The replaced ids, newest first, four to a line: up to
          * KC_ID_REPLACED_MAX of them would be a screenful one per line. */
         for (i = 0; i < KC_ID_REPLACED_MAX && hi->kc_id_replaced[i]; ) {
@@ -2340,6 +2343,12 @@ nickserv_drop_credentials(struct handle_info *hi, unsigned int *sslfps, unsigned
  * no id stored -- its first binding, or one after a REBIND * that removed
  * them already -- removes nothing, and neither does the id it has.
  *
+ * The directory entry the account is bound to (ldap_field_uuid) is
+ * cleared by the same two cases, so that the new owner's next LDAP login
+ * binds theirs; REBIND * clears it on an account with no Keycloak id too,
+ * which is how an oper hands such an account to the entry that has the
+ * name now.
+ *
  * Not an OSET option on purpose: SEARCH SET applies OSET options without
  * the outranking check that get_victim_oper enforces here. */
 static NICKSERV_FUNC(cmd_rebind)
@@ -2354,13 +2363,20 @@ static NICKSERV_FUNC(cmd_rebind)
         unsigned int detached = 0, sslfps = 0, masks = 0;
         int dropped = 0;
 
-        if (hi->kc_id) {
+        if (hi->kc_id || hi->ldap_uuid) {
             struct userNode *u;
 
             /* The list takes the string over.  With no id stored there is
-             * nothing to clear, and nobody logged in under one. */
-            handle_kcid_remember(hi, hi->kc_id);
+             * nothing to clear, and nobody logged in under one.  The
+             * directory entry the account was bound to (ldap_field_uuid)
+             * goes with it: clearing is for handing the account to whoever
+             * logs in next, and an LDAP login of theirs would otherwise be
+             * refused as someone else's. */
+            if (hi->kc_id)
+                handle_kcid_remember(hi, hi->kc_id);
             hi->kc_id = NULL;
+            free(hi->ldap_uuid);
+            hi->ldap_uuid = NULL;
             while ((u = hi->users)) {
                 set_user_handle_info(u, NULL, 0);
                 detached++;
@@ -2404,6 +2420,11 @@ static NICKSERV_FUNC(cmd_rebind)
             handle_kcid_remember(hi, hi->kc_id);
             nickserv_drop_credentials(hi, &sslfps, &masks);
             dropped = 1;
+            /* The directory entry the previous owner was bound to is not
+             * the new owner's: their next LDAP login binds theirs.  A first
+             * binding keeps it -- nothing says the owner changed. */
+            free(hi->ldap_uuid);
+            hi->ldap_uuid = NULL;
         }
         hi->kc_id = strdup(compact);
         while ((u = hi->users)) {
@@ -2678,17 +2699,6 @@ struct handle_info *loc_auth(char *sslfp, char *handle, char *password, char *us
         return NULL;
 
 #ifdef WITH_LDAP
-    /* Runs on every path that reaches here, including SASL -- which arrives
-     * with password == NULL because the ircd already proved the credential
-     * against Keycloak and is only asking us to resolve the handle. That is
-     * precisely the case this guards: the credential is valid for whoever
-     * holds the name NOW, which is not necessarily who this handle belongs to.
-     */
-    if (nickserv_verify_ldap_identity(hi, hi->handle) == LDAP_IDENT_MISMATCH)
-        return NULL;
-#endif
-
-#ifdef WITH_LDAP
     if (password && *password && !nickserv_conf.ldap_enable) {
 #else
     if (password && *password) {
@@ -2710,6 +2720,17 @@ struct handle_info *loc_auth(char *sslfp, char *handle, char *password, char *us
     /* Auth should have succeeded by this point */
     if (!auth)
         return NULL;
+
+#ifdef WITH_LDAP
+    /* Only once the credentials have been accepted (a password bind, or a
+     * certificate fingerprint for SASL EXTERNAL): before that a wrong
+     * password could bind the handle to the entry that has the name now,
+     * and a refusal here would tell a guesser which names were reused.
+     * The credential is valid for whoever holds the name NOW, which is not
+     * necessarily who this handle belongs to. */
+    if (nickserv_verify_ldap_identity(hi, hi->handle) == LDAP_IDENT_MISMATCH)
+        return NULL;
+#endif
 
     /* We don't know the users hostname, or anything because they
      * havn't registered yet. So we can only allow LOC if your
