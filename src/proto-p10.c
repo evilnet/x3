@@ -1859,7 +1859,18 @@ static CMD_FUNC(cmd_account)
                    argv[2], user->nick);
     }
     else
-        call_account_func(user, argv[2]); /* legacy AC <user> <account> [ts] */
+    {
+        /* Legacy AC <user> <account> [ts]: the timestamp goes along in the
+         * burst's form, as for R above, or handle_account() would take the
+         * stamp for one with no date. */
+        char stamp[MAXLEN];
+
+        if (argc > 3)
+            snprintf(stamp, sizeof(stamp), "%s:%s", argv[2], argv[3]);
+        else
+            safestrncpy(stamp, argv[2], sizeof(stamp));
+        call_account_func(user, stamp);
+    }
     return 1;
 }
 

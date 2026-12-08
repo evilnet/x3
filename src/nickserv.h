@@ -117,7 +117,21 @@ struct handle_info {
      * announcements carrying one are this name's earlier sessions, not
      * another recreate. */
     char *kc_id_replaced[KC_ID_REPLACED_MAX];
+    /* Directory identity key (entryUUID) this handle was bound to, or NULL for
+     * handles that predate identity binding. The handle NAME is a reusable
+     * label; this is what actually identifies the account. See
+     * nickserv_check_ldap_identity().
+     */
+    char *ldap_uuid;
     time_t registered;
+    time_t first_registered; /* the date before the account first changed
+                              * hands (REBIND); 0 = registered is the first */
+    time_t identity_notice;  /* last oper notice about a refused identity
+                              * (not saved) */
+    unsigned char changed_hands; /* REBIND or a reset gave it to someone else */
+    unsigned char kc_adopt_once; /* X3 made it and no Keycloak id has bound it:
+                                  * the first id may bind it even with
+                                  * keycloak_id_adopt off */
     time_t lastseen;
     int karma;
     unsigned short flags;
@@ -163,6 +177,7 @@ struct nickserv_config {
     unsigned int email_enabled : 1;
     unsigned int email_required : 1;
     unsigned int kc_id_reset : 1;
+    unsigned int kc_id_adopt : 1;
     unsigned int default_hostmask : 1;
     unsigned int warn_nick_owned : 1;
     unsigned int warn_clone_auth : 1;
@@ -223,6 +238,7 @@ struct nickserv_config {
     const char *ldap_field_account;
     const char *ldap_field_password;
     const char *ldap_field_email;
+    const char *ldap_field_uuid;
     const char *ldap_field_oslevel;
     struct string_list *ldap_object_classes;
     const char *ldap_oper_group_dn;

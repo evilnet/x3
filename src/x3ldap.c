@@ -47,6 +47,7 @@
 #include "global.h"
 #include "log.h"
 #include "x3ldap.h"
+#include "nsident.h"
 
 extern struct nickserv_config nickserv_conf;
 
@@ -129,6 +130,12 @@ unsigned int ldap_check_auth( const char *account, const char *pass)
    if(!nickserv_conf.ldap_enable)
      return LDAP_OTHER;
 
+   /* A simple bind with a DN and no password is an unauthenticated bind,
+    * which a directory that allows them answers with success: never a
+    * password check. */
+   if(!pass || !*pass)
+     return LDAP_INVALID_CREDENTIALS;
+
    memset(buff, 0, MAXLEN);
    snprintf(buff, sizeof(buff)-1, nickserv_conf.ldap_dn_fmt /*"uid=%s,ou=Users,dc=afternet,dc=org"*/, account);
    admin_bind = false;
@@ -136,7 +143,11 @@ unsigned int ldap_check_auth( const char *account, const char *pass)
 
 }
 
-int ldap_search_user(const char *account, LDAPMessage **entry)
+/* attrs: NULL requests the default set (all user attributes). Operational
+ * attributes such as entryUUID are NOT in that set and must be named
+ * explicitly, so callers that want one pass their own list.
+ */
+int ldap_search_user(const char *account, char **attrs, LDAPMessage **entry)
 {
 
    char filter[MAXLEN+1];
@@ -157,7 +168,7 @@ int ldap_search_user(const char *account, LDAPMessage **entry)
        return rc;
     }
    //if( (rc = ldap_search_st(ld, nickserv_conf.ldap_base, LDAP_SCOPE_ONELEVEL, filter, NULL, 0, &timeout, &res)) != LDAP_SUCCESS) {
-   if( (rc = ldap_search_st(ld, nickserv_conf.ldap_base, LDAP_SCOPE_SUBTREE, filter, NULL, 0, &timeout, &res)) != LDAP_SUCCESS) {
+   if( (rc = ldap_search_st(ld, nickserv_conf.ldap_base, LDAP_SCOPE_SUBTREE, filter, attrs, 0, &timeout, &res)) != LDAP_SUCCESS) {
        log_module(MAIN_LOG, LOG_ERROR, "search failed: %s   %s: %s", nickserv_conf.ldap_base, filter, ldap_err2string(rc));
        return(rc);
    }
@@ -185,7 +196,7 @@ int ldap_get_user_info(const char *account, char **email)
     LDAPMessage *entry, *res;
     if(email)
       *email = NULL;
-    if( (rc = ldap_search_user(account, &res)) == LDAP_SUCCESS) {
+    if( (rc = ldap_search_user(account, NULL, &res)) == LDAP_SUCCESS) {
         entry = ldap_first_entry(ld, res);
         value = ldap_get_values_len(ld, entry, nickserv_conf.ldap_field_email);
         if(!value) {
@@ -203,6 +214,109 @@ int ldap_get_user_info(const char *account, char **email)
         */
     }
     return(rc);
+}
+
+/* Read one attribute of the entry ldap_check_auth() binds as for account:
+ * the DN ldap_dn_fmt gives, read with a base-scope search, so that it is the
+ * entry whose password was checked and not whichever entry a subtree search
+ * on the name finds (there can be more than one).
+ *
+ * The read uses the connection as it is -- right after ldap_check_auth(),
+ * bound as the user, who can normally read their own entry, so no admin DN
+ * is needed -- and only if that is refused does it bind as the admin, when
+ * one is configured, and try again.
+ *
+ * Returns LDAP_SUCCESS with *value allocated (see nsident_encode_value()),
+ * LDAP_NO_SUCH_ATTRIBUTE if the entry has no such value, or the search's
+ * error code. */
+static int ldap_read_bound_attr(const char *account, const char *attr, char **value)
+{
+    char dn[MAXLEN];
+    char *attrs[] = { NULL, NULL };
+    struct berval **vals;
+    struct timeval timeout;
+    LDAPMessage *res = NULL, *entry;
+    int rc, tries;
+
+    *value = NULL;
+    memset(dn, 0, sizeof(dn));
+    snprintf(dn, MAXLEN-1, nickserv_conf.ldap_dn_fmt, account); /* as the writes do */
+    attrs[0] = (char *) attr; /* operational attributes come only when named */
+    timeout.tv_usec = 0;
+    timeout.tv_sec  = nickserv_conf.ldap_timeout;
+    for (tries = 0; ; tries++) {
+        rc = ldap_search_st(ld, dn, LDAP_SCOPE_BASE, "(objectClass=*)", attrs, 0, &timeout, &res);
+        if (rc == LDAP_SUCCESS || tries || admin_bind
+            || !(nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn)
+            || ldap_do_admin_bind() != LDAP_SUCCESS)
+            break;
+        if (res) {
+            ldap_msgfree(res);
+            res = NULL;
+        }
+    }
+    if (rc != LDAP_SUCCESS) {
+        if (res)
+            ldap_msgfree(res);
+        return rc;
+    }
+    if (!(entry = ldap_first_entry(ld, res))) {
+        ldap_msgfree(res);
+        return LDAP_NO_SUCH_OBJECT;
+    }
+    vals = ldap_get_values_len(ld, entry, attr);
+    if (vals && vals[0])
+        *value = nsident_encode_value((const unsigned char *) vals[0]->bv_val, vals[0]->bv_len);
+    if (vals)
+        ldap_value_free_len(vals);
+    ldap_msgfree(res);
+    return *value ? LDAP_SUCCESS : LDAP_NO_SUCH_ATTRIBUTE;
+}
+
+/* The directory's immutable identity key (entryUUID, or whatever
+ * ldap_field_uuid names -- objectGUID on AD) of the entry account binds as.
+ *
+ * This is the key that distinguishes "the same account, renamed" from "a
+ * different account that happens to have taken the same name": a modrdn
+ * preserves it, a delete-and-recreate mints a new one.
+ *
+ * Returns LDAP_SUCCESS with *uuid allocated, LDAP_NO_SUCH_ATTRIBUTE if the
+ * entry carries no such attribute, or the search's error code. */
+int ldap_get_user_uuid(const char *account, char **uuid)
+{
+    *uuid = NULL;
+    if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
+      return LDAP_NO_SUCH_ATTRIBUTE;
+    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+}
+
+/* The same key, read as the admin DN: for a write X3 is about to make as
+ * the admin, so that what it may read does not depend on which user logged
+ * in last. */
+int ldap_get_entry_uuid(const char *account, char **uuid)
+{
+    int rc;
+
+    *uuid = NULL;
+    if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
+      return LDAP_NO_SUCH_ATTRIBUTE;
+    if(!admin_bind && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
+      return rc;
+    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+}
+
+/* LDAP_SUCCESS if the entry ldap_dn_fmt names for account exists, read as
+ * the admin DN; LDAP_NO_SUCH_OBJECT if not; or the read's error. */
+int ldap_entry_exists(const char *account)
+{
+    char *value = NULL;
+    int rc;
+
+    if(!admin_bind && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
+      return rc;
+    rc = ldap_read_bound_attr(account, "objectClass", &value);
+    free(value);
+    return rc == LDAP_NO_SUCH_ATTRIBUTE ? LDAP_SUCCESS : rc;
 }
 
    /*
@@ -520,7 +634,7 @@ int ldap_do_oslevel(const char *account, int level, int oldlevel)
 
   snprintf(dn, MAXLEN-1, nickserv_conf.ldap_dn_fmt, account);
 
-  mods = ( LDAPMod ** ) malloc(( 1 ) * sizeof( LDAPMod * ));
+  mods = ( LDAPMod ** ) malloc(( 2 ) * sizeof( LDAPMod * )); /* and the NULL that ends it */
   mods[0] = (LDAPMod *) malloc(sizeof(LDAPMod));
   memset(mods[0], 0, sizeof(LDAPMod));
 
@@ -689,7 +803,7 @@ int ldap_user_exists(const char *account)
   int rc;
   LDAPMessage *res;
 
-  rc = ldap_search_user(account, &res);
+  rc = ldap_search_user(account, NULL, &res);
 
   return rc;
 }

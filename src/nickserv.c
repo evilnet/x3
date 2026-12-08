@@ -29,6 +29,7 @@
 #include "mail.h"
 #include "timeq.h"
 #include "x3ldap.h"
+#include "nsident.h"
 
 #include <tre/regex.h>
 
@@ -98,6 +99,10 @@
 #define KEY_FLAGS "flags"
 #define KEY_REGISTER_ON "register"
 #define KEY_LAST_SEEN "lastseen"
+#define KEY_LDAP_UUID "ldap_uuid"
+#define KEY_CHANGED_HANDS "changed_hands"
+#define KEY_REGISTER_FIRST "register_first"
+#define KEY_KC_ADOPT_ONCE "kc_adopt_once"
 #define KEY_INFO "info"
 #define KEY_USERLIST_STYLE "user_style"
 #define KEY_SCREEN_WIDTH "screen_width"
@@ -120,6 +125,7 @@
 #define KEY_KC_ID "kc_id"
 #define KEY_KC_ID_PREV "kc_id_prev"
 #define KEY_KC_ID_RESET "keycloak_id_reset"
+#define KEY_KC_ID_ADOPT "keycloak_id_adopt"
 #define KEY_NOTE_NOTE "note"
 #define KEY_NOTE_SETTER "setter"
 #define KEY_NOTE_DATE "date"
@@ -140,6 +146,7 @@
 #define KEY_LDAP_FIELD_ACCOUNT "ldap_field_account"
 #define KEY_LDAP_FIELD_PASSWORD "ldap_field_password"
 #define KEY_LDAP_FIELD_EMAIL "ldap_field_email"
+#define KEY_LDAP_FIELD_UUID "ldap_field_uuid"
 #define KEY_LDAP_FIELD_OSLEVEL "ldap_field_oslevel"
 #define KEY_LDAP_OBJECT_CLASSES "ldap_object_classes"
 #define KEY_LDAP_OPER_GROUP_DN "ldap_oper_group_dn"
@@ -188,7 +195,13 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_PASSWORD_ACCOUNT", "Your password may not be the same as your account name." },
     { "NSMSG_PASSWORD_DICTIONARY", "Your password is too simple. You must choose a password that is not just a word or name." },
     { "NSMSG_PASSWORD_READABLE", "Your password must have at least %lu digit(s), %lu capital letter(s), and %lu lower-case letter(s)." },
+    { "NSMSG_LDAP_NOT_DELETED", "The directory entry named $b%s$b belongs to someone else now; the account was unregistered and the entry was left alone." },
+    { "NSMSG_LDAP_NOT_RENAMED", "The directory entry named $b%s$b belongs to someone else now; only the account was renamed, and the entry was left alone." },
+    { "NSMSG_LDAP_NAME_TAKEN", "The account name $b%s$b is already taken in the directory. If it is yours, log in with $bAUTH$b instead." },
+    { "NSMSG_LDAP_NOT_OURS", "The directory entry with this account's name belongs to someone else now, so nothing was changed. Please contact network staff." },
     { "NSMSG_LDAP_FAIL", "There was a problem in contacting the account server (ldap): %s. Please try again later." },
+    { "NSMSG_LDAP_IDENTITY_MISMATCH", "This account name belongs to a registration that no longer exists. Your credentials are valid, but they are not the ones this account was created with, so it cannot be opened. Please contact network staff." },
+    { "NSMSG_LDAP_IDENTITY_UNVERIFIED", "The account server could not confirm that this account is yours. Please try again later." },
     { "NSMSG_LDAP_FAIL_ADD", "There was a problem in adding account %s to ldap: %s." },
     { "NSMSG_LDAP_FAIL_SEND_EMAIL", "There was a problem in storing your email address in the account server (ldap): %s. Please try again later." },
     { "NSMSG_LDAP_FAIL_GET_EMAIL", "There was a problem in retrieving your email address from the account server (ldap): %s. Please try again later." },
@@ -261,6 +274,8 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_HANDLEINFO_FLAGS", "Flags: %s" },
     { "NSMSG_HANDLEINFO_OPSERV_LEVEL", "Opserv level: %d " },
     { "NSMSG_HANDLEINFO_KC_ID", "Keycloak ID: %s" },
+    { "NSMSG_HANDLEINFO_LDAP_UUID", "Directory entry: %s" },
+    { "NSMSG_HANDLEINFO_FIRST_REGISTERED", "Registered first on (before it changed hands): %s" },
     { "NSMSG_HANDLEINFO_KC_ID_PREV", "Previous Keycloak IDs (replaced by a reset or by REBIND, newest first): %s" },
     { "NSMSG_HANDLEINFO_EPITHET", "Epithet: %s" },
     { "NSMSG_HANDLEINFO_NOTE", "Note (by %s on %s): %s " },
@@ -351,14 +366,21 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_RECLAIM_WARN", "%s is a registered nick - you must auth to account %s or change your nick." },
     { "NSMSG_RECLAIM_HOWTO", "To auth to account %s you must use /msg %s@%s AUTH %s <password>" },
     { "NSMSG_RECLAIM_KILL", "Unauthenticated user of nick." },
-    { "NSMSG_REBIND_CLEARED", "Keycloak id binding cleared for account %s; the next login will adopt one." },
+    { "NSMSG_REBIND_CLEARED", "Keycloak id and directory entry bindings cleared for account %s; the next login will adopt one." },
     { "NSMSG_REBIND_SET", "Keycloak id set for account %s." },
     { "NSMSG_REBIND_DETACHED", "%d session(s) logged in under the previous id were detached." },
     { "NSMSG_REBIND_CREDENTIALS", "Removed the account's client certificate fingerprints (%u) and hostmasks (%u), which came with the previous id; hostmasks now: %s." },
-    { "NSMSG_REBIND_PASSWORD", "The account's password, email address and any pending cookie were cleared as well; the new owner logs in through Keycloak." },
+    { "NSMSG_REBIND_PASSWORD", "The account's password, email address and any pending cookie were cleared as well; the new owner logs in with their own credentials." },
+    { "NSMSG_LDAPUNBIND_DONE", "Directory entry binding cleared for account %s (was %s); its next LDAP password login binds the entry it proves." },
+    { "NSMSG_LDAPUNBIND_NONE", "Account %s is not bound to a directory entry." },
+    { "NSMSG_REBIND_REGISTERED", "The account's registration date is now, so logins of the previous owner that carry no Keycloak id are refused." },
     { "NSMSG_REBIND_BADID", "Give the account's Keycloak ID -- the UUID from the admin console (e.g. 6ba7b810-9dad-11d1-80b4-00c04fd430c8) or the 22-character form $N shows (e.g. a6e4EJ2tEdGAtADAT9QwyA) -- or * to clear." },
     { "NSMSG_IDENTITY_RESET", "Account $b%s$b was recreated in Keycloak (id %s, was %s): its data has been reset." },
     { "NSMSG_IDENTITY_STALE", "Account $b%s$b was announced with the Keycloak id it had before (%s, now %s): login refused." },
+    { "NSMSG_IDENTITY_DIR_MISMATCH", "Account $b%s$b: a login proved the password of directory entry %s, but the account is bound to entry %s: login refused. The name was deleted and registered again; LDAPUNBIND the account if it belongs to the new entry." },
+    { "NSMSG_IDENTITY_DIR_CHANGED", "Account $b%s$b was announced with Keycloak id %s, but the account is bound to directory entry %s and the name's entry is no longer that one (or could not be read): login refused." },
+    { "NSMSG_IDENTITY_BARE", "Account $b%s$b was announced with neither a Keycloak id nor a timestamp, and it has changed hands: login refused." },
+    { "NSMSG_IDENTITY_UNBOUND", "Account $b%s$b was announced with Keycloak id %s, but it has no id bound and keycloak_id_adopt is off: login refused. REBIND the account to that id if it is its owner's." },
     { "NSMSG_IDENTITY_MISMATCH", "Account $b%s$b was announced with a different Keycloak id (%s, stored %s): login refused. REBIND the account if the user was recreated." },
     { "NSMSG_IDENTITY_SUSPENDED", "Account $b%s$b was announced with a different Keycloak id (%s, stored %s): login refused. The account is suspended, so it was not reset." },
     { "NSMSG_RECLAIMED_NONE", "You cannot manually reclaim a nick." },
@@ -662,6 +684,7 @@ free_handle_info(void *vhi)
         delete_nick(hi->nicks);
     free(hi->infoline);
     free(hi->epithet);
+    free(hi->ldap_uuid);
     free(hi->note);
     free(hi->fakehost);
     free(hi->kc_id);
@@ -679,28 +702,111 @@ free_handle_info(void *vhi)
     free(hi);
 }
 
-static void set_user_handle_info(struct userNode *user, struct handle_info *hi, int stamp);
+#ifdef WITH_LDAP
+#ifndef LDAP_ASSERTION_FAILED
+#define LDAP_ASSERTION_FAILED 0x7A
+#endif
+
+/* X3 writes to the directory entry that ldap_dn_fmt names with the handle's
+ * name.  Once that name has been deleted from the directory and registered
+ * again, the entry is someone else's, and a write would change the new
+ * owner's password, email address, oper level or name, or delete them.
+ *
+ * So a handle bound to an entry (ldap_uuid) writes only while the entry at
+ * its name is still that one, as read by the admin DN the write will use: LDAP_SUCCESS then, or when the handle is not
+ * bound (nothing to compare with, as before binding existed);
+ * LDAP_ASSERTION_FAILED when the entry is another one; and the read's error
+ * when the entry cannot be read, so that an unreadable entry is not written.
+ *
+ * The read and the write are two operations; an entry replaced between them
+ * is not caught, which needs a delete and an add in that window. */
+static int
+nickserv_ldap_entry_is_ours(struct handle_info *hi, const char *what)
+{
+    char *uuid = NULL;
+    int rc;
+
+    if (!nickserv_conf.ldap_enable || !hi->ldap_uuid
+        || !(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
+        return LDAP_SUCCESS;
+    rc = ldap_get_entry_uuid(hi->handle, &uuid);
+    switch (nsident_dir_decide(hi->ldap_uuid, uuid)) {
+    case NSIDENT_DIR_OK:
+        free(uuid);
+        return LDAP_SUCCESS;
+    case NSIDENT_DIR_MISMATCH:
+        log_module(NS_LOG, LOG_WARNING, "LDAP identity binding: not writing %s for account %s -- "
+                   "the directory entry with that name is %s, but the account is bound to %s.",
+                   what, hi->handle, uuid, hi->ldap_uuid);
+        free(uuid);
+        return LDAP_ASSERTION_FAILED;
+    default:
+        break;
+    }
+    free(uuid);
+    if (rc == LDAP_SUCCESS)
+        rc = LDAP_NO_SUCH_ATTRIBUTE;
+    log_module(NS_LOG, LOG_WARNING, "LDAP identity binding: not writing %s for account %s -- "
+               "cannot read %s of the entry with that name (%s); the account is bound to %s.",
+               what, hi->handle, nickserv_conf.ldap_field_uuid, ldap_err2string(rc), hi->ldap_uuid);
+    return rc;
+}
+
+/* The message key for a failed LDAP write: the refusal above gets its own. */
+#define NICKSERV_LDAP_FAIL_KEY(key, rc) ((rc) == LDAP_ASSERTION_FAILED ? "NSMSG_LDAP_NOT_OURS" : (key))
 
 static int
-nickserv_unregister_handle(struct handle_info *hi, struct userNode *notify, struct userNode *bot)
+nickserv_ldap_modify(struct handle_info *hi, const char *password, const char *email)
+{
+    int rc = nickserv_ldap_entry_is_ours(hi, password ? "a password" : "an email address");
+    return rc != LDAP_SUCCESS ? rc : ldap_do_modify(hi->handle, password, email);
+}
+#endif
+
+static void set_user_handle_info(struct userNode *user, struct handle_info *hi, int stamp);
+
+#ifdef WITH_LDAP
+/* Delete the account's directory entry, before the account goes.  Returns
+ * false, having told notify, when the account must stay because the entry
+ * could not be checked or deleted; true when it is gone, was not there, or
+ * is someone else's (left alone). */
+static int
+nickserv_ldap_delete_entry(struct handle_info *hi, struct userNode *notify, struct userNode *bot)
+{
+    int rc;
+
+    if(!(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn))
+        return true;
+    rc = nickserv_ldap_entry_is_ours(hi, "a delete");
+    if (rc == LDAP_ASSERTION_FAILED) {
+        /* The entry is someone else's: leave it alone. */
+        if(notify)
+            send_message(notify, bot, "NSMSG_LDAP_NOT_DELETED", hi->handle);
+        return true;
+    }
+    if (rc == LDAP_NO_SUCH_OBJECT) {
+        /* A bound account whose entry is gone: nothing of its own to
+         * delete, and an entry added under the name from now on is not
+         * its own either. */
+        return true;
+    }
+    if (rc == LDAP_SUCCESS)
+        rc = ldap_delete_account(hi->handle);
+    if (rc == LDAP_SUCCESS)
+        return true;
+    if(notify)
+        send_message(notify, bot, "NSMSG_LDAP_FAIL", ldap_err2string(rc));
+    return rc == LDAP_NO_SUCH_OBJECT; /* if theres noone there to delete, its kinda ok, right ?:) */
+}
+#endif
+
+/* Everything but the directory: see nickserv_unregister_handle(). */
+static void
+nickserv_unregister_handle_local(struct handle_info *hi, struct userNode *notify, struct userNode *bot)
 {
     unsigned int n;
     struct userNode *uNode;
 
-#ifdef WITH_LDAP
-    if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn) {
-        int rc;
-        if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn) {
-            if( (rc = ldap_delete_account(hi->handle)) != LDAP_SUCCESS) {
-               if(notify) {
-                    send_message(notify, bot, "NSMSG_LDAP_FAIL", ldap_err2string(rc));
-               }
-               if(rc != LDAP_NO_SUCH_OBJECT)
-                 return false; /* if theres noone there to delete, its kinda ok, right ?:) */
-            }
-        }
-    }
-#endif
     for (n=0; n<unreg_func_used; n++)
         unreg_func_list[n](notify, hi, unreg_func_list_extra[n]);
     while (hi->users) {
@@ -720,6 +826,16 @@ nickserv_unregister_handle(struct handle_info *hi, struct userNode *notify, stru
         SyncLog("UNREGISTER %s", hi->handle);
 
     dict_remove(nickserv_handle_dict, hi->handle);
+}
+
+static int
+nickserv_unregister_handle(struct handle_info *hi, struct userNode *notify, struct userNode *bot)
+{
+#ifdef WITH_LDAP
+    if (!nickserv_ldap_delete_entry(hi, notify, bot))
+        return false;
+#endif
+    nickserv_unregister_handle_local(hi, notify, bot);
     return true;
 }
 
@@ -1332,12 +1448,15 @@ nickserv_register(struct userNode *user, struct userNode *settee, const char *ha
         rc = ldap_do_add(handle, (no_auth || !passwd ? NULL : crypted), NULL);
         if(LDAP_SUCCESS != rc && LDAP_ALREADY_EXISTS != rc ) {
            if(user)
-             send_message(user, nickserv, "NSMSG_LDAP_FAIL", ldap_err2string(rc));
+             send_message(user, nickserv, NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
            return 0;
         }
     }
 #endif
     hi = register_handle(handle, crypted, 0);
+    /* Made by X3 here, with no Keycloak id: its first id may bind it even
+     * with keycloak_id_adopt off (see handle_account). */
+    hi->kc_adopt_once = 1;
     hi->masks = alloc_string_list(1);
     hi->sslfps = alloc_string_list(1);
     hi->ignores = alloc_string_list(1);
@@ -1652,6 +1771,22 @@ static NICKSERV_FUNC(cmd_register)
         weblink = 1;
     else
         weblink = 0;
+#ifdef WITH_LDAP
+    /* A directory entry with this name is someone's already; registering
+     * would write the registrant's credentials into it.  Its owner logs in
+     * with AUTH instead. */
+    if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
+        int rc = ldap_entry_exists(argv[1]);
+        if (rc == LDAP_SUCCESS) {
+            reply("NSMSG_LDAP_NAME_TAKEN", argv[1]);
+            return 0;
+        }
+        if (rc != LDAP_NO_SUCH_OBJECT) {
+            reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+            return 0;
+        }
+    }
+#endif
     if (!(hi = nickserv_register(user, user, argv[1], password, no_auth)))
         return 0;
     /* Add any masks they should get. */
@@ -1674,10 +1809,10 @@ static NICKSERV_FUNC(cmd_register)
 #ifdef WITH_LDAP
         if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
             int rc;
-            if((rc = ldap_do_modify(hi->handle, NULL, email_addr)) != LDAP_SUCCESS) {
+            if((rc = nickserv_ldap_modify(hi, NULL, email_addr)) != LDAP_SUCCESS) {
                 /* Falied to update email in ldap, but still
                  * updated it here.. what should we do? */
-               reply("NSMSG_LDAP_FAIL_EMAIL", ldap_err2string(rc));
+               reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL_EMAIL", rc), ldap_err2string(rc));
             } else {
                 nickserv_set_email_addr(hi, email_addr);
             }
@@ -1787,10 +1922,10 @@ static NICKSERV_FUNC(cmd_oregister)
 #ifdef WITH_LDAP
         if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
             int rc;
-            if((rc = ldap_do_modify(hi->handle, NULL, email)) != LDAP_SUCCESS) {
+            if((rc = nickserv_ldap_modify(hi, NULL, email)) != LDAP_SUCCESS) {
                 /* Falied to update email in ldap, but still
                  * updated it here.. what should we do? */
-               reply("NSMSG_LDAP_FAIL_EMAIL", ldap_err2string(rc));
+               reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL_EMAIL", rc), ldap_err2string(rc));
             } else {
                 nickserv_set_email_addr(hi, email);
             }
@@ -1975,6 +2110,10 @@ static NICKSERV_FUNC(cmd_handleinfo)
     if (IsOper(user)) {
         if (hi->kc_id)
             reply("NSMSG_HANDLEINFO_KC_ID", hi->kc_id);
+        if (hi->ldap_uuid)
+            reply("NSMSG_HANDLEINFO_LDAP_UUID", hi->ldap_uuid);
+        if (hi->first_registered)
+            reply("NSMSG_HANDLEINFO_FIRST_REGISTERED", ctime(&hi->first_registered));
         /* The replaced ids, newest first, four to a line: up to
          * KC_ID_REPLACED_MAX of them would be a screenful one per line. */
         for (i = 0; i < KC_ID_REPLACED_MAX && hi->kc_id_replaced[i]; ) {
@@ -2302,6 +2441,51 @@ nickserv_drop_credentials(struct handle_info *hi, unsigned int *sslfps, unsigned
     }
 }
 
+/* The account is being handed to someone its previous identity did not
+ * name (REBIND changing the stored identity): give it a registration date
+ * of its own.  The date is what an account stamp with no Keycloak id is
+ * checked against (handle_account), so the previous owner's sessions on
+ * servers that send no id -- still logged in at the ircd, replayed at the
+ * next burst -- no longer match it and are refused rather than bound again.
+ * The reset (nickserv_reset_handle) does the same by making a fresh record.
+ * The first date is kept for HANDLEINFO, and the handle is marked as having
+ * changed hands (see nsident_refuse_bare_stamp). */
+static void
+nickserv_new_registration(struct handle_info *hi)
+{
+    if (!hi->first_registered)
+        hi->first_registered = hi->registered;
+    hi->registered = nsident_next_registered(now, hi->registered);
+    hi->changed_hands = 1;
+}
+
+/* LDAPUNBIND <*account>: clear only the directory entry an account is bound
+ * to (ldap_field_uuid), so that its next LDAP password login binds the entry
+ * it proves.  For repairs that are not a change of owner: a directory
+ * re-imported (new entryUUIDs), a move to another directory or attribute, or
+ * an oper who has confirmed that a refused login is the account's owner.
+ * Unlike REBIND it keeps everything else -- the Keycloak id, credentials,
+ * sessions and the registration date.  To hand the account to someone else,
+ * use REBIND. */
+static NICKSERV_FUNC(cmd_ldapunbind)
+{
+    struct handle_info *hi;
+
+    NICKSERV_MIN_PARMS(2);
+    if (!(hi = get_victim_oper(user, argv[1])))
+        return 0;
+    if (!hi->ldap_uuid) {
+        reply("NSMSG_LDAPUNBIND_NONE", hi->handle);
+        return 0;
+    }
+    log_module(NS_LOG, LOG_INFO, "LDAPUNBIND: %s cleared the directory entry %s of account %s.",
+               user->handle_info ? user->handle_info->handle : user->nick, hi->ldap_uuid, hi->handle);
+    reply("NSMSG_LDAPUNBIND_DONE", hi->handle, hi->ldap_uuid);
+    free(hi->ldap_uuid);
+    hi->ldap_uuid = NULL;
+    return 1;
+}
+
 /* REBIND <*account> <keycloak-uuid|compact-id|*>: set or clear the Keycloak user id
  * an account is bound to, by hand.  A login that carries a different id
  * from the stored one is refused and reported to opers (handle_account;
@@ -2336,6 +2520,17 @@ nickserv_drop_credentials(struct handle_info *hi, unsigned int *sslfps, unsigned
  * no id stored -- its first binding, or one after a REBIND * that removed
  * them already -- removes nothing, and neither does the id it has.
  *
+ * Any change of the stored id, a first binding included, gives the
+ * account a new registration date (nickserv_new_registration): an account
+ * stamp with no id is checked against it, so the sessions of whoever had
+ * the account before, on servers that send no id, stop matching.
+ *
+ * The directory entry the account is bound to (ldap_field_uuid) is
+ * cleared by the same two cases, so that the new owner's next LDAP login
+ * binds theirs; REBIND * clears it on an account with no Keycloak id too,
+ * which is how an oper hands such an account to the entry that has the
+ * name now.
+ *
  * Not an OSET option on purpose: SEARCH SET applies OSET options without
  * the outranking check that get_victim_oper enforces here. */
 static NICKSERV_FUNC(cmd_rebind)
@@ -2350,18 +2545,26 @@ static NICKSERV_FUNC(cmd_rebind)
         unsigned int detached = 0, sslfps = 0, masks = 0;
         int dropped = 0;
 
-        if (hi->kc_id) {
+        if (hi->kc_id || hi->ldap_uuid) {
             struct userNode *u;
 
             /* The list takes the string over.  With no id stored there is
-             * nothing to clear, and nobody logged in under one. */
-            handle_kcid_remember(hi, hi->kc_id);
+             * nothing to clear, and nobody logged in under one.  The
+             * directory entry the account was bound to (ldap_field_uuid)
+             * goes with it: clearing is for handing the account to whoever
+             * logs in next, and an LDAP login of theirs would otherwise be
+             * refused as someone else's. */
+            if (hi->kc_id)
+                handle_kcid_remember(hi, hi->kc_id);
             hi->kc_id = NULL;
+            free(hi->ldap_uuid);
+            hi->ldap_uuid = NULL;
             while ((u = hi->users)) {
                 set_user_handle_info(u, NULL, 0);
                 detached++;
             }
             nickserv_drop_credentials(hi, &sslfps, &masks);
+            nickserv_new_registration(hi);
             dropped = 1;
         }
         reply("NSMSG_REBIND_CLEARED", hi->handle);
@@ -2371,6 +2574,7 @@ static NICKSERV_FUNC(cmd_rebind)
             reply("NSMSG_REBIND_CREDENTIALS", sslfps, masks, hi->masks->used
                   ? hi->masks->list[0] : user_find_message(user, "MSG_NONE"));
             reply("NSMSG_REBIND_PASSWORD");
+            reply("NSMSG_REBIND_REGISTERED");
         }
         return 1;
     }
@@ -2400,8 +2604,18 @@ static NICKSERV_FUNC(cmd_rebind)
             handle_kcid_remember(hi, hi->kc_id);
             nickserv_drop_credentials(hi, &sslfps, &masks);
             dropped = 1;
+            /* The directory entry the previous owner was bound to is not
+             * the new owner's: their next LDAP login binds theirs.  A first
+             * binding keeps it -- nothing says the owner changed. */
+            free(hi->ldap_uuid);
+            hi->ldap_uuid = NULL;
         }
         hi->kc_id = strdup(compact);
+        hi->kc_adopt_once = 0;
+        /* A first binding too: the oper may be binding the handle to
+         * someone other than whoever was logged in to it, and those
+         * sessions are detached below either way. */
+        nickserv_new_registration(hi);
         while ((u = hi->users)) {
             set_user_handle_info(u, NULL, 0);
             detached++;
@@ -2413,6 +2627,7 @@ static NICKSERV_FUNC(cmd_rebind)
                   ? hi->masks->list[0] : user_find_message(user, "MSG_NONE"));
             reply("NSMSG_REBIND_PASSWORD");
         }
+        reply("NSMSG_REBIND_REGISTERED");
     }
     reply("NSMSG_REBIND_SET", hi->handle);
     return 1;
@@ -2445,8 +2660,13 @@ static NICKSERV_FUNC(cmd_rename_handle)
     }
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn) {
-        int rc;
-        if( (rc = ldap_rename_account(hi->handle, argv[2])) != LDAP_SUCCESS) {
+        int rc = nickserv_ldap_entry_is_ours(hi, "a rename");
+        if (rc == LDAP_ASSERTION_FAILED) {
+            /* The entry with the old name is someone else's: rename the
+             * account away from that name and leave the entry alone. */
+            reply("NSMSG_LDAP_NOT_RENAMED", hi->handle);
+        } else if (rc != LDAP_SUCCESS
+                   || (rc = ldap_rename_account(hi->handle, argv[2])) != LDAP_SUCCESS) {
             reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
             return 0;
         }
@@ -2523,6 +2743,121 @@ struct handle_info *find_handleinfo_by_sslfp(char *sslfp)
  * called by nefariouses enhanced AC login-on-connect code
  *
  */
+#ifdef WITH_LDAP
+/* Outcome of checking a handle's stored directory identity against the entry
+ * that has the name now. */
+enum ldap_identity_result {
+    LDAP_IDENT_OK,         /* the entry is the one this handle is bound to, or
+                            * there is nothing to compare */
+    LDAP_IDENT_ADOPT,      /* the handle has no entry yet; *adopt holds the one
+                            * to bind once the login has fully gone through */
+    LDAP_IDENT_UNAVAIL,    /* unbound handle, directory cannot answer -- proceed
+                            * unverified, warn */
+    LDAP_IDENT_UNVERIFIED, /* bound handle, directory cannot answer -- refuse */
+    LDAP_IDENT_MISMATCH    /* the name was reused by a different entry -- refuse */
+};
+
+/* A handle name is a reusable label, not an identity. Deleting an account in
+ * Keycloak/LDAP cascades the directory entry away but leaves this handle -- and
+ * everything keyed to it, channel access and oper level included -- in saxdb.
+ * Whoever registers the name next would otherwise bind straight onto those
+ * privileges, because both auth paths join saxdb to the directory on nothing
+ * but the name string.
+ *
+ * So compare the directory's immutable key instead. entryUUID survives a
+ * modrdn (a real rename stays the same identity) and is regenerated by a
+ * delete-and-recreate (a reused name is a different identity).
+ *
+ * This only reads: nothing is stored here.  A handle with no entry yet is
+ * bound by nickserv_adopt_ldap_identity(), which the caller runs once the
+ * login has passed every other check, so a login refused for its hostmask,
+ * a suspension or the login limit binds nothing.  And only a login that
+ * proved the entry's own credentials (password_bound: a successful bind
+ * as the user) may bind it: a certificate fingerprint proves the handle,
+ * not the entry that has the name now, and binding that entry would hand
+ * the handle to it.
+ *
+ * Call only AFTER credentials have been accepted -- otherwise this becomes an
+ * oracle for probing which names have been recycled.
+ */
+static enum ldap_identity_result
+nickserv_check_ldap_identity(struct handle_info *hi, int password_bound, char **adopt)
+{
+    char *uuid = NULL;
+    int rc;
+
+    *adopt = NULL;
+    if (!nickserv_conf.ldap_enable)
+        return LDAP_IDENT_OK;
+    if (!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
+        return LDAP_IDENT_OK; /* identity binding not configured */
+    /* A certificate alone is not compared: it proves the handle, which the
+     * previous owner of a reused name never gives away, and a directory
+     * look-up would only make the certificate path -- the one that works
+     * with the directory down -- depend on the directory. */
+    if (!password_bound)
+        return LDAP_IDENT_OK;
+
+    rc = ldap_get_user_uuid(hi->handle, &uuid);
+    switch (nsident_dir_decide(hi->ldap_uuid, uuid)) {
+    case NSIDENT_DIR_OK:
+        free(uuid);
+        return LDAP_IDENT_OK;
+    case NSIDENT_DIR_ADOPT:
+        /* Trust on first use: the first login that proves the entry's
+         * password binds it, once the login has gone through. */
+        *adopt = uuid;
+        return LDAP_IDENT_ADOPT;
+    case NSIDENT_DIR_UNAVAIL:
+        /* Unbound, and the directory cannot produce the key: fail OPEN,
+         * loudly.  Failing closed would lock out every account not yet
+         * bound, which is strictly worse than the behaviour that existed
+         * before binding. */
+        log_module(NS_LOG, LOG_WARNING, "LDAP identity binding: cannot read %s for %s (%s) -- "
+                   "proceeding UNVERIFIED, name-reuse protection is NOT in effect.",
+                   nickserv_conf.ldap_field_uuid, hi->handle, ldap_err2string(rc));
+        return LDAP_IDENT_UNAVAIL;
+    case NSIDENT_DIR_UNVERIFIED:
+        /* Bound, and the key is unreadable (a hidden attribute, a failed
+         * read): fail CLOSED.  The password was good for the entry that has
+         * the name now, and nothing says that entry is the handle's. */
+        log_module(NS_LOG, LOG_WARNING, "LDAP identity binding: cannot read %s for %s (%s) -- "
+                   "account is bound to %s, login refused.",
+                   nickserv_conf.ldap_field_uuid, hi->handle, ldap_err2string(rc),
+                   hi->ldap_uuid);
+        return LDAP_IDENT_UNVERIFIED;
+    case NSIDENT_DIR_MISMATCH:
+        break;
+    }
+    log_module(NS_LOG, LOG_WARNING, "LDAP identity binding: REFUSED auth for account %s -- handle is "
+               "bound to directory entry %s but the entry that authenticated is %s: the name has "
+               "been reused.", hi->handle, hi->ldap_uuid, uuid);
+    if (now - hi->identity_notice >= 60) {
+        hi->identity_notice = now;
+        global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_DIR_MISMATCH",
+                            hi->handle, uuid, hi->ldap_uuid);
+    }
+    free(uuid);
+    return LDAP_IDENT_MISMATCH;
+}
+
+/* Bind a handle to the entry nickserv_check_ldap_identity() found, once the
+ * login has gone through.  Takes the string over. */
+static void
+nickserv_adopt_ldap_identity(struct handle_info *hi, char *uuid)
+{
+    if (!uuid)
+        return;
+    if (hi->ldap_uuid) {
+        free(uuid);
+        return;
+    }
+    hi->ldap_uuid = uuid;
+    log_module(NS_LOG, LOG_INFO, "LDAP identity binding: account %s adopted directory identity %s.",
+               hi->handle, uuid);
+}
+#endif
+
 struct handle_info *loc_auth(char *sslfp, char *handle, char *password, char *userhost)
 {
     int wildmask = 0, auth = 0;
@@ -2622,6 +2957,7 @@ struct handle_info *loc_auth(char *sslfp, char *handle, char *password, char *us
     if (!auth)
         return NULL;
 
+
     /* We don't know the users hostname, or anything because they
      * havn't registered yet. So we can only allow LOC if your
      * account has *@* as a hostmask.
@@ -2706,6 +3042,25 @@ struct handle_info *loc_auth(char *sslfp, char *handle, char *password, char *us
             return NULL;
         }
     }
+#ifdef WITH_LDAP
+    /* Last, once every other check has passed (see
+     * nickserv_check_ldap_identity): a password is valid for whoever holds
+     * the name NOW, which is not necessarily who this handle belongs to. */
+    {
+        char *adopt;
+
+        switch (nickserv_check_ldap_identity(hi, ldap_result == LDAP_SUCCESS && password && *password
+                                                     /* the bind was for this handle's name, not
+                                                      * the one a fingerprint look-up replaced */
+                                                     && !irccasecmp(handle, hi->handle), &adopt)) {
+        case LDAP_IDENT_MISMATCH:
+        case LDAP_IDENT_UNVERIFIED:
+            return NULL;
+        default:
+            nickserv_adopt_ldap_identity(hi, adopt);
+        }
+    }
+#endif
     /* TODO - Add LOGGING to this function so LOC's are logged.. */
     return hi;
 }
@@ -2959,6 +3314,32 @@ static NICKSERV_FUNC(cmd_auth)
         }
     }
 
+#ifdef WITH_LDAP
+    /* Last, once every other check has passed (see
+     * nickserv_check_ldap_identity): a password is valid for whoever holds
+     * the name NOW, which is not necessarily who this handle belongs to. */
+    {
+        char *adopt;
+
+        switch (nickserv_check_ldap_identity(hi, nickserv_conf.ldap_enable && ldap_result == LDAP_SUCCESS
+                                                     && !irccasecmp(handle, hi->handle), &adopt)) {
+        case LDAP_IDENT_MISMATCH:
+            send_message_type(4, user, cmd->parent->bot,
+                              handle_find_message(hi, "NSMSG_LDAP_IDENTITY_MISMATCH"));
+            argv[pw_arg] = "BADIDENT";
+            free(email);
+            return 1;
+        case LDAP_IDENT_UNVERIFIED:
+            send_message_type(4, user, cmd->parent->bot,
+                              handle_find_message(hi, "NSMSG_LDAP_IDENTITY_UNVERIFIED"));
+            argv[pw_arg] = "BADIDENT";
+            free(email);
+            return 1;
+        default:
+            nickserv_adopt_ldap_identity(hi, adopt);
+        }
+    }
+#endif
     set_user_handle_info(user, hi, 1);
     if (nickserv_conf.email_required && !hi->email_addr)
         reply("NSMSG_PLEASE_SET_EMAIL");
@@ -3133,18 +3514,18 @@ static NICKSERV_FUNC(cmd_odelcookie)
 
     switch (hi->cookie->type) {
     case ACTIVATION:
-        safestrncpy(hi->passwd, hi->cookie->data, sizeof(hi->passwd));
 #ifdef WITH_LDAP
         if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
             int rc;
-            if((rc = ldap_do_modify(hi->handle, hi->cookie->data, NULL)) != LDAP_SUCCESS) {
+            if((rc = nickserv_ldap_modify(hi, hi->cookie->data, NULL)) != LDAP_SUCCESS) {
                 /* Falied to update password in ldap, but still
                  * updated it here.. what should we do? */
-               reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+               reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
                return 0;
             }
         }
 #endif
+        safestrncpy(hi->passwd, hi->cookie->data, sizeof(hi->passwd));
         if (nickserv_conf.sync_log)
           SyncLog("ACCOUNTACC %s", hi->handle);
         break;
@@ -3247,10 +3628,10 @@ static NICKSERV_FUNC(cmd_cookie)
 #ifdef WITH_LDAP
         if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
             int rc;
-            if((rc = ldap_do_modify(hi->handle, hi->cookie->data, NULL)) != LDAP_SUCCESS) {
+            if((rc = nickserv_ldap_modify(hi, hi->cookie->data, NULL)) != LDAP_SUCCESS) {
                 /* Falied to update email in ldap, but still
                  * updated it here.. what should we do? */
-               reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+               reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
                return 0;
             }
         }
@@ -3265,10 +3646,10 @@ static NICKSERV_FUNC(cmd_cookie)
 #ifdef WITH_LDAP
         if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
             int rc;
-            if((rc = ldap_do_modify(hi->handle, hi->cookie->data, NULL)) != LDAP_SUCCESS) {
+            if((rc = nickserv_ldap_modify(hi, hi->cookie->data, NULL)) != LDAP_SUCCESS) {
                 /* Falied to update email in ldap, but still
                  * updated it here.. what should we do? */
-               reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+               reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
                return 0;
             }
         }
@@ -3283,10 +3664,10 @@ static NICKSERV_FUNC(cmd_cookie)
 #ifdef WITH_LDAP
         if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
             int rc;
-            if((rc = ldap_do_modify(hi->handle, NULL, hi->cookie->data)) != LDAP_SUCCESS) {
+            if((rc = nickserv_ldap_modify(hi, NULL, hi->cookie->data)) != LDAP_SUCCESS) {
                 /* Falied to update email in ldap, but still
                  * updated it here.. what should we do? */
-               reply("NSMSG_LDAP_FAIL_SEND_EMAIL", ldap_err2string(rc));
+               reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL_SEND_EMAIL", rc), ldap_err2string(rc));
                return 0;
             }
         }
@@ -3410,8 +3791,8 @@ static NICKSERV_FUNC(cmd_pass)
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
         int rc;
-        if((rc = ldap_do_modify(hi->handle, crypted, NULL)) != LDAP_SUCCESS) {
-             reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+        if((rc = nickserv_ldap_modify(hi, crypted, NULL)) != LDAP_SUCCESS) {
+             reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
              return 0;
         }
     }
@@ -3894,9 +4275,9 @@ static OPTION_FUNC(opt_password)
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
         int rc;
-        if((rc = ldap_do_modify(hi->handle, crypted, NULL)) != LDAP_SUCCESS) {
+        if((rc = nickserv_ldap_modify(hi, crypted, NULL)) != LDAP_SUCCESS) {
              if (!(noreply))
-                 reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+                 reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
              return 0;
         }
     }
@@ -3960,9 +4341,9 @@ static OPTION_FUNC(opt_email)
 #ifdef WITH_LDAP
             if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
                 int rc;
-                if((rc = ldap_do_modify(hi->handle, NULL, argv[1])) != LDAP_SUCCESS) {
+                if((rc = nickserv_ldap_modify(hi, NULL, argv[1])) != LDAP_SUCCESS) {
                    if (!(noreply))
-                       reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+                       reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
                    return 0;
                 }
             }
@@ -4078,7 +4459,19 @@ oper_try_set_access(struct userNode *user, struct userNode *bot, struct handle_i
         send_message(user, bot, "MSG_STUPID_ACCESS_CHANGE");
         return 0;
     }
+    if (target->opserv_level == new_level)
+        return 0;
 #ifdef WITH_LDAP
+    if(nickserv_conf.ldap_enable && *(nickserv_conf.ldap_admin_dn)
+       && (*(nickserv_conf.ldap_oper_group_dn)
+           || (*(nickserv_conf.ldap_field_oslevel) && nickserv_conf.ldap_writeback))) {
+        /* Both writes below go to the entry with the account's name. */
+        int rc = nickserv_ldap_entry_is_ours(target, "an oper level");
+        if(rc != LDAP_SUCCESS) {
+           send_message(user, bot, NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
+           return 0;
+        }
+    }
     if(nickserv_conf.ldap_enable && *(nickserv_conf.ldap_oper_group_dn) && *(nickserv_conf.ldap_admin_dn)) {
         int rc;
         if(new_level > nickserv_conf.ldap_oper_group_level)
@@ -4093,7 +4486,7 @@ oper_try_set_access(struct userNode *user, struct userNode *bot, struct handle_i
     if(nickserv_conf.ldap_enable && *(nickserv_conf.ldap_field_oslevel) && *(nickserv_conf.ldap_admin_dn) && nickserv_conf.ldap_writeback) {
       int rc;
       if((rc = ldap_do_oslevel(target->handle, new_level, target->opserv_level)) != LDAP_SUCCESS) {
-        send_message(user, bot, "NSMSG_LDAP_FAIL", ldap_err2string(rc));
+        send_message(user, bot, NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
         return 0;
       }
     }
@@ -4490,11 +4883,10 @@ static NICKSERV_FUNC(cmd_ounregister)
         return 0;
     }
     snprintf(reason, sizeof(reason), "%s unregistered account %s.", user->handle_info->handle, hi->handle);
-    global_message(MESSAGE_RECIPIENT_STAFF, reason);
-    if(nickserv_unregister_handle(hi, user, cmd->parent->bot))
-        return 1;
-    else
+    if(!nickserv_unregister_handle(hi, user, cmd->parent->bot))
         return 0;
+    global_message(MESSAGE_RECIPIENT_STAFF, reason);
+    return 1;
 }
 
 static NICKSERV_FUNC(cmd_status)
@@ -4623,6 +5015,14 @@ nickserv_saxdb_write(struct saxdb_context *ctx) {
                 ;
             saxdb_write_string_list(ctx, KEY_KC_ID_PREV, &replaced);
         }
+        if (hi->ldap_uuid)
+            saxdb_write_string(ctx, KEY_LDAP_UUID, hi->ldap_uuid);
+        if (hi->changed_hands)
+            saxdb_write_int(ctx, KEY_CHANGED_HANDS, 1);
+        if (hi->first_registered)
+            saxdb_write_int(ctx, KEY_REGISTER_FIRST, hi->first_registered);
+        if (hi->kc_adopt_once)
+            saxdb_write_int(ctx, KEY_KC_ADOPT_ONCE, 1);
         if (hi->last_quit_host[0])
             saxdb_write_string(ctx, KEY_LAST_QUIT_HOST, hi->last_quit_host);
         saxdb_write_int(ctx, KEY_LAST_SEEN, hi->lastseen);
@@ -4706,6 +5106,12 @@ static NICKSERV_FUNC(cmd_merge)
         reply("NSMSG_CANNOT_MERGE_SELF", hi_to->handle);
         return 0;
     }
+#ifdef WITH_LDAP
+    /* hi_from's directory entry goes first, so that a failure stops the
+     * merge before anything has moved. */
+    if (!nickserv_ldap_delete_entry(hi_from, user, cmd->parent->bot))
+        return 0;
+#endif
 
     for (n=0; n<handle_merge_func_used; n++)
         handle_merge_func_list[n](user, hi_to, hi_from, handle_merge_func_list_extra[n]);
@@ -4823,10 +5229,7 @@ static NICKSERV_FUNC(cmd_merge)
                         user->handle_info->handle, hi_from->handle, hi_to->handle);
 
     /* Unregister the "from" handle. */
-    nickserv_unregister_handle(hi_from, NULL, cmd->parent->bot);
-    /* TODO: fix it so that if the ldap delete in nickserv_unregister_handle fails, 
-     * the process isn't completed.
-     */
+    nickserv_unregister_handle_local(hi_from, NULL, cmd->parent->bot);
 
     return 1;
 }
@@ -5371,6 +5774,17 @@ nickserv_db_read_handle(char *handle, dict_t obj)
             handle_kcid_remember(hi, strdup(slist->list[ii - 1]));
     } else if ((str = database_get_data(obj, KEY_KC_ID_PREV, RECDB_QSTRING)))
         handle_kcid_remember(hi, strdup(str));
+    /* Absent for every handle written before identity binding existed; those
+     * adopt on first successful auth (see nickserv_check_ldap_identity). */
+    str = database_get_data(obj, KEY_LDAP_UUID, RECDB_QSTRING);
+    if (str)
+        hi->ldap_uuid = strdup(str);
+    str = database_get_data(obj, KEY_CHANGED_HANDS, RECDB_QSTRING);
+    hi->changed_hands = str ? (strtoul(str, NULL, 0) != 0) : 0;
+    str = database_get_data(obj, KEY_REGISTER_FIRST, RECDB_QSTRING);
+    hi->first_registered = str ? (time_t)strtoul(str, NULL, 0) : 0;
+    str = database_get_data(obj, KEY_KC_ADOPT_ONCE, RECDB_QSTRING);
+    hi->kc_adopt_once = str ? (strtoul(str, NULL, 0) != 0) : 0;
     str = database_get_data(obj, KEY_REGISTER_ON, RECDB_QSTRING);
     hi->registered = str ? (time_t)strtoul(str, NULL, 0) : now;
     str = database_get_data(obj, KEY_LAST_SEEN, RECDB_QSTRING);
@@ -5781,6 +6195,8 @@ nickserv_conf_read(void)
     nickserv_conf.email_enabled = str ? enabled_string(str) : 0;
     str = database_get_data(conf_node, KEY_KC_ID_RESET, RECDB_QSTRING);
     nickserv_conf.kc_id_reset = str ? enabled_string(str) : 0;
+    str = database_get_data(conf_node, KEY_KC_ID_ADOPT, RECDB_QSTRING);
+    nickserv_conf.kc_id_adopt = str ? enabled_string(str) : 1;
     str = database_get_data(conf_node, KEY_SYNC_LOG, RECDB_QSTRING);
     nickserv_conf.sync_log = str ? enabled_string(str) : 0;
     str = database_get_data(conf_node, KEY_COOKIE_TIMEOUT, RECDB_QSTRING);
@@ -5886,6 +6302,9 @@ nickserv_conf_read(void)
 
     str = database_get_data(conf_node, KEY_LDAP_FIELD_OSLEVEL, RECDB_QSTRING);
     nickserv_conf.ldap_field_oslevel = str ? str : "";
+
+    str = database_get_data(conf_node, KEY_LDAP_FIELD_UUID, RECDB_QSTRING);
+    nickserv_conf.ldap_field_uuid = str ? str : "";
 
     str = database_get_data(conf_node, KEY_LDAP_OPER_GROUP_DN, RECDB_QSTRING);
     nickserv_conf.ldap_oper_group_dn = str ? str : "";
@@ -6040,9 +6459,11 @@ nickserv_reset_handle(struct handle_info *hi, const char *wire_id,
     char old_id[23];
     char *replaced[KC_ID_REPLACED_MAX];
     unsigned int n;
+    time_t old_registered;
 
     safestrncpy(name, hi->handle, sizeof(name));
     safestrncpy(old_id, hi->kc_id ? hi->kc_id : "", sizeof(old_id));
+    old_registered = hi->registered;
     /* The ids the old record had already replaced go to the fresh one:
      * sessions from any earlier incarnation are told apart, not just the
      * last one's. */
@@ -6096,7 +6517,9 @@ nickserv_reset_handle(struct handle_info *hi, const char *wire_id,
     fresh->users = NULL;
     fresh->language = lang_C;
     fresh->lastseen = now;
-    fresh->registered = now;
+    /* Never the old record's date, or its id-less stamps would match. */
+    fresh->registered = nsident_next_registered(now, old_registered);
+    fresh->changed_hands = 1;
     fresh->flags = HI_DEFAULT_FLAGS;
     fresh->kc_id = strdup(wire_id);
     /* Sessions that logged in before the recreate still carry the old id on
@@ -6117,6 +6540,7 @@ handle_account(struct userNode *user, const char *stamp)
 {
     struct handle_info *hi;
     char *colon;
+    int created = 0;                  /* made by the LDAP autocreate below */
 
 #ifdef WITH_PROTOCOL_P10
     time_t timestamp = 0;
@@ -6244,6 +6668,26 @@ handle_account(struct userNode *user, const char *stamp)
                    (unsigned long)hi->registered);
         return;
     }
+    /* A stamp with neither an id nor a timestamp can tell nothing apart.
+     * For a handle that has changed hands (REBIND changing its identity, a
+     * reset) it could be anyone's who held the name -- the previous owner's
+     * session included -- so it is refused: the new owner's logins carry
+     * the id, or X3's own date.  Any other handle takes it as before: the
+     * fork ircd sends it in ordinary use (a login with no Keycloak id and
+     * no creation time, IAuth logins, a burst "+r account"). */
+    if (hi && nsident_refuse_bare_stamp(wire_id[0] != '\0', timestamp,
+                                        hi->changed_hands || hi->kc_id_replaced[0])) {
+        log_module(MAIN_LOG, LOG_WARNING,
+                   "%s using account %s with neither a Keycloak id nor a "
+                   "timestamp, and the account has changed hands: "
+                   "bind refused", user->nick, stamp);
+        if (now - hi->identity_notice >= 60) {
+            hi->identity_notice = now;
+            global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_BARE",
+                                hi->handle);
+        }
+        return;
+    }
 #else
     hi = dict_find(nickserv_id_dict, stamp, NULL);
     log_module(MAIN_LOG, LOG_WARNING, "Using non-P10 code in accounts, not tested at all!");
@@ -6264,6 +6708,7 @@ handle_account(struct userNode *user, const char *stamp)
 
         /* Now try to register the handle */
         if (cont && (hi = nickserv_register(user, user, stamp, NULL, 1))) {
+            created = 1;
             if(nickserv_conf.default_hostmask)
                 mask = "*@*";
             else
@@ -6289,9 +6734,72 @@ handle_account(struct userNode *user, const char *stamp)
 #ifdef WITH_PROTOCOL_P10
         /* Adopt the announced id only now that the login goes through: on
          * first use, or for a handle the LDAP autocreate made just now.  A
-         * refused login (timestamp, suspension) must not bind the handle. */
-        if (!hi->kc_id && wire_id[0])
+         * refused login (timestamp, suspension) must not bind the handle.
+         * See nsident_adopt_decide():
+         *
+         * - A handle the autocreate made for this login is the login's own.
+         * - A handle bound to a directory entry belongs to whoever has that
+         *   entry: the id binds only while the entry that has the name now
+         *   is still the handle's (one directory read, once per handle).
+         *   Otherwise the new owner of a reused name, refused at AUTH,
+         *   could get the handle through a Keycloak login on the fork.
+         * - Otherwise it is trust on first use: if the name's owner was
+         *   deleted and someone else registered it before the handle was
+         *   ever bound, the newcomer's id is the first one seen.  With
+         *   keycloak_id_adopt off such a login is refused, opers are told,
+         *   and an oper binds the handle with REBIND -- for a network that
+         *   has bound its handles beforehand.  A handle X3 itself made
+         *   since (REGISTER, OREGISTER, the LDAP autocreate) still takes
+         *   its first id (kc_adopt_once). */
+        if (!hi->kc_id && wire_id[0]) {
+            struct nsident_adopt_in in;
+
+            memset(&in, 0, sizeof(in));
+            in.adopt_conf = nickserv_conf.kc_id_adopt;
+            in.created_now = created;
+            in.adopt_once = hi->kc_adopt_once;
+#ifdef WITH_LDAP
+            if (hi->ldap_uuid && !created && nickserv_conf.ldap_enable
+                && nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid) {
+                char *uuid = NULL;
+
+                in.dir_bound = 1;
+                ldap_get_user_uuid(hi->handle, &uuid);
+                in.dir_check = uuid && !strcmp(uuid, hi->ldap_uuid);
+                free(uuid);
+            }
+#endif
+            switch (nsident_adopt_decide(&in)) {
+            case NSIDENT_ADOPT:
+                break;
+            case NSIDENT_REFUSE_DIR:
+                log_module(MAIN_LOG, LOG_WARNING,
+                           "%s announced account %s with Keycloak id %s, but the "
+                           "account is bound to directory entry %s and the name's "
+                           "entry is another or unreadable: bind refused",
+                           user->nick, hi->handle, wire_id, hi->ldap_uuid);
+                if (now - hi->identity_notice >= 60) {
+                    hi->identity_notice = now;
+                    global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_DIR_CHANGED",
+                                        hi->handle, wire_id, hi->ldap_uuid);
+                }
+                return;
+            case NSIDENT_REFUSE_POLICY:
+                log_module(MAIN_LOG, LOG_WARNING,
+                           "%s announced account %s with Keycloak id %s, but the "
+                           "account has none bound: bind refused "
+                           "(keycloak_id_adopt is off)",
+                           user->nick, hi->handle, wire_id);
+                if (now - hi->identity_notice >= 60) {
+                    hi->identity_notice = now;
+                    global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_UNBOUND",
+                                        hi->handle, wire_id);
+                }
+                return;
+            }
             hi->kc_id = strdup(wire_id);
+            hi->kc_adopt_once = 0;
+        }
 #endif
         set_user_handle_info(user, hi, 0);
     } else {
@@ -6792,6 +7300,7 @@ init_nickserv(const char *nick)
     nickserv_define_func("USERINFO", cmd_userinfo, -1, 1, 0);
     nickserv_define_func("RENAME", cmd_rename_handle, -1, 1, 0);
     nickserv_define_func("REBIND", cmd_rebind, 800, 1, 0);
+    nickserv_define_func("LDAPUNBIND", cmd_ldapunbind, 800, 1, 0);
     nickserv_define_func("VACATION", cmd_vacation, -1, 1, 0);
     nickserv_define_func("MERGE", cmd_merge, 750, 1, 0);
     if (!nickserv_conf.disable_nicks) {
