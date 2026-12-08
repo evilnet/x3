@@ -93,6 +93,7 @@ target_triplet = @target@
 bin_PROGRAMS = x3$(EXEEXT)
 noinst_PROGRAMS = slab-read$(EXEEXT)
 EXTRA_PROGRAMS = checkdb$(EXEEXT) globtest$(EXEEXT)
+check_PROGRAMS = nsident-test$(EXEEXT)
 subdir = src
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -114,6 +115,9 @@ am_globtest_OBJECTS = compat.$(OBJEXT) dict-splay.$(OBJEXT) \
 	globtest.$(OBJEXT) tools.$(OBJEXT)
 globtest_OBJECTS = $(am_globtest_OBJECTS)
 globtest_LDADD = $(LDADD)
+am_nsident_test_OBJECTS = nsident.$(OBJEXT) nsident-test.$(OBJEXT)
+nsident_test_OBJECTS = $(am_nsident_test_OBJECTS)
+nsident_test_LDADD = $(LDADD)
 am_slab_read_OBJECTS = slab-read.$(OBJEXT)
 slab_read_OBJECTS = $(am_slab_read_OBJECTS)
 slab_read_LDADD = $(LDADD)
@@ -123,11 +127,11 @@ am_x3_OBJECTS = base64.$(OBJEXT) chanserv.$(OBJEXT) compat.$(OBJEXT) \
 	global.$(OBJEXT) hash.$(OBJEXT) heap.$(OBJEXT) \
 	helpfile.$(OBJEXT) ioset.$(OBJEXT) log.$(OBJEXT) \
 	main.$(OBJEXT) math.$(OBJEXT) md5.$(OBJEXT) modcmd.$(OBJEXT) \
-	modules.$(OBJEXT) nickserv.$(OBJEXT) opserv.$(OBJEXT) \
-	policer.$(OBJEXT) recdb.$(OBJEXT) sar.$(OBJEXT) \
-	saxdb.$(OBJEXT) spamserv.$(OBJEXT) shun.$(OBJEXT) \
-	timeq.$(OBJEXT) tools.$(OBJEXT) x3ldap.$(OBJEXT) \
-	version.$(OBJEXT)
+	modules.$(OBJEXT) nickserv.$(OBJEXT) nsident.$(OBJEXT) \
+	opserv.$(OBJEXT) policer.$(OBJEXT) recdb.$(OBJEXT) \
+	sar.$(OBJEXT) saxdb.$(OBJEXT) spamserv.$(OBJEXT) \
+	shun.$(OBJEXT) timeq.$(OBJEXT) tools.$(OBJEXT) \
+	x3ldap.$(OBJEXT) version.$(OBJEXT)
 x3_OBJECTS = $(am_x3_OBJECTS)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -164,6 +168,7 @@ am__depfiles_remade = ./$(DEPDIR)/alloc-slab.Po \
 	./$(DEPDIR)/mod-sockcheck.Po ./$(DEPDIR)/mod-track.Po \
 	./$(DEPDIR)/mod-webtv.Po ./$(DEPDIR)/modcmd.Po \
 	./$(DEPDIR)/modules.Po ./$(DEPDIR)/nickserv.Po \
+	./$(DEPDIR)/nsident-test.Po ./$(DEPDIR)/nsident.Po \
 	./$(DEPDIR)/opserv.Po ./$(DEPDIR)/policer.Po \
 	./$(DEPDIR)/proto-common.Po ./$(DEPDIR)/proto-p10.Po \
 	./$(DEPDIR)/recdb.Po ./$(DEPDIR)/sar.Po ./$(DEPDIR)/saxdb.Po \
@@ -184,10 +189,12 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(checkdb_SOURCES) $(globtest_SOURCES) $(slab_read_SOURCES) \
-	$(x3_SOURCES) $(EXTRA_x3_SOURCES)
+SOURCES = $(checkdb_SOURCES) $(globtest_SOURCES) \
+	$(nsident_test_SOURCES) $(slab_read_SOURCES) $(x3_SOURCES) \
+	$(EXTRA_x3_SOURCES)
 DIST_SOURCES = $(checkdb_SOURCES) $(globtest_SOURCES) \
-	$(slab_read_SOURCES) $(x3_SOURCES) $(EXTRA_x3_SOURCES)
+	$(nsident_test_SOURCES) $(slab_read_SOURCES) $(x3_SOURCES) \
+	$(EXTRA_x3_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -397,6 +404,7 @@ x3_SOURCES = \
 	modcmd.c modcmd.h \
 	modules.c modules.h \
 	nickserv.c nickserv.h \
+	nsident.c nsident.h \
 	opserv.c opserv.h \
 	policer.c policer.h \
 	proto.h \
@@ -412,6 +420,7 @@ x3_SOURCES = \
 checkdb_SOURCES = checkdb.c common.h compat.c compat.h dict-splay.c dict.h recdb.c recdb.h saxdb.c saxdb.h tools.c conf.h log.h modcmd.h saxdb.h timeq.h
 globtest_SOURCES = common.h compat.c compat.h dict-splay.c dict.h globtest.c tools.c
 slab_read_SOURCES = slab-read.c
+nsident_test_SOURCES = nsident.c nsident.h nsident-test.c
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -504,6 +513,9 @@ uninstall-binPROGRAMS:
 clean-binPROGRAMS:
 	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
 
+clean-checkPROGRAMS:
+	-test -z "$(check_PROGRAMS)" || rm -f $(check_PROGRAMS)
+
 clean-noinstPROGRAMS:
 	-test -z "$(noinst_PROGRAMS)" || rm -f $(noinst_PROGRAMS)
 
@@ -514,6 +526,10 @@ checkdb$(EXEEXT): $(checkdb_OBJECTS) $(checkdb_DEPENDENCIES) $(EXTRA_checkdb_DEP
 globtest$(EXEEXT): $(globtest_OBJECTS) $(globtest_DEPENDENCIES) $(EXTRA_globtest_DEPENDENCIES) 
 	@rm -f globtest$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(globtest_OBJECTS) $(globtest_LDADD) $(LIBS)
+
+nsident-test$(EXEEXT): $(nsident_test_OBJECTS) $(nsident_test_DEPENDENCIES) $(EXTRA_nsident_test_DEPENDENCIES) 
+	@rm -f nsident-test$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(nsident_test_OBJECTS) $(nsident_test_LDADD) $(LIBS)
 
 slab-read$(EXEEXT): $(slab_read_OBJECTS) $(slab_read_DEPENDENCIES) $(EXTRA_slab_read_DEPENDENCIES) 
 	@rm -f slab-read$(EXEEXT)
@@ -569,6 +585,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/modcmd.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/modules.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/nickserv.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/nsident-test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/nsident.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/opserv.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/policer.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/proto-common.Po@am__quote@ # am--include-marker
@@ -689,6 +707,8 @@ distdir-am: $(DISTFILES)
 	  fi; \
 	done
 check-am: all-am
+	$(MAKE) $(AM_MAKEFLAGS) $(check_PROGRAMS)
+	$(MAKE) $(AM_MAKEFLAGS) check-local
 check: check-am
 all-am: Makefile $(PROGRAMS) $(DATA) config.h
 installdirs:
@@ -727,8 +747,8 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-binPROGRAMS clean-generic clean-noinstPROGRAMS \
-	mostlyclean-am
+clean-am: clean-binPROGRAMS clean-checkPROGRAMS clean-generic \
+	clean-noinstPROGRAMS mostlyclean-am
 
 distclean: distclean-am
 		-rm -f ./$(DEPDIR)/alloc-slab.Po
@@ -771,6 +791,8 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/modcmd.Po
 	-rm -f ./$(DEPDIR)/modules.Po
 	-rm -f ./$(DEPDIR)/nickserv.Po
+	-rm -f ./$(DEPDIR)/nsident-test.Po
+	-rm -f ./$(DEPDIR)/nsident.Po
 	-rm -f ./$(DEPDIR)/opserv.Po
 	-rm -f ./$(DEPDIR)/policer.Po
 	-rm -f ./$(DEPDIR)/proto-common.Po
@@ -870,6 +892,8 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/modcmd.Po
 	-rm -f ./$(DEPDIR)/modules.Po
 	-rm -f ./$(DEPDIR)/nickserv.Po
+	-rm -f ./$(DEPDIR)/nsident-test.Po
+	-rm -f ./$(DEPDIR)/nsident.Po
 	-rm -f ./$(DEPDIR)/opserv.Po
 	-rm -f ./$(DEPDIR)/policer.Po
 	-rm -f ./$(DEPDIR)/proto-common.Po
@@ -901,24 +925,28 @@ ps-am:
 
 uninstall-am: uninstall-binPROGRAMS
 
-.MAKE: all install-am install-strip
+.MAKE: all check-am install-am install-strip
 
-.PHONY: CTAGS GTAGS TAGS all all-am am--depfiles check check-am clean \
-	clean-binPROGRAMS clean-generic clean-noinstPROGRAMS \
-	cscopelist-am ctags ctags-am distclean distclean-compile \
-	distclean-generic distclean-hdr distclean-tags distdir dvi \
-	dvi-am html html-am info info-am install install-am \
-	install-binPROGRAMS install-data install-data-am install-dvi \
-	install-dvi-am install-exec install-exec-am install-html \
-	install-html-am install-info install-info-am install-man \
-	install-pdf install-pdf-am install-ps install-ps-am \
-	install-strip installcheck installcheck-am installdirs \
-	maintainer-clean maintainer-clean-generic mostlyclean \
-	mostlyclean-compile mostlyclean-generic pdf pdf-am ps ps-am \
-	tags tags-am uninstall uninstall-am uninstall-binPROGRAMS
+.PHONY: CTAGS GTAGS TAGS all all-am am--depfiles check check-am \
+	check-local clean clean-binPROGRAMS clean-checkPROGRAMS \
+	clean-generic clean-noinstPROGRAMS cscopelist-am ctags \
+	ctags-am distclean distclean-compile distclean-generic \
+	distclean-hdr distclean-tags distdir dvi dvi-am html html-am \
+	info info-am install install-am install-binPROGRAMS \
+	install-data install-data-am install-dvi install-dvi-am \
+	install-exec install-exec-am install-html install-html-am \
+	install-info install-info-am install-man install-pdf \
+	install-pdf-am install-ps install-ps-am install-strip \
+	installcheck installcheck-am installdirs maintainer-clean \
+	maintainer-clean-generic mostlyclean mostlyclean-compile \
+	mostlyclean-generic pdf pdf-am ps ps-am tags tags-am uninstall \
+	uninstall-am uninstall-binPROGRAMS
 
 .PRECIOUS: Makefile
 
+
+check-local: nsident-test
+	./nsident-test
 
 version.c: version.c.SH
 	${SHELL} ${srcdir}/version.c.SH
