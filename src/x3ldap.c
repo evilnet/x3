@@ -47,6 +47,7 @@
 #include "global.h"
 #include "log.h"
 #include "x3ldap.h"
+#include "nsident.h"
 
 extern struct nickserv_config nickserv_conf;
 
@@ -129,6 +130,12 @@ unsigned int ldap_check_auth( const char *account, const char *pass)
    if(!nickserv_conf.ldap_enable)
      return LDAP_OTHER;
 
+   /* A simple bind with a DN and no password is an unauthenticated bind,
+    * which a directory that allows them answers with success: never a
+    * password check. */
+   if(!pass || !*pass)
+     return LDAP_INVALID_CREDENTIALS;
+
    memset(buff, 0, MAXLEN);
    snprintf(buff, sizeof(buff)-1, nickserv_conf.ldap_dn_fmt /*"uid=%s,ou=Users,dc=afternet,dc=org"*/, account);
    admin_bind = false;
@@ -209,73 +216,77 @@ int ldap_get_user_info(const char *account, char **email)
     return(rc);
 }
 
-/* Fetch the directory's immutable identity key for account (entryUUID, or
- * whatever ldap_field_uuid names -- objectGUID on AD).
+/* Read one attribute of the entry ldap_check_auth() binds as for account:
+ * the DN ldap_dn_fmt gives, read with a base-scope search, so that it is the
+ * entry whose password was checked and not whichever entry a subtree search
+ * on the name finds (there can be more than one).
+ *
+ * The read uses the connection as it is -- right after ldap_check_auth(),
+ * bound as the user, who can normally read their own entry, so no admin DN
+ * is needed -- and only if that is refused does it bind as the admin, when
+ * one is configured, and try again.
+ *
+ * Returns LDAP_SUCCESS with *value allocated (see nsident_encode_value()),
+ * LDAP_NO_SUCH_ATTRIBUTE if the entry has no such value, or the search's
+ * error code. */
+static int ldap_read_bound_attr(const char *account, const char *attr, char **value)
+{
+    char dn[MAXLEN];
+    char *attrs[] = { NULL, NULL };
+    struct berval **vals;
+    struct timeval timeout;
+    LDAPMessage *res = NULL, *entry;
+    int rc, tries;
+
+    *value = NULL;
+    snprintf(dn, sizeof(dn), nickserv_conf.ldap_dn_fmt, account);
+    attrs[0] = (char *) attr; /* operational attributes come only when named */
+    timeout.tv_usec = 0;
+    timeout.tv_sec  = nickserv_conf.ldap_timeout;
+    for (tries = 0; ; tries++) {
+        rc = ldap_search_st(ld, dn, LDAP_SCOPE_BASE, "(objectClass=*)", attrs, 0, &timeout, &res);
+        if (rc == LDAP_SUCCESS || tries || admin_bind
+            || !(nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn)
+            || ldap_do_admin_bind() != LDAP_SUCCESS)
+            break;
+        if (res) {
+            ldap_msgfree(res);
+            res = NULL;
+        }
+    }
+    if (rc != LDAP_SUCCESS) {
+        if (res)
+            ldap_msgfree(res);
+        return rc;
+    }
+    if (!(entry = ldap_first_entry(ld, res))) {
+        ldap_msgfree(res);
+        return LDAP_NO_SUCH_OBJECT;
+    }
+    vals = ldap_get_values_len(ld, entry, attr);
+    if (vals && vals[0])
+        *value = nsident_encode_value((const unsigned char *) vals[0]->bv_val, vals[0]->bv_len);
+    if (vals)
+        ldap_value_free_len(vals);
+    ldap_msgfree(res);
+    return *value ? LDAP_SUCCESS : LDAP_NO_SUCH_ATTRIBUTE;
+}
+
+/* The directory's immutable identity key (entryUUID, or whatever
+ * ldap_field_uuid names -- objectGUID on AD) of the entry account binds as.
  *
  * This is the key that distinguishes "the same account, renamed" from "a
  * different account that happens to have taken the same name": a modrdn
  * preserves it, a delete-and-recreate mints a new one.
  *
  * Returns LDAP_SUCCESS with *uuid allocated, LDAP_NO_SUCH_ATTRIBUTE if the
- * entry exists but carries no such attribute, or the search's error code.
- * Callers MUST distinguish those: an absent attribute means the directory
- * cannot support identity binding (operator error), while a mismatch means
- * the name has been reused by someone else.
- */
+ * entry carries no such attribute, or the search's error code. */
 int ldap_get_user_uuid(const char *account, char **uuid)
 {
-    int rc;
-    struct berval **value;
-    char *attrs[] = { NULL, NULL };
-    LDAPMessage *entry, *res;
-
-    if(uuid)
-      *uuid = NULL;
+    *uuid = NULL;
     if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
       return LDAP_NO_SUCH_ATTRIBUTE;
-
-    /* entryUUID is operational; it is only returned when named explicitly. */
-    attrs[0] = (char *) nickserv_conf.ldap_field_uuid;
-
-    if( (rc = ldap_search_user(account, attrs, &res)) != LDAP_SUCCESS)
-        return(rc);
-
-    entry = ldap_first_entry(ld, res);
-    value = ldap_get_values_len(ld, entry, nickserv_conf.ldap_field_uuid);
-    if(!value || !value[0] || !value[0]->bv_len) {
-        if(value)
-          ldap_value_free_len(value);
-        return(LDAP_NO_SUCH_ATTRIBUTE);
-    }
-    if(uuid) {
-      /* entryUUID is text, but objectGUID (AD) is 16 raw bytes, with no
-       * terminating NUL and possibly NULs inside: a value that is not all
-       * printable is stored as hex.  Either way it is a stable string, which
-       * is all the comparison needs. */
-      ber_len_t ii, len = value[0]->bv_len;
-      const unsigned char *bytes = (const unsigned char *) value[0]->bv_val;
-      int printable = 1;
-
-      for (ii = 0; ii < len && printable; ii++)
-        if (bytes[ii] < 0x21 || bytes[ii] > 0x7e)
-          printable = 0;
-      if (printable) {
-        *uuid = malloc(len + 1);
-        memcpy(*uuid, bytes, len);
-        (*uuid)[len] = '\0';
-      } else {
-        static const char hex[] = "0123456789abcdef";
-
-        *uuid = malloc(2 * len + 1);
-        for (ii = 0; ii < len; ii++) {
-          (*uuid)[2 * ii] = hex[bytes[ii] >> 4];
-          (*uuid)[2 * ii + 1] = hex[bytes[ii] & 15];
-        }
-        (*uuid)[2 * len] = '\0';
-      }
-    }
-    ldap_value_free_len(value);
-    return(LDAP_SUCCESS);
+    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
 }
 
    /*
