@@ -167,7 +167,7 @@ void irc_raw_privs(struct userNode *target, const char *privs);
 /* account maintenance */
 void irc_rename(struct userNode *user, const char *new_handle);
 void irc_delete(struct userNode *user);
-void irc_account(struct userNode *user, const char *stamp, time_t timestamp, const char *kc_id);
+void irc_account(struct userNode *user, const char *stamp, time_t timestamp);
 void irc_regnick(struct userNode *user);
 void irc_fakehost(struct userNode *user, const char *host);
 void irc_mark(struct userNode *user, char *mark);

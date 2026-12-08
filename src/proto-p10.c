@@ -683,17 +683,10 @@ irc_delete(struct userNode *user)
         putsock("%s " P10_ACCOUNT " %s U", self->numeric, user->numeric);
 }
 
-/* kc_id: the Keycloak id of the account's handle (compact), or NULL/""
- * for none.  It goes after the timestamp, where the ircd's own stamps put
- * it ("AC <user> R <account> <ts> <id>"): servers that know the slot
- * record it with the login, the same as for a Keycloak SASL login, and
- * older ones ignore it and relay the stamp without it. */
 void
-irc_account(struct userNode *user, const char *stamp, time_t timestamp, const char *kc_id)
+irc_account(struct userNode *user, const char *stamp, time_t timestamp)
 {
-    if(extended_accounts && kc_id && *kc_id)
-        putsock("%s " P10_ACCOUNT " %s R %s "FMT_TIME_T" %s", self->numeric, user->numeric, stamp, timestamp, kc_id);
-    else if(extended_accounts)
+    if(extended_accounts)
         putsock("%s " P10_ACCOUNT " %s R %s "FMT_TIME_T, self->numeric, user->numeric, stamp, timestamp); 
     else
         putsock("%s " P10_ACCOUNT " %s %s "FMT_TIME_T, self->numeric, user->numeric, stamp, timestamp);
