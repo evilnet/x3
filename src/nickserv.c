@@ -360,6 +360,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_REBIND_DETACHED", "%d session(s) logged in under the previous id were detached." },
     { "NSMSG_REBIND_CREDENTIALS", "Removed the account's client certificate fingerprints (%u) and hostmasks (%u), which came with the previous id; hostmasks now: %s." },
     { "NSMSG_REBIND_PASSWORD", "The account's password, email address and any pending cookie were cleared as well; the new owner logs in through Keycloak." },
+    { "NSMSG_REBIND_REGISTERED", "The account's registration date is now, so logins of the previous owner that carry no Keycloak id are refused." },
     { "NSMSG_REBIND_BADID", "Give the account's Keycloak ID -- the UUID from the admin console (e.g. 6ba7b810-9dad-11d1-80b4-00c04fd430c8) or the 22-character form $N shows (e.g. a6e4EJ2tEdGAtADAT9QwyA) -- or * to clear." },
     { "NSMSG_IDENTITY_RESET", "Account $b%s$b was recreated in Keycloak (id %s, was %s): its data has been reset." },
     { "NSMSG_IDENTITY_STALE", "Account $b%s$b was announced with the Keycloak id it had before (%s, now %s): login refused." },
@@ -2309,6 +2310,20 @@ nickserv_drop_credentials(struct handle_info *hi, unsigned int *sslfps, unsigned
     }
 }
 
+/* The account is being handed to someone its previous identity did not
+ * name (REBIND replacing or clearing a stored id): give it a registration
+ * date of its own.  The date is what an account stamp with no Keycloak id
+ * is checked against (handle_account), so the previous owner's sessions on
+ * servers that send no id -- still logged in at the ircd, replayed at the
+ * next burst -- no longer match it and are refused rather than bound again.
+ * The reset (nickserv_reset_handle) does the same by making a fresh record.
+ * Never the same second as before, or a stamp made just now would pass. */
+static void
+nickserv_new_registration(struct handle_info *hi)
+{
+    hi->registered = now > hi->registered ? now : hi->registered + 1;
+}
+
 /* REBIND <*account> <keycloak-uuid|compact-id|*>: set or clear the Keycloak user id
  * an account is bound to, by hand.  A login that carries a different id
  * from the stored one is refused and reported to opers (handle_account;
@@ -2342,6 +2357,11 @@ nickserv_drop_credentials(struct handle_info *hi, unsigned int *sslfps, unsigned
  * has to go here or it would go with the account.  Binding an account with
  * no id stored -- its first binding, or one after a REBIND * that removed
  * them already -- removes nothing, and neither does the id it has.
+ *
+ * The same two cases give the account a new registration date
+ * (nickserv_new_registration): an account stamp with no id is checked
+ * against it, so the previous owner's sessions on servers that send none
+ * stop matching.
  *
  * The directory entry the account is bound to (ldap_field_uuid) is
  * cleared by the same two cases, so that the new owner's next LDAP login
@@ -2382,6 +2402,7 @@ static NICKSERV_FUNC(cmd_rebind)
                 detached++;
             }
             nickserv_drop_credentials(hi, &sslfps, &masks);
+            nickserv_new_registration(hi);
             dropped = 1;
         }
         reply("NSMSG_REBIND_CLEARED", hi->handle);
@@ -2391,6 +2412,7 @@ static NICKSERV_FUNC(cmd_rebind)
             reply("NSMSG_REBIND_CREDENTIALS", sslfps, masks, hi->masks->used
                   ? hi->masks->list[0] : user_find_message(user, "MSG_NONE"));
             reply("NSMSG_REBIND_PASSWORD");
+            reply("NSMSG_REBIND_REGISTERED");
         }
         return 1;
     }
@@ -2419,6 +2441,7 @@ static NICKSERV_FUNC(cmd_rebind)
         if (hi->kc_id) {
             handle_kcid_remember(hi, hi->kc_id);
             nickserv_drop_credentials(hi, &sslfps, &masks);
+            nickserv_new_registration(hi);
             dropped = 1;
             /* The directory entry the previous owner was bound to is not
              * the new owner's: their next LDAP login binds theirs.  A first
@@ -2437,6 +2460,7 @@ static NICKSERV_FUNC(cmd_rebind)
             reply("NSMSG_REBIND_CREDENTIALS", sslfps, masks, hi->masks->used
                   ? hi->masks->list[0] : user_find_message(user, "MSG_NONE"));
             reply("NSMSG_REBIND_PASSWORD");
+            reply("NSMSG_REBIND_REGISTERED");
         }
     }
     reply("NSMSG_REBIND_SET", hi->handle);
@@ -6372,6 +6396,19 @@ handle_account(struct userNode *user, const char *stamp)
                    "wire=%lu saxdb=%lu",
                    user->nick, stamp, (unsigned long)timestamp,
                    (unsigned long)hi->registered);
+        return;
+    }
+    /* A stamp with neither an id nor a timestamp can tell nothing apart.
+     * For a handle that has had more than one identity (a reset, or REBIND
+     * replacing or clearing an id) it could be any of them -- the previous
+     * owner's session included -- so it is refused; the new owner's
+     * logins carry the id, or X3's own date.  A handle that never changed
+     * hands takes it as before. */
+    if (hi && !wire_id[0] && !timestamp && hi->kc_id_replaced[0]) {
+        log_module(MAIN_LOG, LOG_WARNING,
+                   "%s using account %s with neither a Keycloak id nor a "
+                   "timestamp, and the account's id has been replaced: "
+                   "bind refused", user->nick, stamp);
         return;
     }
 #else
