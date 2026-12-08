@@ -2361,10 +2361,10 @@ nickserv_new_registration(struct handle_info *hi)
  * no id stored -- its first binding, or one after a REBIND * that removed
  * them already -- removes nothing, and neither does the id it has.
  *
- * The same two cases give the account a new registration date
- * (nickserv_new_registration): an account stamp with no id is checked
- * against it, so the previous owner's sessions on servers that send none
- * stop matching.
+ * Any change of the stored id, a first binding included, gives the
+ * account a new registration date (nickserv_new_registration): an account
+ * stamp with no id is checked against it, so the sessions of whoever had
+ * the account before, on servers that send no id, stop matching.
  *
  * The directory entry the account is bound to (ldap_field_uuid) is
  * cleared by the same two cases, so that the new owner's next LDAP login
@@ -2444,7 +2444,6 @@ static NICKSERV_FUNC(cmd_rebind)
         if (hi->kc_id) {
             handle_kcid_remember(hi, hi->kc_id);
             nickserv_drop_credentials(hi, &sslfps, &masks);
-            nickserv_new_registration(hi);
             dropped = 1;
             /* The directory entry the previous owner was bound to is not
              * the new owner's: their next LDAP login binds theirs.  A first
@@ -2453,6 +2452,10 @@ static NICKSERV_FUNC(cmd_rebind)
             hi->ldap_uuid = NULL;
         }
         hi->kc_id = strdup(compact);
+        /* A first binding too: the oper may be binding the handle to
+         * someone other than whoever was logged in to it, and those
+         * sessions are detached below either way. */
+        nickserv_new_registration(hi);
         while ((u = hi->users)) {
             set_user_handle_info(u, NULL, 0);
             detached++;
@@ -2463,8 +2466,8 @@ static NICKSERV_FUNC(cmd_rebind)
             reply("NSMSG_REBIND_CREDENTIALS", sslfps, masks, hi->masks->used
                   ? hi->masks->list[0] : user_find_message(user, "MSG_NONE"));
             reply("NSMSG_REBIND_PASSWORD");
-            reply("NSMSG_REBIND_REGISTERED");
         }
+        reply("NSMSG_REBIND_REGISTERED");
     }
     reply("NSMSG_REBIND_SET", hi->handle);
     return 1;
@@ -6270,9 +6273,11 @@ nickserv_reset_handle(struct handle_info *hi, const char *wire_id,
     char old_id[23];
     char *replaced[KC_ID_REPLACED_MAX];
     unsigned int n;
+    time_t old_registered;
 
     safestrncpy(name, hi->handle, sizeof(name));
     safestrncpy(old_id, hi->kc_id ? hi->kc_id : "", sizeof(old_id));
+    old_registered = hi->registered;
     /* The ids the old record had already replaced go to the fresh one:
      * sessions from any earlier incarnation are told apart, not just the
      * last one's. */
@@ -6326,7 +6331,8 @@ nickserv_reset_handle(struct handle_info *hi, const char *wire_id,
     fresh->users = NULL;
     fresh->language = lang_C;
     fresh->lastseen = now;
-    fresh->registered = now;
+    /* Never the old record's date, or its id-less stamps would match. */
+    fresh->registered = now > old_registered ? now : old_registered + 1;
     fresh->flags = HI_DEFAULT_FLAGS;
     fresh->kc_id = strdup(wire_id);
     /* Sessions that logged in before the recreate still carry the old id on
@@ -6476,15 +6482,16 @@ handle_account(struct userNode *user, const char *stamp)
         return;
     }
     /* A stamp with neither an id nor a timestamp can tell nothing apart.
-     * For a handle that has had more than one identity (a reset, or REBIND
-     * replacing or clearing an id) it could be any of them -- the previous
-     * owner's session included -- so it is refused; the new owner's
-     * logins carry the id, or X3's own date.  A handle that never changed
-     * hands takes it as before. */
-    if (hi && !wire_id[0] && !timestamp && hi->kc_id_replaced[0]) {
+     * For a handle bound to an identity (a Keycloak id or a directory
+     * entry), or that has had one replaced, it could be anyone's who held
+     * the name -- the previous owner's session included -- so it is
+     * refused: the owner's logins carry the id, or X3's own date.  A
+     * handle that was never bound takes it as before. */
+    if (hi && !wire_id[0] && !timestamp
+        && (hi->kc_id || hi->ldap_uuid || hi->kc_id_replaced[0])) {
         log_module(MAIN_LOG, LOG_WARNING,
                    "%s using account %s with neither a Keycloak id nor a "
-                   "timestamp, and the account's id has been replaced: "
+                   "timestamp, and the account is bound to an identity: "
                    "bind refused", user->nick, stamp);
         return;
     }
