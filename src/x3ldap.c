@@ -239,7 +239,8 @@ static int ldap_read_bound_attr(const char *account, const char *attr, char **va
     int rc, tries;
 
     *value = NULL;
-    snprintf(dn, sizeof(dn), nickserv_conf.ldap_dn_fmt, account);
+    memset(dn, 0, sizeof(dn));
+    snprintf(dn, MAXLEN-1, nickserv_conf.ldap_dn_fmt, account); /* as the writes do */
     attrs[0] = (char *) attr; /* operational attributes come only when named */
     timeout.tv_usec = 0;
     timeout.tv_sec  = nickserv_conf.ldap_timeout;
@@ -302,6 +303,20 @@ int ldap_get_entry_uuid(const char *account, char **uuid)
     if(!admin_bind && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
       return rc;
     return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+}
+
+/* LDAP_SUCCESS if the entry ldap_dn_fmt names for account exists, read as
+ * the admin DN; LDAP_NO_SUCH_OBJECT if not; or the read's error. */
+int ldap_entry_exists(const char *account)
+{
+    char *value = NULL;
+    int rc;
+
+    if(!admin_bind && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
+      return rc;
+    rc = ldap_read_bound_attr(account, "objectClass", &value);
+    free(value);
+    return rc == LDAP_NO_SUCH_ATTRIBUTE ? LDAP_SUCCESS : rc;
 }
 
    /*
@@ -619,7 +634,7 @@ int ldap_do_oslevel(const char *account, int level, int oldlevel)
 
   snprintf(dn, MAXLEN-1, nickserv_conf.ldap_dn_fmt, account);
 
-  mods = ( LDAPMod ** ) malloc(( 1 ) * sizeof( LDAPMod * ));
+  mods = ( LDAPMod ** ) malloc(( 2 ) * sizeof( LDAPMod * )); /* and the NULL that ends it */
   mods[0] = (LDAPMod *) malloc(sizeof(LDAPMod));
   memset(mods[0], 0, sizeof(LDAPMod));
 
