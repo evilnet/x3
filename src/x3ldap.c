@@ -289,6 +289,21 @@ int ldap_get_user_uuid(const char *account, char **uuid)
     return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
 }
 
+/* The same key, read as the admin DN: for a write X3 is about to make as
+ * the admin, so that what it may read does not depend on which user logged
+ * in last. */
+int ldap_get_entry_uuid(const char *account, char **uuid)
+{
+    int rc;
+
+    *uuid = NULL;
+    if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
+      return LDAP_NO_SUCH_ATTRIBUTE;
+    if(!admin_bind && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
+      return rc;
+    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+}
+
    /*
    ldap_result();
    ldap_first_entry();

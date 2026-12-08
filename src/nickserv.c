@@ -196,6 +196,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_PASSWORD_DICTIONARY", "Your password is too simple. You must choose a password that is not just a word or name." },
     { "NSMSG_PASSWORD_READABLE", "Your password must have at least %lu digit(s), %lu capital letter(s), and %lu lower-case letter(s)." },
     { "NSMSG_LDAP_NOT_DELETED", "The directory entry named $b%s$b belongs to someone else now; the account was unregistered and the entry was left alone." },
+    { "NSMSG_LDAP_NOT_RENAMED", "The directory entry named $b%s$b belongs to someone else now; only the account was renamed, and the entry was left alone." },
     { "NSMSG_LDAP_NOT_OURS", "The directory entry with this account's name belongs to someone else now, so nothing was changed. Please contact network staff." },
     { "NSMSG_LDAP_FAIL", "There was a problem in contacting the account server (ldap): %s. Please try again later." },
     { "NSMSG_LDAP_IDENTITY_MISMATCH", "This account name belongs to a registration that no longer exists. Your credentials are valid, but they are not the ones this account was created with, so it cannot be opened. Please contact network staff." },
@@ -711,7 +712,7 @@ free_handle_info(void *vhi)
  * owner's password, email address, oper level or name, or delete them.
  *
  * So a handle bound to an entry (ldap_uuid) writes only while the entry at
- * its name is still that one: LDAP_SUCCESS then, or when the handle is not
+ * its name is still that one, as read by the admin DN the write will use: LDAP_SUCCESS then, or when the handle is not
  * bound (nothing to compare with, as before binding existed);
  * LDAP_ASSERTION_FAILED when the entry is another one; and the read's error
  * when the entry cannot be read, so that an unreadable entry is not written.
@@ -727,7 +728,7 @@ nickserv_ldap_entry_is_ours(struct handle_info *hi, const char *what)
     if (!nickserv_conf.ldap_enable || !hi->ldap_uuid
         || !(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
         return LDAP_SUCCESS;
-    rc = ldap_get_user_uuid(hi->handle, &uuid);
+    rc = ldap_get_entry_uuid(hi->handle, &uuid);
     switch (nsident_dir_decide(hi->ldap_uuid, uuid)) {
     case NSIDENT_DIR_OK:
         free(uuid);
@@ -2622,10 +2623,14 @@ static NICKSERV_FUNC(cmd_rename_handle)
     }
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn) {
-        int rc;
-        if( (rc = nickserv_ldap_entry_is_ours(hi, "a rename")) != LDAP_SUCCESS
-            || (rc = ldap_rename_account(hi->handle, argv[2])) != LDAP_SUCCESS) {
-            reply(NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
+        int rc = nickserv_ldap_entry_is_ours(hi, "a rename");
+        if (rc == LDAP_ASSERTION_FAILED) {
+            /* The entry with the old name is someone else's: rename the
+             * account away from that name and leave the entry alone. */
+            reply("NSMSG_LDAP_NOT_RENAMED", hi->handle);
+        } else if (rc != LDAP_SUCCESS
+                   || (rc = ldap_rename_account(hi->handle, argv[2])) != LDAP_SUCCESS) {
+            reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
             return 0;
         }
     }
@@ -3472,7 +3477,6 @@ static NICKSERV_FUNC(cmd_odelcookie)
 
     switch (hi->cookie->type) {
     case ACTIVATION:
-        safestrncpy(hi->passwd, hi->cookie->data, sizeof(hi->passwd));
 #ifdef WITH_LDAP
         if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
             int rc;
@@ -3484,6 +3488,7 @@ static NICKSERV_FUNC(cmd_odelcookie)
             }
         }
 #endif
+        safestrncpy(hi->passwd, hi->cookie->data, sizeof(hi->passwd));
         if (nickserv_conf.sync_log)
           SyncLog("ACCOUNTACC %s", hi->handle);
         break;
@@ -4418,23 +4423,30 @@ oper_try_set_access(struct userNode *user, struct userNode *bot, struct handle_i
         return 0;
     }
 #ifdef WITH_LDAP
+    if(nickserv_conf.ldap_enable && *(nickserv_conf.ldap_admin_dn)
+       && (*(nickserv_conf.ldap_oper_group_dn)
+           || (*(nickserv_conf.ldap_field_oslevel) && nickserv_conf.ldap_writeback))) {
+        /* Both writes below go to the entry with the account's name. */
+        int rc = nickserv_ldap_entry_is_ours(target, "an oper level");
+        if(rc != LDAP_SUCCESS) {
+           send_message(user, bot, NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
+           return 0;
+        }
+    }
     if(nickserv_conf.ldap_enable && *(nickserv_conf.ldap_oper_group_dn) && *(nickserv_conf.ldap_admin_dn)) {
         int rc;
-        if((rc = nickserv_ldap_entry_is_ours(target, "an oper group change")) != LDAP_SUCCESS)
-          ; /* rc says why */
-        else if(new_level > nickserv_conf.ldap_oper_group_level)
+        if(new_level > nickserv_conf.ldap_oper_group_level)
           rc = ldap_add2group(target->handle, nickserv_conf.ldap_oper_group_dn);
         else
           rc = ldap_delfromgroup(target->handle, nickserv_conf.ldap_oper_group_dn);
         if(rc != LDAP_SUCCESS && rc != LDAP_TYPE_OR_VALUE_EXISTS && rc != LDAP_NO_SUCH_ATTRIBUTE) {
-           send_message(user, bot, NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
+           send_message(user, bot, "NSMSG_LDAP_FAIL", ldap_err2string(rc));
            return 0;
         }
     }
     if(nickserv_conf.ldap_enable && *(nickserv_conf.ldap_field_oslevel) && *(nickserv_conf.ldap_admin_dn) && nickserv_conf.ldap_writeback) {
       int rc;
-      if((rc = nickserv_ldap_entry_is_ours(target, "an oper level")) != LDAP_SUCCESS
-         || (rc = ldap_do_oslevel(target->handle, new_level, target->opserv_level)) != LDAP_SUCCESS) {
+      if((rc = ldap_do_oslevel(target->handle, new_level, target->opserv_level)) != LDAP_SUCCESS) {
         send_message(user, bot, NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
         return 0;
       }
@@ -5056,6 +5068,18 @@ static NICKSERV_FUNC(cmd_merge)
         reply("NSMSG_CANNOT_MERGE_SELF", hi_to->handle);
         return 0;
     }
+#ifdef WITH_LDAP
+    /* The merge ends by unregistering hi_from, which deletes its directory
+     * entry; stop now, before anything moves, if that entry cannot be
+     * checked.  An entry that is someone else's is left alone there. */
+    if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn) {
+        int rc = nickserv_ldap_entry_is_ours(hi_from, "a delete");
+        if(rc != LDAP_SUCCESS && rc != LDAP_ASSERTION_FAILED && rc != LDAP_NO_SUCH_OBJECT) {
+            reply("NSMSG_LDAP_FAIL", ldap_err2string(rc));
+            return 0;
+        }
+    }
+#endif
 
     for (n=0; n<handle_merge_func_used; n++)
         handle_merge_func_list[n](user, hi_to, hi_from, handle_merge_func_list_extra[n]);
