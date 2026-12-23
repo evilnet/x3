@@ -3881,16 +3881,25 @@ static OPTION_FUNC(opt_announcements)
 static OPTION_FUNC(opt_password)
 {
     char crypted[MD5_CRYPT_LENGTH+1];
+    const char *new_pass;
+    unsigned int ii;
+
     if(argc < 2) {
        return 0;
     }
+
+    /* Wipe out the pass for the logs, any words after it included. */
+    new_pass = argv[1];
+    for (ii = 1; ii < argc; ii++)
+        argv[ii] = "****";
+
     if (!override) {
         if (!(noreply))
 	    reply("NSMSG_USE_CMD_PASS");
 	return 0;
     }
 
-    cryptpass(argv[1], crypted);
+    cryptpass(new_pass, crypted);
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
         int rc;
