@@ -22,6 +22,7 @@ spamserv.help
 src/.deps/
 src/Makefile
 src/*.o
+src/logmask-test
 src/modules-list.h
 src/slab-read
 src/stamp-h1

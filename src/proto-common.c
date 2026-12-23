@@ -22,6 +22,7 @@
 #include "gline.h"
 #include "ioset.h"
 #include "log.h"
+#include "logmask.h"
 #include "nickserv.h"
 #include "spamserv.h"
 #include "shun.h"
@@ -225,13 +226,20 @@ replay_read(void)
 static void
 replay_write(char *text)
 {
+    char sent[MAXLEN], expected[MAXLEN];
+
     replay_read_line();
+    /* The log has these lines masked.  Mask both sides: a log from before
+     * that does not.
+     */
+    logmask_line(text, 1, sent, sizeof(sent));
     if (strncmp(replay_line+29, "W: ", 3)) {
-        log_module(MAIN_LOG, LOG_ERROR, "Unexpected output during replay: %s", text);
+        log_module(MAIN_LOG, LOG_ERROR, "Unexpected output during replay: %s", sent);
         return;
     } else {
-        if (strcmp(replay_line+32, text)) {
-            log_module(MAIN_LOG, LOG_ERROR, "Incorrect output during replay:\nReceived: %sExpected: %s", text, replay_line+32);
+        logmask_line(replay_line+32, 1, expected, sizeof(expected));
+        if (strcmp(expected, sent)) {
+            log_module(MAIN_LOG, LOG_ERROR, "Incorrect output during replay:\nReceived: %sExpected: %s", sent, expected);
         } else {
             log_replay(MAIN_LOG, true, text);
         }
