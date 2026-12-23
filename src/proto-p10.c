@@ -1618,6 +1618,10 @@ static void
 join_helper(struct chanNode *chan, void *data)
 {
     struct create_desc *cd = data;
+
+    /* Killed by a hook when they joined one named before this. */
+    if (cd->user->dead)
+        return;
     AddChannelUser(cd->user, chan);
 }
 
@@ -1625,6 +1629,9 @@ static void
 create_helper(char *name, void *data)
 {
     struct create_desc *cd = data;
+
+    if (cd->user->dead)
+        return; /* as in join_helper() */
 
     if (!strcmp(name, "0")) {
         while (cd->user->channels.used > 0)
@@ -1733,7 +1740,20 @@ static CMD_FUNC(cmd_account)
 
     if(!extended_accounts) /* any need for this function without? */
         return 1;
-    
+
+    /* Login requests: AC <unum> C <cookie> <account> <pass>, H with a
+     * hostmask before the account, S with a fingerprint before it as well.
+     * One that is short is dropped, not returned as a parse error: that
+     * logs the line, and what there is of it may be a password. */
+    if((!strcmp(argv[2],"C") && argc < 6)
+       || (!strcmp(argv[2],"H") && argc < 7)
+       || (!strcmp(argv[2],"S") && argc < 8))
+    {
+        log_module(MAIN_LOG, LOG_WARNING, "Ignoring account request %s from %s: too few parameters (%d).",
+                   argv[2], server->name, argc);
+        return 1;
+    }
+
     if(!strcmp(argv[2],"C"))
     {
         if((hi = loc_auth(NULL, argv[4], argv[5], NULL)))
@@ -2216,6 +2236,7 @@ static CMD_FUNC(cmd_burst)
     long mode;
     int oplevel = -1;
     int type = 0;
+    int killed = 0;
     char *user, *end, sep;
     char *tstr;
     time_t in_timestamp;
@@ -2292,6 +2313,8 @@ static CMD_FUNC(cmd_burst)
         irc_burst(cNode);
     }
     cNode = AddChannel(argv[1], in_timestamp, modes, banlist, exemptlist);
+    if (!cNode)
+        return 0; /* not a channel name */
     cData = cNode->channel_info;
 
     if (!cData) {
@@ -2313,7 +2336,9 @@ static CMD_FUNC(cmd_burst)
         }
     }
 
-    /* Burst channel members in now. */
+    /* Burst channel members in now.  A join hook may kill one: the lock
+     * keeps the channel for those after, if that leaves it empty. */
+    LockChannel(cNode);
     for (user = members, sep = *members, mode = 0; sep; user = end) {
         for (end = user + 3; isalnum(*end) || *end == '[' || *end == ']'; end++) ;
         sep = *end++; end[-1] = 0;
@@ -2349,8 +2374,16 @@ static CMD_FUNC(cmd_burst)
         if ((mNode = AddChannelUser(un, cNode))) {
             mNode->modes = mode;
             mNode->oplevel = oplevel;
-        }
+        } else
+            killed = 1;
     }
+
+    /* Without the lock, an empty channel goes only where the last member's
+     * leaving would have removed it (DelChannelUser()). */
+    if (killed && !(cNode->modes & (MODE_PERSIST | MODE_APASS)))
+        UnlockChannel(cNode);
+    else
+        cNode->locks--;
 
     return res;
 }
