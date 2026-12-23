@@ -25,21 +25,12 @@
 #include <string.h>
 #include <strings.h>
 
-static const char *
-skip_spaces(const char *p)
-{
-    while (*p == ' ')
-        p++;
-    return p;
-}
-
 /* Start of the word after the one at p, or the end of the line. */
 static const char *
 next_word(const char *p)
 {
-    while (*p && *p != ' ')
-        p++;
-    return skip_spaces(p);
+    p += strcspn(p, " ");
+    return p + strspn(p, " ");
 }
 
 /* Skips up to count words, but stops at a word that starts with a colon:
@@ -82,7 +73,7 @@ find_secret(const char *line, int outgoing, int *in_text)
 {
     const char *p, *cmd;
 
-    p = skip_spaces(line);
+    p = line + strspn(line, " ");
     if (*p == '@') /* message tags */
         p = next_word(p);
 
@@ -133,7 +124,8 @@ find_secret(const char *line, int outgoing, int *in_text)
         p = skip_params(p, 1);
         if (*p == ':') {
             *in_text = 1;
-            p = skip_spaces(p + 1);
+            p++;
+            p += strspn(p, " ");
         }
         return next_word(p);
     }
@@ -151,8 +143,6 @@ logmask_line(const char *line, int outgoing, char *out, size_t outlen)
     if (!outlen)
         return;
     secret = find_secret(line, outgoing, &in_text);
-    if (secret && !*secret)
-        secret = NULL;
     len = secret ? (size_t)(secret - line) : strlen(line);
     if (len >= outlen)
         len = outlen - 1;
