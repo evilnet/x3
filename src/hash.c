@@ -854,10 +854,9 @@ AddChannelUser_impl(struct userNode *user, struct chanNode* channel, int run_hoo
 
         if (run_hooks) {
             call_join_funcs(mNode);
-            /* A hook that killed the user (DelUser()) took them out of
-             * every channel: mNode is freed, and so is the channel if
-             * nothing else kept it.  The user node itself stays until the
-             * line is done. */
+            /* A hook that killed the user (DelUser()) freed mNode, and the
+             * channel if nothing else kept it; the user node stays until
+             * the line is done. */
             if (user->dead)
                 return NULL;
         }
