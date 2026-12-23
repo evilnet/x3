@@ -173,7 +173,7 @@ replay_read_line(void)
         || (replay_line[15] != '/')
         || (replay_line[20] != ']')
         || (replay_line[21] != ' ')) {
-        log_module(MAIN_LOG, LOG_ERROR, "Unrecognized timestamp in replay file: %s", replay_line);
+        log_module(MAIN_LOG, LOG_ERROR, "Unrecognized timestamp in replay file; line skipped.");
         goto read_line;
     }
     timestamp.tm_hour = strtoul(replay_line+1, NULL, 10);
@@ -206,7 +206,10 @@ replay_read(void)
         if (!strncmp(replay_line+29, "   ", 3))
             break;
         if (!strncmp(replay_line+29, "W: ", 3)) {
-            log_module(MAIN_LOG, LOG_ERROR, "Expected response from services: %s", replay_line+32);
+            char expected[MAXLEN];
+
+            logmask_line(replay_line+32, 1, expected, sizeof(expected));
+            log_module(MAIN_LOG, LOG_ERROR, "Expected response from services: %s", expected);
             replay_line[0] = 0;
         } else {
             return 0;
