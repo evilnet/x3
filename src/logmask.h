@@ -24,7 +24,8 @@
 #include <stddef.h>
 
 /* Copies one protocol line to out with whatever may be a password
- * replaced by "****".  outgoing says that x3 sent the line.  out is always
+ * replaced by "****", parameter by parameter, so that the line still has as
+ * many of them.  outgoing says that x3 sent the line.  out is always
  * terminated; a result that does not fit is cut short.
  */
 void logmask_line(const char *line, int outgoing, char *out, size_t outlen);

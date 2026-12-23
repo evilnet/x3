@@ -77,10 +77,10 @@ is_letter(const char *p, char letter)
 }
 
 /* Everything from the returned position on is masked; NULL if the line has
- * nothing to mask.
+ * nothing to mask.  Sets *in_text when that is inside the last parameter.
  */
 static const char *
-find_secret(const char *line, int outgoing)
+find_secret(const char *line, int outgoing, int *in_text)
 {
     const char *p, *cmd;
 
@@ -133,8 +133,10 @@ find_secret(const char *line, int outgoing)
         if (*p == '#' && p[strcspn(p, " ,")] != ',')
             return NULL; /* one channel, whose members see it anyway */
         p = skip_params(p, 1);
-        if (*p == ':')
+        if (*p == ':') {
+            *in_text = 1;
             p = skip_spaces(p + 1);
+        }
         return next_word(p);
     }
 
@@ -146,10 +148,11 @@ logmask_line(const char *line, int outgoing, char *out, size_t outlen)
 {
     const char *secret;
     size_t len;
+    int in_text = 0;
 
     if (!outlen)
         return;
-    secret = find_secret(line, outgoing);
+    secret = find_secret(line, outgoing, &in_text);
     if (secret && !*secret)
         secret = NULL;
     len = secret ? (size_t)(secret - line) : strlen(line);
@@ -157,6 +160,12 @@ logmask_line(const char *line, int outgoing, char *out, size_t outlen)
         len = outlen - 1;
     memcpy(out, line, len);
     out[len] = '\0';
-    if (secret)
-        strncat(out, MASK, outlen - len - 1);
+    while (secret && *secret) {
+        strncat(out, MASK, outlen - strlen(out) - 1);
+        if (in_text || *secret == ':')
+            break; /* the last parameter, spaces included */
+        secret = next_word(secret);
+        if (*secret)
+            strncat(out, " ", outlen - strlen(out) - 1);
+    }
 }

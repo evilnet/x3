@@ -16,6 +16,12 @@ check(int outgoing, const char *line, const char *want)
         fprintf(stderr, "FAILED: %s\n   got: %s\n  want: %s\n", line, got, want);
         failures++;
     }
+    /* A replayed log is masked a second time. */
+    logmask_line(want, outgoing, got, sizeof(got));
+    if (strcmp(got, want)) {
+        fprintf(stderr, "FAILED: masked twice: %s\n   got: %s\n", want, got);
+        failures++;
+    }
 }
 
 /* A line that must come out as it went in, whoever sent it. */
@@ -46,7 +52,7 @@ test_sasl(void)
 {
     check(0, "AB SASL Az AB!3.7 C :aHVudGVyMg==", "AB SASL Az AB!3.7 C ****");
     check(0, "AB SASL Az AB!3.7 C aHVudGVyMg==", "AB SASL Az AB!3.7 C ****");
-    check(0, "AB SASL * AB!3.7 S PLAIN :abcdef", "AB SASL * AB!3.7 S ****");
+    check(0, "AB SASL * AB!3.7 S PLAIN :abcdef", "AB SASL * AB!3.7 S **** ****");
     check(0, "@A1234567 AB sasl Az AB!3.7 C :aHVudGVyMg==",
           "@A1234567 AB sasl Az AB!3.7 C ****");
     check(1, "Az SASL AB AB!3.7 C +", "Az SASL AB AB!3.7 C ****");
@@ -59,14 +65,14 @@ test_sasl(void)
 static void
 test_account(void)
 {
-    check(0, "AB AC Az C .3.7 bob :hunter2", "AB AC Az C .3.7 ****");
+    check(0, "AB AC Az C .3.7 bob :hunter2", "AB AC Az C .3.7 **** ****");
     check(0, "AB AC Az H .3.7 u@h.example:192.0.2.1 bob :hunter2 two",
-          "AB AC Az H .3.7 ****");
+          "AB AC Az H .3.7 **** **** ****");
     check(0, "AB AC Az S .3.7 u@h.example:192.0.2.1 abcdef bob :hunter2",
-          "AB AC Az S .3.7 ****");
-    check(0, "AB ACCOUNT Az C .3.7 bob hunter2", "AB ACCOUNT Az C .3.7 ****");
+          "AB AC Az S .3.7 **** **** **** ****");
+    check(0, "AB ACCOUNT Az C .3.7 bob hunter2", "AB ACCOUNT Az C .3.7 **** ****");
     check(0, "@A1234567 AB AC Az C .3.7 bob :hunter2",
-          "@A1234567 AB AC Az C .3.7 ****");
+          "@A1234567 AB AC Az C .3.7 **** ****");
     /* Too few parameters: the last one may still be the password. */
     check(0, "AB AC Az C :hunter2 two", "AB AC Az C ****");
     check(0, "AB AC Az C .3.7 :hunter2", "AB AC Az C .3.7 ****");
@@ -119,8 +125,8 @@ test_other_lines(void)
 static void
 test_limits(void)
 {
-    static const char line[] = "ABAAA P AzAAA :AUTH hunter2";
-    char out[sizeof(line) + 1], again[sizeof(line) + 1];
+    static const char line[] = "AB AC Az C .3.7 hunter2 :hunter2";
+    char out[sizeof(line) + 1];
     size_t size;
 
     /* Whatever the room: terminated, nothing past it, nothing secret. */
@@ -132,13 +138,6 @@ test_limits(void)
             fprintf(stderr, "FAILED: out of %lu bytes\n", (unsigned long)size);
             failures++;
         }
-    }
-    /* A replayed log is masked a second time. */
-    logmask_line(line, 0, out, sizeof(out));
-    logmask_line(out, 0, again, sizeof(again));
-    if (strcmp(out, again)) {
-        fprintf(stderr, "FAILED: masked twice: %s\n", again);
-        failures++;
     }
 }
 
