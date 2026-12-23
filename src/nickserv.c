@@ -3888,10 +3888,12 @@ static OPTION_FUNC(opt_password)
        return 0;
     }
 
-    /* Wipe out the pass for the logs, any words after it included. */
+    /* Wipe out the pass for the logs, any words after it included (emptied:
+     * the logged line must not grow, its buffer is sized for the input). */
     new_pass = argv[1];
-    for (ii = 1; ii < argc; ii++)
-        argv[ii] = "****";
+    argv[1] = "****";
+    for (ii = 2; ii < argc; ii++)
+        argv[ii] = "";
 
     if (!override) {
         if (!(noreply))
