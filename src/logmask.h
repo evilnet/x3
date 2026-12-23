@@ -23,9 +23,12 @@
 
 #include <stddef.h>
 
+/* What a masked parameter reads. */
+#define LOGMASK_TEXT "****"
+
 /* Copies one protocol line to out with whatever may be a password
- * replaced by "****", parameter by parameter, so that the line still has as
- * many of them.  outgoing says that x3 sent the line.  out is always
+ * replaced by LOGMASK_TEXT, parameter by parameter, so that the line still
+ * has as many of them.  outgoing says that x3 sent the line.  out is always
  * terminated; a result that does not fit is cut short.
  */
 void logmask_line(const char *line, int outgoing, char *out, size_t outlen);

@@ -316,8 +316,9 @@ static CMD_FUNC(cmd_pass)
     if (argc < 2)
         return 0;
     true_pass = cManager.uplink->their_password;
-    /* A replayed log has it masked (logmask_line()). */
-    if (true_pass && !replay_file && strcmp(true_pass, argv[1])) {
+    /* A replayed log may have it masked (logmask_line()): take that. */
+    if (true_pass && strcmp(true_pass, argv[1])
+        && !(replay_file && !strcmp(argv[1], LOGMASK_TEXT))) {
 	/* It might be good to mark the uplink as unavailable when
 	   this happens, though there should be a way of resetting
 	   the flag. */

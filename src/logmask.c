@@ -25,8 +25,6 @@
 #include <string.h>
 #include <strings.h>
 
-#define MASK "****"
-
 static const char *
 skip_spaces(const char *p)
 {
@@ -161,7 +159,7 @@ logmask_line(const char *line, int outgoing, char *out, size_t outlen)
     memcpy(out, line, len);
     out[len] = '\0';
     while (secret && *secret) {
-        strncat(out, MASK, outlen - strlen(out) - 1);
+        strncat(out, LOGMASK_TEXT, outlen - strlen(out) - 1);
         if (in_text || *secret == ':')
             break; /* the last parameter, spaces included */
         secret = next_word(secret);
