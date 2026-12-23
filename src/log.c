@@ -20,6 +20,7 @@
 
 #include "conf.h"
 #include "log.h"
+#include "logmask.h"
 #include "helpfile.h" /* send_message, message_register, etc */
 #include "modcmd.h"
 #include "nickserv.h"
@@ -565,14 +566,20 @@ void
 log_replay(struct log_type *type, int is_write, const char *line)
 {
     unsigned int ii;
+    char masked[MAXLEN];
+
+    if (!type->logs[LOG_REPLAY].used && !log_default->logs[LOG_REPLAY].used)
+        return;
+    /* These lines carry the passwords of users and of the uplink. */
+    logmask_line(line, is_write, masked, sizeof(masked));
 
     for (ii=0; ii<type->logs[LOG_REPLAY].used; ++ii) {
         struct logDestination *ld = type->logs[LOG_REPLAY].list[ii];
-        ld->vtbl->log_replay(ld, type, is_write, line);
+        ld->vtbl->log_replay(ld, type, is_write, masked);
     }
     for (ii=0; ii<log_default->logs[LOG_REPLAY].used; ++ii) {
         struct logDestination *ld = log_default->logs[LOG_REPLAY].list[ii];
-        ld->vtbl->log_replay(ld, type, is_write, line);
+        ld->vtbl->log_replay(ld, type, is_write, masked);
     }
 }
 

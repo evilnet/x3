@@ -67,6 +67,7 @@ x3_SOURCES = \
 	helpfile.c helpfile.h \
 	ioset.c ioset.h ioset-impl.h \
 	log.c log.h \
+	logmask.c logmask.h \
 	mail.h \
 	main.c common.h \
 	math.c \
@@ -89,6 +90,14 @@ x3_SOURCES = \
 checkdb_SOURCES = checkdb.c common.h compat.c compat.h dict-splay.c dict.h recdb.c recdb.h saxdb.c saxdb.h tools.c conf.h log.h modcmd.h saxdb.h timeq.h
 globtest_SOURCES = common.h compat.c compat.h dict-splay.c dict.h globtest.c tools.c
 slab_read_SOURCES = slab-read.c
+
+# What logmask.c hides in logged protocol lines.
+check_PROGRAMS = logmask-test
+logmask_test_SOURCES = logmask.c logmask.h logmask-test.c
+logmask_test_LDADD =
+
+check-local: logmask-test
+	./logmask-test
 
 version.c: version.c.SH
 	${SHELL} ${srcdir}/version.c.SH

@@ -22,6 +22,7 @@
 #include "gline.h"
 #include "ioset.h"
 #include "log.h"
+#include "logmask.h"
 #include "nickserv.h"
 #include "spamserv.h"
 #include "shun.h"
@@ -172,7 +173,7 @@ replay_read_line(void)
         || (replay_line[15] != '/')
         || (replay_line[20] != ']')
         || (replay_line[21] != ' ')) {
-        log_module(MAIN_LOG, LOG_ERROR, "Unrecognized timestamp in replay file: %s", replay_line);
+        log_module(MAIN_LOG, LOG_ERROR, "Unrecognized timestamp in replay file; line skipped.");
         goto read_line;
     }
     timestamp.tm_hour = strtoul(replay_line+1, NULL, 10);
@@ -205,7 +206,10 @@ replay_read(void)
         if (!strncmp(replay_line+29, "   ", 3))
             break;
         if (!strncmp(replay_line+29, "W: ", 3)) {
-            log_module(MAIN_LOG, LOG_ERROR, "Expected response from services: %s", replay_line+32);
+            char expected[MAXLEN];
+
+            logmask_line(replay_line+32, 1, expected, sizeof(expected));
+            log_module(MAIN_LOG, LOG_ERROR, "Expected response from services: %s", expected);
             replay_line[0] = 0;
         } else {
             return 0;
@@ -225,13 +229,20 @@ replay_read(void)
 static void
 replay_write(char *text)
 {
+    char sent[MAXLEN], expected[MAXLEN];
+
     replay_read_line();
+    /* The log has these lines masked.  Mask both sides: a log from before
+     * that does not.
+     */
+    logmask_line(text, 1, sent, sizeof(sent));
     if (strncmp(replay_line+29, "W: ", 3)) {
-        log_module(MAIN_LOG, LOG_ERROR, "Unexpected output during replay: %s", text);
+        log_module(MAIN_LOG, LOG_ERROR, "Unexpected output during replay: %s", sent);
         return;
     } else {
-        if (strcmp(replay_line+32, text)) {
-            log_module(MAIN_LOG, LOG_ERROR, "Incorrect output during replay:\nReceived: %sExpected: %s", text, replay_line+32);
+        logmask_line(replay_line+32, 1, expected, sizeof(expected));
+        if (strcmp(expected, sent)) {
+            log_module(MAIN_LOG, LOG_ERROR, "Incorrect output during replay:\nReceived: %sExpected: %s", sent, expected);
         } else {
             log_replay(MAIN_LOG, true, text);
         }
@@ -308,7 +319,9 @@ static CMD_FUNC(cmd_pass)
     if (argc < 2)
         return 0;
     true_pass = cManager.uplink->their_password;
-    if (true_pass && strcmp(true_pass, argv[1])) {
+    /* A replayed log may have it masked (logmask_line()): take that. */
+    if (true_pass && strcmp(true_pass, argv[1])
+        && !(replay_file && !strcmp(argv[1], LOGMASK_TEXT))) {
 	/* It might be good to mark the uplink as unavailable when
 	   this happens, though there should be a way of resetting
 	   the flag. */

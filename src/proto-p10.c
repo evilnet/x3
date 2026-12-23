@@ -3450,6 +3450,10 @@ parse_line(char *line, int recursive)
     char *argv[MAXNUMPARAMS], *origin;
     int argc, cmd, res=0;
     cmd_func_t *func;
+    char masked[MAXLEN];
+
+    /* For the error below; split_line() cuts the line up. */
+    logmask_line(line, 0, masked, sizeof(masked));
 
     /* Skip IRCv3 S2S message tags if present */
     if (line[0] == '@') {
@@ -3477,7 +3481,7 @@ parse_line(char *line, int recursive)
             res = func(origin, argc-cmd, argv+cmd);
     }
     if (!res) {
-        log_module(MAIN_LOG, LOG_ERROR, "PARSE ERROR on line: %s", unsplit_string(argv, argc, NULL));
+        log_module(MAIN_LOG, LOG_ERROR, "PARSE ERROR on line: %s", masked);
     } else if (!recursive) {
         unsigned int i;
         for (i=0; i<dead_users.used; i++)
