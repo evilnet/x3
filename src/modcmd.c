@@ -593,12 +593,17 @@ svccmd_can_invoke(struct userNode *user, struct userNode *bot, struct svccmd *cm
     return rflags | ACTION_ALLOW;
 }
 
+/** Expand \a cmd's alias into \a new_argv, which holds MAXNUMPARAMS.
+ * @return the number of arguments, or 0 when the alias cannot be expanded
+ * or its arguments do not fit. */
 static int
 svccmd_expand_alias(struct svccmd *cmd, struct userNode *user, unsigned int old_argc, char *old_argv[], char *new_argv[]) {
     unsigned int ii, new_argc;
     char *arg, *altarg;
 
     for (ii=new_argc=0; ii<cmd->alias.used; ++ii) {
+        if (new_argc >= MAXNUMPARAMS)
+            return 0;
         altarg = NULL;
         arg = cmd->alias.list[ii];
         if (arg[0] != '$') {
@@ -661,8 +666,11 @@ svccmd_expand_alias(struct svccmd *cmd, struct userNode *user, unsigned int old_
             if (ubound >= old_argc)
                 ubound = old_argc - 1;
             if (lbound < old_argc)
-                for (jj = lbound; jj <= ubound; )
+                for (jj = lbound; jj <= ubound; ) {
+                    if (new_argc >= MAXNUMPARAMS)
+                        return 0;
                     new_argv[new_argc++] = old_argv[jj++];
+                }
         } else {
             switch(arg[1]) {
                 case 'a':
