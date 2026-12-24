@@ -4189,24 +4189,18 @@ static OPTION_FUNC(opt_title)
            be the first part of hidden_host in x3.conf, so for
            consistency with opt_fakehost we will print this here.
            This isnt actually used in P10, its just handled to keep from crashing... */
-        char *hs, *hidden_suffix, *rest;
+        static char suffix[HOSTLEN+1];
+        const char *hs = conf_get_data("server/hidden_host", RECDB_QSTRING);
+        char *rest;
 
-        hs = conf_get_data("server/hidden_host", RECDB_QSTRING);
-        hidden_suffix = strdup(hs);
-
-        /* Yes we do this twice */
-        if((rest = strchr(hidden_suffix, '.')))
-        {
-            *rest = '\0';
-            title = hidden_suffix;
+        if (hs) {
+            safestrncpy(suffix, hs, sizeof(suffix));
+            if ((rest = strchr(suffix, '.')))
+                *rest = '\0';
+            else    /* A lame default if someone configured hidden_host to something lame */
+                strcpy(suffix, "users");
+            title = suffix;
         }
-        else
-        {
-            /* A lame default if someone configured hidden_host to something lame */
-            title = strdup("users");
-            free(hidden_suffix);
-        }
-
     }
 
     if (!title)
