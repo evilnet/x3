@@ -951,12 +951,14 @@ static void
 ldStd_replay(struct logDestination *dest_, UNUSED_ARG(struct log_type *type), int is_write, const char *line) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     fprintf(dest->output, "%s%s\n", is_write ? "W: " : "   ", line);
+    fflush(dest->output);
 }
 
 static void
 ldStd_module(struct logDestination *dest_, UNUSED_ARG(struct log_type *type), enum log_severity sev, const char *message) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     fprintf(dest->output, "%s: %s\n", log_severity_names[sev], message);
+    fflush(dest->output);
 }
 
 static struct logDest_vtable ldStd_vtbl = {
