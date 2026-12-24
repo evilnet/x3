@@ -109,17 +109,18 @@ log_open(const char *name)
         ld->refcnt++;
         return ld;
     }
-    if ((sep = strchr(name, ':'))) {
-        memcpy(type_name, name, sep-name);
-        type_name[sep-name] = 0;
-    } else {
-        strcpy(type_name, name);
+    /* Every type needs the colon. */
+    if (!(sep = strchr(name, ':')) || sep - name >= (int)sizeof(type_name)) {
+        log_module(MAIN_LOG, LOG_ERROR, "Invalid log target '%s': it must be type:target.", name);
+        return 0;
     }
+    memcpy(type_name, name, sep-name);
+    type_name[sep-name] = 0;
     if (!(vtbl = dict_find(log_dest_types, type_name, NULL))) {
         log_module(MAIN_LOG, LOG_ERROR, "Invalid log type for log '%s'.", name);
         return 0;
     }
-    if (!(ld = vtbl->open(sep ? sep+1 : 0)))
+    if (!(ld = vtbl->open(sep+1)))
         return 0;
     ld->name = strdup(name);
     dict_insert(log_dests, ld->name, ld);
@@ -932,9 +933,9 @@ ldStd_open(const char *args) {
     if (atoi(args))
         ld->output = fdopen(atoi(args), "a");
     else if (!strcasecmp(args, "err"))
-        ld->output = stdout;
-    else
         ld->output = stderr;
+    else
+        ld->output = stdout;
 
     return &ld->base;
 }
@@ -950,12 +951,14 @@ static void
 ldStd_replay(struct logDestination *dest_, UNUSED_ARG(struct log_type *type), int is_write, const char *line) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     fprintf(dest->output, "%s%s\n", is_write ? "W: " : "   ", line);
+    fflush(dest->output);
 }
 
 static void
 ldStd_module(struct logDestination *dest_, UNUSED_ARG(struct log_type *type), enum log_severity sev, const char *message) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     fprintf(dest->output, "%s: %s\n", log_severity_names[sev], message);
+    fflush(dest->output);
 }
 
 static struct logDest_vtable ldStd_vtbl = {
