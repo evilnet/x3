@@ -108,6 +108,7 @@
         "$uSee also:$u BOTS");
 "GIVEOWNERSHIP" (
         "/msg $S GIVEOWNERSHIP <nick|*account> CONFIRM",
+        "/msg $O HELPSERV GIVEOWNERSHIP <HelpBot> <nick|*account>",
         "Gives ownership of the bot to another user on the userlist.");
 "CLOSE" (
         "/msg $S CLOSE <reqid|nick|*account> [reason]",
@@ -333,7 +334,7 @@
         "This command will temporarily remove $b$S$b from a channel and suspend its registration.",
         "The duration may be \"0\" to make it never expire; otherwise, $S will automatically unsuspend the channel after $uduration$u.",
         "$uSee Also:$u unregister, unsuspend, durations");
-"UNSUSPEND" ("/msg $S UNSUSPEND <#channel>",
+"UNSUSPEND" ("/msg $O HELPSERV UNSUSPEND <HelpBot>",
         "Restores a channel's $b$S$b registration.",
         "$uSee Also:$u suspend,");
 "DURATIONS" (
