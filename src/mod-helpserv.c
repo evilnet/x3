@@ -3036,7 +3036,7 @@ static HELPSERV_FUNC(cmd_suspend) {
     struct helpserv_bot *hsb;
     time_t expiry, duration;
 
-    REQUIRE_PARMS(3);
+    REQUIRE_PARMS(4);
 
     if(!strcmp(argv[2], "0"))
         expiry = 0;
