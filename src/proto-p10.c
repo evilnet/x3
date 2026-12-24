@@ -4130,7 +4130,9 @@ mod_chanmode_parse(struct chanNode *channel, char **modes, unsigned int argc, un
 	   * server's line says it; X3 keeps no copy of it, but has to pass
 	   * over it to read the parameters that follow. */
 	  if (flags & MCP_FROM_SERVER) {
-	      if (add && in_arg < argc)
+	      const char *tstr = conf_get_data("server/type", RECDB_QSTRING);
+
+	      if (tstr && atoi(tstr) > 7 && add && in_arg < argc)
 	          in_arg++;
 	  } else
 	      do_chan_mode(MODE_HIDEMODE);
