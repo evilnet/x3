@@ -444,21 +444,20 @@ global_message_args(long targets, const char *language_entry, ...)
     va_list arg_list;
     dict_iterator_t it;
     char response[MAXLEN];
-    const char *fmt;
+    const char *format;
 
     if(!targets || !global)
 	return;
-
-    fmt = strdup(language_entry);
 
     /* Notice users/opers/helpers */
     for (it = dict_first(clients); it; it = iter_next(it)) {
         struct userNode *luser = iter_data(it);
 
-        language_entry = user_find_message(luser, fmt);
+        format = user_find_message(luser, language_entry);
 
         va_start(arg_list, language_entry);
-        vsnprintf(response, MAXLEN-2, language_entry, arg_list);
+        vsnprintf(response, MAXLEN-2, format, arg_list);
+        va_end(arg_list);
         response[MAXLEN-1] = 0;
 
         if (message)
