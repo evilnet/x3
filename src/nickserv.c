@@ -1893,6 +1893,25 @@ static NICKSERV_FUNC(cmd_odelignore)
     return nickserv_delignore(cmd, user, hi, argv[2]);
 }
 
+/** Send the entries of \a list, as many to a line as fit.  An entry longer
+ * than a line is cut. */
+static void
+handleinfo_list(struct svccmd *cmd, struct userNode *user, const char *msg, const char *none, struct string_list *list)
+{
+    char buff[400];
+    unsigned int i, pos = 0;
+
+    if (!list->used)
+        reply(msg, none);
+    for (i = 0; i < list->used; i++) {
+        pos += snprintf(buff + pos, sizeof(buff) - pos, "%s%s", pos ? " " : "", list->list[i]);
+        if (i + 1 == list->used || pos + strlen(list->list[i + 1]) + 1 >= sizeof(buff)) {
+            reply(msg, buff);
+            pos = 0;
+        }
+    }
+}
+
 static NICKSERV_FUNC(cmd_handleinfo)
 {
     char buff[400];
@@ -2042,65 +2061,9 @@ static NICKSERV_FUNC(cmd_handleinfo)
 	reply("NSMSG_HANDLEINFO_NICKS", nsmsg_none);
     }
 
-    if (hi->masks->used) {
-        for (i=0; i < hi->masks->used; i++) {
-            herelen = strlen(hi->masks->list[i]);
-            if (pos + herelen + 1 > ArrayLength(buff)) {
-                i--;
-                goto print_mask_buff;
-            }
-            memcpy(buff+pos, hi->masks->list[i], herelen);
-            pos += herelen; buff[pos++] = ' ';
-            if (i+1 == hi->masks->used) {
-              print_mask_buff:
-                buff[pos-1] = 0;
-                reply("NSMSG_HANDLEINFO_MASKS", buff);
-                pos = 0;
-            }
-        }
-    } else {
-        reply("NSMSG_HANDLEINFO_MASKS", nsmsg_none);
-    }
-
-    if (hi->sslfps->used) {
-        for (i=0; i < hi->sslfps->used; i++) {
-            herelen = strlen(hi->sslfps->list[i]);
-            if (pos + herelen + 1 > ArrayLength(buff)) {
-                i--;
-                goto print_sslfp_buff;
-            }
-            memcpy(buff+pos, hi->sslfps->list[i], herelen);
-            pos += herelen; buff[pos++] = ' ';
-            if (i+1 == hi->sslfps->used) {
-              print_sslfp_buff:
-                buff[pos-1] = 0;
-                reply("NSMSG_HANDLEINFO_SSLFPS", buff);
-                pos = 0;
-            }
-        }
-    } else {
-        reply("NSMSG_HANDLEINFO_SSLFPS", nsmsg_none);
-    }
-
-    if (hi->ignores->used) {
-        for (i=0; i < hi->ignores->used; i++) {
-            herelen = strlen(hi->ignores->list[i]);
-            if (pos + herelen + 1 > ArrayLength(buff)) {
-                i--;
-                goto print_ignore_buff;
-            }
-            memcpy(buff+pos, hi->ignores->list[i], herelen);
-            pos += herelen; buff[pos++] = ' ';
-            if (i+1 == hi->ignores->used) {
-              print_ignore_buff:
-                buff[pos-1] = 0;
-                reply("NSMSG_HANDLEINFO_IGNORES", buff);
-                pos = 0;
-            }
-        }
-    } else {
-        reply("NSMSG_HANDLEINFO_IGNORES", nsmsg_none);
-    }
+    handleinfo_list(cmd, user, "NSMSG_HANDLEINFO_MASKS", nsmsg_none, hi->masks);
+    handleinfo_list(cmd, user, "NSMSG_HANDLEINFO_SSLFPS", nsmsg_none, hi->sslfps);
+    handleinfo_list(cmd, user, "NSMSG_HANDLEINFO_IGNORES", nsmsg_none, hi->ignores);
 
     if (hi->channels) {
 	struct userData *chan, *next;
@@ -2110,7 +2073,7 @@ static NICKSERV_FUNC(cmd_handleinfo)
             next = chan->u_next;
             name = chan->channel->channel->name;
 	    herelen = strlen(name);
-	    if (pos + herelen + 7 > ArrayLength(buff)) {
+	    if (pos + herelen + 11 > ArrayLength(buff)) {
 		next = chan;
                 goto print_chans_buff;
 	    }
