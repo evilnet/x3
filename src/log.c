@@ -878,6 +878,7 @@ ldFile_reopen(struct logDestination *dest_) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     if (dest->output)
         fclose(dest->output);
+    dest->output = NULL; /* a failure to open it is logged, here among others */
     dest->output = ldFile_fopen(dest->fname);
 }
 
