@@ -1919,6 +1919,8 @@ static NICKSERV_FUNC(cmd_handleinfo)
     struct userNode *target, *next_un;
     struct handle_info *hi;
     const char *nsmsg_none;
+    struct string_list *channels;
+    struct userData *chan;
 
     if (argc < 2) {
         if (!(hi = user->handle_info)) {
@@ -2065,31 +2067,14 @@ static NICKSERV_FUNC(cmd_handleinfo)
     handleinfo_list(cmd, user, "NSMSG_HANDLEINFO_SSLFPS", nsmsg_none, hi->sslfps);
     handleinfo_list(cmd, user, "NSMSG_HANDLEINFO_IGNORES", nsmsg_none, hi->ignores);
 
-    if (hi->channels) {
-	struct userData *chan, *next;
-	char *name;
-
-        for (chan = hi->channels; chan; chan = next) {
-            next = chan->u_next;
-            name = chan->channel->channel->name;
-	    herelen = strlen(name);
-	    if (pos + herelen + 11 > ArrayLength(buff)) {
-		next = chan;
-                goto print_chans_buff;
-	    }
-            if (IsUserSuspended(chan))
-                buff[pos++] = '-';
-            pos += sprintf(buff+pos, "%s:%s ", user_level_name_from_level(chan->access), name);
-	    if (next == NULL) {
-	      print_chans_buff:
-		buff[pos-1] = 0;
-		reply("NSMSG_HANDLEINFO_CHANNELS", buff);
-		pos = 0;
-	    }
-	}
-    } else {
-	reply("NSMSG_HANDLEINFO_CHANNELS", nsmsg_none);
+    channels = alloc_string_list(4);
+    for (chan = hi->channels; chan; chan = chan->u_next) {
+        snprintf(buff, sizeof(buff), "%s%s:%s", IsUserSuspended(chan) ? "-" : "",
+                 user_level_name_from_level(chan->access), chan->channel->channel->name);
+        string_list_append(channels, strdup(buff));
     }
+    handleinfo_list(cmd, user, "NSMSG_HANDLEINFO_CHANNELS", nsmsg_none, channels);
+    free_string_list(channels);
 
     for (target = hi->users; target; target = next_un) {
 	herelen = strlen(target->nick);
