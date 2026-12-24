@@ -2512,6 +2512,7 @@ static HELPSERV_FUNC(cmd_move) {
             snprintf(reason, MAXLEN, "Moved to %s by %s.", newchan, user->nick);
             DelChannelUser(hs->helpserv, old_helpchan, reason, 0);
         }
+        UnlockChannel(old_helpchan);
 
         if (!(hs->helpchan = GetChannel(newchan))) {
             hs->helpchan = AddChannel(newchan, now, NULL, NULL, NULL);
@@ -2524,6 +2525,8 @@ static HELPSERV_FUNC(cmd_move) {
             change.args[0].u.member = AddChannelUser(hs->helpserv, hs->helpchan);
             mod_chanmode_announce(hs->helpserv, hs->helpchan, &change);
         }
+
+        LockChannel(hs->helpchan);
 
         if (!(botlist = dict_find(helpserv_bots_bychan_dict, hs->helpchan->name, NULL))) {
             botlist = helpserv_botlist_alloc();
@@ -2885,6 +2888,8 @@ static struct helpserv_bot *register_helpserv(const char *nick, const char *help
         change.args[0].u.member = AddChannelUser(hs->helpserv, hs->helpchan);
         mod_chanmode_announce(hs->helpserv, hs->helpchan, &change);
     }
+    /* It stays while the bot is not in it (a suspension). */
+    LockChannel(hs->helpchan);
 
     if (registrar)
         hs->registrar = strdup(registrar);
@@ -2994,6 +2999,7 @@ static void helpserv_expire_suspension(void *data) {
 
 static void helpserv_unregister(struct helpserv_bot *bot, const char *quit_fmt, const char *global_fmt, const char *actor) {
     char reason[MAXLEN], channame[CHANNELLEN], botname[NICKLEN];
+    struct chanNode *helpchan = bot->helpchan;
     struct helpserv_botlist *botlist;
     size_t len;
 
@@ -3011,6 +3017,7 @@ static void helpserv_unregister(struct helpserv_bot *bot, const char *quit_fmt, 
     snprintf(reason, sizeof(reason), quit_fmt, actor);
     DelUser(bot->helpserv, NULL, 1, reason);
     dict_remove(helpserv_bots_dict, botname);
+    UnlockChannel(helpchan);
     global_message_args(MESSAGE_RECIPIENT_OPERS, global_fmt, botname, channame, actor);
 }
 
