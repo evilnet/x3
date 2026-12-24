@@ -2489,6 +2489,12 @@ static HELPSERV_FUNC(cmd_move) {
         char *newchan = argv[1], oldchan[CHANNELLEN], reason[MAXLEN];
         struct helpserv_botlist *botlist;
 
+        /* It is in no channel to move from, and joins none. */
+        if (hs->suspended) {
+            helpserv_notice(user, "HSMSG_SUSPENDED", hs->helpchan->name);
+            return 0;
+        }
+
         strcpy(oldchan, hs->helpchan->name);
 
         if (!irccasecmp(oldchan, newchan)) {
