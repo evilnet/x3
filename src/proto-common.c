@@ -672,9 +672,10 @@ mod_chanmode_apply(struct userNode *who, struct chanNode *channel, struct mod_ch
              * to be more specific than an existing exempt.
              */
             for (jj=0; jj<channel->exemptlist.used; ++jj) {
-                if (match_ircglobs(change->args[ii].u.hostmask, channel->exemptlist.list[jj]->exempt)) {
-                    exemptList_remove(&channel->exemptlist, channel->exemptlist.list[jj]);
-                    free(channel->exemptlist.list[jj]);
+                en = channel->exemptlist.list[jj];
+                if (match_ircglobs(change->args[ii].u.hostmask, en->exempt)) {
+                    exemptList_remove(&channel->exemptlist, en);
+                    free(en);
                     jj--;
                 }
             }
