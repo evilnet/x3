@@ -849,13 +849,26 @@ struct logDest_file {
 };
 static struct logDest_vtable ldFile_vtbl;
 
+/** Open the log file \a fname.  One that cannot be opened costs its lines,
+ * not the services: they go to /dev/null until a later reopen succeeds. */
+static FILE *
+ldFile_fopen(const char *fname) {
+    FILE *output = fopen(fname, "a");
+
+    if (!output) {
+        fprintf(stderr, "Unable to open log file %s: %s\n", fname, strerror(errno));
+        output = fopen("/dev/null", "a");
+    }
+    return output;
+}
+
 static struct logDestination *
 ldFile_open(const char *args) {
     struct logDest_file *ld;
     ld = calloc(1, sizeof(*ld));
     ld->base.vtbl = &ldFile_vtbl;
     ld->fname = strdup(args);
-    ld->output = fopen(ld->fname, "a");
+    ld->output = ldFile_fopen(ld->fname);
     return &ld->base;
 }
 
@@ -863,7 +876,7 @@ static void
 ldFile_reopen(struct logDestination *dest_) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     fclose(dest->output);
-    dest->output = fopen(dest->fname, "a");
+    dest->output = ldFile_fopen(dest->fname);
 }
 
 static void
