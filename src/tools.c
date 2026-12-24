@@ -623,11 +623,8 @@ user_matches_glob(struct userNode *user, const char *orig_glob, int flags, int s
     strcpy(glob, orig_glob);
 
     /* Extended bans */
-    tmpglob = alloca(strlen(orig_glob)+1);
-    tmpglob = strdup(orig_glob);
-
-    if (*tmpglob == '~') {
-        tmpglob++; /* get rid of the ~ */
+    if (*glob == '~') {
+        tmpglob = glob + 1; /* get rid of the ~ */
 
         if (*tmpglob == '!') {
             extreverse = 1;
@@ -635,12 +632,9 @@ user_matches_glob(struct userNode *user, const char *orig_glob, int flags, int s
         }
 
         exttype = *tmpglob;
-        tmpglob++; /* get rid of the type */
-
-        if (*tmpglob == ':') {
+        if (exttype && tmpglob[1] == ':') {
             is_extended = 1;
-            tmpglob++; /* get rid of the : */
-            glob = strdup(tmpglob);
+            glob = tmpglob + 2; /* get rid of the type and the : */
         }
     }
 
