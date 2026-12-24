@@ -687,10 +687,10 @@ svccmd_expand_alias(struct svccmd *cmd, struct userNode *user, unsigned int old_
             }
         }
     }
-    /* The text of all of them goes into unsplit_string()'s own buffer. */
+    /* Commands join them with unsplit_string() into MAXLEN buffers. */
     for (ii=length=0; ii<new_argc; ++ii)
         length += strlen(new_argv[ii]) + 1;
-    if (new_argc > MAXNUMPARAMS || length > MAXLEN*2) {
+    if (new_argc > MAXNUMPARAMS || length > MAXLEN) {
         log_module(MAIN_LOG, LOG_ERROR, "Alias expansion of %s.%s is too long.", cmd->parent->bot->nick, cmd->name);
         return 0;
     }
