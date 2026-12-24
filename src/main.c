@@ -227,10 +227,11 @@ int main(int argc, char *argv[])
     }
 
     if (run_as_daemon) {
-        /* Close these since we should not use them from now on. */
-        fclose(stdin);
-        fclose(stdout);
-        fclose(stderr);
+        /* Nobody reads these from now on, but log targets still write there. */
+        if (!freopen("/dev/null", "r", stdin)
+            || !freopen("/dev/null", "a", stdout)
+            || !freopen("/dev/null", "a", stderr))
+            exit(1);
     }
 
     services_argc = argc;
