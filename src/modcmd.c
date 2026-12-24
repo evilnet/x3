@@ -593,17 +593,15 @@ svccmd_can_invoke(struct userNode *user, struct userNode *bot, struct svccmd *cm
     return rflags | ACTION_ALLOW;
 }
 
-/** Expand \a cmd's alias into \a new_argv, which holds MAXNUMPARAMS.
+/** Expand \a cmd's alias into \a new_argv, which holds MAXNUMPARAMS+1.
  * @return the number of arguments, or 0 when the alias cannot be expanded
  * or its arguments do not fit. */
 static int
 svccmd_expand_alias(struct svccmd *cmd, struct userNode *user, unsigned int old_argc, char *old_argv[], char *new_argv[]) {
-    unsigned int ii, new_argc;
+    unsigned int ii, new_argc, length;
     char *arg, *altarg;
 
-    for (ii=new_argc=0; ii<cmd->alias.used; ++ii) {
-        if (new_argc >= MAXNUMPARAMS)
-            return 0;
+    for (ii=new_argc=0; ii<cmd->alias.used && new_argc<=MAXNUMPARAMS; ++ii) {
         altarg = NULL;
         arg = cmd->alias.list[ii];
         if (arg[0] != '$') {
@@ -666,11 +664,8 @@ svccmd_expand_alias(struct svccmd *cmd, struct userNode *user, unsigned int old_
             if (ubound >= old_argc)
                 ubound = old_argc - 1;
             if (lbound < old_argc)
-                for (jj = lbound; jj <= ubound; ) {
-                    if (new_argc >= MAXNUMPARAMS)
-                        return 0;
+                for (jj = lbound; jj <= ubound && new_argc <= MAXNUMPARAMS; )
                     new_argv[new_argc++] = old_argv[jj++];
-                }
         } else {
             switch(arg[1]) {
                 case 'a':
@@ -692,6 +687,13 @@ svccmd_expand_alias(struct svccmd *cmd, struct userNode *user, unsigned int old_
             }
         }
     }
+    /* The text of all of them goes into unsplit_string()'s own buffer. */
+    for (ii=length=0; ii<new_argc; ++ii)
+        length += strlen(new_argv[ii]) + 1;
+    if (new_argc > MAXNUMPARAMS || length > MAXLEN*2) {
+        log_module(MAIN_LOG, LOG_ERROR, "Alias expansion of %s.%s is too long.", cmd->parent->bot->nick, cmd->name);
+        return 0;
+    }
     return new_argc;
 }
 
@@ -701,7 +703,7 @@ svccmd_invoke_argv(struct userNode *user, struct service *service, struct chanNo
     struct svccmd *cmd;
     unsigned int cmd_arg, perms, flags, options, result;
     char channel_name[CHANNELLEN+1];
-    char *new_argv[MAXNUMPARAMS]; /* for aliases */
+    char *new_argv[MAXNUMPARAMS+1]; /* for aliases */
 
     options = (server_qualified ? SVCCMD_QUALIFIED : 0) | SVCCMD_DEBIT | SVCCMD_NOISY;
     /* Find the command argument. */
