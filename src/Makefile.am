@@ -26,7 +26,7 @@ noinst_DATA = \
 	mod-webtv.help \
 	mod-python.help
 
-EXTRA_DIST = $(noinst_DATA)
+EXTRA_DIST = $(noinst_DATA) version.c.SH
 
 EXTRA_x3_SOURCES = \
 	alloc-slab.c \
