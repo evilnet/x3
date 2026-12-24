@@ -3213,13 +3213,11 @@ static NICKSERV_FUNC(cmd_auth)
             send_message_type(4, user, cmd->parent->bot,
                               handle_find_message(hi, "NSMSG_LDAP_IDENTITY_MISMATCH"));
             argv[pw_arg] = "BADIDENT";
-            free(email);
             return 1;
         case LDAP_IDENT_UNVERIFIED:
             send_message_type(4, user, cmd->parent->bot,
                               handle_find_message(hi, "NSMSG_LDAP_IDENTITY_UNVERIFIED"));
             argv[pw_arg] = "BADIDENT";
-            free(email);
             return 1;
         default:
             nickserv_adopt_ldap_identity(hi, adopt);
