@@ -3236,8 +3236,9 @@ spamserv_db_cleanup(UNUSED_ARG(void* extra))
 {
 	dict_iterator_t it;
 
-	/* The users go after this, when the dicts are gone. */
+	/* The users and the channels go after this, when the dicts are gone. */
 	unreg_del_user_func(spamserv_del_user_func, NULL);
+	unreg_part_func(spamserv_user_part, NULL);
 
 	while((it = dict_first(registered_channels_dict)))
 	{
