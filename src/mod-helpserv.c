@@ -3044,7 +3044,7 @@ static HELPSERV_FUNC(cmd_suspend) {
         expiry = now + duration;
     else
     {
-        helpserv_notice(user, "MSG_INVALID_DURATION", argv[1]);
+        helpserv_notice(user, "MSG_INVALID_DURATION", argv[2]);
         return 0;
     }
 
