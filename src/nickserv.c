@@ -3749,7 +3749,7 @@ static OPTION_FUNC(opt_tablewidth)
 
     if ((hi->table_width > 0) && (hi->table_width < MIN_LINE_SIZE))
         hi->table_width = MIN_LINE_SIZE;
-    else if (hi->screen_width > MAX_LINE_SIZE)
+    else if (hi->table_width > MAX_LINE_SIZE)
         hi->table_width = MAX_LINE_SIZE;
 
     if (!(noreply))

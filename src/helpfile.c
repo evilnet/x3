@@ -281,7 +281,7 @@ int strlen_vis(char *str)
 void
 table_send(struct userNode *from, const char *to, unsigned int size, irc_send_func irc_send, struct helpfile_table table) {
     unsigned int ii, jj, len, nreps, reps, tot_width, pos, spaces, *max_width;
-    char line[MAX_LINE_SIZE+1];
+    char *line;
     struct handle_info *hi;
     char *sepstr = NULL;
     unsigned int sepsize = 0;
@@ -330,8 +330,8 @@ table_send(struct userNode *from, const char *to, unsigned int size, irc_send_fu
     }
 
     /* Limit size to how much we can show at once */
-    if (size > sizeof(line))
-        size = sizeof(line);
+    if (size > MAX_LINE_SIZE)
+        size = MAX_LINE_SIZE;
 
     /* Figure out how wide columns should be */
     max_width = alloca(table.width * sizeof(int));
@@ -351,6 +351,8 @@ table_send(struct userNode *from, const char *to, unsigned int size, irc_send_fu
         nreps = size / tot_width;
     else
         nreps = 1;
+    /* A row can be wider than size: putsock() cuts it. */
+    line = malloc(tot_width * nreps + 1);
     /* Send headers line.. */
     if (table.flags & TABLE_NO_HEADERS) {
         ii = 0;
@@ -443,6 +445,7 @@ table_send(struct userNode *from, const char *to, unsigned int size, irc_send_fu
 
     if(!(hi && hi->userlist_style == HI_STYLE_CLEAN))
       free(sepstr);
+    free(line);
 
     if (!(table.flags & TABLE_NO_FREE)) {
         /* Deallocate table memory (but not the string memory). */
