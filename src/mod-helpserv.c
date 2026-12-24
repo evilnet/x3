@@ -2961,6 +2961,8 @@ static void unregister_helpserv(struct helpserv_bot *hs) {
     hs->requests = NULL; /* so we don't try to look up requests in free_user() */
     dict_delete(hs->users);
     free(hs->registrar);
+    free(hs->suspender);
+    free(hs->reason);
 
     for (msgtype=0; msgtype<MSGTYPE_COUNT; msgtype++)
         free(hs->messages[msgtype]);
@@ -2980,7 +2982,9 @@ static void helpserv_expire_suspension(void *data) {
     hs->suspended = 0;
     hs->expiry = 0;
     hs->issued = 0;
+    free(hs->reason);
     hs->reason = NULL;
+    free(hs->suspender);
     hs->suspender = NULL;
 
     change = mod_chanmode_alloc(1);
@@ -3047,6 +3051,11 @@ static HELPSERV_FUNC(cmd_suspend) {
     hsb = dict_find(helpserv_bots_dict, argv[1], NULL);
     if (!hsb) {
         helpserv_notice(user, "HSMSG_BOT_NON_EXIST", argv[1]);
+        return 0;
+    }
+
+    if (hsb->suspended) {
+        helpserv_notice(user, "HSMSG_ALREADY_SUSPENDED", hsb->helpchan->name);
         return 0;
     }
 
@@ -3965,6 +3974,10 @@ static int helpserv_bot_read(const char *key, void *data, UNUSED_ARG(void *extra
     registrar = database_get_data(GET_RECORD_OBJECT(br), KEY_REGISTRAR, RECDB_QSTRING);
 
     hs = register_helpserv(key, helpchannel_name, registrar);
+    if (!hs) {
+        log_module(HS_LOG, LOG_ERROR, "%s could not be created.", key);
+        return 0;
+    }
 
     raw_record = dict_find(GET_RECORD_OBJECT(br), KEY_PAGE_DEST, NULL);
     switch (raw_record ? raw_record->type : RECDB_INVALID) {
@@ -4049,9 +4062,9 @@ static int helpserv_bot_read(const char *key, void *data, UNUSED_ARG(void *extra
         str = database_get_data(GET_RECORD_OBJECT(br), KEY_ISSUED, RECDB_QSTRING);
         hs->issued = str ? atoi(str) : 0;
         str = database_get_data(GET_RECORD_OBJECT(br), KEY_SUSPENDER, RECDB_QSTRING);
-        hs->suspender = str ? str : 0;
+        hs->suspender = strdup(str ? str : "");
         str = database_get_data(GET_RECORD_OBJECT(br), KEY_REASON, RECDB_QSTRING);
-        hs->reason = str ? str : 0;
+        hs->reason = strdup(str ? str : "");
     }
 
     dict_foreach(users, user_read_helper, hs);
