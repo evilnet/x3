@@ -4140,7 +4140,7 @@ static OPTION_FUNC(opt_epithet)
 
 static OPTION_FUNC(opt_title)
 {
-    char *title;
+    char *title = NULL;
     const char *none = NULL;
     char *sptr;
 
