@@ -454,6 +454,7 @@ static MODCMD_FUNC(cmd_send)
     else
         inc = 2; /* Start of message is word 2 */
 
+    MEMOSERV_MIN_PARAMS(inc + 1);
     message = unsplit_string(argv + inc, argc - inc, NULL);
     memo = add_memo(now, ma, sender, message, 1);
     if ((reciept == 1) || (ma->flags & MEMO_ALWAYS_RECIEPTS))

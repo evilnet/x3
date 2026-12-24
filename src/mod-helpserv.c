@@ -1896,17 +1896,10 @@ static HELPSERV_USERCMD(usercmd_close) {
         hand_list = NULL;
     old_req = req->id;
 
-    if (argc >= 1) {
-        if (user->handle_info)
-            snprintf(close_reason, MAXLEN, "Closed by %s: %s", user->handle_info->handle, unsplit_string(argv+1, argc-1, NULL));
-        else
-            snprintf(close_reason, MAXLEN, "Closed by %s: %s", user->nick, unsplit_string(argv+1, argc-1, NULL));
-    } else {
-        if (user->handle_info)
-            sprintf(close_reason, "Closed by %s", user->nick);
-        else
-            sprintf(close_reason, "Closed by %s", user->handle_info->handle);
-    }
+    /* argv[1] is the command, as for every user command. */
+    snprintf(close_reason, MAXLEN, "Closed by %s%s%s",
+             user->handle_info ? user->handle_info->handle : user->nick,
+             (argc > 1) ? ": " : "", unsplit_string(argv+2, argc-1, NULL));
     helpserv_log_request(req, close_reason);
     dict_remove(hs->requests, reqnum);
 
