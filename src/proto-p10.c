@@ -4125,7 +4125,20 @@ mod_chanmode_parse(struct chanNode *channel, char **modes, unsigned int argc, un
         case 'O': do_chan_mode(MODE_OPERSONLY); break;
         case 'a': do_chan_mode(MODE_ADMINSONLY); break;
         case 'Z': do_chan_mode(MODE_SSLONLY); break;
-	case 'L': do_chan_mode(MODE_HIDEMODE); break;
+	case 'L':
+	{
+	  const char *tstr = conf_get_data("server/type", RECDB_QSTRING);
+
+	  /* Nefarious 2: a channel to redirect to, given when it is set.  A
+	   * server's line says it; X3 keeps no copy of it, but has to pass
+	   * over it to read the parameters that follow. */
+	  if ((flags & MCP_FROM_SERVER) && tstr && atoi(tstr) > 7) {
+	      if (add && in_arg < argc)
+	          in_arg++;
+	  } else
+	      do_chan_mode(MODE_HIDEMODE);
+	  break;
+	}
 	case 'H': do_chan_mode(MODE_PUBLICHISTORY); break;
 	case 'P': do_chan_mode(MODE_NOSTORAGE); break;
 	case 'R':
