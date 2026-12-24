@@ -845,19 +845,20 @@ ldNop_replay(UNUSED_ARG(struct logDestination *self_), UNUSED_ARG(struct log_typ
 struct logDest_file {
     struct logDestination base;
     char *fname;
-    FILE *output;
+    FILE *output; /* NULL while a log file cannot be opened: its lines are lost */
 };
 static struct logDest_vtable ldFile_vtbl;
 
-/** Open the log file \a fname.  One that cannot be opened costs its lines,
- * not the services: they go to /dev/null until a later reopen succeeds. */
 static FILE *
 ldFile_fopen(const char *fname) {
     FILE *output = fopen(fname, "a");
 
     if (!output) {
-        fprintf(stderr, "Unable to open log file %s: %s\n", fname, strerror(errno));
-        output = fopen("/dev/null", "a");
+        const char *why = strerror(errno);
+
+        /* stderr for a start in the foreground: the main log may be the one. */
+        fprintf(stderr, "Unable to open log file %s: %s\n", fname, why);
+        log_module(MAIN_LOG, LOG_ERROR, "Unable to open log file %s: %s", fname, why);
     }
     return output;
 }
@@ -875,14 +876,16 @@ ldFile_open(const char *args) {
 static void
 ldFile_reopen(struct logDestination *dest_) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
-    fclose(dest->output);
+    if (dest->output)
+        fclose(dest->output);
     dest->output = ldFile_fopen(dest->fname);
 }
 
 static void
 ldFile_close(struct logDestination *dest_) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
-    fclose(dest->output);
+    if (dest->output)
+        fclose(dest->output);
     free(dest->fname);
     free(dest);
 }
@@ -890,6 +893,8 @@ ldFile_close(struct logDestination *dest_) {
 static void
 ldFile_audit(struct logDestination *dest_, UNUSED_ARG(struct log_type *type), struct logEntry *entry) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
+    if (!dest->output)
+        return;
     fputs(entry->default_desc, dest->output);
     fputc('\n', dest->output);
     fflush(dest->output);
@@ -899,6 +904,8 @@ static void
 ldFile_replay(struct logDestination *dest_, UNUSED_ARG(struct log_type *type), int is_write, const char *line) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     struct string_buffer sbuf;
+    if (!dest->output)
+        return;
     memset(&sbuf, 0, sizeof(sbuf));
     log_format_timestamp(now, &sbuf);
     string_buffer_append_string(&sbuf, is_write ? "W: " : "   ");
@@ -913,6 +920,8 @@ static void
 ldFile_module(struct logDestination *dest_, struct log_type *type, enum log_severity sev, const char *message) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     struct string_buffer sbuf;
+    if (!dest->output)
+        return;
     memset(&sbuf, 0, sizeof(sbuf));
     log_format_timestamp(now, &sbuf);
     fprintf(dest->output, "%s (%s:%s) %s\n", sbuf.list, type->name, log_severity_names[sev], message);
