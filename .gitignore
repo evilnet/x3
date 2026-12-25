@@ -28,6 +28,7 @@ src/stamp-h1
 src/version.c
 src/config.h
 src/x3
+src/nsident-test
 src/*.orig
 x3
 *~
