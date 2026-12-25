@@ -75,10 +75,22 @@ test_adopt_decide(void)
 static void
 test_bare_stamp(void)
 {
-    CHECK(nsident_refuse_bare_stamp(0, 0, 1));
-    CHECK(!nsident_refuse_bare_stamp(0, 0, 0));   /* never changed hands */
-    CHECK(!nsident_refuse_bare_stamp(1, 0, 1));   /* an id to check */
-    CHECK(!nsident_refuse_bare_stamp(0, 1234, 1)); /* a date to check */
+    int dir;
+
+    for (dir = NSIDENT_DIR_OK; dir <= NSIDENT_DIR_MISMATCH; dir++) {
+        CHECK(nsident_bare_decide(1, dir) == NSIDENT_BARE_REFUSE_HANDS);
+        CHECK(nsident_bare_decide(0, dir)
+              == (dir == NSIDENT_DIR_MISMATCH ? NSIDENT_BARE_REFUSE_DIR : NSIDENT_BARE_OK));
+    }
+}
+
+static void
+test_changed_hands(void)
+{
+    CHECK(!nsident_changed_hands(NULL, 0));
+    CHECK(nsident_changed_hands(NULL, 1));  /* a record from before the mark */
+    CHECK(nsident_changed_hands("1", 0));
+    CHECK(!nsident_changed_hands("0", 1));  /* cleared by staff, stays so */
 }
 
 static void
@@ -96,6 +108,7 @@ main(void)
     test_dir_decide();
     test_adopt_decide();
     test_bare_stamp();
+    test_changed_hands();
     test_next_registered();
     if (failures) {
         fprintf(stderr, "nsident-test: %d failure(s)\n", failures);

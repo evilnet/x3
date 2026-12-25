@@ -149,6 +149,8 @@
         " $bMERGE$b Merge one account into another.",
         " $bREBIND$b Set or clear the Keycloak id an account is bound to.",
         " $bLDAPUNBIND$b Clear the directory entry an account is bound to.",
+        " $bLDAPBIND$b Bind every unbound account to its directory entry.",
+        " $bCONFIRMOWNER$b Confirm the owner of an account that changed hands.",
         " $bOREGISTER$b Create an account for someone else.",
         " $bOUNREGISTER$b Remove an account by name.",
         " $bODELCOOKIE$b Deletes a pending cookie.",
@@ -603,7 +605,22 @@
         "Clears the directory entry an account is bound to (with ldap_field_uuid set, each account is bound to the entry of its first LDAP password login, and a login that proves another entry's password is refused). The account's next LDAP password login binds the entry it proves.",
         "Use it for repairs that do not hand the account to someone else: after the directory was re-imported (its entries got new ids), after a move to another directory or ldap_field_uuid attribute, or once you have confirmed that a refused login is the account's owner. Nothing else changes: the Keycloak id, credentials, sessions and registration date stay. To give the account to someone else, use REBIND.",
         "This command is only accessible to IRC operators with an $O access level of 800 or higher, and only on an account they outrank.",
-        "$uSee Also:$u rebind, accountinfo"
+        "$uSee Also:$u rebind, ldapbind, accountinfo"
+);
+
+"LDAPBIND" (
+        "/msg $N LDAPBIND",
+        "Binds every account that is not bound to a directory entry yet to the entry that has its name now, instead of waiting for each account's next login (with ldap_field_uuid set). Run it once after turning ldap_field_uuid on, while every name in the directory still belongs to its account's owner.",
+        "It works through the accounts a few each second and tells opers when it is done. Accounts with no directory entry, and those whose entry may have been made after the account was last used, are listed in the log and left as they are: look at the latter before their next login binds them (REBIND hands an account to a new owner). Accounts that are bound already are left alone, so it can be run again.",
+        "This command is only accessible to IRC operators with an $O access level of 800 or higher.",
+        "$uSee Also:$u ldapunbind"
+);
+
+"CONFIRMOWNER" (
+        "/msg $N CONFIRMOWNER <nick|*account>",
+        "Confirms that the logins of an account that changed hands (by REBIND, or by a reset) are its present owner's. Until then a login the server announces with neither a Keycloak id nor a registration date is refused for such an account. Ids the account had before stay refused.",
+        "This command is only accessible to IRC operators with an $O access level of 800 or higher, and only on an account they outrank.",
+        "$uSee Also:$u rebind"
 );
 
 "REBIND" (

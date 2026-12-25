@@ -43,10 +43,21 @@ struct nsident_adopt_in {
 };
 enum nsident_adopt nsident_adopt_decide(const struct nsident_adopt_in *in);
 
-/* Whether a stamp with neither a Keycloak id nor a timestamp is refused:
- * for a handle that has changed hands it could be anyone's who held the
- * name. */
-int nsident_refuse_bare_stamp(int has_wire_id, time_t wire_ts, int changed_hands);
+/* What becomes of a stamp with neither a Keycloak id nor a timestamp, which
+ * names the account and nothing more.  dir is the handle's entry against the
+ * one that has the name now (NSIDENT_DIR_UNAVAIL when it has none). */
+enum nsident_bare {
+    NSIDENT_BARE_OK,
+    NSIDENT_BARE_REFUSE_HANDS,  /* the handle changed hands: could be anyone's
+                                 * who held the name */
+    NSIDENT_BARE_REFUSE_DIR     /* the name's entry is not the handle's */
+};
+enum nsident_bare nsident_bare_decide(int changed_hands, enum nsident_dir dir);
+
+/* The changed-hands mark of a handle read from the database.  saved is NULL
+ * when the record has none: written before the mark existed, so a replaced
+ * Keycloak id tells.  A saved one is final, or staff could not clear it. */
+int nsident_changed_hands(const char *saved, int id_replaced);
 
 /* The registration date a handle gets when it changes hands: now, but never
  * its previous date or an earlier one, or the previous owner's stamps

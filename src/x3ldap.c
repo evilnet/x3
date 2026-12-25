@@ -57,6 +57,9 @@ int admin_bind = false;
 
 int ldap_do_init()
 {
+   struct timeval timeout;
+
+   admin_bind = false; /* a new connection is bound as nobody */
    if(!nickserv_conf.ldap_enable)
      return false;
    /* TODO: check here for all required config options and exit() out if not present */
@@ -68,6 +71,12 @@ int ldap_do_init()
       exit(1);
    }
    ldap_set_option(ld, LDAP_OPT_PROTOCOL_VERSION, &nickserv_conf.ldap_version);
+   /* X3 waits for every answer, so none may take forever: this covers the
+    * connect and the bind, the searches give their own timeout. */
+   timeout.tv_sec = nickserv_conf.ldap_timeout;
+   timeout.tv_usec = 0;
+   ldap_set_option(ld, LDAP_OPT_NETWORK_TIMEOUT, &timeout);
+   ldap_set_option(ld, LDAP_OPT_TIMEOUT, &timeout);
    log_module(MAIN_LOG, LOG_INFO, "Success! ldap_init() was successfull in connecting to %s\n", nickserv_conf.ldap_uri);
    return true;
 }
@@ -116,6 +125,7 @@ int ldap_do_admin_bind()
        log_module(MAIN_LOG, LOG_ERROR, "Tried to admin bind, but no admin credentials configured in config file. ldap_admin_dn/ldap_admin_pass");
        return LDAP_OTHER; /* not configured to do this */
     }
+    admin_bind = false;
     rc = ldap_do_bind(nickserv_conf.ldap_admin_dn, nickserv_conf.ldap_admin_pass);
     if(rc == LDAP_SUCCESS)
        admin_bind = true;
@@ -216,6 +226,8 @@ int ldap_get_user_info(const char *account, char **email)
     return(rc);
 }
 
+static time_t parse_ldap_generalized_time(const char *s);
+
 /* Read one attribute of the entry ldap_check_auth() binds as for account:
  * the DN ldap_dn_fmt gives, read with a base-scope search, so that it is the
  * entry whose password was checked and not whichever entry a subtree search
@@ -229,16 +241,18 @@ int ldap_get_user_info(const char *account, char **email)
  * Returns LDAP_SUCCESS with *value allocated (see nsident_encode_value()),
  * LDAP_NO_SUCH_ATTRIBUTE if the entry has no such value, or the search's
  * error code. */
-static int ldap_read_bound_attr(const char *account, const char *attr, char **value)
+static int ldap_read_bound_attr(const char *account, const char *attr, char **value, time_t *created)
 {
     char dn[MAXLEN];
-    char *attrs[] = { NULL, NULL };
+    char *attrs[] = { NULL, created ? "createTimestamp" : NULL, NULL };
     struct berval **vals;
     struct timeval timeout;
     LDAPMessage *res = NULL, *entry;
     int rc, tries;
 
     *value = NULL;
+    if (created)
+        *created = 0;
     memset(dn, 0, sizeof(dn));
     snprintf(dn, MAXLEN-1, nickserv_conf.ldap_dn_fmt, account); /* as the writes do */
     attrs[0] = (char *) attr; /* operational attributes come only when named */
@@ -246,7 +260,8 @@ static int ldap_read_bound_attr(const char *account, const char *attr, char **va
     timeout.tv_sec  = nickserv_conf.ldap_timeout;
     for (tries = 0; ; tries++) {
         rc = ldap_search_st(ld, dn, LDAP_SCOPE_BASE, "(objectClass=*)", attrs, 0, &timeout, &res);
-        if (rc == LDAP_SUCCESS || tries || admin_bind
+        /* Bound as the admin already, only a lost connection is worth a retry. */
+        if (rc == LDAP_SUCCESS || tries || (admin_bind && rc != LDAP_SERVER_DOWN)
             || !(nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn)
             || ldap_do_admin_bind() != LDAP_SUCCESS)
             break;
@@ -269,6 +284,11 @@ static int ldap_read_bound_attr(const char *account, const char *attr, char **va
         *value = nsident_encode_value((const unsigned char *) vals[0]->bv_val, vals[0]->bv_len);
     if (vals)
         ldap_value_free_len(vals);
+    if (created && (vals = ldap_get_values_len(ld, entry, "createTimestamp"))) {
+        if (vals[0])
+            *created = parse_ldap_generalized_time(vals[0]->bv_val);
+        ldap_value_free_len(vals);
+    }
     ldap_msgfree(res);
     return *value ? LDAP_SUCCESS : LDAP_NO_SUCH_ATTRIBUTE;
 }
@@ -282,27 +302,32 @@ static int ldap_read_bound_attr(const char *account, const char *attr, char **va
  *
  * Returns LDAP_SUCCESS with *uuid allocated, LDAP_NO_SUCH_ATTRIBUTE if the
  * entry carries no such attribute, or the search's error code. */
-int ldap_get_user_uuid(const char *account, char **uuid)
+static int ldap_read_uuid(const char *account, char **uuid, time_t *created)
 {
     *uuid = NULL;
     if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
       return LDAP_NO_SUCH_ATTRIBUTE;
-    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid, created);
 }
 
-/* The same key, read as the admin DN: for a write X3 is about to make as
- * the admin, so that what it may read does not depend on which user logged
- * in last. */
-int ldap_get_entry_uuid(const char *account, char **uuid)
+int ldap_get_user_uuid(const char *account, char **uuid)
+{
+    return ldap_read_uuid(account, uuid, NULL);
+}
+
+/* The same key when no login was just checked: read as the admin DN, if there
+ * is one, so that what may be read does not depend on which user logged in
+ * last.  *created, if given, is when that entry was made: 0 if it does not
+ * say. */
+int ldap_get_entry_uuid(const char *account, char **uuid, time_t *created)
 {
     int rc;
 
     *uuid = NULL;
-    if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
-      return LDAP_NO_SUCH_ATTRIBUTE;
-    if(!admin_bind && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
+    if(!admin_bind && nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn
+       && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
       return rc;
-    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+    return ldap_read_uuid(account, uuid, created);
 }
 
 /* LDAP_SUCCESS if the entry ldap_dn_fmt names for account exists, read as
@@ -314,7 +339,7 @@ int ldap_entry_exists(const char *account)
 
     if(!admin_bind && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
       return rc;
-    rc = ldap_read_bound_attr(account, "objectClass", &value);
+    rc = ldap_read_bound_attr(account, "objectClass", &value, NULL);
     free(value);
     return rc == LDAP_NO_SUCH_ATTRIBUTE ? LDAP_SUCCESS : rc;
 }

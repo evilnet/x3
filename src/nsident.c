@@ -63,10 +63,21 @@ nsident_adopt_decide(const struct nsident_adopt_in *in)
     return NSIDENT_REFUSE_POLICY;
 }
 
-int
-nsident_refuse_bare_stamp(int has_wire_id, time_t wire_ts, int changed_hands)
+enum nsident_bare
+nsident_bare_decide(int changed_hands, enum nsident_dir dir)
 {
-    return !has_wire_id && !wire_ts && changed_hands;
+    if (changed_hands)
+        return NSIDENT_BARE_REFUSE_HANDS;
+    /* An unreadable entry does not refuse: a directory outage during a burst
+     * would log everyone out of their accounts, and a user the ircd holds an
+     * account on cannot log in again. */
+    return dir == NSIDENT_DIR_MISMATCH ? NSIDENT_BARE_REFUSE_DIR : NSIDENT_BARE_OK;
+}
+
+int
+nsident_changed_hands(const char *saved, int id_replaced)
+{
+    return saved ? strtoul(saved, NULL, 0) != 0 : id_replaced;
 }
 
 time_t
