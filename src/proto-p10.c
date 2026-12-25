@@ -471,6 +471,10 @@ privmsg_user_helper(struct userNode *un, void *data)
 {
     struct privmsg_desc *pd = data;
     unsigned int num = un->num_local;
+
+    /* Killed for what an earlier target got. */
+    if (pd->user->dead)
+        return;
     if (!pd->is_notice) {
         if ((num < num_privmsg_funcs) && privmsg_funcs[num]) {
             privmsg_funcs[num](pd->user, un, pd->text, pd->is_qualified);
