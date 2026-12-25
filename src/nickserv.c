@@ -1434,7 +1434,8 @@ nickserv_ldap_read_entry(struct handle_info *hi, char **uuid, time_t *created)
     if (now < retry_at)
         return LDAP_UNAVAILABLE;
     rc = ldap_get_entry_uuid(hi->handle, uuid, created);
-    if (rc != LDAP_SUCCESS && rc != LDAP_NO_SUCH_OBJECT && rc != LDAP_NO_SUCH_ATTRIBUTE)
+    /* An answer about this one entry says nothing about the others. */
+    if (rc != LDAP_SUCCESS && !LDAP_NAME_ERROR(rc) && !LDAP_ATTR_ERROR(rc) && !LDAP_SECURITY_ERROR(rc))
         retry_at = now + 60;
     return rc;
 }
