@@ -1661,9 +1661,9 @@ static NICKSERV_FUNC(cmd_register)
         weblink = 1;
     else
         weblink = 0;
-    hide_unused_args(argc, argv, email_addr ? 4 : 3);
     if (!(hi = nickserv_register(user, user, argv[1], password, no_auth)))
         return 0;
+    hide_unused_args(argc, argv, email_addr ? 4 : 3);
     /* Add any masks they should get. */
     if (nickserv_conf.default_hostmask) {
         string_list_append(hi->masks, strdup("*@*"));
