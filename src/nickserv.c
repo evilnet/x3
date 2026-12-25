@@ -1411,8 +1411,10 @@ set_user_handle_info(struct userNode *user, struct handle_info *hi, int stamp)
     }
 }
 
+/** @param entry_may_exist A directory entry with the name may be there
+ * already: an account made at its owner's directory login, or by an oper. */
 static struct handle_info*
-nickserv_register(struct userNode *user, struct userNode *settee, const char *handle, const char *passwd, int no_auth)
+nickserv_register(struct userNode *user, struct userNode *settee, const char *handle, const char *passwd, int no_auth, int entry_may_exist)
 {
     struct handle_info *hi;
     struct nick_info *ni;
@@ -1441,11 +1443,17 @@ nickserv_register(struct userNode *user, struct userNode *settee, const char *ha
 #ifdef WITH_LDAP
     /* When ldap_writeback is enabled, add new registrations to LDAP.
      * If the user already exists in LDAP (e.g., from LDAP login flow),
-     * LDAP_ALREADY_EXISTS is returned and we continue normally.
+     * LDAP_ALREADY_EXISTS is returned and we continue normally, unless the
+     * caller asked for a new entry.
      */
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
         int rc;
         rc = ldap_do_add(handle, (no_auth || !passwd ? NULL : crypted), NULL);
+        if(LDAP_ALREADY_EXISTS == rc && !entry_may_exist) {
+           if(user)
+             send_message(user, nickserv, "NSMSG_LDAP_NAME_TAKEN", handle);
+           return 0;
+        }
         if(LDAP_SUCCESS != rc && LDAP_ALREADY_EXISTS != rc ) {
            if(user)
              send_message(user, nickserv, NICKSERV_LDAP_FAIL_KEY("NSMSG_LDAP_FAIL", rc), ldap_err2string(rc));
@@ -1787,7 +1795,7 @@ static NICKSERV_FUNC(cmd_register)
         }
     }
 #endif
-    if (!(hi = nickserv_register(user, user, argv[1], password, no_auth)))
+    if (!(hi = nickserv_register(user, user, argv[1], password, no_auth, 0)))
         return 0;
     /* Add any masks they should get. */
     if (nickserv_conf.default_hostmask) {
@@ -1915,7 +1923,7 @@ static NICKSERV_FUNC(cmd_oregister)
         }
     }
 
-    if (!(hi = nickserv_register(user, settee, account, pass, 0))) {
+    if (!(hi = nickserv_register(user, settee, account, pass, 0, 1))) {
         return 0; /* error reply handled by above */
     }
     if (email) {
@@ -2906,7 +2914,7 @@ struct handle_info *loc_auth(char *sslfp, char *handle, char *password, char *us
             else
                return NULL; /* They dont have a *@* mask so they can't loc */
     
-            if(!(hi = nickserv_register(NULL, NULL, handle, password, 0))) {
+            if(!(hi = nickserv_register(NULL, NULL, handle, password, 0, 1))) {
                return 0; /* couldn't add the user for some reason */
             }
     
@@ -3223,7 +3231,7 @@ static NICKSERV_FUNC(cmd_auth)
             * create the account.
             */
              char *mask;
-             if(!(hi = nickserv_register(user, user, handle, passwd, 0))) {
+             if(!(hi = nickserv_register(user, user, handle, passwd, 0, 1))) {
                 reply("NSMSG_UNABLE_TO_ADD");
                 return 0; /* couldn't add the user for some reason */
              }
@@ -6707,7 +6715,7 @@ handle_account(struct userNode *user, const char *stamp)
                 cont = 0;
 
         /* Now try to register the handle */
-        if (cont && (hi = nickserv_register(user, user, stamp, NULL, 1))) {
+        if (cont && (hi = nickserv_register(user, user, stamp, NULL, 1, 1))) {
             created = 1;
             if(nickserv_conf.default_hostmask)
                 mask = "*@*";
