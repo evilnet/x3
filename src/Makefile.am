@@ -18,6 +18,7 @@ noinst_DATA = \
 	saxdb.help \
 	mail.help \
 	spamserv.help \
+	version.c.SH \
 	mod-sockcheck.help \
 	mod-helpserv.help \
 	mod-memoserv.help \
@@ -26,7 +27,7 @@ noinst_DATA = \
 	mod-webtv.help \
 	mod-python.help
 
-EXTRA_DIST = $(noinst_DATA) version.c.SH
+EXTRA_DIST = $(noinst_DATA)
 
 EXTRA_x3_SOURCES = \
 	alloc-slab.c \
