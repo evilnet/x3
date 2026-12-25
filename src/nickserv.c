@@ -3887,6 +3887,11 @@ static OPTION_FUNC(opt_password)
     if(argc < 2) {
        return 0;
     }
+    if (!override) {
+        if (!(noreply))
+	    reply("NSMSG_USE_CMD_PASS");
+	return 0;
+    }
 
     /* Wipe out the pass for the logs, any words after it included (emptied:
      * the logged line must not grow, its buffer is sized for the input). */
@@ -3894,12 +3899,6 @@ static OPTION_FUNC(opt_password)
     argv[1] = "****";
     for (ii = 2; ii < argc; ii++)
         argv[ii] = "";
-
-    if (!override) {
-        if (!(noreply))
-	    reply("NSMSG_USE_CMD_PASS");
-	return 0;
-    }
 
     cryptpass(new_pass, crypted);
 #ifdef WITH_LDAP
