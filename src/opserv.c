@@ -378,6 +378,7 @@ static const struct message_entry msgtab[] = {
     { "OSMSG_REHASH_COMPLETE", "Completed rehash of configuration database." },
     { "OSMSG_REHASH_FAILED", "Rehash of configuration database failed, previous configuration is intact." },
     { "OSMSG_REOPEN_COMPLETE", "Closed and reopened all log files." },
+    { "OSMSG_REOPEN_FAILED", "%u log file(s) could not be opened again; nothing is written to them until a REOPEN succeeds." },
     { "OSMSG_RECONNECTING", "Reconnecting to my uplink." },
     { "OSMSG_NUMERIC_COLLIDE", "Numeric %d (%s) is already in use." },
     { "OSMSG_NAME_COLLIDE", "That name is already in use." },
@@ -1158,9 +1159,13 @@ static MODCMD_FUNC(cmd_rehash)
 
 static MODCMD_FUNC(cmd_reopen)
 {
-    log_reopen();
-    reply("OSMSG_REOPEN_COMPLETE");
-    return 1;
+    unsigned int failed = log_reopen();
+
+    if (failed)
+        reply("OSMSG_REOPEN_FAILED", failed);
+    else
+        reply("OSMSG_REOPEN_COMPLETE");
+    return !failed;
 }
 
 static MODCMD_FUNC(cmd_reconnect)
