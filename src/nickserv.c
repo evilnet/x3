@@ -1556,6 +1556,15 @@ nickserv_set_email_addr(struct handle_info *hi, const char *new_email_addr)
     }
 }
 
+/* Blank unused trailing words, which may be the rest of a password, before
+ * the command is written to the audit log. */
+static void
+hide_unused_args(unsigned int argc, char *argv[], unsigned int first)
+{
+    for (; first < argc; first++)
+        argv[first] = "";
+}
+
 static NICKSERV_FUNC(cmd_register)
 {
     irc_in_addr_t ip;
@@ -1654,6 +1663,7 @@ static NICKSERV_FUNC(cmd_register)
         weblink = 0;
     if (!(hi = nickserv_register(user, user, argv[1], password, no_auth)))
         return 0;
+    hide_unused_args(argc, argv, email_addr ? 4 : 3);
     /* Add any masks they should get. */
     if (nickserv_conf.default_hostmask) {
         string_list_append(hi->masks, strdup("*@*"));
@@ -1809,6 +1819,7 @@ static NICKSERV_FUNC(cmd_oregister)
     }
 
     argv[2] = "****";
+    hide_unused_args(argc, argv, nickserv_conf.email_required ? 6 : 5);
 
     if (nickserv_conf.sync_log)
         SyncLog("REGISTER %s %s %s %s", hi->handle, hi->passwd, email ? email : "@", user->info); /* Send just @ for email if none */
@@ -3198,6 +3209,7 @@ static NICKSERV_FUNC(cmd_resetpass)
     }
     cryptpass(argv[2], crypted);
     argv[2] = "****";
+    hide_unused_args(argc, argv, 3);
     nickserv_make_cookie(user, hi, PASSWORD_CHANGE, crypted, weblink);
     return 1;
 }
@@ -3387,6 +3399,7 @@ static NICKSERV_FUNC(cmd_pass)
     old_pass = argv[1];
     new_pass = argv[2];
     argv[2] = "****";
+    hide_unused_args(argc, argv, 3);
     if (!is_secure_password(hi->handle, new_pass, user)) return 0;
 
 #ifdef WITH_LDAP
@@ -4454,6 +4467,7 @@ static NICKSERV_FUNC(cmd_unregister)
     hi = user->handle_info;
     passwd = argv[1];
     argv[1] = "****";
+    hide_unused_args(argc, argv, 2);
     if (checkpass(passwd, hi->passwd)) {
         if(nickserv_unregister_handle(hi, user, cmd->parent->bot))
             return 1;
@@ -5277,6 +5291,7 @@ static MODCMD_FUNC(cmd_checkpass)
     else
         reply("CHECKPASS_NO");
     argv[2] = "****";
+    hide_unused_args(argc, argv, 3);
     return 1;
 }
 
