@@ -433,6 +433,10 @@ privmsg_chan_helper(struct chanNode *cn, void *data)
     struct chanmsg_func *cf;
     int x;
 
+    /* Killed for what an earlier target got. */
+    if (pd->user->dead)
+        return;
+
     /* Don't complain if it can't find the modeNode because the channel might
      * be -n */
     if ((mn = GetUserMode(cn, pd->user)))
