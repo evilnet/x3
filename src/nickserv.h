@@ -128,7 +128,8 @@ struct handle_info {
                               * hands (REBIND); 0 = registered is the first */
     time_t identity_notice;  /* last oper notice about a refused identity
                               * (not saved) */
-    unsigned char changed_hands; /* REBIND or a reset gave it to someone else */
+    unsigned char changed_hands; /* REBIND or a reset gave it to someone else;
+                                  * CONFIRMOWNER clears it */
     unsigned char kc_adopt_once; /* X3 made it and no Keycloak id has bound it:
                                   * the first id may bind it even with
                                   * keycloak_id_adopt off */

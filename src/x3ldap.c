@@ -57,6 +57,8 @@ int admin_bind = false;
 
 int ldap_do_init()
 {
+   struct timeval timeout;
+
    if(!nickserv_conf.ldap_enable)
      return false;
    /* TODO: check here for all required config options and exit() out if not present */
@@ -68,6 +70,12 @@ int ldap_do_init()
       exit(1);
    }
    ldap_set_option(ld, LDAP_OPT_PROTOCOL_VERSION, &nickserv_conf.ldap_version);
+   /* X3 waits for every answer, so none may take forever: this covers the
+    * connect and the bind, the searches give their own timeout. */
+   timeout.tv_sec = nickserv_conf.ldap_timeout;
+   timeout.tv_usec = 0;
+   ldap_set_option(ld, LDAP_OPT_NETWORK_TIMEOUT, &timeout);
+   ldap_set_option(ld, LDAP_OPT_TIMEOUT, &timeout);
    log_module(MAIN_LOG, LOG_INFO, "Success! ldap_init() was successfull in connecting to %s\n", nickserv_conf.ldap_uri);
    return true;
 }
@@ -245,7 +253,8 @@ static int ldap_read_bound_attr(const char *account, const char *attr, char **va
     timeout.tv_sec  = nickserv_conf.ldap_timeout;
     for (tries = 0; ; tries++) {
         rc = ldap_search_st(ld, dn, LDAP_SCOPE_BASE, "(objectClass=*)", attrs, 0, &timeout, &res);
-        if (rc == LDAP_SUCCESS || tries || admin_bind
+        /* Bound as the admin already, only a lost connection is worth a retry. */
+        if (rc == LDAP_SUCCESS || tries || (admin_bind && rc != LDAP_SERVER_DOWN)
             || !(nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn)
             || ldap_do_admin_bind() != LDAP_SUCCESS)
             break;
@@ -287,6 +296,20 @@ int ldap_get_user_uuid(const char *account, char **uuid)
     if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
       return LDAP_NO_SUCH_ATTRIBUTE;
     return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+}
+
+/* The same key when no login was just checked: read as the admin DN, if there
+ * is one, so that what may be read does not depend on which user logged in
+ * last. */
+int ldap_get_entry_uuid(const char *account, char **uuid)
+{
+    int rc;
+
+    *uuid = NULL;
+    if(!admin_bind && nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn
+       && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
+      return rc;
+    return ldap_get_user_uuid(account, uuid);
 }
 
    /*
