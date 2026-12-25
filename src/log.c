@@ -34,7 +34,7 @@ struct logDestination;
 struct logDest_vtable {
     const char *type_name;
     struct logDestination* (*open)(const char *args);
-    void (*reopen)(struct logDestination *self);
+    int (*reopen)(struct logDestination *self); /* 0 if it could not be */
     void (*close)(struct logDestination *self);
     void (*log_audit)(struct logDestination *self, struct log_type *type, struct logEntry *entry);
     void (*log_replay)(struct logDestination *self, struct log_type *type, int is_write, const char *line);
@@ -426,14 +426,18 @@ log_debug(void)
     log_debugged = 1;
 }
 
-void
+unsigned int
 log_reopen(void)
 {
     dict_iterator_t it;
+    unsigned int failed = 0;
+
     for (it = dict_first(log_dests); it; it = iter_next(it)) {
         struct logDestination *ld = iter_data(it);
-        ld->vtbl->reopen(ld);
+        if (!ld->vtbl->reopen(ld))
+            failed++;
     }
+    return failed;
 }
 
 struct log_type *
@@ -830,9 +834,9 @@ log_format_audit(struct logEntry *entry)
 
 /* shared stub log operations act as a noop */
 
-static void
+static int
 ldNop_reopen(UNUSED_ARG(struct logDestination *self_)) {
-    /* no operation necessary */
+    return 1; /* no operation necessary */
 }
 
 static void
@@ -873,13 +877,14 @@ ldFile_open(const char *args) {
     return &ld->base;
 }
 
-static void
+static int
 ldFile_reopen(struct logDestination *dest_) {
     struct logDest_file *dest = (struct logDest_file*)dest_;
     if (dest->output)
         fclose(dest->output);
     dest->output = NULL; /* a failure to open it is logged, here among others */
     dest->output = ldFile_fopen(dest->fname);
+    return dest->output != NULL;
 }
 
 static void
