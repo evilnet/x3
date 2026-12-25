@@ -74,6 +74,7 @@ x3_SOURCES = \
 	modcmd.c modcmd.h \
 	modules.c modules.h \
 	nickserv.c nickserv.h \
+	nsident.c nsident.h \
 	opserv.c opserv.h \
 	policer.c policer.h \
 	proto.h \
@@ -89,6 +90,13 @@ x3_SOURCES = \
 checkdb_SOURCES = checkdb.c common.h compat.c compat.h dict-splay.c dict.h recdb.c recdb.h saxdb.c saxdb.h tools.c conf.h log.h modcmd.h saxdb.h timeq.h
 globtest_SOURCES = common.h compat.c compat.h dict-splay.c dict.h globtest.c tools.c
 slab_read_SOURCES = slab-read.c
+
+# The pure rules behind binding a handle to an identity (nsident.c).
+check_PROGRAMS = nsident-test
+nsident_test_SOURCES = nsident.c nsident.h nsident-test.c
+
+check-local: nsident-test
+	./nsident-test
 
 version.c: version.c.SH
 	${SHELL} ${srcdir}/version.c.SH
