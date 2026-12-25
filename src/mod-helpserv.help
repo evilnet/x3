@@ -108,6 +108,7 @@
         "$uSee also:$u BOTS");
 "GIVEOWNERSHIP" (
         "/msg $S GIVEOWNERSHIP <nick|*account> CONFIRM",
+        "/msg $O HELPSERV GIVEOWNERSHIP <HelpBot> <nick|*account>",
         "Gives ownership of the bot to another user on the userlist.");
 "CLOSE" (
         "/msg $S CLOSE <reqid|nick|*account> [reason]",
@@ -329,12 +330,12 @@
 "UNREGISTER" (
         "/msg $S UNREGISTER CONFIRM",
         "Unregisters the channel and removes the service from the channel.");
-"SUSPEND" ("/msg $S SUSPEND <HelpBot> <duration> <reason>",
-        "This command will temporarily remove $b$S$b from a channel and suspend its registration.",
-        "The duration may be \"0\" to make it never expire; otherwise, $S will automatically unsuspend the channel after $uduration$u.",
+"SUSPEND" ("/msg $O HELPSERV SUSPEND <HelpBot> <duration> <reason>",
+        "This command will temporarily remove a HelpServ bot from its channel and suspend its registration.",
+        "The duration may be \"0\" to make it never expire; otherwise, the bot will automatically be unsuspended after $uduration$u.",
         "$uSee Also:$u unregister, unsuspend, durations");
-"UNSUSPEND" ("/msg $S UNSUSPEND <#channel>",
-        "Restores a channel's $b$S$b registration.",
+"UNSUSPEND" ("/msg $O HELPSERV UNSUSPEND <HelpBot>",
+        "Restores a suspended HelpServ bot's registration.",
         "$uSee Also:$u suspend,");
 "DURATIONS" (
         "This is the syntax used for commands that require time durations. A time duration is made up of numbers and units. Multiple units may be used in a row.",
