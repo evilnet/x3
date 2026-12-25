@@ -5417,6 +5417,8 @@ nickserv_db_read_handle(char *handle, dict_t obj)
     if (str) {
         for (ii=0; str[ii]; ii++)
             hi->flags |= 1 << (handle_inverse_flags[(unsigned char)str[ii]] - 1);
+        /* The timer that ends a security override did not survive. */
+        HANDLE_CLEAR_FLAG(hi, HELPING);
     }
     str = database_get_data(obj, KEY_USERLIST_STYLE, RECDB_QSTRING);
     hi->userlist_style = str ? str[0] : HI_DEFAULT_STYLE;
