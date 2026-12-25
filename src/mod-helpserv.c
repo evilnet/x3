@@ -3974,6 +3974,7 @@ static int helpserv_bot_read(const char *key, void *data, UNUSED_ARG(void *extra
     registrar = database_get_data(GET_RECORD_OBJECT(br), KEY_REGISTRAR, RECDB_QSTRING);
 
     hs = register_helpserv(key, helpchannel_name, registrar);
+
     if (!hs) {
         log_module(HS_LOG, LOG_ERROR, "%s could not be created.", key);
         return 0;
