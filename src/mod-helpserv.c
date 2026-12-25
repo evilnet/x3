@@ -2485,7 +2485,7 @@ static HELPSERV_FUNC(cmd_move) {
 
         return 1;
     } else if (IsChannelName(argv[1])) {
-        struct chanNode *old_helpchan = hs->helpchan;
+        struct chanNode *channel, *old_helpchan = hs->helpchan;
         char *newchan = argv[1], oldchan[CHANNELLEN], reason[MAXLEN];
         struct helpserv_botlist *botlist;
 
@@ -2520,18 +2520,19 @@ static HELPSERV_FUNC(cmd_move) {
         }
         UnlockChannel(old_helpchan);
 
-        if (!(hs->helpchan = GetChannel(newchan))) {
-            hs->helpchan = AddChannel(newchan, now, NULL, NULL, NULL);
-            AddChannelUser(hs->helpserv, hs->helpchan)->modes |= MODE_CHANOP;
-        } else if (!helpserv_in_channel(hs, old_helpchan)) {
+        if (!(channel = GetChannel(newchan))) {
+            channel = AddChannel(newchan, now, NULL, NULL, NULL);
+            AddChannelUser(hs->helpserv, channel)->modes |= MODE_CHANOP;
+        } else if (!helpserv_in_channel(hs, channel)) {
             struct mod_chanmode change;
             mod_chanmode_init(&change);
             change.argc = 1;
             change.args[0].mode = MODE_CHANOP;
-            change.args[0].u.member = AddChannelUser(hs->helpserv, hs->helpchan);
-            mod_chanmode_announce(hs->helpserv, hs->helpchan, &change);
+            change.args[0].u.member = AddChannelUser(hs->helpserv, channel);
+            mod_chanmode_announce(hs->helpserv, channel, &change);
         }
 
+        hs->helpchan = channel;
         LockChannel(hs->helpchan);
 
         if (!(botlist = dict_find(helpserv_bots_bychan_dict, hs->helpchan->name, NULL))) {
@@ -2868,7 +2869,7 @@ static void free_user(void *data) {
     free(data);
 }
 
-static struct helpserv_bot *register_helpserv(const char *nick, const char *help_channel, const char *registrar) {
+static struct helpserv_bot *register_helpserv(const char *nick, const char *help_channel, const char *registrar, int suspended) {
     struct helpserv_bot *hs;
     struct helpserv_botlist *botlist;
 
@@ -2885,8 +2886,9 @@ static struct helpserv_bot *register_helpserv(const char *nick, const char *help
 
     if (!(hs->helpchan = GetChannel(help_channel))) {
         hs->helpchan = AddChannel(help_channel, now, NULL, NULL, NULL);
-        AddChannelUser(hs->helpserv, hs->helpchan)->modes |= MODE_CHANOP;
-    } else if (!hs->suspended) {
+        if (!suspended)
+            AddChannelUser(hs->helpserv, hs->helpchan)->modes |= MODE_CHANOP;
+    } else if (!suspended) {
         struct mod_chanmode change;
         mod_chanmode_init(&change);
         change.argc = 1;
@@ -2945,7 +2947,7 @@ static HELPSERV_FUNC(cmd_register) {
     if (!(handle = helpserv_get_handle_info(user, argv[3])))
         return 0;
 
-    if (!(hs = register_helpserv(nick, helpchan, user->handle_info->handle))) {
+    if (!(hs = register_helpserv(nick, helpchan, user->handle_info->handle, 0))) {
         helpserv_notice(user, "HSMSG_ERROR_ADDING_SERVICE", nick);
         return 0;
     }
@@ -3977,7 +3979,8 @@ static int helpserv_bot_read(const char *key, void *data, UNUSED_ARG(void *extra
     }
     registrar = database_get_data(GET_RECORD_OBJECT(br), KEY_REGISTRAR, RECDB_QSTRING);
 
-    hs = register_helpserv(key, helpchannel_name, registrar);
+    str = database_get_data(GET_RECORD_OBJECT(br), KEY_SUSPENDED, RECDB_QSTRING);
+    hs = register_helpserv(key, helpchannel_name, registrar, str && atoi(str));
 
     raw_record = dict_find(GET_RECORD_OBJECT(br), KEY_PAGE_DEST, NULL);
     switch (raw_record ? raw_record->type : RECDB_INVALID) {
