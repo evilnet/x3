@@ -611,7 +611,7 @@
 "LDAPBIND" (
         "/msg $N LDAPBIND",
         "Binds every account that is not bound to a directory entry yet to the entry that has its name now, instead of waiting for each account's next login (with ldap_field_uuid set). Run it once after turning ldap_field_uuid on, while every name in the directory still belongs to its account's owner.",
-        "It works through the accounts a few each second and tells opers when it is done. Accounts with no directory entry are listed in the log; accounts that are bound already are left alone, so it can be run again.",
+        "It works through the accounts a few each second and tells opers when it is done. Accounts with no directory entry, and those whose entry may have been made after the account was last used, are listed in the log and left as they are: look at the latter before their next login binds them (REBIND hands an account to a new owner). Accounts that are bound already are left alone, so it can be run again.",
         "This command is only accessible to IRC operators with an $O access level of 800 or higher.",
         "$uSee Also:$u ldapunbind"
 );

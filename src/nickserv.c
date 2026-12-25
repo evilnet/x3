@@ -372,7 +372,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_LDAPBIND_OFF", "Accounts are not bound to directory entries here (ldap_field_uuid is not set)." },
     { "NSMSG_LDAPBIND_RUNNING", "LDAPBIND is already running." },
     { "NSMSG_LDAPBIND_STARTED", "Binding every account that has no directory entry yet to the one with its name; opers are told when it is done." },
-    { "NSMSG_LDAPBIND_DONE", "LDAPBIND finished: %u account(s) bound, %u without a directory entry (listed in the log)." },
+    { "NSMSG_LDAPBIND_DONE", "LDAPBIND finished: %u account(s) bound, %u without a directory entry, %u left alone because the entry is not known to be older than the account's last use (both listed in the log)." },
     { "NSMSG_LDAPBIND_FAILED", "LDAPBIND stopped after %u account(s) bound: the directory could not be read (%s). Run it again to go on." },
     { "NSMSG_CONFIRMOWNER_DONE", "Account %s is confirmed as its current owner's; its logins are treated like any other account's again." },
     { "NSMSG_CONFIRMOWNER_NONE", "Account %s is not marked as having changed hands." },
@@ -1328,7 +1328,7 @@ set_user_handle_info(struct userNode *user, struct handle_info *hi, int stamp)
  * fails to answer it is left alone for a minute: a burst announces many
  * accounts. */
 static int
-nickserv_ldap_read_entry(struct handle_info *hi, char **uuid)
+nickserv_ldap_read_entry(struct handle_info *hi, char **uuid, time_t *created)
 {
     static time_t retry_at;
     int rc;
@@ -1336,7 +1336,7 @@ nickserv_ldap_read_entry(struct handle_info *hi, char **uuid)
     *uuid = NULL;
     if (now < retry_at)
         return LDAP_UNAVAILABLE;
-    rc = ldap_get_entry_uuid(hi->handle, uuid);
+    rc = ldap_get_entry_uuid(hi->handle, uuid, created);
     if (rc != LDAP_SUCCESS && rc != LDAP_NO_SUCH_OBJECT && rc != LDAP_NO_SUCH_ATTRIBUTE)
         retry_at = now + 60;
     return rc;
@@ -1352,7 +1352,7 @@ nickserv_bind_ldap_entry(struct handle_info *hi)
     if (hi->ldap_uuid || !nickserv_conf.ldap_enable
         || !(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
         return LDAP_SUCCESS;
-    rc = nickserv_ldap_read_entry(hi, &hi->ldap_uuid);
+    rc = nickserv_ldap_read_entry(hi, &hi->ldap_uuid, NULL);
     if (hi->ldap_uuid)
         log_module(NS_LOG, LOG_INFO, "LDAP identity binding: account %s bound to directory entry %s.",
                    hi->handle, hi->ldap_uuid);
@@ -2449,7 +2449,7 @@ static NICKSERV_FUNC(cmd_confirmowner)
 static struct {
     int running;
     char last[NICKSERV_HANDLE_LEN+1]; /* the last handle done */
-    unsigned int bound, missing;
+    unsigned int bound, missing, newer;
 } ldapbind;
 
 static void
@@ -2461,6 +2461,8 @@ nickserv_ldapbind_batch(UNUSED_ARG(void *data))
 
     for (it = dict_first(nickserv_handle_dict); it; it = iter_next(it)) {
         struct handle_info *hi = iter_data(it);
+        char *uuid;
+        time_t created;
 
         if (hi->ldap_uuid || irccasecmp(hi->handle, ldapbind.last) <= 0)
             continue;
@@ -2468,9 +2470,20 @@ nickserv_ldapbind_batch(UNUSED_ARG(void *data))
             timeq_add(now + 1, nickserv_ldapbind_batch, NULL);
             return;
         }
-        rc = nickserv_bind_ldap_entry(hi);
-        if (hi->ldap_uuid) {
+        rc = nickserv_ldap_read_entry(hi, &uuid, &created);
+        if (rc == LDAP_SUCCESS && created && created <= hi->lastseen) {
             ldapbind.bound++;
+            hi->ldap_uuid = uuid;
+            log_module(NS_LOG, LOG_INFO, "LDAPBIND: account %s bound to directory entry %s.",
+                       hi->handle, uuid);
+        } else if (rc == LDAP_SUCCESS) {
+            /* Made since the account was last used, for all we know: a new
+             * owner of the name, or a directory filled again.  Not for a
+             * command to decide. */
+            ldapbind.newer++;
+            free(uuid);
+            log_module(NS_LOG, LOG_INFO, "LDAPBIND: the directory entry of account %s is not known "
+                       "to be older than the account's last use; not bound.", hi->handle);
         } else if (rc == LDAP_NO_SUCH_OBJECT) {
             ldapbind.missing++;
             log_module(NS_LOG, LOG_INFO, "LDAPBIND: account %s has no directory entry.", hi->handle);
@@ -2484,7 +2497,7 @@ nickserv_ldapbind_batch(UNUSED_ARG(void *data))
     }
     ldapbind.running = 0;
     global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_LDAPBIND_DONE",
-                        ldapbind.bound, ldapbind.missing);
+                        ldapbind.bound, ldapbind.missing, ldapbind.newer);
 }
 
 static NICKSERV_FUNC(cmd_ldapbind)
@@ -2887,9 +2900,13 @@ nickserv_ldap_entry_now(struct handle_info *hi)
     if (!hi->ldap_uuid || !nickserv_conf.ldap_enable
         || !(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
         return NSIDENT_DIR_UNAVAIL;
-    rc = nickserv_ldap_read_entry(hi, &uuid);
+    rc = nickserv_ldap_read_entry(hi, &uuid, NULL);
     res = nsident_dir_decide(hi->ldap_uuid, uuid);
     free(uuid);
+    /* No entry at all is an answer too, if the admin DN is told so: whoever
+     * else may read could simply not be shown it. */
+    if (rc == LDAP_NO_SUCH_OBJECT && nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn)
+        return NSIDENT_DIR_MISMATCH;
     if (res == NSIDENT_DIR_UNVERIFIED)
         log_module(NS_LOG, LOG_WARNING, "LDAP identity binding: cannot read %s for %s (%s); "
                    "the account is bound to %s.",

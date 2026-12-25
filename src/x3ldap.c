@@ -59,6 +59,7 @@ int ldap_do_init()
 {
    struct timeval timeout;
 
+   admin_bind = false; /* a new connection is bound as nobody */
    if(!nickserv_conf.ldap_enable)
      return false;
    /* TODO: check here for all required config options and exit() out if not present */
@@ -124,6 +125,7 @@ int ldap_do_admin_bind()
        log_module(MAIN_LOG, LOG_ERROR, "Tried to admin bind, but no admin credentials configured in config file. ldap_admin_dn/ldap_admin_pass");
        return LDAP_OTHER; /* not configured to do this */
     }
+    admin_bind = false;
     rc = ldap_do_bind(nickserv_conf.ldap_admin_dn, nickserv_conf.ldap_admin_pass);
     if(rc == LDAP_SUCCESS)
        admin_bind = true;
@@ -224,6 +226,8 @@ int ldap_get_user_info(const char *account, char **email)
     return(rc);
 }
 
+static time_t parse_ldap_generalized_time(const char *s);
+
 /* Read one attribute of the entry ldap_check_auth() binds as for account:
  * the DN ldap_dn_fmt gives, read with a base-scope search, so that it is the
  * entry whose password was checked and not whichever entry a subtree search
@@ -237,16 +241,18 @@ int ldap_get_user_info(const char *account, char **email)
  * Returns LDAP_SUCCESS with *value allocated (see nsident_encode_value()),
  * LDAP_NO_SUCH_ATTRIBUTE if the entry has no such value, or the search's
  * error code. */
-static int ldap_read_bound_attr(const char *account, const char *attr, char **value)
+static int ldap_read_bound_attr(const char *account, const char *attr, char **value, time_t *created)
 {
     char dn[MAXLEN];
-    char *attrs[] = { NULL, NULL };
+    char *attrs[] = { NULL, created ? "createTimestamp" : NULL, NULL };
     struct berval **vals;
     struct timeval timeout;
     LDAPMessage *res = NULL, *entry;
     int rc, tries;
 
     *value = NULL;
+    if (created)
+        *created = 0;
     snprintf(dn, sizeof(dn), nickserv_conf.ldap_dn_fmt, account);
     attrs[0] = (char *) attr; /* operational attributes come only when named */
     timeout.tv_usec = 0;
@@ -277,6 +283,11 @@ static int ldap_read_bound_attr(const char *account, const char *attr, char **va
         *value = nsident_encode_value((const unsigned char *) vals[0]->bv_val, vals[0]->bv_len);
     if (vals)
         ldap_value_free_len(vals);
+    if (created && (vals = ldap_get_values_len(ld, entry, "createTimestamp"))) {
+        if (vals[0])
+            *created = parse_ldap_generalized_time(vals[0]->bv_val);
+        ldap_value_free_len(vals);
+    }
     ldap_msgfree(res);
     return *value ? LDAP_SUCCESS : LDAP_NO_SUCH_ATTRIBUTE;
 }
@@ -290,18 +301,24 @@ static int ldap_read_bound_attr(const char *account, const char *attr, char **va
  *
  * Returns LDAP_SUCCESS with *uuid allocated, LDAP_NO_SUCH_ATTRIBUTE if the
  * entry carries no such attribute, or the search's error code. */
-int ldap_get_user_uuid(const char *account, char **uuid)
+static int ldap_read_uuid(const char *account, char **uuid, time_t *created)
 {
     *uuid = NULL;
     if(!(nickserv_conf.ldap_field_uuid && *nickserv_conf.ldap_field_uuid))
       return LDAP_NO_SUCH_ATTRIBUTE;
-    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid);
+    return ldap_read_bound_attr(account, nickserv_conf.ldap_field_uuid, uuid, created);
+}
+
+int ldap_get_user_uuid(const char *account, char **uuid)
+{
+    return ldap_read_uuid(account, uuid, NULL);
 }
 
 /* The same key when no login was just checked: read as the admin DN, if there
  * is one, so that what may be read does not depend on which user logged in
- * last. */
-int ldap_get_entry_uuid(const char *account, char **uuid)
+ * last.  *created, if given, is when that entry was made: 0 if it does not
+ * say. */
+int ldap_get_entry_uuid(const char *account, char **uuid, time_t *created)
 {
     int rc;
 
@@ -309,7 +326,7 @@ int ldap_get_entry_uuid(const char *account, char **uuid)
     if(!admin_bind && nickserv_conf.ldap_admin_dn && *nickserv_conf.ldap_admin_dn
        && LDAP_SUCCESS != (rc = ldap_do_admin_bind()))
       return rc;
-    return ldap_get_user_uuid(account, uuid);
+    return ldap_read_uuid(account, uuid, created);
 }
 
    /*
