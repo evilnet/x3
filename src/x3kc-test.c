@@ -672,6 +672,8 @@ test_shared_sources(void)
     const char *mapped24[] = { "::ffff:1.2.3.0/24" }, *mapped95[] = { "::ffff:1.2.3.0/95" };
     const char *mapped120[] = { "::ffff:192.0.2.0/120" }, *mapped96[] = { "::ffff:0.0.0.0/96" };
     const char *junk[][1] = { { "10.0.0.0/" }, { "10.0.0.0/-1" }, { "10.0.0.0/2x" }, { "2001:db8::/129" }, { "10.0.0.0/24/8" } };
+    const char *wide[][1] = { { "::/0" }, { "::/64" }, { "::1/80" }, { "::fffe:0:0/95" }, { "::8000:0:0/81" }, { "1::/8" } };
+    const char *beside[] = { "2000::/3", "64:ff9b::/64", "::/96" };
     const char *toolong[65];
     const char *bad = NULL, *e24[] = { "203.0.113.0/24" };
     char buf[64];
@@ -710,7 +712,13 @@ test_shared_sources(void)
     assert(cidrs(mapped24, 1, &bad) == 0 && bad && !strcmp(bad, "::ffff:1.2.3.0/24"));
     bad = NULL;
     assert(cidrs(mapped95, 1, &bad) == 0 && bad && !strcmp(bad, "::ffff:1.2.3.0/95"));
+    for (i = 0; i < 6; i++) {                              /* the same block, written otherwise */
+        bad = NULL;
+        assert(cidrs(wide[i], 1, &bad) == 0 && bad && !strcmp(bad, wide[i][0]));
+    }
     assert(!x3kc_cidrs_contain("8.8.8.8") && x3kc_cidrs_contain("192.0.2.200"));
+    assert(cidrs(beside, 3, &bad) == 1);                   /* short, but beside the block */
+    assert(x3kc_cidrs_contain("2001:db8::1") && !x3kc_cidrs_contain("8.8.8.8"));
     assert(cidrs(mapped120, 1, &bad) == 1);                /* = 192.0.2.0/24 */
     assert(x3kc_cidrs_contain("192.0.2.77") && x3kc_cidrs_contain("::ffff:192.0.2.77"));
     assert(!x3kc_cidrs_contain("192.0.3.1") && !x3kc_cidrs_contain("2001:db8::1"));

@@ -482,7 +482,10 @@
         //// module (which counts such logins per account only); the two are
         //// kept in step by hand.  A bad entry is an error in the log naming
         //// it, and the previous list stays in force (the new one is used
-        //// only if every entry is valid).  The value must be a list, in
+        //// only if every entry is valid).  An IPv6 range that is wider than
+        //// the v4-mapped addresses (::ffff:0:0/96) and takes them in, such
+        //// as "::/0", is a bad entry; to limit no address at all, set
+        //// keycloak_fail_source_limit to 0.  The value must be a list, in
         //// parentheses, even for one entry: a plain string is an error and
         //// keeps the previous list too.  Every read of the conf logs how
         //// many entries are in force ("keycloak_fail_shared_sources: N

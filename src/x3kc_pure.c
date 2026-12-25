@@ -541,10 +541,21 @@ cidr_addr(const char *text, unsigned char out[16], int *v4)
     return inet_pton(AF_INET6, text, out) == 1;
 }
 
+/* Whether the first bits of a are those of net. */
+static int
+cidr_match(const unsigned char a[16], const unsigned char net[16], int bits)
+{
+    int k = bits / 8;
+
+    return !memcmp(a, net, k)
+        && (bits % 8 == 0 || !((a[k] ^ net[k]) >> (8 - bits % 8)));
+}
+
 /* One entry (trimmed, non-empty) into *addr / *bits; 0 if invalid. */
 static int
 cidr_entry(const char *s, size_t len, unsigned char addr[16], int *bits)
 {
+    static const unsigned char v4mapped[16] = { 0,0,0,0, 0,0,0,0, 0,0,0xff,0xff };
     char text[INET6_ADDRSTRLEN + 1];
     const char *slash = memchr(s, '/', len);
     size_t alen = slash ? (size_t)(slash - s) : len, i;
@@ -572,11 +583,10 @@ cidr_entry(const char *s, size_t len, unsigned char addr[16], int *bits)
         }
         if (n > max)
             return 0;
-        /* A v4-mapped IPv6 literal (::ffff:a.b.c.d): its prefix counts the
-         * 96 mapping bits.  Below 96 it would cover more than IPv4 (/24
-         * matches every IPv4 address); the Keycloak module refuses it. */
-        if (!v4 && n < 96 && addr[10] == 0xff && addr[11] == 0xff
-            && !memcmp(addr, "\0\0\0\0\0\0\0\0\0\0", 10))
+        /* An IPv6 prefix below 96 bits may not take in the v4-mapped block
+         * (::ffff:0:0/96): a mapped literal counts its 96 mapping bits, and
+         * IPv4 has entries of its own. */
+        if (!v4 && n < 96 && cidr_match(v4mapped, addr, n))
             return 0;
     }
     *bits = v4 ? n + 96 : n;
@@ -628,22 +638,13 @@ x3kc_cidrs_contain(const char *address_text)
 {
     unsigned char a[16];
     unsigned int i;
-    int v4, k;
+    int v4;
 
     if (!address_text || !cidr_addr(address_text, a, &v4))
         return 0;
-    for (i = 0; i < cidr_count; i++) {
-        int bits = cidr_list[i].bits;
-
-        for (k = 0; bits >= 8; k++, bits -= 8)
-            if (a[k] != cidr_list[i].addr[k])
-                break;
-        if (bits >= 8)
-            continue;
-        if (bits && ((a[k] ^ cidr_list[i].addr[k]) >> (8 - bits)))
-            continue;
-        return 1;
-    }
+    for (i = 0; i < cidr_count; i++)
+        if (cidr_match(a, cidr_list[i].addr, cidr_list[i].bits))
+            return 1;
     return 0;
 }
 
