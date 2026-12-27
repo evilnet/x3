@@ -4644,8 +4644,6 @@ oper_try_set_access(struct userNode *user, struct userNode *bot, struct handle_i
         send_message(user, bot, "MSG_STUPID_ACCESS_CHANGE");
         return 0;
     }
-    if (target->opserv_level == new_level)
-        return 0;
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && *(nickserv_conf.ldap_admin_dn)
        && (*(nickserv_conf.ldap_oper_group_dn)
