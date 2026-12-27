@@ -362,7 +362,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_RECLAIM_WARN", "%s is a registered nick - you must auth to account %s or change your nick." },
     { "NSMSG_RECLAIM_HOWTO", "To auth to account %s you must use /msg %s@%s AUTH %s <password>" },
     { "NSMSG_RECLAIM_KILL", "Unauthenticated user of nick." },
-    { "NSMSG_REBIND_CLEARED", "Keycloak id and directory entry bindings cleared for account %s; the next login will adopt one." },
+    { "NSMSG_REBIND_CLEARED", "Keycloak id binding cleared for account %s, and its directory entry binding; the next login will adopt one." },
     { "NSMSG_REBIND_SET", "Keycloak id set for account %s." },
     { "NSMSG_REBIND_DETACHED", "%d session(s) logged in under the previous id were detached." },
     { "NSMSG_REBIND_CREDENTIALS", "Removed the account's client certificate fingerprints (%u) and hostmasks (%u), which came with the previous id; hostmasks now: %s." },
