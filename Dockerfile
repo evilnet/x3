@@ -4,7 +4,7 @@ ENV GID=1234
 ENV UID=1234
 
 RUN DEBIAN_FRONTEND=noninteractive RUNLEVEL=1 apt-get update
-RUN DEBIAN_FRONTEND=noninteractive RUNLEVEL=1 apt-get update && apt-get -y install build-essential libssl-dev libldap2-dev autoconf2.69 automake1.11 flex byacc gawk git vim procps net-tools libtre5 libtre-dev
+RUN DEBIAN_FRONTEND=noninteractive RUNLEVEL=1 apt-get update && apt-get -y install build-essential libssl-dev libldap2-dev autoconf2.69 automake1.11 flex byacc gawk git vim procps net-tools libtre5 libtre-dev msmtp
 
 RUN mkdir -p /x3
 RUN mkdir -p /x3/x3src
@@ -33,6 +33,8 @@ USER x3
 
 #COPY docker/x3.conf-dist /x3/data/x3.conf-dist
 COPY docker/dockerentrypoint.sh /dockerentrypoint.sh
+# The mailer X3 runs (mail/mailer in x3.conf): hands mail to an SMTP server.
+COPY docker/sendmail /usr/sbin/sendmail
 
 ENTRYPOINT ["/dockerentrypoint.sh"]
 
