@@ -1,0 +1,26 @@
+# Two users register accounts; the first registers a channel, gives the
+# second access, and sets a one-minute timed ban that then expires.
+#
+# alice is an IRC operator (+o): the first account must be registered by one.
+# ChanServ's nick is X3 in x3.conf.example.
+
+AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+AB EB
+AB EA
+
+ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+
+ABAAA C #test 1798804830
+ABAAA P X3@x3.test :REGISTER #test
+ABAAB J #test 1798804830
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :USERS #test
+
+ABAAA P X3@x3.test :ADDTIMEDLAMER #test *!*@bad.example.org 1m go away
+ABAAA P X3@x3.test :LAMERS #test
+
+# Five minutes later the ban is gone, from the channel and from the list.
+@+5m
+ABAAA P X3@x3.test :LAMERS #test

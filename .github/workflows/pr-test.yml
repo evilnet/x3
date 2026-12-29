@@ -1,9 +1,14 @@
 name: Integration tests
 
-# Builds X3 from the pull request (as merged with master) and runs the
-# evilnet/testnet integration suite against it: a real nefarious ircd with this
-# X3 linked to it, once built normally and once under AddressSanitizer.  The
-# harness, the tests and the workflow itself live in evilnet/testnet.
+# Two kinds of test for each pull request (as merged with master) and each
+# push to master:
+#
+# - testnet: builds X3 and runs the evilnet/testnet integration suite against
+#   it: a real nefarious ircd with this X3 linked to it, once built normally
+#   and once under AddressSanitizer.  The harness, the tests and the workflow
+#   itself live in evilnet/testnet.
+# - replay: runs tests/replay: X3 alone, driven by scripted uplink lines and a
+#   scripted clock, under AddressSanitizer with leak checking.
 #
 # The result is advisory: nothing requires it before a merge.
 #
@@ -37,3 +42,31 @@ jobs:
       x3_repository: ${{ github.repository }}
       x3_ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || (inputs.pr_number && format('refs/pull/{0}/merge', inputs.pr_number)) || github.sha }}
       testnet_ref: ${{ inputs.testnet_ref || 'main' }}
+
+  replay:
+    name: replay tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: debian:13
+      # LeakSanitizer stops the process with ptrace to scan it.
+      options: --cap-add SYS_PTRACE
+    steps:
+      - name: Install the build tools
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends build-essential libssl-dev libldap-dev libtre-dev git python3 ca-certificates
+
+      - name: Check out X3
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || (inputs.pr_number && format('refs/pull/{0}/merge', inputs.pr_number)) || github.sha }}
+
+      - name: Build X3 with AddressSanitizer
+        run: |
+          CFLAGS="-g -O1 -fsanitize=address -fno-omit-frame-pointer" ./configure --prefix="$PWD/_replay" --with-ldap --enable-modules=snoop,memoserv,helpserv > configure.log 2>&1 || { tail -n 40 configure.log; exit 1; }
+          make -C src -j4 > make.log 2>&1 || { grep -B2 -A12 -m3 'error' make.log; tail -n 20 make.log; exit 1; }
+          make install > install.log 2>&1 || { tail -n 40 install.log; exit 1; }
+
+      - name: Run the replay tests
+        run: python3 tests/replay/run.py

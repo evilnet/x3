@@ -34,3 +34,4 @@ x3
 .vscode
 autom4te.cache/
 .claude/settings.local.json
+_replay
