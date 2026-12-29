@@ -408,6 +408,9 @@ void
 assign_fakehost(struct userNode *user, const char *host, int announce)
 {
     safestrncpy(user->fakehost, host, sizeof(user->fakehost));
+    /* A fakehost of its own (the handle's, or the uplink's): whatever X3
+     * had pinned on the user is gone.  A caller pinning one marks it. */
+    user->pinned_fakehost = 0;
     if (announce)
         irc_fakehost(user, host);
 }
@@ -555,6 +558,7 @@ wipeout_channel(struct chanNode *cNode, time_t new_time, char **modes, unsigned 
     strcpy(orig_upass, cNode->upass);
     strcpy(orig_apass, cNode->apass);
     cNode->modes = 0;
+    cNode->limit = 0; /* the winner's burst sets it again if it has a +l */
     /* burst data IS server-origin; without the flag one unknown letter
      * aborts the whole parse and strands modes at zero */
     mod_chanmode(NULL, cNode, modes, modec, MCP_FROM_SERVER);

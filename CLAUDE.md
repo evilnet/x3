@@ -46,6 +46,7 @@ Key environment variables:
 - `X3_UPLINK_ADDRESS`, `X3_UPLINK_PORT`, `X3_UPLINK_PASSWORD` - IRC server connection
 - `X3_GENERAL_NAME`, `X3_GENERAL_NUMERIC`, `X3_GENERAL_DOMAIN` - Service identity
 - `X3_LDAP_*` - LDAP authentication settings
+- `X3_MAIL_ENABLE`, `X3_MAIL_SMTP_SERVER`, `X3_MAIL_SMTP_SERVICE` - Mail: the image's `/usr/sbin/sendmail` (`docker/sendmail`, msmtp) hands each message to that SMTP server; a mounted `/etc/msmtprc` replaces those two settings
 
 **Option 2: Volume Mount (full control)**
 
