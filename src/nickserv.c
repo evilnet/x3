@@ -649,14 +649,12 @@ handle_kcid_forget_replaced(struct handle_info *hi)
 }
 
 static void
-free_handle_info(void *vhi)
+handle_info_release(struct handle_info *hi)
 {
-    struct handle_info *hi = vhi;
-
+    /* Frees what the account owns, and leaves the account itself. */
     free_string_list(hi->masks);
     free_string_list(hi->sslfps);
     free_string_list(hi->ignores);
-    assert(!hi->users);
 
     while (hi->nicks)
         delete_nick(hi->nicks);
@@ -676,6 +674,15 @@ free_handle_info(void *vhi)
         if (!hil->used)
             dict_remove(nickserv_email_dict, hi->email_addr);
     }
+}
+
+static void
+free_handle_info(void *vhi)
+{
+    struct handle_info *hi = vhi;
+
+    assert(!hi->users);
+    handle_info_release(hi);
     free(hi);
 }
 
@@ -4715,6 +4722,9 @@ static NICKSERV_FUNC(cmd_merge)
         struct nick_info *last_ni;
         for (last_ni=hi_to->nicks; last_ni->next; last_ni=last_ni->next) ;
         last_ni->next = hi_from->nicks;
+    } else {
+        /* Without this the nicks named "to" as owner but were on no list. */
+        hi_to->nicks = hi_from->nicks;
     }
     while (hi_from->nicks) {
         hi_from->nicks->owner = hi_to;
@@ -5321,26 +5331,27 @@ nickserv_db_read_handle(char *handle, dict_t obj)
         return;
     }
     if ((hi = get_handle_info(handle))) {
+        /* MERGEDB over an account that exists.  It is overwritten where it
+         * is: its users, ChanServ's access records, MemoServ and others
+         * point at this struct and at its name, so it cannot be freed and
+         * made anew. */
+        char *name = hi->handle;
+
         authed_users = hi->users;
         channel_list = hi->channels;
-        hi->users = NULL;
-        hi->channels = NULL;
-        dict_remove(nickserv_handle_dict, hi->handle);
-    } else {
-        authed_users = NULL;
-        channel_list = NULL;
-    }
-    if(nickserv_conf.force_handles_lowercase)
-        irc_strtolower(handle);
-    hi = register_handle(handle, str, id);
-    if (authed_users) {
+        handle_info_release(hi);
+        memset(hi, 0, sizeof(*hi));
+        hi->handle = name;
         hi->users = authed_users;
-        while (authed_users) {
-            authed_users->handle_info = hi;
-            authed_users = authed_users->next_authed;
-        }
+        hi->channels = channel_list;
+        hi->userlist_style = nickserv_conf.default_style ? nickserv_conf.default_style : HI_DEFAULT_STYLE;
+        hi->announcements = '?';
+        safestrncpy(hi->passwd, str, sizeof(hi->passwd));
+    } else {
+        if(nickserv_conf.force_handles_lowercase)
+            irc_strtolower(handle);
+        hi = register_handle(handle, str, id);
     }
-    hi->channels = channel_list;
     masks = database_get_data(obj, KEY_MASKS, RECDB_STRING_LIST);
     hi->masks = masks ? string_list_copy(masks) : alloc_string_list(1);
     sslfps = database_get_data(obj, KEY_SSLFPS, RECDB_STRING_LIST);
