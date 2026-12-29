@@ -5344,8 +5344,6 @@ nickserv_db_read_handle(char *handle, dict_t obj)
         hi->handle = name;
         hi->users = authed_users;
         hi->channels = channel_list;
-        hi->userlist_style = nickserv_conf.default_style ? nickserv_conf.default_style : HI_DEFAULT_STYLE;
-        hi->announcements = '?';
         safestrncpy(hi->passwd, str, sizeof(hi->passwd));
     } else {
         if(nickserv_conf.force_handles_lowercase)

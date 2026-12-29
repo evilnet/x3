@@ -3357,8 +3357,10 @@ change_route_uplinks(struct route *route)
              * More steps than servers means the plan's uplinks form a loop
              * (a server that names itself, say), which has no end. */
             if(++hops > servers) {
-                log_module(MAIN_LOG, LOG_WARNING, "Cannot convert routing map to center: its uplinks form a loop. Marking map as uncentered.");
-                route->centered = false;
+                log_module(MAIN_LOG, LOG_WARNING, "Cannot convert routing map to center: its uplinks form a loop. auto routing disabled.");
+                /* Half turned round, the map is of no use (as in
+                 * rank_outsideness()). */
+                wipe_route_list(route);
                 return false;
             }
             strcpy(nextserver, rptr->uplink);

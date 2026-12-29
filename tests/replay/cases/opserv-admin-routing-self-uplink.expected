@@ -42,7 +42,7 @@ log debug: activate_routing() adding x3.test:4400 x3.test
 log debug: change_route_uplinks(): running...
 log debug: change_route_uplinks() changing irc.test uplink to x3.test.
 log debug: change_route_uplinks() changing irc.test uplink to irc.test.
-log warning: Cannot convert routing map to center: its uplinks form a loop. Marking map as uncentered.
+log warning: Cannot convert routing map to center: its uplinks form a loop. auto routing disabled.
 <- AzAAA O ABAAA :There was an error activating the routing plan. Check for loops, and make sure the map includes my own uplink.
 -> ABAAA P O3@x3.test :ROUTING MAP
 <- AzAAA O ABAAA :No servers in route list

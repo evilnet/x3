@@ -1,7 +1,10 @@
 # Global MESSAGE with "duration" as its last word: an oper gives the option
 # no value, and Global answers "duration requires more parameters."  X3
 # used to crash here: it read the value from past the end of the command's
-# words.
+# words.  "text" as the last word is refused in the same way, and no empty
+# message is stored (LIST shows none).
 
 %include include/users.inc
 ABAAA P Global@x3.test :MESSAGE from x duration
+ABAAA P Global@x3.test :MESSAGE target all text
+ABAAA P Global@x3.test :LIST

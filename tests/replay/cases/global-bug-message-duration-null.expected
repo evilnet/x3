@@ -27,5 +27,10 @@ log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGI
 log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
 -> ABAAA P Global@x3.test :MESSAGE from x duration
 <- AzAAB O ABAAA :duration requires more parameters.
+-> ABAAA P Global@x3.test :MESSAGE target all text
+<- AzAAB O ABAAA :text requires more parameters.
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :There are no messages for you.
+log [12:00:50 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
