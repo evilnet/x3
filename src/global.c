@@ -231,9 +231,13 @@ message_create(struct userNode *user, unsigned int argc, char *argv[])
 
     for(i = 0; i < argc; i++)
     {
-	if((i + 1) > argc)
+	/* "target", "duration" and "from" are followed by a value.  (This
+	 * check used to compare i + 1 with argc the wrong way round, never
+	 * fired, and the value was read from past the end of argv.) */
+	if((i + 1 >= argc)
+	   && (!irccasecmp(argv[i], "target") || !irccasecmp(argv[i], "duration") || !irccasecmp(argv[i], "from")))
 	{
-	    global_notice(user, "MSG_MISSING_PARAMS", argv[argc]);
+	    global_notice(user, "MSG_MISSING_PARAMS", argv[i]);
 	    return NULL;
 	}
 
