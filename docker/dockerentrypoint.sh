@@ -268,10 +268,9 @@ if [ "$generate" = yes ]; then
     fi
     : "${X3_BLACKLIST_GLINE_DURATION=1h}"
 
-    # Mail — disabled by default: the image ships no MTA at
-    # /usr/sbin/sendmail, so "enabled" only meant every cookie mail
-    # failed at sendmail exec time.  Set X3_MAIL_ENABLE=1 (and a working
-    # mailer or SMTP server) to turn it on.
+    # Mail — disabled by default: the image's /usr/sbin/sendmail hands
+    # mail to the SMTP server at X3_MAIL_SMTP_SERVER, and none is assumed
+    # to be there.  Set X3_MAIL_ENABLE=1 once one is.
     : "${X3_MAIL_ENABLE=0}"
     : "${X3_MAIL_MAILER=/usr/sbin/sendmail}"
     : "${X3_MAIL_SMTP_SERVER=localhost}"
