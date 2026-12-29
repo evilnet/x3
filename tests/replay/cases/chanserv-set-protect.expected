@@ -34,27 +34,19 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
 <- AzAAB O ABAAA :New user count record: 9
 -> AB N erin 1 1798804800 erin fifth.example.com +i B]AAAF ABAAE :Erin
 -> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
-<- Az AC ABAAD R dave 1798804875
+<- Az AC ABAAD R dave 1798804870
 <- AzAAC O ABAAD :Account has been registered to you.
-log [12:01:20 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.org
+log [12:01:15 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.org
 -> ABAAA P X3@x3.test :ADDUSER #test *bob op
 <- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
-log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob op
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob op
 -> ABAAA P X3@x3.test :ADDUSER #test *dave op
 <- AzAAD O ABAAA :Added dave to the #test user list with access Op (200).
-log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave op
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave op
 -> ABAAB L #test
 -> ABAAB J #test 1798804830
 <- AzAAD M #test +o ABAAB 1798804830
@@ -64,42 +56,48 @@ log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUS
 -> ABAAA M #test +o ABAAC
 -> ABAAA P X3@x3.test :SET #test Protect
 <- AzAAD O ABAAA :Protect      2 - Users will be protected from those of lower access.
-log debug: Checking for expired bans
+log [12:01:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Protect
 -> ABAAB P X3@x3.test :KICK #test alice
 <- AzAAD O ABAAB :Sorry, alice is protected.
+log debug: Checking for expired bans
 -> ABAAB P X3@x3.test :DEOP #test dave
 <- AzAAD M #test -o ABAAD 1798804830
 <- AzAAD O ABAAB :Deopped users in #test.
-log [12:02:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP dave
+log [12:02:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP dave
 -> ABAAA P X3@x3.test :OP #test dave
 <- AzAAD M #test +o ABAAD 1798804830
 <- AzAAD O ABAAA :Opped users in #test.
-log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: OP dave
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: OP dave
 -> ABAAC K #test ABAAE :out
 -> ABAAE J #test 1798804830
 -> ABAAA P X3@x3.test :SET #test Protect 1
 <- AzAAD O ABAAA :Protect      1 - Users will be protected from those of equal or lower access.
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Protect 1
 -> ABAAB P X3@x3.test :DEOP #test dave
 <- AzAAD O ABAAB :Sorry, dave is protected.
 <- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
-log [12:02:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP dave
+log [12:02:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP dave
 -> ABAAA P X3@x3.test :SET #test Protect 0
 <- AzAAD O ABAAA :Protect      0 - Non-users and users will be protected from those of equal or lower access.
+log [12:02:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Protect 0
 -> ABAAC K #test ABAAE :out
 <- AzAAD K #test ABAAC :That user is protected.
 -> ABAAC J #test 1798804830
 -> ABAAE J #test 1798804830
 -> ABAAA P X3@x3.test :SET #test Protect 3
 <- AzAAD O ABAAA :Protect      3 - No users will be protected.
+log [12:02:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Protect 3
 -> ABAAB P X3@x3.test :DEOP #test alice
 <- AzAAD M #test -o ABAAA 1798804830
 <- AzAAD O ABAAB :Deopped users in #test.
-log [12:03:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP alice
+log [12:03:00 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP alice
 -> ABAAA P X3@x3.test :SET #test Protect 2
 <- AzAAD O ABAAA :Protect      2 - Users will be protected from those of lower access.
+log [12:03:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Protect 2
 -> ABAAC P #test :VERSION
 -> ABAAA P X3@x3.test :SET #test CTCPReaction 1
 <- AzAAD O ABAAA :CTCPReaction 1 - Kick on disallowed CTCPs
+log [12:03:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET CTCPReaction 1
 -> ABAAC P #test :ACTION waves
 -> ABAAB P #test :VERSION
 -> ABAAC P #test :VERSION
@@ -107,15 +105,16 @@ log [12:03:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP alice
 -> ABAAC J #test 1798804830
 -> ABAAA P X3@x3.test :SET #test CTCPReaction 2
 <- AzAAD O ABAAA :CTCPReaction 2 - Kickban on disallowed CTCPs
+log [12:03:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET CTCPReaction 2
 -> ABAAC P #test :VERSION
 <- AzAAD M #test -ohv+b ABAAC ABAAC ABAAC *!*@third.example.org 1798804830
 <- AzAAD K #test ABAAC :(X3) CTCPs to this channel are forbidden.
 -> ABAAA P X3@x3.test :SET #test CTCPReaction 3
 <- AzAAD O ABAAA :CTCPReaction 3 - Short timed ban on disallowed CTCPs
+log [12:03:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET CTCPReaction 3
 -> ABAAE P #test :PING 12345
 <- AzAAD M #test -ohv+b ABAAE ABAAE ABAAE *!*@fifth.example.com 1798804830
 <- AzAAD K #test ABAAE :(X3) CTCPs to this channel are forbidden.
-log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :LAMERS #test
 <- AzAAD O ABAAA :Lamers in #test
 <- AzAAD O ABAAA :------------------------------------------------------------------------------------
@@ -123,17 +122,23 @@ log debug: Checking for expired bans
 <- AzAAD O ABAAA :------------------------------------------------------------------------------------
 <- AzAAD O ABAAA :*!*@fifth.example.com X3     10s       2m, 50s CTCPs to this channel are forbidden.
 <- AzAAD O ABAAA :-----------------------------------End (1 rows)-------------------------------------
+log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :SET #test CTCPReaction 4
 <- AzAAD O ABAAA :CTCPReaction 4 - Long timed ban on disallowed CTCPs
+log [12:04:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET CTCPReaction 4
 -> ABAAA P X3@x3.test :SET #test CTCPReaction
 <- AzAAD O ABAAA :CTCPReaction 4 - Long timed ban on disallowed CTCPs
+log [12:04:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET CTCPReaction
 -> ABAAA M #test +b *!*@old.example.org
 -> ABAAA P X3@x3.test :SET #test BanTimeout 5
 <- AzAAD O ABAAA :BanTimeout   5 - Bans will be removed after 1 week.
+log [12:04:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET BanTimeout 5
 -> ABAAA P X3@x3.test :SET #test BanTimeout 1
 <- AzAAD O ABAAA :BanTimeout   1 - Bans will be removed after 10 minutes.
+log [12:04:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET BanTimeout 1
 -> ABAAA P X3@x3.test :SET #test BanTimeout
 <- AzAAD O ABAAA :BanTimeout   1 - Bans will be removed after 10 minutes.
+log [12:19:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET BanTimeout
 log debug: Checking for expired bans
 log debug: Removing ban *!*@third.example.org from #test
 log debug: Removing ban *!*@fifth.example.com from #test

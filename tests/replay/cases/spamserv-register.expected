@@ -151,3 +151,7 @@ log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #OperServ -Rz 1798804800
 <- AzAAD L #OperServ :#OperServ terminating.
+<- AzAAB O ABAAA :#OperServ terminating.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

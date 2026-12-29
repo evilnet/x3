@@ -2,7 +2,6 @@
 # coowners and owners keep two word lists per channel.  Each command lists
 # the words when given none.  Words must be 4 to 12 characters and a list
 # holds 10, unless an oper adds more.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 
 # STATUS MEMORY prints sizes of C structures, which depend on the build.
 %mask [ ]+[0-9.e+-]+ (Byte|KiloByte|MegaByte)

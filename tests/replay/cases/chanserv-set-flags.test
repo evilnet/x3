@@ -2,13 +2,9 @@
 # may change, and SET DEFAULTS with its confirmation string, which puts the
 # flags, the mode lock and the level and enumerated options back to their
 # defaults.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 # NoDelete: alice is an IRC operator, so she may set it.  The channel then
 # cannot be unregistered, even by its owner.

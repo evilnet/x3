@@ -39,9 +39,8 @@ ABAAA P O3@x3.test :MARK carol sneaky
 ABAAA P O3@x3.test :MARK carol not_valid!
 ABAAA P O3@x3.test :MARK nosuchnick sneaky
 
-# WHOIS of a marked user prints the marks of the oper who asks, not the
-# target's: carol's mark is "sneaky", alice's is "staff".  (When the oper has
-# no mark it crashes; see opserv-act-bug-whois-marks.)
+# WHOIS of a marked user prints that user's marks, not those of the oper who
+# asks: carol's mark is "sneaky", alice's is "staff".
 ABAAA P O3@x3.test :MARK alice staff
 ABAAA P O3@x3.test :WHOIS carol
 

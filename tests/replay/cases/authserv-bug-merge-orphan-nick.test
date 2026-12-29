@@ -1,7 +1,8 @@
-# MERGE into an account that owns no nick loses the merged account's nicks:
-# they point at the target account but are not on its list.  Unregistering
-# such a nick then walks the target's empty nick list and dereferences NULL.
-%xfail NULL dereference unregistering a nick that MERGE moved to an account with no nicks (delete_nick, nickserv.c:532)
+# MERGE into an account that owns no nick.  bob's nick "bob" moves to dan's
+# account: ACCOUNTINFO for dan lists it, NICKINFO names dan as its account,
+# and OUNREGNICK unregisters it.  X3 used to dereference NULL in that
+# OUNREGNICK: the merged nicks pointed at the target account but were not
+# put on its nick list.
 %conf "disable_nicks" "1"; => "disable_nicks" "0";
 
 %include include/users.inc

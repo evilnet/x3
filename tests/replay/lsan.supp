@@ -44,10 +44,6 @@ leak:nickserv_discrim_create
 # OpServ: routing_karma_timer() leaks a string every time it runs (daily).
 leak:routing_karma_timer
 
-# HelpServ SUSPEND never frees the reason and the suspender's name.  (This
-# also hides a leak in ChanServ's function of the same name, should one
-# appear.)
-leak:cmd_suspend
 
 # ChanServ MERGE drops the source channel's lamers without freeing them when
 # the target has none.  The leaked memory was allocated by ADDLAMER, so this
@@ -84,3 +80,17 @@ leak:opserv_routing_plan_add_server
 leak:opserv_add_routing_plan
 leak:cmd_routing_set
 leak:routing_connect_server
+
+# SpamServ.  (These showed once SpamServ stopped crashing at shutdown.)
+# ADDTRUST and OADDTRUST leak their temporary list, the trusted-account
+# list and its strings are never freed, and LISTTRUST leaks a copy of the
+# channel name (pull request #114 for that one).
+leak:cmd_addtrust
+leak:cmd_oaddtrust
+leak:spamserv_add_trusted_account
+leak:cmd_listtrust
+# The caps scan leaks its copy of every line it checks.
+leak:check_caps
+# SET CAPSMIN and SET CAPSPERCENT leak their copy of the value.
+leak:opt_capsmin
+leak:opt_capspercent

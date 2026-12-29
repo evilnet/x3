@@ -34,23 +34,17 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> ABAAA P X3@x3.test :ADDUSER #test *bob 200
 <- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
-log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
 -> ABAAA M #test +o ABAAB
 -> ABAAA P X3@x3.test :SET #test Modes +nts-i
 <- AzAAD M #test -pi+stn 1798804830
 <- AzAAD O ABAAA :Modes        -pi+stn
+log [12:01:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Modes +nts-i
 -> ABAAA P X3@x3.test :SET #test Modes
 <- AzAAD O ABAAA :Modes        -pi+stn
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Modes
 -> ABAAC M #test -s
 <- AzAAD O ABAAC :Modes conflicting with -pi+stn are not allowed in #test.
 <- AzAAD M #test -pi+stn 1798804830
@@ -58,17 +52,20 @@ log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUS
 -> ABAAA P X3@x3.test :MODE #test
 <- AzAAD M #test -pi+stn 1798804830
 <- AzAAD O ABAAA :Channel modes for #test are set to their defaults.
-log [12:01:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: MODE
+log [12:01:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: MODE
 -> ABAAA P X3@x3.test :SET #test EnfModes 300
 <- AzAAD O ABAAA :EnfModes     300 - and above can change channel modes.
+log [12:01:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfModes 300
 -> ABAAB M #test +i
 <- AzAAD O ABAAB :Modes conflicting with -pi+stn are not allowed in #test.
 <- AzAAD M #test -pi+stn 1798804830
 -> ABAAA P #test :!set modes *
 <- AzAAD O ABAAA :Modes        None
+log [12:01:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: set modes *
 -> ABAAC M #test -s
 -> ABAAA P X3@x3.test :SET #test EnfModes 200
 <- AzAAD O ABAAA :EnfModes     200 - and above can change channel modes.
+log [12:02:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfModes 200
 log debug: Checking for expired bans
 -> ABAAB M #test +o ABAAC
 <- AzAAD O ABAAB :You may not op users who lack op or greater access.
@@ -76,42 +73,48 @@ log debug: Checking for expired bans
 -> ABAAB P X3@x3.test :OP #test carol
 <- AzAAD O ABAAB :You may not op users who lack op or greater access.
 <- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
-log [12:02:15 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: OP carol
+log [12:02:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: OP carol
 -> ABAAA P X3@x3.test :SET #test EnfOps 200
 <- AzAAD O ABAAA :EnfOps       200 - level and above can op unknown users.
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfOps 200
 -> ABAAB P X3@x3.test :OP #test carol
 <- AzAAD M #test +o ABAAC 1798804830
 <- AzAAD O ABAAB :Opped users in #test.
-log [12:02:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: OP carol
+log [12:02:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: OP carol
 -> ABAAA M #test -o ABAAC
 -> ABAAB M #test +o ABAAC
 -> ABAAA M #test -o ABAAC
 -> ABAAB P X3@x3.test :HOP #test carol
 <- AzAAD O ABAAB :You may not halfop users who lack halfop or greater access.
 <- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
-log [12:02:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: HOP carol
+log [12:02:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: HOP carol
 -> ABAAA P X3@x3.test :SET #test EnfHalfOps 200
 <- AzAAD O ABAAA :EnfHalfOps   200 - level and above can hop unknown users.
+log [12:02:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfHalfOps 200
 -> ABAAB P X3@x3.test :HOP #test carol
 <- AzAAD M #test +h ABAAC 1798804830
 <- AzAAD O ABAAB :Halfopped users in #test.
-log [12:02:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: HOP carol
+log [12:02:50 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: HOP carol
 -> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
 <- AzAAB O ABAAA :New user count record: 9
 -> ABAAA P X3@x3.test :SET #test DynLimit on
 <- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
+log [12:03:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DynLimit on
 -> ABAAD J #test 1798804830
 -> ABAAA P X3@x3.test :SET #test DynLimit
 <- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
+log [12:04:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DynLimit
 <- AzAAD M #test +l 15 1798804830
 log debug: Checking for expired bans
 -> ABAAD L #test
 -> ABAAA P X3@x3.test :SET #test DynLimit
 <- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
+log [12:05:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DynLimit
 <- AzAAD M #test +l 14 1798804830
 -> ABAAA P X3@x3.test :SET #test DynLimit off
 <- AzAAD M #test -l 1798804830
 <- AzAAD O ABAAA :DynLimit     Off - +l joinflood protection.
+log [12:05:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DynLimit off
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830

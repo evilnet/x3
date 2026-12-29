@@ -81,12 +81,11 @@ ABAAA P AuthServ@x3.test :ACCOUNTINFO
 - `%xfail REASON` marks a test for a bug X3 still has: the script makes X3
   crash or trip AddressSanitizer. The test passes while that still happens
   and has no transcript. When X3 runs the script cleanly the runner says so;
-  then remove the line and commit the transcript. These tests are named
-  `*-bug-*`.
+  then remove the line and commit the transcript, and the test stays as the
+  regression test for that bug. These tests are named `*-bug-*`.
 - `%xfail-exit REASON` is for a bug that crashes X3 only while it shuts down
   at the end of the script. The transcript up to the crash is compared as
-  usual; the leak check does not run. Every SpamServ test has this through
-  `include/spamserv-on.inc`.
+  usual; the leak check does not run.
 
 Then record the transcript, read it, and commit both files:
 

@@ -1,13 +1,9 @@
 # ChanServ SET PubCmd, Toys, Setters and InviteMe: who may use commands in
 # the channel, how toy commands such as !ping answer, who may change
 # settings, and who may have ChanServ invite them.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 ABAAA P X3@x3.test :ADDUSER #test *bob op
 

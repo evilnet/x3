@@ -34,101 +34,115 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> ABAAA P X3@x3.test :ADDUSER #test *bob 200
 <- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
-log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
 -> ABAAA P X3@x3.test :SET #test TopicMask Hello *
 <- AzAAD O ABAAA :Warning: #test does not have a default topic, but you just set the topic mask.
 <- AzAAD O ABAAA :TopicMask    Hello *
+log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicMask Hello *
 -> ABAAA P X3@x3.test :SET #test TopicMask *
 <- AzAAD O ABAAA :TopicMask    None
+log [12:01:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicMask *
 -> ABAAA P X3@x3.test :SET #test DefaultTopic Welcome to the test channel
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804880 :Welcome to the test channel
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804875 :Welcome to the test channel
 <- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic Welcome to the test channel
 -> ABAAA P X3@x3.test :SET #test DefaultTopic
 <- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic
 -> ABAAA P X3@x3.test :SET #test Topic
 <- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Topic
 -> ABAAC T #test :carol was here
 <- AzAAD O ABAAC :The #test topic is locked.
-<- AzAAD T #test X3!X3@x3.test 1798804830 1798804900 :Welcome to the test channel
+<- AzAAD T #test X3!X3@x3.test 1798804830 1798804895 :Welcome to the test channel
 -> ABAAB T #test :bob was here
 -> ABAAA P X3@x3.test :TOPIC #test
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804905 :Welcome to the test channel
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804900 :Welcome to the test channel
 <- AzAAD O ABAAA :Topic is now 'Welcome to the test channel'.
-log [12:01:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: TOPIC
+log [12:01:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: TOPIC
 -> ABAAA P X3@x3.test :SET #test EnfTopic 300
 <- AzAAD O ABAAA :EnfTopic     300 - and above can set the topic.
+log [12:01:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfTopic 300
 -> ABAAB T #test :bob was here again
 <- AzAAD O ABAAB :The #test topic is locked.
-<- AzAAD T #test X3!X3@x3.test 1798804830 1798804920 :Welcome to the test channel
-log debug: Checking for expired bans
+<- AzAAD T #test X3!X3@x3.test 1798804830 1798804915 :Welcome to the test channel
 -> ABAAB P X3@x3.test :TOPIC #test bob says hi
 <- AzAAD O ABAAB :The #test topic is locked.
+log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :CLVL #test *bob 400
 <- AzAAD O ABAAA :bob now has access Coowner (400) in #test.
-log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CLVL *bob 400
+log [12:02:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CLVL *bob 400
 -> ABAAA P X3@x3.test :SET #test EnfTopic 500
 <- AzAAD O ABAAA :EnfTopic     500 - and above can set the topic.
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfTopic 500
 -> ABAAB P X3@x3.test :SET #test DefaultTopic bob says hi
 <- AzAAD O ABAAB :The #test topic is locked.
 -> ABAAB P X3@x3.test :SET #test TopicMask bob *
 <- AzAAD O ABAAB :The #test topic is locked.
 -> ABAAA P X3@x3.test :SET #test EnfTopic op
 <- AzAAD O ABAAA :EnfTopic     200 - and above can set the topic.
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfTopic op
 -> ABAAA T #test :Meeting at noon
 -> ABAAA P X3@x3.test :SET #test DefaultTopic
 <- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+log [12:02:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic
 -> ABAAA P X3@x3.test :SET #test TopicSnarf 400
 <- AzAAD O ABAAA :TopicSnarf   400
+log [12:02:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicSnarf 400
 -> ABAAA T #test :Meeting at one
 -> ABAAA P X3@x3.test :SET #test DefaultTopic
 <- AzAAD O ABAAA :DefaultTopic Meeting at one
+log [12:02:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic
 -> ABAAA P X3@x3.test :SET #test TopicSnarf 501
 <- AzAAD O ABAAA :TopicSnarf   501
+log [12:02:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicSnarf 501
 -> ABAAA P X3@x3.test :SET #test TopicMask Today: *
 <- AzAAD O ABAAA :Warning: The default topic for #test does not match the topic mask; changing it anyway.
 <- AzAAD O ABAAA :TopicMask    Today: *
+log [12:03:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicMask Today: *
 -> ABAAA P X3@x3.test :SET #test TopicMask
 <- AzAAD O ABAAA :TopicMask    Today: *
+log [12:03:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicMask
 -> ABAAA P X3@x3.test :TOPIC #test cake in the kitchen
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804990 :Today: cake in the kitchen
-log [12:03:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: TOPIC cake in the kitchen
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804985 :Today: cake in the kitchen
+log [12:03:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: TOPIC cake in the kitchen
 -> ABAAA T #test :fire drill at three
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804995 :Today: fire drill at three
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804990 :Today: fire drill at three
 -> ABAAA P X3@x3.test :SET #test DefaultTopic Nothing planned
 <- AzAAD O ABAAA :Warning: The default topic for #test does not match the topic mask; changing it anyway.
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798805005 :Nothing planned
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798805000 :Nothing planned
 <- AzAAD O ABAAA :DefaultTopic Nothing planned
+log [12:03:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic Nothing planned
 -> ABAAA P X3@x3.test :SET #test DefaultTopic Today: nothing planned
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798805005 :Today: nothing planned
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798805000 :Today: nothing planned
 <- AzAAD O ABAAA :DefaultTopic Today: nothing planned
+log [12:03:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic Today: nothing planned
 -> ABAAA P X3@x3.test :SET #test TopicMask *
 <- AzAAD O ABAAA :TopicMask    None
+log [12:03:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicMask *
 -> ABAAA T #test :Today: something came up
 -> ABAAA P X3@x3.test :SET #test TopicRefresh 4
 <- AzAAD O ABAAA :TopicRefresh 4 - Refresh every 24 hours.
+log [12:03:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicRefresh 4
 -> ABAAA P X3@x3.test :SET #test TopicRefresh 1
 <- AzAAD O ABAAA :TopicRefresh 1 - Refresh every 3 hours.
+log [12:03:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicRefresh 1
 -> ABAAA P X3@x3.test :SET #test TopicRefresh
 <- AzAAD O ABAAA :TopicRefresh 1 - Refresh every 3 hours.
+log [22:03:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicRefresh
 log debug: Checking for expired bans
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
-<- AzAAD T #test X3!X3@x3.test 1798804830 1798841035 :Today: nothing planned
+<- AzAAD T #test X3!X3@x3.test 1798804830 1798841030 :Today: nothing planned
 -> ABAAA P X3@x3.test :SET #test TopicRefresh 0
 <- AzAAD O ABAAA :TopicRefresh 0 - Never refresh topic.
+log [22:03:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicRefresh 0
 -> ABAAA P X3@x3.test :SET #test DefaultTopic *
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798841040 :
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798841035 :
 <- AzAAD O ABAAA :DefaultTopic None
+log [22:03:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic *
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830

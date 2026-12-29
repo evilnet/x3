@@ -3,9 +3,8 @@
 # command or when the duration runs out.  EXPIRE unregisters bots that have
 # assigned no request for the configured time (60 days).
 #
-# Every SUSPEND here has a reason, and #helpdesk has other users in it:
-# without either X3 crashes (helpserv-bug-suspend-no-reason,
-# helpserv-bug-suspend-empty-channel).
+# #helpdesk has other users in it throughout; a bot suspended while it is
+# alone in its channel is in helpserv-bug-suspend-empty-channel.
 
 %include include/helpserv-setup.inc
 ABAAB P HelpBot@x3.test :ADDHELPER dave
@@ -29,17 +28,17 @@ ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 Until further notice.
 ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
 ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
 
-# Refused: no duration, a duration that is not one (the reply names the bot
-# instead of the bad duration), and a bot that does not exist.
+# Refused: no duration and reason, a duration that is not one (the reply
+# names it), and a bot that does not exist.
 ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot
-ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot soon
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot soon Reason.
 ABAAA P O3@x3.test :HELPSERV SUSPEND NoSuchBot 1h Reason.
 ABAAA P O3@x3.test :HELPSERV UNSUSPEND NoSuchBot
 # Suspending through the bot itself is not possible, even for its owner.
 ABAAB P HelpBot@x3.test :SUSPEND HelpBot 1h Reason.
 
-# A bot that is already suspended is suspended again without complaint, and
-# sends a second PART for the channel it has already left.
+# A bot that is already suspended is not suspended again: the second SUSPEND
+# is refused.
 ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 First.
 ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 Second.
 ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot

@@ -31,8 +31,8 @@ ABAAC P HelpBot@x3.test :@wait
 ABAAC P HelpBot@x3.test :@helper
 ABAAC P HelpBot@x3.test :@showreq
 
-# @CLOSEREQ closes the user's own request, assigned or not.  It is always
-# given a reason here: without one X3 crashes (helpserv-bug-closereq-no-reason).
+# @CLOSEREQ closes the user's own request, assigned or not.  Both give a
+# reason here; @CLOSEREQ without one is in helpserv-bug-closereq-no-reason.
 ABAAC P HelpBot@x3.test :@closereq It works now, thanks.
 ABAAE P HelpBot@x3.test :@closereq Found it myself.
 ABAAD P HelpBot@x3.test :LIST all

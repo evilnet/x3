@@ -1,10 +1,9 @@
 # ADDTRUST for an account that is already trusted in another channel, named
-# by nick: the second channel's name is stored as a pointer into the command
-# line instead of a copy, and the next LISTTRUST reads it after that line's
-# buffer is gone.
+# by nick.  LISTTRUST for the second channel lists the account.  X3 used to
+# read freed memory in that LISTTRUST: the second channel's name was stored
+# as a pointer into the command line instead of a copy.
 
 %include include/spamserv-channel.inc
-%xfail ADDTRUST stores a pointer to its argument for a second channel; LISTTRUST then reads freed stack (cmd_listtrust, spamserv.c:2415)
 
 # A second channel with SpamServ in it.
 ABAAA C #second 1798804900

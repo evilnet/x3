@@ -5,7 +5,6 @@
 # user's warn level: at 6 SpamServ sends a last warning, above 6 it kills
 # whatever the channel's reaction is.  The level drops by one every 30
 # minutes.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 
 %include include/spamserv-channel.inc
 AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
@@ -17,9 +16,8 @@ ABAAE J #test 1798804830
 ABAAF J #test 1798804830
 ABAAA P X3@x3.test :ADDUSER #test *dave 400
 
-# The flood scan is off because its timer reads freed memory once a speaker
-# falls silent (spamserv-bug-flood-timer-uaf.test).  SpamLimit 0: the second
-# identical line is warned, the third punished.
+# The flood scan is off so that only the spam scan acts here.  SpamLimit 0:
+# the second identical line is warned, the third punished.
 ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
 ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 0
 

@@ -1,7 +1,8 @@
 # A user suspended for a set time is deleted from the channel before the
-# suspension runs out.  The expiry timer is left behind and later writes to
-# the freed user record.
-%xfail heap-use-after-free when a timed suspension expires after its user was deleted (chanserv_expire_user_suspension, chanserv.c:7754)
+# suspension runs out.  Two hours later, past the end of the suspension,
+# ACCESS says bob lacks access.  X3 used to write to the freed user record
+# when the suspension ended: its expiry timer was not cancelled when the
+# user was deleted.
 
 %include include/chanserv-access-cast.inc
 

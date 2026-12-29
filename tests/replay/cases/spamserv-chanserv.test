@@ -3,7 +3,6 @@
 # or expires; it moves with MOVE and MERGE; it drops its registration when
 # ChanServ's is unregistered, loses its last user, or expires.  Opers get a
 # notice from Global for each.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 
 %include include/spamserv-channel.inc
 ABAAA P O3@x3.test :GOD ON

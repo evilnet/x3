@@ -1,13 +1,9 @@
 # ChanServ SET DefaultTopic (and its alias SET Topic), EnfTopic, TopicSnarf,
 # TopicMask and TopicRefresh: the topic ChanServ keeps for a channel, who may
 # change it, and when ChanServ puts it back.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 ABAAA P X3@x3.test :ADDUSER #test *bob 200
 

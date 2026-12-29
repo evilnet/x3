@@ -34,26 +34,19 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> ABAAA C #target 1798804900
 -> ABAAA P X3@x3.test :REGISTER #target
 <- AzAAD J #target 1798804900
 <- Az M #target +tno AzAAD 1798804900
 <- AzAAD M #target +R 1798804900
 <- AzAAB O ABAAA :#target registered to alice by alice.
-log [12:01:15 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: REGISTER
+log [12:01:10 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAA P X3@x3.test :GOD ON
 <- AzAAD O ABAAA :Security override has been enabled.
-log [12:01:20 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+log [12:01:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
 -> ABAAA P X3@x3.test :SET #test NODELETE ON
 <- AzAAD O ABAAA :NoDelete     On
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET NODELETE ON
 -> ABAAA P X3@x3.test :SEARCH PRINT FLAGS NODELETE
 <- AzAAD O ABAAA :Channels Found Matching Search
 <- AzAAD O ABAAA :----------------------------------------
@@ -69,12 +62,12 @@ log [12:01:20 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
 <- AzAAD O ABAAA :#test is protected from unregistration, and cannot be suspended.
 -> ABAAA P X3@x3.test :GOD OFF
 <- AzAAD O ABAAA :Security override has been disabled.
-log [12:01:55 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
+log [12:01:50 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
 -> ABAAA P X3@x3.test :UNREGISTER #test
 <- AzAAD O ABAAA :#test is protected from unregistration.
-log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :MOVE #test #elsewhere
 <- AzAAD O ABAAA :#test is protected from unregistration, and cannot be moved.
+log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :MERGE #test #target
 <- AzAAD O ABAAA :You may not merge a channel that is marked NoDelete.
 -> ABAAA P X3@x3.test :MERGE #target #test
@@ -82,21 +75,21 @@ log debug: Checking for expired bans
 <- AzAAD L #target :#target merged into #test by alice.
 <- AzAAB O ABAAA :#target merged into #test by alice.
 <- AzAAD O ABAAA :Channel successfully merged into #test.
-log [12:02:15 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: MERGE #test
+log [12:02:10 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: MERGE #test
 -> ABAAA L #test :bye
 -> ABAAB L #test :bye
 -> ABAAC L #test :bye
 -> ABAAA P X3@x3.test :EXPIRE
 <- AzAAD O ABAAA :0 channels expired.
-log [12:02:35 02/01/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
+log [12:02:30 02/01/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
 log debug: Checking for expired bans
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 log debug: routing_karma_timer() is running. timer_init=0.
-log debug: routing_karma_timer() scheduling self to run again at 1801569755
+log debug: routing_karma_timer() scheduling self to run again at 1801569750
 -> ABAAA P X3@x3.test :EXPIRE
 <- AzAAD O ABAAA :0 channels expired.
-log [12:02:40 02/01/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
+log [12:02:35 02/01/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
 -> ABAAA P X3@x3.test :INFO #test
 <- AzAAD O ABAAA :Information About #test
 <- AzAAD O ABAAA :----------------------------------------

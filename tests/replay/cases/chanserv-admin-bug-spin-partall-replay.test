@@ -1,10 +1,8 @@
-# SPIN landing on "partall" (or "randjoin") with the default server type 8.
-# cmd_spin sends "SJ <user> 0" with ChanServ's own sputsock(), which writes
-# to the uplink socket without checking for replay mode, where there is no
-# socket.  This crash is one of replay mode only; with a real uplink the
-# line is sent.  Until sputsock() handles replay mode these two outcomes
-# cannot be tested with the default server type.
-%xfail SEGV in replay mode only: sputsock (chanserv.c:838) calls ioset_write on the NULL uplink socket (ioq_used, ioset.c:121) for SPIN partall/randjoin
+# SPIN landing on "partall" with the default server type 8: ChanServ sends
+# "SJ <user> 0" to the uplink, which parts bob from every channel.  X3 used
+# to crash here, in replay mode only: ChanServ sent the line with a writer
+# of its own that wrote to the uplink socket, and replay mode has none.
+# "randjoin" sends its SJ lines the same way.
 
 %conf "wheel" ( => "wheel" ("partall"); "wheel_unused" (
 

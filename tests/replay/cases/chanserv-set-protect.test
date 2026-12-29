@@ -1,13 +1,9 @@
 # ChanServ SET Protect, CTCPReaction and BanTimeout: who is protected from
 # being deopped or kicked by whom, what happens to a user without access who
 # sends a CTCP to the channel, and the automatic removal of old bans.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 # bob and dave are ops (200) and are opped when they join again; carol and
 # erin have no access.  alice ops carol.

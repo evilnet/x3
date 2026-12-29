@@ -3,10 +3,9 @@
 # WarnReaction.  Shows CHANFLOODSCAN and WARNREACTION acting, and the flood
 # count draining again while the user is quiet.
 # "@same" before a line gives it the same second as the line before it.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
-# Every speaker here is kicked or parts right after speaking, because the
-# flood timer reads freed memory when a speaker's count drains to zero
-# (spamserv-bug-flood-timer-uaf.test).
+# Every speaker here is kicked or parts right after speaking; a speaker who
+# stays in the channel and falls silent is in
+# spamserv-bug-flood-timer-uaf.test.
 
 %include include/spamserv-channel.inc
 AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave

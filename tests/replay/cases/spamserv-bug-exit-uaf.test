@@ -1,9 +1,9 @@
-# SpamServ enabled and nothing else: X3 links, the script ends, and X3 reads
-# freed memory while shutting down.  spamserv_db_cleanup() deletes
-# connected_users_dict, then hash_cleanup() deletes X3's own service users
-# and DelUser() calls spamserv_del_user_func(), which looks them up in it.
-# (With a ChanServ channel registered, chanserv_db_cleanup() hits the freed
-# registered_channels_dict the same way through spamserv_user_part().)
+# SpamServ enabled and nothing else: X3 links, the script ends, and X3 shuts
+# down.  X3 used to read freed memory while shutting down: SpamServ deleted
+# its table of connected users before X3 deleted its own service users, and
+# SpamServ's handler for a deleted user looked them up in that table.  (With
+# a ChanServ channel registered, the same happened with ChanServ's table of
+# registered channels, through SpamServ's handler for a part.)
 
 %include include/spamserv-on.inc
 AB EB

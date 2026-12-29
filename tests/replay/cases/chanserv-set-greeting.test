@@ -1,13 +1,9 @@
 # ChanServ SET Greeting, UserGreeting, UserInfo and MaxSetInfo: what a user is
 # told when joining, whether a user's infoline is shown to the channel, and
 # how long an infoline may be.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 # bob is on the userlist; carol (not logged in) is not.
 ABAAA P X3@x3.test :ADDUSER #test *bob 200

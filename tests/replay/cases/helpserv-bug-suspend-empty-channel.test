@@ -1,8 +1,8 @@
 # HELPSERV SUSPEND on a bot that is the only member of its help channel.
-# The bot parts, the channel is destroyed with it, and cmd_suspend() then
-# reads the channel's name for its reply.
+# The bot parts, the reply names the channel, and BOTS still lists the bot
+# with its channel.  X3 used to read the channel's name for the reply after
+# the channel had been destroyed by the bot's part.
 
-%xfail heap-use-after-free reading the freed help channel's name after the bot parts it (cmd_suspend, mod-helpserv.c:3065)
 %include include/helpserv-setup.inc
 
 # #lonely does not exist yet: Bot2 creates it and is alone in it.

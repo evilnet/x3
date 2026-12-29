@@ -1,13 +1,9 @@
 # ChanServ SET Modes, EnfModes, EnfOps, EnfHalfOps and DynLimit: the mode
 # lock, who may change modes against it, who may op and halfop users that are
 # not on the userlist, and the automatic channel limit.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 # bob is an op (200) and is opped; carol has no access.
 ABAAA P X3@x3.test :ADDUSER #test *bob 200

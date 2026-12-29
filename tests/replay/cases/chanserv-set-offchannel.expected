@@ -33,39 +33,40 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> ABAAA P X3@x3.test :SET #test OffChannel
 <- AzAAD O ABAAA :OffChannel   On
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel
 -> ABAAA P X3@x3.test :SET #test OffChannel off
 <- AzAAD J #test 1798804830
 <- AzAAD M #test +o AzAAD 1798804830
 <- AzAAD O ABAAA :OffChannel   Off
+log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel off
 -> ABAAA P X3@x3.test :SET #test OffChannel on
 <- AzAAD L #test :Going off-channel.
 <- AzAAD O ABAAA :OffChannel   On
+log [12:01:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel on
 -> ABAAA P X3@x3.test :SET #test OffChannel off
 <- AzAAD J #test 1798804830
 <- AzAAD M #test +o AzAAD 1798804830
 <- AzAAD O ABAAA :OffChannel   Off
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel off
 -> ABAAA P X3@x3.test :SET #test Defaults fa40d0d5
 <- AzAAD O ABAAA :All settings for #test have been reset to default values.
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Defaults fa40d0d5
 -> ABAAA P X3@x3.test :SET #test OffChannel
 <- AzAAD O ABAAA :OffChannel   On
+log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel
 -> ABAAA P X3@x3.test :SET #test OffChannel on
 <- AzAAD O ABAAA :OffChannel   On
+log [12:01:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel on
 -> ABAAA P X3@x3.test :SET #test OffChannel off
 <- AzAAD M #test +o AzAAD 1798804830
 <- AzAAD O ABAAA :OffChannel   Off
+log [12:01:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel off
 -> ABAAA P X3@x3.test :SET #test OffChannel on
 <- AzAAD L #test :Going off-channel.
 <- AzAAD O ABAAA :OffChannel   On
+log [12:01:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel on
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830

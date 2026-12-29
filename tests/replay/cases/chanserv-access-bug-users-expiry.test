@@ -1,7 +1,8 @@
-# USERS (and WLIST, CLIST, MLIST, OLIST, HLIST, PLIST) reads a stack buffer
-# after it has gone out of scope when a listed user has an expiry, from
-# ADDUSER or CLVL with a duration.
-%xfail stack-use-after-scope of 'delay' in the user list (cmd_list_users, chanserv.c:5243, read in table_send, helpfile.c:342)
+# USERS for a channel where a listed user has an expiry, here from ADDUSER
+# with a duration.  The Expiry column shows "Never" for alice and the time
+# left for bob.  X3 used to fill that column from a stack buffer that had
+# gone out of scope; WLIST, CLIST, MLIST, OLIST, HLIST and PLIST did the
+# same, also for an expiry from CLVL with a duration.
 
 %include include/chanserv-access-cast.inc
 

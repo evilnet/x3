@@ -1,9 +1,9 @@
 # A user with an open request sends the bot "@closereq" with nothing after
-# it.  usercmd_close() joins zero words into the close reason, and
-# unsplit_string() then writes its terminating NUL 4 GB past the buffer.
-# Anyone who can message the bot can do this.
+# it.  The request is closed, and LIST shows none left.  X3 used to write
+# outside a buffer here: it joined zero words into the close reason and put
+# the terminating NUL 4 GB past the buffer.  Anyone who could message the
+# bot could do that.
 
-%xfail SEGV writing far outside the buffer when joining zero words: unsplit_string (tools.c:1076) called from usercmd_close (mod-helpserv.c:1901)
 %include include/helpserv-setup.inc
 
 ABAAC P HelpBot@x3.test :My client keeps disconnecting.

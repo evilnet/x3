@@ -210,3 +210,4 @@ log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830
 <- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

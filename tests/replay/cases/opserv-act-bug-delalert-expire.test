@@ -1,8 +1,9 @@
-# An alert added with EXPIRE and then removed with DELALERT leaves its expiry
-# timer behind.  When the timer fires it looks the alert up by a name that
-# DELALERT freed.  (A second alert is needed so that the lookup compares the
-# freed name with something.)
-%xfail the expiry timer of a deleted alert reads the freed alert name (alert_expire, opserv.c:7221; freed by delete_alert, opserv.c:7213)
+# An alert added with EXPIRE and then removed with DELALERT.  STATS ALERTS
+# shows only the other alert, before and after the time the removed alert
+# was to expire.  X3 used to read freed memory at that time: DELALERT left
+# the expiry timer behind, and the timer looked the alert up by a name that
+# DELALERT had freed.  (The second alert, "keep", gave that lookup something
+# to compare the freed name with.)
 
 %include include/users.inc
 

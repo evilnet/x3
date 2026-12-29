@@ -2,7 +2,6 @@
 # while the earlier joins still count is banned for 15 minutes and kicked.
 # Shows JOINFLOODSCAN acting, the join count draining over time, and the
 # ban expiring.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 
 %include include/spamserv-channel.inc
 AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave

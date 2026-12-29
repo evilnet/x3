@@ -51,7 +51,7 @@ def main():
                              env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         print(run.stdout.strip().splitlines()[-1])
         # X3 writes its counters when it exits; a test that ends in a crash
-        # (the %xfail-exit ones, in this build) leaves none behind.
+        # leaves none behind.
         lost = [line.split()[1] for line in run.stdout.splitlines() if "X3 crashed" in line]
         if lost:
             print(f"{len(lost)} tests ended in a crash, so what they ran is not counted: " + " ".join(lost))

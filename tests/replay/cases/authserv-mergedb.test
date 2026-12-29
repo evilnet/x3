@@ -4,9 +4,8 @@
 # and the periodic save (every 30 minutes) writes it.  Accounts that were
 # unregistered after the save come back from the file.
 #
-# Every account in the file is gone again before the merge, because
-# merging over an account that still exists is a use-after-free (see
-# authserv-bug-mergedb-existing).
+# Every account in the file is unregistered before the merge.  A merge over
+# accounts that still exist is in authserv-bug-mergedb-existing.
 
 %conf "NickServ" { "mondo_section" "NickServ"; }; => "NickServ" { "filename" "authserv-accounts.db"; "frequency" "30m"; };
 # The time the merge took.

@@ -1,0 +1,70 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :MOVE #test #moved
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD C #moved 1798804850
+<- AzAAD M #moved +o AzAAD 1798804850
+<- AzAAD M #moved +R 1798804850
+<- AzAAD L #test :Channel moved to #moved by alice.
+<- AzAAB O ABAAA :#test moved to #moved by alice.
+<- AzAAD O ABAAA :Channel registration has been moved to #moved.
+log [12:00:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: MOVE #moved
+-> ABAAA P X3@x3.test :MOVE #moved #again
+<- AzAAD M #moved -Rz 1798804850
+<- AzAAD C #again 1798804855
+<- AzAAD M #again +o AzAAD 1798804855
+<- AzAAD M #again +R 1798804855
+<- AzAAD L #moved :Channel moved to #again by alice.
+<- AzAAB O ABAAA :#moved moved to #again by alice.
+<- AzAAD O ABAAA :Channel registration has been moved to #again.
+log [12:01:00 01/01/2027] (X3:#moved) [alice!alice@host.example.com:alice]: MOVE #again
+-> ABAAA P X3@x3.test :INFO #again
+<- AzAAD O ABAAA :Information About #again
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Mode Lock:           +tn
+<- AzAAD O ABAAA :Record Visitors:     2
+<- AzAAD O ABAAA :Owner:               alice
+<- AzAAD O ABAAA :Total User Count:    1
+<- AzAAD O ABAAA :Lamer Count:         0
+<- AzAAD O ABAAA :Visited:             15s ago.
+<- AzAAD O ABAAA :Registered:          15s ago.
+<- AzAAD O ABAAA :Registrar:           alice
+<- AzAAD O ABAAA :---------------End of Info--------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #again -Rz 1798804855
+<- AzAAD L #again :#again terminating.
+<- AzAAB O ABAAA :#again terminating.

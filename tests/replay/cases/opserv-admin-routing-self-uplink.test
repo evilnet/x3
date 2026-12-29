@@ -1,0 +1,13 @@
+# A routing plan in which servers name themselves as their uplink, made the
+# active plan.  X3 must refuse to centre the map on itself, say so in its
+# log, and go on answering.  X3 used to loop for ever here, following the
+# uplinks round in a circle.
+
+%include include/users.inc
+
+ABAAA P O3@x3.test :ROUTING ADDPLAN loop
+ABAAA P O3@x3.test :ROUTING ADDSERVER loop x3.test x3.test
+ABAAA P O3@x3.test :ROUTING ADDSERVER loop irc.test irc.test
+ABAAA P O3@x3.test :ROUTING SET ACTIVE loop
+ABAAA P O3@x3.test :ROUTING MAP
+ABAAA P O3@x3.test :ACCESS

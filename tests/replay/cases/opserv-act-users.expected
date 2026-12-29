@@ -146,7 +146,7 @@ log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MARK alice
 <- AzAAA O ABAAA :Crypt IP     : 
 <- AzAAA O ABAAA :Real IP      : 127.0.0.3
 <- AzAAA O ABAAA :Mark         : sneaky
-<- AzAAA O ABAAA :Marks        : staff
+<- AzAAA O ABAAA :Marks        : sneaky
 <- AzAAA O ABAAA :No_notices   : NO
 <- AzAAA O ABAAA :Modes        : +i 
 <- AzAAA O ABAAA :Info         : Carol
@@ -204,7 +204,7 @@ log debug: Checking for expired bans
 <- AzAAA O ABAAA :Crypt IP     : 
 <- AzAAA O ABAAA :Real IP      : 127.0.0.3
 <- AzAAA O ABAAA :Mark         : sneaky
-<- AzAAA O ABAAA :Marks        : staff
+<- AzAAA O ABAAA :Marks        : sneaky
 <- AzAAA O ABAAA :No_notices   : NO
 <- AzAAA O ABAAA :Modes        : +i 
 <- AzAAA O ABAAA :Info         : Carol

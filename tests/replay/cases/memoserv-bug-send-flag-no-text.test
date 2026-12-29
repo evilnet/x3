@@ -1,9 +1,9 @@
-# MemoServ SEND with a flag word and no message after it ("SEND bob -r").
-# cmd_send() joins zero words into the memo text, and unsplit_string() then
-# writes its terminating NUL 4 GB past the buffer.  Any logged-in user can
-# do this.
+# MemoServ SEND with a flag word and no message after it ("SEND alice -r")
+# is refused with "requires more parameters", and alice gets no memo.  X3
+# used to write outside a buffer here: it joined zero words into the memo
+# text and put the terminating NUL 4 GB past the buffer.  Any logged-in
+# user could do that.
 
-%xfail SEGV writing far outside the buffer when joining zero words: unsplit_string (tools.c:1076) called from cmd_send (mod-memoserv.c:457)
 %include include/users.inc
 %include include/memoserv-setup.inc
 
