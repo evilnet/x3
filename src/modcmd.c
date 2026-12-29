@@ -128,6 +128,8 @@ static const struct message_entry msgtab[] = {
     { "MCMSG_NEW_TRIGGER", "Changed trigger for $b%s$b to $b%c$b." },
     { "MCMSG_SERVICE_PRIVILEGED", "Service $b%s$b privileged: $b%s$b." },
     { "MCMSG_SERVICE_REMOVED", "Service $b%s$b has been deleted." },
+    { "MCMSG_SERVICE_REMOVE_SELF", "$b%s$b cannot remove itself; send the command to another service." },
+    { "MCMSG_SERVICE_BUILTIN", "$b%s$b was not added with SERVICE ADD and cannot be removed." },
     { "MCMSG_FILE_NOT_OPENED", "Unable to open file $b%s$b for writing." },
     { "MCMSG_MESSAGES_DUMPED", "Messages written to $b%s$b." },
     { "MCMSG_MESSAGE_DUMP_FAILED", "Message dump failed: %s." },
@@ -692,6 +694,7 @@ svccmd_invoke_argv(struct userNode *user, struct service *service, struct chanNo
     extern struct userNode *chanserv;
     struct svccmd *cmd;
     unsigned int cmd_arg, perms, flags, options, result;
+    struct log_type *clog;
     char channel_name[CHANNELLEN+1];
     char *new_argv[MAXNUMPARAMS]; /* for aliases */
 
@@ -811,7 +814,9 @@ svccmd_invoke_argv(struct userNode *user, struct service *service, struct chanNo
     else
         channel_name[0] = 0;
 
-    /* Call the function here */
+    /* Call the function here.  It may remove this very binding (UNBIND of
+     * itself), so nothing is read from cmd afterwards. */
+    clog = cmd->command->parent->clog;
     if (!(result = cmd->command->func(user, channel, argc, argv, cmd))) 
         return 0;
 
@@ -827,7 +832,7 @@ svccmd_invoke_argv(struct userNode *user, struct service *service, struct chanNo
             slvl = LOG_COMMAND;
         /* Unsplit argv after running the function to get the benefit
          * of any mangling/hiding done by the commands. */
-        log_audit(cmd->command->parent->clog, slvl, user, service->bot, channel_name, AUDIT_HOSTMASK, unsplit_string(argv, argc, NULL));
+        log_audit(clog, slvl, user, service->bot, channel_name, AUDIT_HOSTMASK, unsplit_string(argv, argc, NULL));
     }
     return 1;
 }
@@ -1941,7 +1946,7 @@ static MODCMD_FUNC(cmd_service_add) {
         return 0;
     }
     bot = AddLocalUser(nick, nick, hostname, desc, NULL);
-    service_register(bot);
+    service_register(bot)->added = 1;
     reply("MCMSG_NEW_SERVICE", bot->nick);
     return 1;
 }
@@ -2017,6 +2022,20 @@ static MODCMD_FUNC(cmd_service_remove) {
         reply("MCMSG_UNKNOWN_SERVICE", name);
         return 0;
     }
+    /* ChanServ, OpServ and the rest are used through pointers all over X3,
+     * which would be left pointing at a deleted bot. */
+    if (!service->added) {
+        reply("MCMSG_SERVICE_BUILTIN", service->bot->nick);
+        return 0;
+    }
+    /* The caller goes on to use the service this command came through. */
+    if (service == cmd->parent) {
+        reply("MCMSG_SERVICE_REMOVE_SELF", service->bot->nick);
+        return 0;
+    }
+    /* Its trigger would otherwise go on handing channel lines to it. */
+    if (service->trigger)
+        reg_chanmsg_func(service->trigger, NULL, NULL, NULL);
     DelUser(service->bot, NULL, 1, reason);
     reply("MCMSG_SERVICE_REMOVED", name);
     dict_remove(services, name);
@@ -2304,8 +2323,10 @@ modcmd_load_bots(struct dict *db, int default_nick) {
         hostname = database_get_data(rd->d.object, "hostname", RECDB_QSTRING);
         modes = database_get_data(rd->d.object, "modes", RECDB_QSTRING);
         if (desc) {
-            if (!svc)
+            if (!svc) {
                 svc = service_register(AddLocalUser(nick, nick, hostname, desc, modes));
+                svc->added = 1;
+            }
             else if (hostname)
                 strcpy(svc->bot->hostname, hostname);
             desc = database_get_data(rd->d.object, "trigger", RECDB_QSTRING);

@@ -111,6 +111,7 @@ struct service {
     struct dict *commands; /* contains struct svccmd* */
     svcmsg_hook_t *msg_hook;
     unsigned int privileged : 1;
+    unsigned int added : 1; /* made by SERVICE ADD, so SERVICE REMOVE may remove it */
     char trigger;
 };
 
