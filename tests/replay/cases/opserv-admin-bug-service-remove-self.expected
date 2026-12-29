@@ -26,6 +26,23 @@ log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGI
 <- AzAAC O ABAAB :Account has been registered to you.
 log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
 -> ABAAA P O3@x3.test :SERVICE REMOVE O3
-<- AzAAA O ABAAA :O3 cannot remove itself; send the command to another service.
+<- AzAAA O ABAAA :O3 was not added with SERVICE ADD and cannot be removed.
+-> ABAAA P O3@x3.test :SERVICE ADD Botty bots.example.net A spare bot
+<- Az N Botty 1 1798804845 Botty bots.example.net +oik AAAAAA AzAAF :A spare bot
+<- AzAAA O ABAAA :Added new service bot Botty.
+log [12:00:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service ADD Botty bots.example.net A spare bot
+-> ABAAA P O3@x3.test :BIND Botty svcremove O3.service\ remove
+<- AzAAA O ABAAA :New command svcremove bound to Botty.
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND Botty svcremove O3.service\ remove
+-> ABAAA P Botty@x3.test :SVCREMOVE Botty
+<- AzAAF O ABAAA :Botty cannot remove itself; send the command to another service.
+-> ABAAA P O3@x3.test :SERVICE REMOVE Botty
+<- AzAAF Q :Removing bot
+<- AzAAA O ABAAA :Service Botty has been deleted.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service REMOVE Botty
+-> ABAAA P O3@x3.test :STATS UPLINK
+<- AzAAA O ABAAA :Uplink Hub:
+<- AzAAA O ABAAA :Address: 127.0.0.1:8888
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats UPLINK
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.

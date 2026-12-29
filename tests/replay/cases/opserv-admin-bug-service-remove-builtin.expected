@@ -39,10 +39,15 @@ log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGIS
 <- AzAAA O ABAAA :X3 was not added with SERVICE ADD and cannot be removed.
 -> ABAAA J #test 1798804830
 <- AzAAD M #test +o ABAAA 1798804830
+-> ABAAA P O3@x3.test :BIND X3 svcremove O3.service\ remove
+<- AzAAA O ABAAA :New command svcremove bound to X3.
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND X3 svcremove O3.service\ remove
+-> ABAAA P X3@x3.test :SVCREMOVE O3
+<- AzAAD O ABAAA :O3 was not added with SERVICE ADD and cannot be removed.
 -> ABAAA P O3@x3.test :STATS UPLINK
 <- AzAAA O ABAAA :Uplink Hub:
 <- AzAAA O ABAAA :Address: 127.0.0.1:8888
-log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats UPLINK
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats UPLINK
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830

@@ -1,11 +1,24 @@
-# GOD ON (security override) by a user who quits before the override runs
-# out 30 minutes later (god_timeout).  Nothing happens at that time, and X3
-# answers bob after it.  X3 used to read the freed user then: the override's
-# expiry timer held a pointer to the user and was not cancelled when the
-# user quit.
+# GOD ON (security override) by an oper who quits before the override runs
+# out 30 minutes later (god_timeout).  The override is the account's: alice
+# comes back after 10 minutes, logs in, and is told it is already on.  At
+# 30 minutes it expires and she is told so; GOD ON then turns it on again.
+# X3 used to read the freed user at that time: the expiry timer held a
+# pointer to the user who typed GOD ON and was not cancelled by the quit.
+#
+# She then quits with the override on again and does not come back; it
+# expires all the same, and X3 goes on answering bob.
 
 %include include/users.inc
 ABAAA P O3@x3.test :GOD on
 ABAAA Q :Quit
+@+10m
+AB N alice 1 1798805500 alice host.example.com +io B]AAAB ABAAD :Alice
+ABAAD P AuthServ@x3.test :AUTH alice secretpw1
+ABAAD P O3@x3.test :GOD on
+@+21m
+ABAAD P O3@x3.test :GOD on
+ABAAD P O3@x3.test :GOD off
+ABAAD P O3@x3.test :GOD on
+ABAAD Q :Quit
 @+31m
 ABAAB P AuthServ@x3.test :ACCOUNTINFO

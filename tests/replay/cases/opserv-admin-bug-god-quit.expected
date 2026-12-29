@@ -29,6 +29,29 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 <- AzAAA O ABAAA :Security override has been enabled.
 log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD on
 -> ABAAA Q :Quit
+-> AB N alice 1 1798805500 alice host.example.com +io B]AAAB ABAAD :Alice
+log debug: Checking for expired bans
+-> ABAAD P AuthServ@x3.test :AUTH alice secretpw1
+<- Az AC ABAAD R alice 1798804830
+<- AzAAA O #OperServ :alice [alice@host.example.com/127.0.0.1] authed to OPER account alice
+<- AzAAC O ABAAD :I recognize you.
+log [12:11:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: AUTH alice ****
+-> ABAAD P O3@x3.test :GOD on
+<- AzAAA O ABAAD :You already have security override enabled.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAD :Security override expired.
+-> ABAAD P O3@x3.test :GOD on
+<- AzAAA O ABAAD :Security override has been enabled.
+log [12:32:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD on
+-> ABAAD P O3@x3.test :GOD off
+<- AzAAA O ABAAD :Security override has been disabled.
+log [12:32:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD off
+-> ABAAD P O3@x3.test :GOD on
+<- AzAAA O ABAAD :Security override has been enabled.
+log [12:32:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD on
+-> ABAAD Q :Quit
 -> ABAAB P AuthServ@x3.test :ACCOUNTINFO
 <- AzAAC O ABAAB :Account Information for bob
 <- AzAAC O ABAAB :----------------------------------------
@@ -43,9 +66,9 @@ log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD on
 <- AzAAC O ABAAB :Channel(s): None
 <- AzAAC O ABAAB :Current nickname(s): bob
 <- AzAAC O ABAAB :----------End of Account Info-----------
-log [12:31:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+log [13:03:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
 log debug: Checking for expired bans
-log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.

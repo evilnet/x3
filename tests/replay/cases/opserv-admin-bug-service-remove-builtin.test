@@ -3,10 +3,16 @@
 # working: alice, the owner, rejoins #test and ChanServ ops her.  X3 used to
 # free ChanServ's bot here while ChanServ kept its own pointer to it, and
 # read the freed bot the next time ChanServ acted.
+#
+# OpServ (O3) is refused too, when the command comes through another
+# service.  Its block in the config file has a description, which makes X3
+# create the bot before OpServ starts; it is OpServ's all the same.
 
 %include include/users.inc
 %include include/channel.inc
 ABAAA L #test
 ABAAA P O3@x3.test :SERVICE REMOVE X3
 ABAAA J #test 1798804830
+ABAAA P O3@x3.test :BIND X3 svcremove O3.service\ remove
+ABAAA P X3@x3.test :SVCREMOVE O3
 ABAAA P O3@x3.test :STATS UPLINK

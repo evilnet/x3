@@ -80,6 +80,7 @@ static const struct message_entry msgtab[] = {
     { "MCMSG_COMMAND_BOUND", "New command %s bound to %s." },
     { "MCMSG_MODULE_BOUND", "Bound %d commands from %s to %s." },
     { "MCMSG_NO_COMMAND_BOUND", "%s has nothing bound as command %s." },
+    { "MCMSG_UNBIND_ALIAS_SELF", "$b%s$b is an alias that would unbind itself; use UNBIND itself for that." },
     { "MCMSG_UNBIND_PROHIBITED", "It wouldn't be very much fun to unbind the last %s command, now would it?" },
     { "MCMSG_COMMAND_UNBOUND", "Unbound command %s from %s." },
     { "MCMSG_HELPFILE_UNBOUND", "Since that was the last command from module %s on the service, the helpfile for %s was removed." },
@@ -815,7 +816,8 @@ svccmd_invoke_argv(struct userNode *user, struct service *service, struct chanNo
         channel_name[0] = 0;
 
     /* Call the function here.  It may remove this very binding (UNBIND of
-     * itself), so nothing is read from cmd afterwards. */
+     * itself), so nothing is read from cmd afterwards.  (argv may hold
+     * words of cmd's alias; UNBIND refuses an alias that unbinds itself.) */
     clog = cmd->command->parent->clog;
     if (!(result = cmd->command->func(user, channel, argc, argv, cmd))) 
         return 0;
@@ -1063,8 +1065,13 @@ modcmd_chanmsg(struct userNode *user, struct chanNode *chan, const char *text, s
 struct service *
 service_register(struct userNode *bot) {
     struct service *service;
-    if ((service = dict_find(services, bot->nick, NULL)))
+    if ((service = dict_find(services, bot->nick, NULL))) {
+        /* A module claiming its own bot, which the config or the saved
+         * bindings made first (they are read before some modules start):
+         * it is that module's service, whoever made it. */
+        service->added = 0;
         return service;
+    }
     service = calloc(1, sizeof(*service));
     module_list_init(&service->modules);
     service->commands = dict_new();
@@ -1356,6 +1363,13 @@ static MODCMD_FUNC(cmd_unbind) {
         return 0;
     }
 
+    /* The words of an alias are the arguments of the call it makes, and
+     * are read again after it returns (for the audit log). */
+    if ((bound == cmd) && cmd->alias.used) {
+        reply("MCMSG_UNBIND_ALIAS_SELF", cmd->name);
+        return 0;
+    }
+
     for (ii=0; ii<suf_used; ii++)
         suf_list[ii](bound, suf_list_extra[ii]);
     /* If this command binding is removing itself, we must take care
@@ -1620,25 +1634,28 @@ static MODCMD_FUNC(cmd_modcmd) {
     return changed;
 }
 
-static void 
+/* The override belongs to the account, and so does its expiry timer: it
+ * runs whether or not the user who typed GOD ON is still here.  (It used
+ * to hold that user, and ran on freed memory after a quit.) */
+static void
 timeout_god(void *data)
 {
     extern struct userNode *chanserv;
-    struct userNode *user = data;
+    struct handle_info *hi = data;
+    struct userNode *user;
 
-    if(!user || !IsHelping(user)) return;
+    if(!HANDLE_FLAGGED(hi, HELPING)) return;
 
-    HANDLE_CLEAR_FLAG(user->handle_info, HELPING);
-    send_message(user, chanserv, "MCMSG_GOD_EXPIRED");
+    HANDLE_CLEAR_FLAG(hi, HELPING);
+    for(user = hi->users; user; user = user->next_authed)
+        send_message(user, chanserv, "MCMSG_GOD_EXPIRED");
 }
 
-/* The expiry timer holds the user: when the user leaves before it runs
- * (quit, kill, a lost server), it goes too.  Left in the queue it would
- * run on freed memory. */
+/* An account that is deleted takes its timer with it. */
 static void
-modcmd_del_user(struct userNode *user, UNUSED_ARG(struct userNode *killer), UNUSED_ARG(const char *why), UNUSED_ARG(void *extra))
+modcmd_unreg_handle(UNUSED_ARG(struct userNode *user), struct handle_info *handle, UNUSED_ARG(void *extra))
 {
-    timeq_del(0, timeout_god, user, TIMEQ_IGNORE_WHEN);
+    timeq_del(0, timeout_god, handle, TIMEQ_IGNORE_WHEN);
 }
 
 static MODCMD_FUNC(cmd_god) {
@@ -1667,11 +1684,12 @@ static MODCMD_FUNC(cmd_god) {
 
     if (helping) {
         HANDLE_SET_FLAG(user->handle_info, HELPING);
-        timeq_add(now + god_timeout, timeout_god, user);
+        timeq_del(0, timeout_god, user->handle_info, TIMEQ_IGNORE_WHEN);
+        timeq_add(now + god_timeout, timeout_god, user->handle_info);
         reply("MCMSG_NOW_HELPING");
     } else {
         HANDLE_CLEAR_FLAG(user->handle_info, HELPING);
-        timeq_del(0, timeout_god, user, TIMEQ_IGNORE_WHEN);
+        timeq_del(0, timeout_god, user->handle_info, TIMEQ_IGNORE_WHEN);
         reply("MCMSG_NOW_NOT_HELPING");
     }
 
@@ -2034,7 +2052,7 @@ static MODCMD_FUNC(cmd_service_remove) {
         return 0;
     }
     /* Its trigger would otherwise go on handing channel lines to it. */
-    if (service->trigger)
+    if (service->trigger && (get_chanmsg_bot(service->trigger) == service->bot))
         reg_chanmsg_func(service->trigger, NULL, NULL, NULL);
     DelUser(service->bot, NULL, 1, reason);
     reply("MCMSG_SERVICE_REMOVED", name);
@@ -2132,7 +2150,6 @@ modcmd_nick_change(struct userNode *user, const char *old_nick, UNUSED_ARG(void 
 
 void
 modcmd_cleanup(UNUSED_ARG(void* extra)) {
-    unreg_del_user_func(modcmd_del_user, NULL);
     dict_delete(services);
     dict_delete(modules);
     if (suf_list)
@@ -2352,7 +2369,7 @@ modcmd_init(void) {
     services = dict_new();
     dict_set_free_data(services, free_service);
     reg_nick_change_func(modcmd_nick_change, NULL);
-    reg_del_user_func(modcmd_del_user, NULL);
+    reg_unreg_func(modcmd_unreg_handle, NULL);
     reg_exit_func(modcmd_cleanup, NULL);
     conf_register_reload(modcmd_conf_read);
 
