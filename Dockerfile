@@ -17,8 +17,14 @@ USER x3
 
 WORKDIR  /x3/x3src
 
+# Optional: compiler flags to build X3 with instead of configure's defaults,
+# e.g. --build-arg X3_CFLAGS="-g -O1 -fsanitize=address -fno-omit-frame-pointer"
+# (the CI AddressSanitizer job does this).  Empty or unset: the usual build.
+ARG X3_CFLAGS=""
+
 #RUN ./autogen.sh
-RUN ./configure --prefix=/x3 --sysconfdir=/x3/data --localstatedir=/x3/data --with-ldap --enable-modules=snoop,memoserv,helpserv
+RUN if [ -n "$X3_CFLAGS" ]; then export CFLAGS="$X3_CFLAGS"; fi; \
+    ./configure --prefix=/x3 --sysconfdir=/x3/data --localstatedir=/x3/data --with-ldap --enable-modules=snoop,memoserv,helpserv
 
 RUN make
 RUN make install
