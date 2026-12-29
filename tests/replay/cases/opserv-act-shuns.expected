@@ -1,0 +1,227 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+-> AC N dave 2 1798804800 dave fourth.example.com +i DAAAIH ACAAA :Dave
+-> AC N erin 2 1798804800 erin fifth.example.com +i DAAAII ACAAB :Erin
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+-> ABAAA P O3@x3.test :STATS SHUNS
+<- AzAAA O ABAAA :There are 0 shuns active on the network.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS
+-> ABAAA P O3@x3.test :SHUN *@loud.example.org 1h Flooding
+<- Az SU * +*@loud.example.org 3600 1798804865 :<alice> Flooding
+<- AzAAA O ABAAA :Shun issued for *@loud.example.org.
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SHUN *@loud.example.org 1h Flooding
+-> ABAAA P O3@x3.test :SHUN *@*.noisy.example.net 3d Advertising
+<- Az SU * +*@*.noisy.example.net 259200 1798804870 :<alice> Advertising
+<- AzAAA O ABAAA :Shun issued for *@*.noisy.example.net.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SHUN *@*.noisy.example.net 3d Advertising
+-> ABAAA P O3@x3.test :STATS SHUNS
+<- AzAAA O ABAAA :There are 2 shuns active on the network.
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS
+-> ABAAA P O3@x3.test :STATS SHUNS *@loud.example.org
+<- AzAAA O ABAAA :*@loud.example.org (issued 15s by alice, expires 59m, 45s): Flooding
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS *@loud.example.org
+-> ABAAA P O3@x3.test :STATS SHUNS *@nothere.example.org
+<- AzAAA O ABAAA :*@nothere.example.org is not a known Shun
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS *@nothere.example.org
+-> ABAAA P O3@x3.test :SHUN notamask 1h No good
+<- AzAAA O ABAAA :Invalid Shun 'notamask'.
+-> ABAAA P O3@x3.test :SHUN *@* 1h Everybody
+<- AzAAA O ABAAA :Shun *@*?  Now that would be smooth.
+-> ABAAA P O3@x3.test :SHUN *@short.example.org 0 Never
+<- AzAAA O ABAAA :Invalid time span '0'.
+-> ABAAA P O3@x3.test :SBLOCK dave
+<- Az SU * +*@fourth.example.com 43200 1798804905 :<alice> Shun requested by alice.
+<- AzAAA O ABAAA :Shun issued for *@fourth.example.com.
+log [12:01:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SBLOCK dave
+-> ABAAA P O3@x3.test :SBLOCK erin 30m Be quiet
+<- Az SU * +*@fifth.example.com 1800 1798804910 :<alice> Be quiet
+<- AzAAA O ABAAA :Shun issued for *@fifth.example.com.
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SBLOCK erin 30m Be quiet
+-> ABAAA P O3@x3.test :SBLOCK alice
+<- AzAAA O ABAAA :Shuning alice (*@127.0.0.1) would also hit the IRC operator alice.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :SBLOCK O3
+<- AzAAA O ABAAA :O3 may not be kicked, killed, banned, or deopped.
+-> ABAAA P O3@x3.test :SBLOCK nosuchnick
+<- AzAAA O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :STRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@fifth.example.com (issued 25s by alice, expires 29m, 35s): Be quiet
+<- AzAAA O ABAAA :*@loud.example.org (issued 1m, 10s by alice, expires 58m, 50s): Flooding
+<- AzAAA O ABAAA :*@fourth.example.com (issued 30s by alice, expires 11h, 59m): Shun requested by alice.
+<- AzAAA O ABAAA :*@*.noisy.example.net (issued 1m, 5s by alice, expires 2d, 23h): Advertising
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :STRACE PRINT mask subset *@*.example.org
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@loud.example.org (issued 1m, 15s by alice, expires 58m, 45s): Flooding
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT mask subset *@*.example.org
+-> ABAAA P O3@x3.test :STRACE PRINT mask superset *@host.noisy.example.net
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@*.noisy.example.net (issued 1m, 15s by alice, expires 2d, 23h): Advertising
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT mask superset *@host.noisy.example.net
+-> ABAAA P O3@x3.test :STRACE PRINT mask exact *@loud.example.org
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@loud.example.org (issued 1m, 25s by alice, expires 58m, 35s): Flooding
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT mask exact *@loud.example.org
+-> ABAAA P O3@x3.test :STRACE PRINT reason *advert*
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@*.noisy.example.net (issued 1m, 25s by alice, expires 2d, 23h): Advertising
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT reason *advert*
+-> ABAAA P O3@x3.test :STRACE PRINT issuer alice limit 2
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@fifth.example.com (issued 50s by alice, expires 29m, 10s): Be quiet
+<- AzAAA O ABAAA :*@loud.example.org (issued 1m, 35s by alice, expires 58m, 25s): Flooding
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT issuer alice limit 2
+-> ABAAA P O3@x3.test :STRACE COUNT after 1d
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE COUNT after 1d
+-> ABAAA P O3@x3.test :STRACE COUNT before 10s
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE COUNT before 10s
+-> ABAAA P O3@x3.test :STRACE COUNT issuer nobody
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE COUNT issuer nobody
+-> ABAAA P O3@x3.test :STRACE PRINT colour blue
+<- AzAAA O ABAAA :colour is an invalid search criteria.
+-> ABAAA P O3@x3.test :STRACE DANCE mask *@*
+<- AzAAA O ABAAA :Unrecognized trace action DANCE.
+-> ABAAA P O3@x3.test :REFRESHS
+<- Az SU * +*@fifth.example.com 1725 1798804985 :<alice> Be quiet
+<- Az SU * +*@loud.example.org 3475 1798804990 :<alice> Flooding
+<- Az SU * +*@fourth.example.com 43115 1798804990 :<alice> Shun requested by alice.
+<- Az SU * +*@*.noisy.example.net 259080 1798804990 :<alice> Advertising
+log error: Tried to find unregistered message "OSMSG_SHUNS_REFRESHED" (original language C)
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REFRESHS
+-> ABAAA P O3@x3.test :REFRESHS leaf.*
+<- Az SU AC +*@fifth.example.com 1720 1798804990 :<alice> Be quiet
+<- Az SU AC +*@loud.example.org 3470 1798804995 :<alice> Flooding
+<- Az SU AC +*@fourth.example.com 43110 1798804995 :<alice> Shun requested by alice.
+<- Az SU AC +*@*.noisy.example.net 259075 1798804995 :<alice> Advertising
+log error: Tried to find unregistered message "OSMSG_SHUNS_ONE_REFRESHED" (original language C)
+log [12:03:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REFRESHS leaf.*
+-> ABAAA P O3@x3.test :REFRESHS nosuch.*
+<- AzAAA O ABAAA :Server with name nosuch.* does not exist or is not linked.
+-> ABAAA P O3@x3.test :UNSHUN *@loud.example.org
+<- Az SU * -*@loud.example.org 1798805000
+<- AzAAA O ABAAA :Shun removed for *@loud.example.org.
+log [12:03:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNSHUN *@loud.example.org
+-> ABAAA P O3@x3.test :UNSHUN *@loud.example.org
+<- Az SU * -*@loud.example.org 1798805005
+<- AzAAA O ABAAA :Unknown/expired Shun removed for *@loud.example.org.
+log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNSHUN *@loud.example.org
+-> ABAAA P O3@x3.test :STRACE UNSHUN mask *@fifth.example.com
+<- Az SU * -*@fifth.example.com 1798805010
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:03:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE UNSHUN mask *@fifth.example.com
+-> ABAAA P O3@x3.test :STATS SHUNS
+<- AzAAA O ABAAA :There are 2 shuns active on the network.
+log [12:03:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS
+-> ABAAA P O3@x3.test :SSYNC
+<- AzAAA R S :AB
+<- AzAAA O ABAAA :Synchronizing shuns from irc.test.
+log [12:03:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SSYNC
+-> ABAAA P O3@x3.test :SSYNC leaf.test
+<- AzAAA R S :AC
+<- AzAAA O ABAAA :Synchronizing shuns from leaf.test.
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SSYNC leaf.test
+-> AC 542 AzAAA S *@sync1.example.org 1798812000 :Synced from the leaf
+-> AC 542 AzAAA S *@sync2.example.org 1798812000 + :Synced and active
+-> AC 542 AzAAA S *@sync3.example.org 1798812000 - :Synced but inactive
+log debug: Checking for expired bans
+-> AC 219 AzAAA S :End of /STATS report
+-> ABAAA P O3@x3.test :STRACE PRINT issuer leaf.test
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@sync2.example.org (issued 20s by leaf.test, expires 1h, 55m): Synced and active
+<- AzAAA O ABAAA :*@sync1.example.org (issued 25s by leaf.test, expires 1h, 55m): Synced from the leaf
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:04:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT issuer leaf.test
+-> ABAAA P O3@x3.test :SSYNC nosuch.test
+<- AzAAA O ABAAA :Server with name nosuch.test does not exist or is not linked.
+-> ABAAA P O3@x3.test :ACCESS bob 100
+log info: Account alice setting oper level for account bob to 100 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 100 access.
+log [12:04:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 100
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :SBLOCK erin
+<- Az SU * +*@fifth.example.com 43200 1798805070 :<bob> Shun requested by bob.
+<- AzAAA O ABAAB :Shun issued for *@fifth.example.com.
+log [12:04:35 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: SBLOCK erin
+-> ABAAB P O3@x3.test :SBLOCK erin 5m Shorter
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :SHUN *@other.example.org 1h Not allowed
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :STRACE COUNT mask *@*
+<- AzAAA O ABAAB :-----------Found   5 Matches------------
+log [12:04:50 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: STRACE COUNT mask *@*
+-> ABAAA P O3@x3.test :SHUN *@scratch.example.org 1h For bob to remove
+<- Az SU * +*@scratch.example.org 3600 1798805090 :<alice> For bob to remove
+<- AzAAA O ABAAA :Shun issued for *@scratch.example.org.
+log [12:04:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SHUN *@scratch.example.org 1h For bob to remove
+-> ABAAB P O3@x3.test :UNSHUN *@scratch.example.org
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :STRACE UNSHUN mask *@scratch.example.org
+<- Az SU * -*@scratch.example.org 1798805100
+<- AzAAA O ABAAB :-----------Found   1 Matches------------
+log [12:05:05 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: STRACE UNSHUN mask *@scratch.example.org
+-> ABAAA P O3@x3.test :STATS SHUNS
+<- AzAAA O ABAAA :There are 5 shuns active on the network.
+log [15:05:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAA P O3@x3.test :STRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@fourth.example.com (issued 3h, 3m by alice, expires 8h, 56m): Shun requested by alice.
+<- AzAAA O ABAAA :*@*.noisy.example.net (issued 3h, 4m by alice, expires 2d, 20h): Advertising
+<- AzAAA O ABAAA :*@fifth.example.com (issued 3h, 45s by bob, expires 8h, 59m): Shun requested by bob.
+<- AzAAA O ABAAA :-----------Found   3 Matches------------
+log [15:05:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :STATS SHUNS
+<- AzAAA O ABAAA :There are 3 shuns active on the network.
+log [15:05:20 01/05/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1799247920
+-> ABAAA P O3@x3.test :STATS SHUNS
+<- AzAAA O ABAAA :There are 0 shuns active on the network.
+log [15:05:25 01/05/2027] (O3:) [alice!alice@host.example.com:alice]: stats SHUNS
+-> ABAAA P O3@x3.test :STRACE COUNT mask *@*
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [15:05:25 01/05/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE COUNT mask *@*
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

@@ -1,0 +1,83 @@
+# ChanServ do-not-register lists: NOREGISTER (list, add for a channel, a
+# channel mask and an account, look up), their effect on REGISTER and MOVE,
+# ALLOWREGISTER, DNRSEARCH PRINT/COUNT/REMOVE, and a timed entry expiring.
+
+%include include/users.inc
+
+# The DNR commands need security override: bob has none to turn on, and
+# alice is refused until it is on.
+ABAAB P X3@x3.test :NOREGISTER
+ABAAA P X3@x3.test :NOREGISTER
+ABAAA P X3@x3.test :GOD ON
+
+# The list is empty at first.
+ABAAA P X3@x3.test :NOREGISTER
+
+# Add a channel (never expires), a channel mask (2 hours) and an account
+# (never expires).  Refused: a target that is neither a channel nor
+# *account, an unknown account, a bad duration, and a duration with no
+# reason after it (which gets the bad-duration reply too).
+ABAAA P X3@x3.test :NOREGISTER #warez 0 illegal content
+ABAAA P X3@x3.test :NOREGISTER #*sex* 2h adult channels are not allowed
+ABAAA P X3@x3.test :NOREGISTER *bob 0 abused his last channel
+ABAAA P X3@x3.test :NOREGISTER warez 0 no channel prefix
+ABAAA P X3@x3.test :NOREGISTER *nobody 0 no such account
+ABAAA P X3@x3.test :NOREGISTER #other soon bad duration
+ABAAA P X3@x3.test :NOREGISTER #other 1h
+
+# The whole list, then the entries that match one channel and one account.
+ABAAA P X3@x3.test :NOREGISTER
+ABAAA P X3@x3.test :NOREGISTER #sexy
+ABAAA P X3@x3.test :NOREGISTER *bob
+ABAAA P X3@x3.test :NOREGISTER #fine
+ABAAA P X3@x3.test :GOD OFF
+
+# REGISTER: bob is told only that registering is not allowed; so is alice
+# for a channel on the list.  With override on alice is shown the matching
+# entries, and FORCE registers the channel for bob anyway.
+ABAAB C #bobs 1798804900
+ABAAB P X3@x3.test :REGISTER #bobs
+ABAAA C #warez 1798804900
+ABAAA P X3@x3.test :REGISTER #warez
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :REGISTER #bobs bob
+ABAAA P X3@x3.test :REGISTER #bobs bob FORCE
+
+# MOVE to a name on the list is refused too, unless a helper adds FORCE.
+# INFO shows staff the entry that matches a registered channel.
+ABAAA P X3@x3.test :GOD OFF
+ABAAB P X3@x3.test :MOVE #bobs #sexy
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :MOVE #bobs #sexy
+ABAAA P X3@x3.test :MOVE #bobs #sexy FORCE
+ABAAA P X3@x3.test :INFO #sexy
+
+# DNRSEARCH by channel mask, setter, reason, age and expiry.
+ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL *
+ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL #warez
+ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL \*bob
+ABAAA P X3@x3.test :DNRSEARCH COUNT SETTER alice REASON *not?allowed*
+ABAAA P X3@x3.test :DNRSEARCH COUNT EXPIRES <3h
+# LIMIT 1 prints one entry; the count is of all that matched.
+ABAAA P X3@x3.test :DNRSEARCH PRINT SET >1m LIMIT 1
+ABAAA P X3@x3.test :DNRSEARCH COUNT SETTER bob
+# Refused: an unknown action, an unknown criterion, a criterion without a
+# value.
+ABAAA P X3@x3.test :DNRSEARCH DELETE CHANNEL *
+ABAAA P X3@x3.test :DNRSEARCH PRINT COLOUR blue
+ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL
+
+# ALLOWREGISTER removes one entry; an unknown one is refused.
+ABAAA P X3@x3.test :ALLOWREGISTER #warez
+ABAAA P X3@x3.test :ALLOWREGISTER #warez
+ABAAA P X3@x3.test :ALLOWREGISTER *bob
+
+# The two-hour entry is gone three hours later without anyone removing it.
+ABAAA P X3@x3.test :NOREGISTER #temp 1d short lived
+@+3h
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :NOREGISTER
+
+# DNRSEARCH REMOVE deletes what it matches.
+ABAAA P X3@x3.test :DNRSEARCH REMOVE CHANNEL #t*
+ABAAA P X3@x3.test :NOREGISTER

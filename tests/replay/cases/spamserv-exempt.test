@@ -1,0 +1,90 @@
+# Who SpamServ spares: IRC operators, users whose ChanServ access reaches
+# ExceptLevel, users whose access reaches the level set for one scan
+# (EXCEPTSPAMLEVEL, EXCEPTCAPSLEVEL, EXCEPTADVLEVEL), and accounts on the
+# channel's or the global trust list.  The channel warns on the second
+# identical line (SpamLimit 0); nobody here goes past a warning.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.org
+ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+ABAAD J #test 1798804830
+ABAAE J #test 1798804830
+ABAAF J #test 1798804830
+# bob is an op (200) and dave a manager (300) in #test; carol, erin and
+# frank have no access.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :ADDUSER #test *dave 300
+
+# The flood scan is off because its timer reads freed memory once a speaker
+# falls silent (spamserv-bug-flood-timer-uaf.test).
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 0
+
+# carol, with no access, is warned on her second identical line.
+ABAAC P #test :hello hello
+ABAAC P #test :hello hello
+# alice is an oper: never scanned.
+ABAAA P #test :hello hello
+ABAAA P #test :hello hello
+ABAAA P #test :hello hello
+# dave's access (300) reaches the default ExceptLevel (300): never scanned.
+ABAAD P #test :hello hello
+ABAAD P #test :hello hello
+ABAAD P #test :hello hello
+
+# bob's access (200) reaches the default ExceptSpamLevel (100): spared.
+# With ExceptSpamLevel 300 he is warned.
+ABAAB P #test :hello hello
+ABAAB P #test :hello hello
+ABAAB P #test :hello hello
+ABAAA P SpamServ@x3.test :SET #test EXCEPTSPAMLEVEL 300
+ABAAB P #test :hello again
+ABAAB P #test :hello again
+
+# The same for the caps scan: spared at the default ExceptCapsLevel (100),
+# warned with ExceptCapsLevel 250.
+ABAAA P SpamServ@x3.test :SET #test CAPSSCAN ON
+ABAAB P #test :BOB IS SHOUTING AT EVERYONE
+ABAAA P SpamServ@x3.test :SET #test EXCEPTCAPSLEVEL 250
+ABAAB P #test :BOB IS SHOUTING ONCE MORE
+ABAAA P SpamServ@x3.test :SET #test CAPSSCAN OFF
+
+# The advertising scan looks at ExceptSpamLevel, not ExceptAdvLevel.  With
+# ExceptAdvLevel 100 and ExceptSpamLevel 300, bob (200) is warned for an
+# advertisement.  With ExceptAdvLevel 500 and ExceptSpamLevel 100, his
+# next one, which would have been punished, is let through.
+ABAAA P SpamServ@x3.test :SET #test SPAMSCAN OFF
+ABAAA P SpamServ@x3.test :SET #test ADVSCAN ON
+ABAAA P SpamServ@x3.test :SET #test EXCEPTADVLEVEL
+ABAAB P #test :visit www.example.com
+ABAAA P SpamServ@x3.test :SET #test EXCEPTADVLEVEL 500
+ABAAA P SpamServ@x3.test :SET #test EXCEPTSPAMLEVEL 100
+ABAAB P #test :visit www.example.com today
+ABAAA P SpamServ@x3.test :SET #test ADVSCAN OFF
+ABAAA P SpamServ@x3.test :SET #test SPAMSCAN ON
+
+# The channel's trust list: erin is trusted in #test and can repeat
+# herself; taken off the list, she is warned.
+ABAAA P SpamServ@x3.test :ADDTRUST *erin #test
+ABAAE P #test :hello hello
+ABAAE P #test :hello hello
+ABAAE P #test :hello hello
+ABAAA P SpamServ@x3.test :DELTRUST *erin #test
+ABAAE P #test :hello again
+ABAAE P #test :hello again
+
+# The global trust list (staff only, with security override): the same for
+# frank.
+ABAAA P O3@x3.test :GOD ON
+ABAAA P SpamServ@x3.test :OADDTRUST *frank global
+ABAAF P #test :hello hello
+ABAAF P #test :hello hello
+ABAAF P #test :hello hello
+ABAAA P SpamServ@x3.test :ODELTRUST *frank global
+ABAAF P #test :hello again
+ABAAF P #test :hello again

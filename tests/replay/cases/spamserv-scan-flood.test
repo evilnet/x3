@@ -1,0 +1,123 @@
+# SpamServ channel flood scan: a user who sends many lines within five
+# seconds is warned at the 7th line and punished at the 9th with the
+# WarnReaction.  Shows CHANFLOODSCAN and WARNREACTION acting, and the flood
+# count draining again while the user is quiet.
+# "@same" before a line gives it the same second as the line before it.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+# Every speaker here is kicked or parts right after speaking, because the
+# flood timer reads freed memory when a speaker's count drains to zero
+# (spamserv-bug-flood-timer-uaf.test).
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+ABAAD J #test 1798804830
+ABAAE J #test 1798804830
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN
+
+# carol sends nine different lines in one second: a warning at the 7th, and
+# at the 9th the default reaction, a 15-minute ban and a kick.
+ABAAC P #test :line 1
+@same
+ABAAC P #test :line 2
+@same
+ABAAC P #test :line 3
+@same
+ABAAC P #test :line 4
+@same
+ABAAC P #test :line 5
+@same
+ABAAC P #test :line 6
+@same
+ABAAC P #test :line 7
+@same
+ABAAC P #test :line 8
+@same
+ABAAC P #test :line 9
+ABAAA P X3@x3.test :LAMERS #test
+
+# dave talks at an ordinary pace, one line every five seconds: nothing
+# happens however many lines he sends.
+ABAAD P #test :slow 1
+ABAAD P #test :slow 2
+ABAAD P #test :slow 3
+ABAAD P #test :slow 4
+ABAAD P #test :slow 5
+ABAAD P #test :slow 6
+ABAAD P #test :slow 7
+ABAAD P #test :slow 8
+ABAAD P #test :slow 9
+ABAAD P #test :slow 10
+ABAAD L #test
+
+# WarnReaction 0 (kick): erin floods and is kicked without a ban.
+ABAAA P SpamServ@x3.test :SET #test WARNREACTION 0
+ABAAE P #test :fast 1
+@same
+ABAAE P #test :fast 2
+@same
+ABAAE P #test :fast 3
+@same
+ABAAE P #test :fast 4
+@same
+ABAAE P #test :fast 5
+@same
+ABAAE P #test :fast 6
+@same
+ABAAE P #test :fast 7
+@same
+ABAAE P #test :fast 8
+@same
+ABAAE P #test :fast 9
+
+# The count drains while a user is quiet.  bob sends six lines in one
+# second (one short of a warning) and is quiet for 20 seconds, then sends
+# three more in one second and is not warned; he parts.  Meanwhile alice,
+# an oper and so ignored by SpamServ, says a line every five seconds: in a
+# replay a timer runs at most once per script line, and the flood timer
+# needs its ticks.
+ABAAB P #test :burst 1
+@same
+ABAAB P #test :burst 2
+@same
+ABAAB P #test :burst 3
+@same
+ABAAB P #test :burst 4
+@same
+ABAAB P #test :burst 5
+@same
+ABAAB P #test :burst 6
+ABAAA P #test :alice talks 1
+ABAAA P #test :alice talks 2
+ABAAA P #test :alice talks 3
+ABAAA P #test :alice talks 4
+ABAAB P #test :burst 7
+@same
+ABAAB P #test :burst 8
+@same
+ABAAB P #test :burst 9
+ABAAB L #test
+
+# ChanFloodScan off: erin, back in the channel, floods freely.
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+ABAAE J #test 1798804830
+ABAAE P #test :again 1
+@same
+ABAAE P #test :again 2
+@same
+ABAAE P #test :again 3
+@same
+ABAAE P #test :again 4
+@same
+ABAAE P #test :again 5
+@same
+ABAAE P #test :again 6
+@same
+ABAAE P #test :again 7
+@same
+ABAAE P #test :again 8
+@same
+ABAAE P #test :again 9
+@same
+ABAAE P #test :again 10
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN

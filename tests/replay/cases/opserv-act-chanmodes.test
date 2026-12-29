@@ -1,0 +1,54 @@
+# OpServ commands that change modes in a channel, on a channel that is not
+# registered with ChanServ: OP, DEOP, HOP, DEHOP, OPALL, DEOPALL, HOPALL,
+# DEHOPALL, VOICEALL, DEVOICEALL, MODE, CLEARMODES, BAN, UNBAN, CLEARBANS,
+# and CHANINFO to show the result.
+
+%include include/users.inc
+
+# bob creates #lobby (and so is its op); carol and alice join it.
+ABAAB C #lobby 1798804840
+ABAAC J #lobby 1798804840
+ABAAA J #lobby 1798804840
+ABAAA P O3@x3.test :CHANINFO #lobby
+
+# OP and DEOP take a list of nicks; nicks not in the channel are skipped.
+ABAAA P O3@x3.test :OP #lobby carol alice nosuchnick
+ABAAA P O3@x3.test :DEOP #lobby carol bob
+ABAAA P O3@x3.test :HOP #lobby carol bob
+ABAAA P O3@x3.test :DEHOP #lobby bob
+ABAAA P O3@x3.test :CHANINFO #lobby
+
+# The ...ALL commands act on every member.
+ABAAA P O3@x3.test :DEHOPALL #lobby
+ABAAA P O3@x3.test :DEOPALL #lobby
+ABAAA P O3@x3.test :VOICEALL #lobby
+ABAAA P O3@x3.test :CHANINFO #lobby
+ABAAA P O3@x3.test :DEVOICEALL #lobby
+ABAAA P O3@x3.test :HOPALL #lobby
+ABAAA P O3@x3.test :OPALL #lobby
+
+# MODE sets any modes, with arguments; CLEARMODES removes them all.
+ABAAA P O3@x3.test :MODE #lobby +mntkl-o sekrit 12 carol
+ABAAA P O3@x3.test :CHANINFO #lobby
+ABAAA P O3@x3.test :MODE #lobby +Q~
+ABAAA P O3@x3.test :CLEARMODES #lobby
+ABAAA P O3@x3.test :CLEARMODES #lobby
+
+# BAN takes a mask or a nick (banned as *!*@host); UNBAN takes the mask.
+ABAAA P O3@x3.test :BAN #lobby *!*@bad.example.org
+ABAAA P O3@x3.test :BAN #lobby carol
+ABAAA P O3@x3.test :BAN #lobby nosuchnick
+ABAAA P O3@x3.test :CHANINFO #lobby
+ABAAA P O3@x3.test :UNBAN #lobby *!*@bad.example.org
+ABAAA P O3@x3.test :CLEARBANS #lobby
+ABAAA P O3@x3.test :CHANINFO #lobby
+
+# With a topic set, CHANINFO shows it instead of asking the ircd for it.
+ABAAB T #lobby :Welcome to the lobby
+ABAAA P O3@x3.test :CHANINFO #lobby
+
+# A channel command without a channel is refused.
+ABAAA P O3@x3.test :OPALL
+
+# bob has an account but no OpServ access and is not an oper.
+ABAAB P O3@x3.test :DEOPALL #lobby

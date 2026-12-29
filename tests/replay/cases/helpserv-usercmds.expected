@@ -1,0 +1,147 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAC P HelpBot@x3.test :@wait
+<- AzAAF O ABAAC :You must have an open request to use a user command.
+-> ABAAC P HelpBot@x3.test :@help
+<- AzAAF O ABAAC :Help topic: <USERINDEX>
+<- AzAAF O ABAAC :=---------------------------------------=
+<- AzAAF O ABAAC : Hello there!
+<- AzAAF O ABAAC : I'm HelpBot, your helper service.
+<- AzAAF O ABAAC :
+<- AzAAF O ABAAC : With this service you can request help. Your
+<- AzAAF O ABAAC : request will be picked up by a helper and you
+<- AzAAF O ABAAC : will be assisted.
+<- AzAAF O ABAAC :=---------------------------------------=
+<- AzAAF O ABAAC :  CLOSEREQ - Close your current request.
+<- AzAAF O ABAAC :  HELPER   - Find out who is currently helping you.
+<- AzAAF O ABAAC :  SHOWREQ  - Detailed information on your current request.
+<- AzAAF O ABAAC :  WAIT     - Find out where you are in the queue.
+<- AzAAF O ABAAC :
+<- AzAAF O ABAAC : See /msg HelpBot help <command> for syntax
+<- AzAAF O ABAAC : and usage for a command. To open a help request,
+<- AzAAF O ABAAC : just type /msg HelpBot <what you need help with>.
+<- AzAAF O ABAAC : A request will be opened and picked up as soon as
+<- AzAAF O ABAAC : possible by a helper
+<- AzAAF O ABAAC :=------------- End of Help -------------=
+log debug: Checking for expired bans
+-> ABAAC P HelpBot@x3.test :@help wait
+<- AzAAF O ABAAC :Help topic: WAIT
+<- AzAAF O ABAAC :=---------------------------------------=
+<- AzAAF O ABAAC :/msg HelpBot WAIT
+<- AzAAF O ABAAC :Tells you where you are sitting in the request queue and how long the first person has been sitting in the queue.
+<- AzAAF O ABAAC :=------------- End of Help -------------=
+-> ABAAC P HelpBot@x3.test :@help no such topic
+<- AzAAF O ABAAC :Help topic: NO SUCH TOPIC
+<- AzAAF O ABAAC :=---------------------------------------=
+<- AzAAF O ABAAC :No help on that topic.
+<- AzAAF O ABAAC :=------------- End of Help -------------=
+-> ABAAC P HelpBot@x3.test :My client keeps disconnecting.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAE P HelpBot@x3.test :I lost my password.
+<- AzAAF O ABAAE :Your message has been recorded and assigned request ID#2. A helper should contact you shortly. The oldest unhandled request has been waiting for 5s. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAC P HelpBot@x3.test :@wait
+<- AzAAF O ABAAC :You are 1 of 2 in line; the first person has waited 10s.
+-> ABAAE P HelpBot@x3.test :@wait
+<- AzAAF O ABAAE :You are 2 of 2 in line; the first person has waited 15s.
+-> ABAAE P HelpBot@x3.test :@helper
+<- AzAAF O ABAAE :No one is currently helping you, please wait for a helper to pickup your request.
+-> ABAAE P HelpBot@x3.test :@showreq
+<- AzAAF O ABAAE :Request ID#2:
+<- AzAAF O ABAAE : - Nick erin / Account erin
+<- AzAAF O ABAAE : - Opened at Fri, 01 Jan 2027 12:02:15 UTC (25s ago)
+<- AzAAF O ABAAE : - Message:
+<- AzAAF O ABAAE :   I lost my password.
+-> ABAAE P HelpBot@x3.test :@help closereq
+<- AzAAF O ABAAE :Help topic: CLOSEREQ
+<- AzAAF O ABAAE :=---------------------------------------=
+<- AzAAF O ABAAE :No help on that topic.
+<- AzAAF O ABAAE :=------------- End of Help -------------=
+-> ABAAE P HelpBot@x3.test :@frobnicate
+<- AzAAF O ABAAE :I do not know the user command frobnicate.
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:10 UTC (45s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   My client keeps disconnecting.
+<- AzAAF O ABAAC :Your helper for request ID#1 is dave (Current nick: dave)
+log [12:02:55 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAC P HelpBot@x3.test :@wait
+<- AzAAF O ABAAC :You are already being helped by dave.
+-> ABAAC P HelpBot@x3.test :@helper
+<- AzAAF O ABAAC :You are currently being helped by dave.
+-> ABAAC P HelpBot@x3.test :@showreq
+<- AzAAF O ABAAC :Request ID#1:
+<- AzAAF O ABAAC : - Nick carol / Not authed
+<- AzAAF O ABAAC : - Opened at Fri, 01 Jan 2027 12:02:10 UTC (1m ago)
+<- AzAAF O ABAAC : - Message:
+<- AzAAF O ABAAC :   My client keeps disconnecting.
+-> ABAAC P HelpBot@x3.test :@closereq It works now, thanks.
+<- AzAAF O ABAAC :Request 1 has been closed.
+-> ABAAE P HelpBot@x3.test :@closereq Found it myself.
+<- AzAAF O ABAAE :Request 2 has been closed.
+-> ABAAD P HelpBot@x3.test :LIST all
+<- AzAAF O ABAAD :Listing all requests (0 in list).
+<- AzAAF O ABAAD :There are no matching requests.
+log [12:03:25 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST all
+-> ABAAE P HelpBot@x3.test :@showreq
+<- AzAAF O ABAAE :You must have an open request to use a user command.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

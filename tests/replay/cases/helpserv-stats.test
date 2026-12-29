@@ -1,0 +1,49 @@
+# HelpServ STATS and STATSREPORT, and the weekly rollover of the statistics.
+# The test starts on Friday 2027-01-01 12:00 UTC.  Each helper's counters
+# move from "this week" to "last week" at midnight on the helper's
+# WEEKSTART day (Sunday unless changed).
+#
+# Time in the channel is counted up to the clock of the next script line,
+# so the line before each clock step is a short one.
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+ABAAB P HelpBot@x3.test :ADDTRIAL frank
+ABAAB P HelpBot@x3.test :WEEKSTART dave saturday
+
+# dave takes two requests; bob reassigns one to himself; each closes one.
+ABAAC P HelpBot@x3.test :Request one.
+ABAAE P HelpBot@x3.test :Request two.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :NEXT
+ABAAB P HelpBot@x3.test :REASSIGN 2 bob
+ABAAD P HelpBot@x3.test :CLOSE 1
+ABAAB P HelpBot@x3.test :CLOSE 2
+
+# STATS shows the caller's own numbers; a manager or owner may look at
+# someone else's, by nick or *account.  dave may not look at bob's.
+ABAAD P HelpBot@x3.test :STATS
+ABAAB P HelpBot@x3.test :STATS *dave
+ABAAD P HelpBot@x3.test :STATS bob
+ABAAB P HelpBot@x3.test :STATS erin
+ABAAB P HelpBot@x3.test :STATS nosuchnick
+# Through OpServ a user must be named.
+ABAAA P O3@x3.test :HELPSERV STATS HelpBot
+ABAAA P O3@x3.test :HELPSERV STATS HelpBot bob
+
+# STATSREPORT lists everyone on the user list, by PRIVMSG or, with NOTICE,
+# by NOTICE.  It is for managers and owners.
+ABAAB P HelpBot@x3.test :STATSREPORT
+ABAAD P HelpBot@x3.test :STATSREPORT
+ABAAB P HelpBot@x3.test :WEEKSTART dave
+
+# Midnight, Saturday: dave's week starts, so his numbers move to last week.
+# bob's and frank's (week starts Sunday) stay.
+@+12h
+ABAAB P HelpBot@x3.test :STATSREPORT NOTICE
+ABAAB P HelpBot@x3.test :WEEKSTART bob
+
+# Midnight, Sunday: now bob's and frank's move too.
+@+1d
+ABAAB P HelpBot@x3.test :STATSREPORT NOTICE
+ABAAB P HelpBot@x3.test :STATS

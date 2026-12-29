@@ -1,0 +1,85 @@
+# HelpServ SET, the timed options, with the clock moved forward to make them
+# fire: WHINEINTERVAL (how often the bot checks), WHINEDELAY (alert page
+# about requests unassigned this long), IDLEDELAY (status page listing users
+# idle this long in the help channel), STALEDELAY (status page when a quiet
+# request gets new text) and EMPTYINTERVAL (alert page while no helper is in
+# the help channel).  Alert pages are NOTICEs to #staff here, status pages
+# PRIVMSGs to #staff.
+#
+# What a timer sends shows up in the transcript just above the first line
+# after the clock step, and ages ("Time open") are those of the next line.
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+ABAAB P HelpBot@x3.test :ADDTRIAL frank
+ABAAA C #staff 1798804900
+ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET #staff
+ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET #staff
+ABAAB P HelpBot@x3.test :SET ALERTPAGETYPE notice
+ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE privmsg
+
+# Each interval is shown and set.  Refused: less than a minute (the reply
+# has a stray "%s" in it), and something that is not a duration.
+ABAAB P HelpBot@x3.test :SET WHINEDELAY
+ABAAB P HelpBot@x3.test :SET WHINEDELAY 30
+ABAAB P HelpBot@x3.test :SET WHINEDELAY soon
+ABAAB P HelpBot@x3.test :SET WHINEDELAY 5m
+ABAAB P HelpBot@x3.test :SET IDLEDELAY
+ABAAB P HelpBot@x3.test :SET IDLEDELAY 30m
+ABAAB P HelpBot@x3.test :SET STALEDELAY
+ABAAB P HelpBot@x3.test :SET STALEDELAY 30m
+ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL
+ABAAB P HelpBot@x3.test :SET WHINEINTERVAL
+ABAAB P HelpBot@x3.test :SET WHINEINTERVAL 10m
+
+# carol opens a request.  Six minutes later erin says something in the
+# channel, which is what counts as not being idle.
+ABAAC P HelpBot@x3.test :Is this the right place to ask?
+@+6m
+ABAAE P #helpdesk :hello everyone
+ABAAB P HelpBot@x3.test :SET WHINEDELAY
+
+# First check: carol's request has waited more than WHINEDELAY, so #staff
+# gets an alert.  Nobody has been idle for 30 minutes yet.
+@+5m
+ABAAD P HelpBot@x3.test :LIST
+
+# Next check: the alert again, and a status page listing who has been idle
+# for 30 minutes: everyone in #helpdesk except bob (a channel operator) and
+# erin (who spoke 26 minutes ago).
+@+21m
+ABAAD P HelpBot@x3.test :NEXT
+ABAAB P HelpBot@x3.test :SET IDLEDELAY 0
+
+# Next check: the request is assigned and IDLEDELAY is off, so nothing is
+# sent.  carol then adds a line, more than STALEDELAY after her last one:
+# #staff gets a status page and the request text a marker.
+@+10m
+ABAAC P HelpBot@x3.test :Sorry, I was away. Still need help.
+ABAAD P HelpBot@x3.test :SHOW 1
+
+# EMPTYINTERVAL.  dave leaves the channel (his request goes back to the
+# queue, with a status page), then bob: no helper is left, only the trial
+# frank, and #staff gets the first alert.
+ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL 10m
+ABAAD L #helpdesk
+ABAAB L #helpdesk
+ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL
+# The alert is repeated when EMPTYINTERVAL has passed.  While it is on, the
+# alerts about unassigned requests are not sent.
+@+25m
+ABAAF L #helpdesk
+ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL
+# frank has left too: the next alert says nobody is there.
+@+25m
+ABAAD J #helpdesk 1798804830
+# dave is back, which cancels the alert; the next check complains about
+# carol's unassigned request again.
+ABAAB P HelpBot@x3.test :LIST
+@+25m
+
+# With both intervals set to 0 nothing more is sent.
+ABAAB P HelpBot@x3.test :SET WHINEINTERVAL 0
+ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL 0
+@+1h
+ABAAB P HelpBot@x3.test :SET

@@ -1,0 +1,142 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA P O3@x3.test :ADDALERT nodrones KILL nick drone* reason Drones are not welcome here
+<- AzAAA O ABAAA :Added alert named nodrones.
+log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT nodrones KILL nick drone* reason Drones are not welcome here
+-> AB N drone1 1 1798804850 x a.example.com +i DAAAIK ABAAD :Drone
+<- AzAAA D ABAAD :x3.test!O3 (Drones are not welcome here)
+-> AB N harmless 1 1798804855 h b.example.com +i DAAAIL ABAAD :Harmless
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD N drone2 1798804860
+<- AzAAA D ABAAD :x3.test!O3 (Drones are not welcome here)
+-> ABAAA P O3@x3.test :TRACE COUNT nick drone*
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT nick drone*
+-> ABAAA P O3@x3.test :ADDALERT botnet GLINE host *.botnet.example.org duration 2h reason Botnet drone
+<- AzAAA O ABAAA :Added alert named botnet.
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT botnet GLINE host *.botnet.example.org duration 2h reason Botnet drone
+-> ABAAA P O3@x3.test :ADDALERT botnet2 GLINE host *.botnet.example.net silent yes
+<- AzAAA O ABAAA :Added alert named botnet2.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT botnet2 GLINE host *.botnet.example.net silent yes
+-> AB N bot5 1 1798804880 b node5.botnet.example.org +i DAAAIM ABAAD :Bot
+<- Az GL * +*@192.0.2.12 7200 1798804875 :<alice> Botnet drone
+-> AB N bot6 1 1798804885 b node6.botnet.example.net +i DAAAIN ABAAE :Bot
+<- Az GL * +*@192.0.2.13 43200 1798804880 :AUTO <alice> botnet2
+-> ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@192.0.2.12 (issued 15s by alice, expires 1h, 59m): Botnet drone
+<- AzAAA O ABAAA :*@192.0.2.13 (issued 10s by alice, expires 11h, 59m): botnet2
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :ADDALERT spammers SHUN ident spam* duration 1h reason Spam is not welcome
+<- AzAAA O ABAAA :Added alert named spammers.
+log [12:01:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT spammers SHUN ident spam* duration 1h reason Spam is not welcome
+-> ABAAA P O3@x3.test :ADDALERT adverts TEMPSHUN info *free*money* reason No advertising
+<- AzAAA O ABAAA :Added alert named adverts.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT adverts TEMPSHUN info *free*money* reason No advertising
+-> AB N seller 1 1798804900 spam1 shop.example.com +i DAAAIO ABAAF :Seller
+<- Az SU * +*@shop.example.com 3600 1798804900 :<alice> Spam is not welcome
+<- AzAAB O ABAAA :New user count record: 11
+-> AB N promo 1 1798804905 p ads.example.com +i DAAAIP ABAAG :Get free money now
+<- AzAAA TS + ABAAG :No advertising
+-> ABAAA P O3@x3.test :STRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@shop.example.com (issued 15s by alice, expires 59m, 45s): Spam is not welcome
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT mask *@*
+-> AB N drone7 1 1798804920 op staff.example.com +io DAAAIQ ABAAH :An oper with an unlucky nick
+-> ABAAA P O3@x3.test :ADDALERT nodrones2 KILL nick drone* abuse opers reason Drones are not welcome, opers included
+<- AzAAA O ABAAA :Added alert named nodrones2.
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT nodrones2 KILL nick drone* abuse opers reason Drones are not welcome, opers included
+log debug: Checking for expired bans
+-> ABAAH N drone8 1798804930
+<- AzAAA D ABAAH :x3.test!O3 (Drones are not welcome, opers included)
+-> ABAAA P O3@x3.test :DELALERT nodrones2
+<- AzAAA O ABAAA :Removed alert named nodrones2.
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELALERT nodrones2
+-> ABAAA P O3@x3.test :ADDTRUST 192.0.2.50 10 0 Shell provider
+<- AzAAA O ABAAA :Added trusted hosts to the trusted-hosts list.
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDTRUST 192.0.2.50 10 0 Shell provider
+-> AB N drone9 1 1798804950 t shells.example.com +i DAAAIy ABAAH :On a trusted address
+<- AzAAB O ABAAA :New user count record: 13
+-> ABAAA P O3@x3.test :ADDALERT nodrones3 KILL nick drone* abuse trusted reason Drones are not welcome, trusted or not
+<- AzAAA O ABAAA :Added alert named nodrones3.
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT nodrones3 KILL nick drone* abuse trusted reason Drones are not welcome, trusted or not
+-> ABAAH N drone10 1798804960
+<- AzAAA D ABAAH :x3.test!O3 (Drones are not welcome, trusted or not)
+-> ABAAA P O3@x3.test :STATS ALERTS
+<- AzAAA O ABAAA :Current O3 alerts matching '*'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :adverts              tempshun (by alice)
+<- AzAAA O ABAAA :   Criteria: info *free*money* reason No advertising
+<- AzAAA O ABAAA :   Triggered: 55s
+<- AzAAA O ABAAA :botnet               gline  (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.botnet.example.org duration 2h reason Botnet drone
+<- AzAAA O ABAAA :   Triggered: 1m, 25s
+<- AzAAA O ABAAA :botnet2              gline  (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.botnet.example.net silent yes
+<- AzAAA O ABAAA :   Triggered: 1m, 20s
+<- AzAAA O ABAAA :nodrones             kill   (by alice)
+<- AzAAA O ABAAA :   Criteria: nick drone* reason Drones are not welcome here
+<- AzAAA O ABAAA :   Triggered: 1m, 45s
+<- AzAAA O ABAAA :nodrones3            kill   (by alice)
+<- AzAAA O ABAAA :   Criteria: nick drone* abuse trusted reason Drones are not welcome, trusted or not
+<- AzAAA O ABAAA :   Triggered: 10s
+<- AzAAA O ABAAA :spammers             shun   (by alice)
+<- AzAAA O ABAAA :   Criteria: ident spam* duration 1h reason Spam is not welcome
+<- AzAAA O ABAAA :   Triggered: 1m
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS
+-> ABAAA P O3@x3.test :DELALERT nodrones nodrones3 botnet botnet2 spammers adverts
+<- AzAAA O ABAAA :Removed alert named nodrones.
+<- AzAAA O ABAAA :Removed alert named nodrones3.
+<- AzAAA O ABAAA :Removed alert named botnet.
+<- AzAAA O ABAAA :Removed alert named botnet2.
+<- AzAAA O ABAAA :Removed alert named spammers.
+<- AzAAA O ABAAA :Removed alert named adverts.
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELALERT nodrones nodrones3 botnet botnet2 spammers adverts
+-> ABAAA P O3@x3.test :STATS ALERTS
+<- AzAAA O ABAAA :Current O3 alerts matching '*'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS
+-> AB N drone11 1 1798804980 x a.example.com +i DAAAIK ABAAH :Drone
+-> ABAAA P O3@x3.test :TRACE PRINT nick drone*
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :drone11                  x@a.example.com
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT nick drone*
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

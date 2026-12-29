@@ -1,0 +1,134 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS +h
+<- AzAAC O ABAAA :FLAGS:        hc
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS +h
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAA P Global@x3.test :MESSAGE text Welcome to the test network
+<- AzAAB O ABAAA :Message to users with ID 0 added.
+log [12:01:00 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE text Welcome to the test network
+-> ABAAA P Global@x3.test :MESSAGE target all duration 10m text Netsplit expected in ten minutes
+<- AzAAB O ABAAA :Message to all with ID 1 added.
+log [12:01:05 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target all duration 10m text Netsplit expected in ten minutes
+-> ABAAA P Global@x3.test :MESSAGE target helpers text Helpers, read the new guide
+<- AzAAB O ABAAA :Message to helpers with ID 2 added.
+log [12:01:10 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target helpers text Helpers, read the new guide
+-> ABAAA P Global@x3.test :MESSAGE target opers text Oper meeting on Friday
+<- AzAAB O ABAAA :Message to opers with ID 3 added.
+log [12:01:15 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target opers text Oper meeting on Friday
+-> ABAAA P Global@x3.test :MESSAGE target staff from Boss text Staff rota has changed
+<- AzAAB O ABAAA :Message to staff with ID 4 added.
+log [12:01:20 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target staff from Boss text Staff rota has changed
+-> ABAAA P Global@x3.test :MESSAGE target authed text Thanks for registering
+<- AzAAB O ABAAA :Message to authed with ID 5 added.
+log [12:01:25 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target authed text Thanks for registering
+-> ABAAA P Global@x3.test :MESSAGE target announcement text Community quiz on Friday
+<- AzAAB O ABAAA :Message to announcement with ID 6 added.
+log [12:01:30 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target announcement text Community quiz on Friday
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :---------------------------------------------------------------
+<- AzAAB O ABAAA :ID Target       Expires From  Message 
+<- AzAAB O ABAAA :---------------------------------------------------------------
+<- AzAAB O ABAAA : 6 announcement Never.  alice Community quiz on Friday
+<- AzAAB O ABAAA : 5 authed       Never.  alice Thanks for registering
+<- AzAAB O ABAAA : 4 staff        Never.  Boss  Staff rota has changed
+<- AzAAB O ABAAA : 3 opers        Never.  alice Oper meeting on Friday
+<- AzAAB O ABAAA : 2 helpers      Never.  alice Helpers, read the new guide
+<- AzAAB O ABAAA : 1 all          9m, 30s alice Netsplit expected in ten minutes
+<- AzAAB O ABAAA : 0 users        Never.  alice Welcome to the test network
+<- AzAAB O ABAAA :------------------------End (7 rows)---------------------------
+log [12:01:35 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
+-> AB N dave 1 1798804900 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAD :Network Announcements
+<- AzAAB O ABAAD :---------------------------------------
+<- AzAAB O ABAAD :Notice to [all] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAD :Netsplit expected in ten minutes
+<- AzAAB O ABAAD :Notice to [users] from alice, posted 12:00 PM, 01/01/2027:
+<- AzAAB O ABAAD :Welcome to the test network
+<- AzAAB O ABAAD :--------------- Thank You--------------
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: dave (dave@fourth.example.org) authed to your account.
+<- Az AC ABAAD R bob 1798804835
+<- AzAAA O #OperServ :dave [dave@fourth.example.org/127.0.0.4] authed to SUPPORT HELPER account bob
+<- AzAAB O ABAAD :Notice to [staff] from Boss, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAD :Staff rota has changed
+<- AzAAB O ABAAD :Notice to [helpers] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAD :Helpers, read the new guide
+<- AzAAC O ABAAD :I recognize you.
+log [12:01:45 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: AUTH bob ****
+-> ABAAC M carol +o
+<- AzAAB O ABAAC :Notice to [staff] from Boss, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAC :Staff rota has changed
+<- AzAAB O ABAAC :Notice to [opers] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAC :Oper meeting on Friday
+-> AB S leaf.test 2 0 1798804800 J10 ACAAB +h6 :A leaf
+-> AC N erin 2 1798804950 erin fifth.example.org +i B]AAAF ACAAA :Erin
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+log debug: Checking for expired bans
+-> AC EA
+-> AC N gina 2 1798804960 gina seventh.example.org +i B]AAAH ACAAB :Gina
+<- AzAAB O ACAAB :Network Announcements
+<- AzAAB O ACAAB :---------------------------------------
+<- AzAAB O ACAAB :Notice to [all] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ACAAB :Netsplit expected in ten minutes
+<- AzAAB O ACAAB :Notice to [users] from alice, posted 12:00 PM, 01/01/2027:
+<- AzAAB O ACAAB :Welcome to the test network
+<- AzAAB O ACAAB :--------------- Thank You--------------
+log debug: Checking for expired bans
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :----------------------------------------------------------
+<- AzAAB O ABAAA :ID Target       Expires From  Message 
+<- AzAAB O ABAAA :----------------------------------------------------------
+<- AzAAB O ABAAA : 6 announcement Never.  alice Community quiz on Friday
+<- AzAAB O ABAAA : 5 authed       Never.  alice Thanks for registering
+<- AzAAB O ABAAA : 4 staff        Never.  Boss  Staff rota has changed
+<- AzAAB O ABAAA : 3 opers        Never.  alice Oper meeting on Friday
+<- AzAAB O ABAAA : 2 helpers      Never.  alice Helpers, read the new guide
+<- AzAAB O ABAAA : 0 users        Never.  alice Welcome to the test network
+<- AzAAB O ABAAA :----------------------End (6 rows)------------------------
+log [12:17:20 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
+-> ABAAA P Global@x3.test :REMOVE 0
+<- AzAAB O ABAAA :Message 0 deleted.
+log [12:17:25 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: REMOVE 0
+-> AB N frank 1 1798805900 frank sixth.example.org +i B]AAAG ABAAE :Frank
+<- AzAAB O ABAAA :New user count record: 12
+<- AzAAB O ABAAC :New user count record: 12
+-> ABAAE P Global@x3.test :MESSAGES
+<- AzAAB O ABAAE :Notice to [authed] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAE :Thanks for registering
+<- AzAAB O ABAAE :1 messages found.
+log [12:17:30 01/01/2027] (Global:) [frank!frank@sixth.example.org]: MESSAGES
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

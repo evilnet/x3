@@ -1,0 +1,9 @@
+# USERS (and WLIST, CLIST, MLIST, OLIST, HLIST, PLIST) reads a stack buffer
+# after it has gone out of scope when a listed user has an expiry, from
+# ADDUSER or CLVL with a duration.
+%xfail stack-use-after-scope of 'delay' in the user list (cmd_list_users, chanserv.c:5243, read in table_send, helpfile.c:342)
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob op 1h
+ABAAA P X3@x3.test :USERS #test

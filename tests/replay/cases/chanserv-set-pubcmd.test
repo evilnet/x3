@@ -1,0 +1,59 @@
+# ChanServ SET PubCmd, Toys, Setters and InviteMe: who may use commands in
+# the channel, how toy commands such as !ping answer, who may change
+# settings, and who may have ChanServ invite them.
+#
+# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
+# recorded in chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+ABAAA P X3@x3.test :ADDUSER #test *bob op
+
+# PubCmd is 0: anyone may use commands in the channel, carol too.  Toys is 2,
+# so a toy command is answered in the channel.
+ABAAC P #test :!ping
+
+# PubCmd 200: carol may not, bob (200) may.  Commands by private message are
+# not affected.
+ABAAA P X3@x3.test :SET #test PubCmd 200
+ABAAC P #test :!ping
+ABAAB P #test :!ping
+ABAAC P X3@x3.test :PING
+
+# PubCmd 501: nobody may, not even the owner, who has to use a private
+# message to change it back.
+ABAAA P #test :!set pubcmd 501
+ABAAA P #test :!set pubcmd 0
+ABAAA P X3@x3.test :SET #test PubCmd 0
+
+# Toys 1: the answer goes to the user.  Toys 0: there is no answer but a
+# refusal.
+ABAAA P X3@x3.test :SET #test Toys 1
+ABAAC P #test :!ping
+ABAAA P X3@x3.test :SET #test Toys 0
+ABAAC P #test :!ping
+ABAAA P X3@x3.test :SET #test Toys 2
+ABAAA P X3@x3.test :SET #test Toys
+
+# Setters is 400, so bob (200) may not change a setting.  With Setters 200 he
+# may, but he may not set a level higher than his own access.
+ABAAB P X3@x3.test :SET #test Toys 1
+ABAAA P X3@x3.test :SET #test Setters 200
+ABAAB P X3@x3.test :SET #test Toys 1
+ABAAB P X3@x3.test :SET #test Setters 300
+ABAAB P X3@x3.test :SET #test Setters 100
+ABAAA P X3@x3.test :SET #test Setters owner
+ABAAB P X3@x3.test :SET #test Toys 2
+
+# InviteMe is 1: bob, outside the channel, is invited when he asks.  With
+# InviteMe 300 he is refused, and USET AutoInvite warns him that his access
+# is too low (but turns the setting on all the same).
+ABAAB L #test
+ABAAB P X3@x3.test :INVITEME #test
+ABAAA P X3@x3.test :SET #test InviteMe 300
+ABAAB P X3@x3.test :INVITEME #test
+ABAAB P X3@x3.test :USET #test AutoInvite on
+ABAAA P X3@x3.test :SET #test InviteMe op
+ABAAB P X3@x3.test :INVITEME #test

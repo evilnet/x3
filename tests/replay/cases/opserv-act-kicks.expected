@@ -1,0 +1,168 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAB C #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ABAAD J #lobby 1798804840
+-> ABAAA P O3@x3.test :INVITE #lobby
+<- AzAAA I alice #lobby
+log [12:01:05 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: INVITE
+-> ABAAA J #lobby 1798804840
+-> ABAAA P O3@x3.test :INVITE #lobby
+<- AzAAA O ABAAA :You are already in #lobby.
+-> ABAAA P O3@x3.test :INVITEME
+<- AzAAA I alice #TheOps
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: INVITEME
+-> ABAAA P O3@x3.test :INVITEME bob
+<- AzAAA I bob #TheOps
+<- AzAAA O ABAAA :Invited bob to #TheOps.
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: INVITEME bob
+-> ABAAA P O3@x3.test :INVITEME nosuchnick
+<- AzAAA O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :KICK #lobby dave You have been warned
+<- Az K #lobby ABAAD :You have been warned
+log [12:01:35 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: KICK dave You have been warned
+-> ABAAD L #lobby
+-> ABAAD J #lobby 1798804840
+-> ABAAA P O3@x3.test :KICK #lobby dave
+<- Az K #lobby ABAAD :Kick requested by alice.
+log [12:01:50 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: KICK dave
+-> ABAAD L #lobby
+-> ABAAA P O3@x3.test :KICK #lobby dave
+<- AzAAA O ABAAA :dave does not seem to be on #lobby.
+log debug: Checking for expired bans
+-> ABAAD J #lobby 1798804840
+-> ABAAA P O3@x3.test :KICKBAN #lobby dave Out you go
+<- Az M #lobby +b *!*dave@*.example.com 1798804840
+<- Az K #lobby ABAAD :Out you go
+log [12:02:10 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: KICKBAN dave Out you go
+-> ABAAD L #lobby
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (1):
+<- AzAAA O ABAAA :*!*dave@*.example.com by O3 (Fri Jan 01 12:02:10 2027)
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+<- AzAAA O ABAAA :  carol (carol@third.example.org)
+<- AzAAA O ABAAA :  alice (alice@host.example.com)
+log [12:02:20 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :FORCEKICK #lobby carol Forced out
+<- Az K #lobby ABAAC :Forced out
+log [12:02:25 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: FORCEKICK carol Forced out
+-> ABAAC L #lobby
+-> ABAAA P O3@x3.test :FORCEKICK #lobby carol
+<- AzAAA O ABAAA :carol does not seem to be on #lobby.
+-> ABAAA P O3@x3.test :JOIN #lobby
+<- AzAAA J #lobby 1798804840
+<- Az M #lobby +o AzAAA 1798804840
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :I have joined #lobby.
+log [12:02:40 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: JOIN
+-> ABAAA P O3@x3.test :JOIN #lobby
+<- AzAAA O ABAAA :I am already in #lobby.
+-> ABAAA P O3@x3.test :JOIN #brandnew
+<- AzAAA C #brandnew 1798804965
+<- AzAAA T #brandnew
+<- AzAAA O ABAAA :I have joined #brandnew.
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: JOIN #brandnew
+-> ABAAA P O3@x3.test :CHANINFO #brandnew
+<- AzAAA O ABAAA :#brandnew Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:02:45 2027 (1798804965)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #brandnew
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA : @O3 (O3@X3.AfterNET.Services)
+log [12:02:55 01/01/2027] (O3:#brandnew) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :PART #brandnew
+<- AzAAA O ABAAA :Leaving #brandnew.
+<- AzAAA L #brandnew :Leaving.
+log [12:03:00 01/01/2027] (O3:#brandnew) [alice!alice@host.example.com:alice]: PART
+-> ABAAA P O3@x3.test :PART #lobby Done here
+<- AzAAA O ABAAA :Leaving #lobby.
+<- AzAAA L #lobby :Done here
+log [12:03:05 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: PART Done here
+-> ABAAA P O3@x3.test :PART #lobby
+<- AzAAA O ABAAA :O3 does not seem to be on #lobby.
+-> ABAAC J #lobby 1798804840
+-> ABAAD J #lobby 1798804840
+-> ABAAA P O3@x3.test :KICKALL #lobby Clearing the room
+<- AzAAA J #lobby 1798804840
+<- Az K #lobby ABAAD :Clearing the room
+<- Az K #lobby ABAAC :Clearing the room
+<- Az K #lobby ABAAB :Clearing the room
+<- AzAAA L #lobby :My work here is done
+<- AzAAA O ABAAA :I have cleared out #lobby.
+log [12:03:25 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: KICKALL Clearing the room
+-> ABAAD L #lobby
+-> ABAAC L #lobby
+-> ABAAB L #lobby
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (1):
+<- AzAAA O ABAAA :*!*dave@*.example.com by O3 (Fri Jan 01 12:02:10 2027)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA :  alice (alice@host.example.com)
+log [12:03:45 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAB J #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ABAAA P O3@x3.test :KICKBANALL #lobby
+<- AzAAA J #lobby 1798804840
+<- Az M #lobby +ob AzAAA *!*@* 1798804840
+<- AzAAA K #lobby ABAAC :Kick requested by alice.
+<- AzAAA K #lobby ABAAB :Kick requested by alice.
+<- AzAAA L #lobby :My work here is done
+<- AzAAA O ABAAA :I have cleared out #lobby.
+log [12:04:00 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: KICKBANALL
+log debug: Checking for expired bans
+-> ABAAC L #lobby
+-> ABAAB L #lobby
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (1):
+<- AzAAA O ABAAA :*!*@* by O3 (Fri Jan 01 12:04:00 2027)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA :  alice (alice@host.example.com)
+log [12:04:15 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAC P O3@x3.test :KICKALL #lobby
+<- AzAAA O ABAAC :O3 is a privileged service.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

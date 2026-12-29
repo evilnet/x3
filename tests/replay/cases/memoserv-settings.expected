@@ -1,0 +1,285 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA P O3@x3.test :BIND MemoServ * *MemoServ.*
+<- AzAAA O ABAAA :Bound 11 commands from MemoServ to MemoServ.
+log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND MemoServ * *MemoServ.*
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+<- Az AC ABAAC R carol 1798804845
+<- AzAAC O ABAAC :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol **** carol@example.org
+-> ABAAB P MemoServ@x3.test :SET
+<- AzAAE O ABAAB :Messaging Options
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :AuthNotify:       on
+<- AzAAE O ABAAB :NewNotify:        on
+<- AzAAE O ABAAB :Privmsg:          on
+<- AzAAE O ABAAB :Private:          off
+<- AzAAE O ABAAB :Limit:            30
+<- AzAAE O ABAAB :IgnoreReciepts:   off
+<- AzAAE O ABAAB :SendReciepts:     off
+<- AzAAE O ABAAB :-------------End of Options-------------
+log [12:00:55 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET
+-> ABAAB P MemoServ@x3.test :SET COLOUR on
+<- AzAAE O ABAAB :COLOUR is not a valid option.
+-> ABAAB P MemoServ@x3.test :SET NEWNOTIFY maybe
+<- AzAAE O ABAAB :maybe is an invalid binary value.
+-> ABAAB P MemoServ@x3.test :SET PRIVMSG
+<- AzAAE O ABAAB :Privmsg:          on
+log [12:01:10 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET PRIVMSG
+-> ABAAB P MemoServ@x3.test :SET PRIVMSG off
+<- AzAAE O ABAAB :Privmsg:          off
+log [12:01:15 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET PRIVMSG off
+-> ABAAA P MemoServ@x3.test :SEND bob -r memo one
+<- AzAAE O ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 1).
+log [12:01:20 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob -r memo one
+-> ABAAB P MemoServ@x3.test :READ 0
+<- AzAAE O ABAAB :Memo 0 From alice, received on 12:01 PM, 01/01/2027:
+<- AzAAE O ABAAB :memo one
+<- AzAAE O ABAAB :Read Reciept requested, sending.
+<- AzAAE O ABAAB :Message sent to alice (ID# 2).
+<- AzAAE O ABAAA :You have a new message from bob. Use LIST to see your messages.
+log [12:01:25 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: READ 0
+-> ABAAB P MemoServ@x3.test :SET PRIVMSG on
+<- AzAAE O ABAAB :Privmsg:          on
+log [12:01:30 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET PRIVMSG on
+-> ABAAB P MemoServ@x3.test :SET NEWNOTIFY
+<- AzAAE O ABAAB :NewNotify:        on
+log [12:01:35 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET NEWNOTIFY
+-> ABAAB P MemoServ@x3.test :SET NEWNOTIFY off
+<- AzAAE O ABAAB :NewNotify:        off
+log [12:01:40 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET NEWNOTIFY off
+-> ABAAA P MemoServ@x3.test :SEND bob memo two
+<- AzAAE O ABAAA :Message sent to bob (ID# 3).
+log [12:01:45 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob memo two
+-> ABAAB P MemoServ@x3.test :SET NEWNOTIFY on
+<- AzAAE O ABAAB :NewNotify:        on
+log [12:01:50 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET NEWNOTIFY on
+-> ABAAB P MemoServ@x3.test :SET IGNORERECIEPTS
+<- AzAAE O ABAAB :IgnoreReciepts:   off
+log [12:01:55 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET IGNORERECIEPTS
+-> ABAAB P MemoServ@x3.test :SET IGNORERECIEPTS on
+<- AzAAE O ABAAB :IgnoreReciepts:   on
+log [12:02:00 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET IGNORERECIEPTS on
+log debug: Checking for expired bans
+-> ABAAA P MemoServ@x3.test :SEND bob -r memo three
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 4).
+log [12:02:05 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob -r memo three
+-> ABAAB P MemoServ@x3.test :READ 2
+<- AzAAE O ABAAB :Memo 2 From alice, received on 12:02 PM, 01/01/2027:
+<- AzAAE O ABAAB :memo three
+<- AzAAE O ABAAB :Read Reciept requested, ignoring.
+log [12:02:10 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: READ 2
+-> ABAAB P MemoServ@x3.test :SET IGNORERECIEPTS off
+<- AzAAE O ABAAB :IgnoreReciepts:   off
+log [12:02:15 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET IGNORERECIEPTS off
+-> ABAAB P MemoServ@x3.test :SET SENDRECIEPTS
+<- AzAAE O ABAAB :SendReciepts:     off
+log [12:02:20 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET SENDRECIEPTS
+-> ABAAB P MemoServ@x3.test :SET SENDRECIEPTS on
+<- AzAAE O ABAAB :SendReciepts:     on
+log [12:02:25 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET SENDRECIEPTS on
+-> ABAAA P MemoServ@x3.test :SEND bob memo four
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 5).
+log [12:02:30 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob memo four
+-> ABAAB P MemoServ@x3.test :LIST
+<- AzAAE O ABAAB :ID   From       Time Sent
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :0      alice           12:01 PM, 01/01/2027
+<- AzAAE O ABAAB :1      alice           12:01 PM, 01/01/2027
+<- AzAAE O ABAAB :2      alice           12:02 PM, 01/01/2027
+<- AzAAE O ABAAB :3      alice (r)          12:02 PM, 01/01/2027
+<- AzAAE O ABAAB :Found 4 matches.
+<- AzAAE O ABAAB :Use READ <ID> to read a message.
+<- AzAAE O ABAAB :--------------End of Memos--------------
+log [12:02:35 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: LIST
+-> ABAAB P MemoServ@x3.test :READ 3
+<- AzAAE O ABAAB :Memo 3 From alice, received on 12:02 PM, 01/01/2027:
+<- AzAAE O ABAAB :memo four
+<- AzAAE O ABAAB :Read Reciept requested, sending.
+<- AzAAE O ABAAB :Message sent to alice (ID# 6).
+<- AzAAE P ABAAA :You have a new message from bob. Use LIST to see your messages.
+log [12:02:40 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: READ 3
+-> ABAAB P MemoServ@x3.test :SET SENDRECIEPTS off
+<- AzAAE O ABAAB :SendReciepts:     off
+log [12:02:45 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET SENDRECIEPTS off
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:02:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 200
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:03:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+-> ABAAB P MemoServ@x3.test :SET PRIVATE
+<- AzAAE O ABAAB :Private:          off
+log [12:03:05 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET PRIVATE
+-> ABAAB P MemoServ@x3.test :SET PRIVATE on
+<- AzAAE O ABAAB :Private:          on
+log [12:03:10 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET PRIVATE on
+-> ABAAC P MemoServ@x3.test :SEND bob memo from carol
+<- AzAAE O ABAAC :You cannot send to account bob.
+-> ABAAA P MemoServ@x3.test :SEND bob memo five
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 7).
+log [12:03:20 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob memo five
+-> ABAAB P MemoServ@x3.test :SET PRIVATE off
+<- AzAAE O ABAAB :Private:          off
+log [12:03:25 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SET PRIVATE off
+-> ABAAC P MemoServ@x3.test :SEND bob memo from carol again
+<- AzAAE P ABAAB :You have a new message from carol. Use LIST to see your messages.
+<- AzAAE O ABAAC :Message sent to bob (ID# 8).
+log [12:03:30 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SEND bob memo from carol again
+-> ABAAC P MemoServ@x3.test :SET LIMIT
+<- AzAAE O ABAAC :Limit:            30
+log [12:03:35 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SET LIMIT
+-> ABAAC P MemoServ@x3.test :SET LIMIT 500
+<- AzAAE O ABAAC :Limit:            30
+log [12:03:40 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SET LIMIT 500
+-> ABAAC P MemoServ@x3.test :SET LIMIT 2
+<- AzAAE O ABAAC :Limit:            2
+log [12:03:45 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SET LIMIT 2
+-> ABAAA P MemoServ@x3.test :SEND carol one
+<- AzAAE P ABAAC :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to carol (ID# 9).
+log [12:03:50 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND carol one
+-> ABAAA P MemoServ@x3.test :SEND carol two
+<- AzAAE P ABAAC :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to carol (ID# 10).
+log [12:03:55 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND carol two
+-> ABAAA P MemoServ@x3.test :SEND carol three
+<- AzAAE P ABAAC :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to carol (ID# 11).
+log [12:04:00 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND carol three
+log debug: Checking for expired bans
+-> ABAAA P MemoServ@x3.test :SEND carol four
+<- AzAAE O ABAAA :carol cannot receive anymore memos as their inbox is full
+<- AzAAE O ABAAA :You cannot send to account carol.
+-> ABAAC P MemoServ@x3.test :DELETE * CONFIRM
+<- AzAAE O ABAAC :Deleted all of your messages.
+log [12:04:10 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: DELETE * CONFIRM
+-> ABAAC P MemoServ@x3.test :SET LIMIT 0
+<- AzAAE O ABAAC :Limit:            0
+log [12:04:15 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SET LIMIT 0
+-> ABAAA P MemoServ@x3.test :SEND carol five
+<- AzAAE P ABAAC :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to carol (ID# 12).
+log [12:04:20 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND carol five
+-> ABAAA P MemoServ@x3.test :SEND carol six
+<- AzAAE O ABAAA :carol cannot receive anymore memos as their inbox is full
+<- AzAAE O ABAAA :You cannot send to account carol.
+-> ABAAC P MemoServ@x3.test :SET AUTHNOTIFY
+<- AzAAE O ABAAC :AuthNotify:       on
+log [12:04:30 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SET AUTHNOTIFY
+-> ABAAC P MemoServ@x3.test :SET AUTHNOTIFY off
+<- AzAAE O ABAAC :AuthNotify:       off
+log [12:04:35 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SET AUTHNOTIFY off
+-> ABAAC Q :Quit
+-> AB N carol 1 1798805400 carol third.example.org +i B]AAAD ABAAF :Carol
+-> ABAAF P AuthServ@x3.test :AUTH carol secretpw3
+<- Az AC ABAAF R carol 1798804845
+<- AzAAC O ABAAF :I recognize you.
+log [12:04:50 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: AUTH carol ****
+-> ABAAF P MemoServ@x3.test :SET
+<- AzAAE O ABAAF :Messaging Options
+<- AzAAE O ABAAF :----------------------------------------
+<- AzAAE O ABAAF :AuthNotify:       off
+<- AzAAE O ABAAF :NewNotify:        on
+<- AzAAE O ABAAF :Privmsg:          on
+<- AzAAE O ABAAF :Private:          off
+<- AzAAE O ABAAF :Limit:            0
+<- AzAAE O ABAAF :IgnoreReciepts:   off
+<- AzAAE O ABAAF :SendReciepts:     off
+<- AzAAE O ABAAF :-------------End of Options-------------
+log [12:04:55 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SET
+-> ABAAB P MemoServ@x3.test :OSET carol LIMIT 10
+<- AzAAE O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P MemoServ@x3.test :OSET carol LIMIT 10
+<- AzAAE O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:05:10 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P MemoServ@x3.test :OSET carol
+<- AzAAE O ABAAA :Messaging Options
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :AuthNotify:       off
+<- AzAAE O ABAAA :NewNotify:        on
+<- AzAAE O ABAAA :Privmsg:          on
+<- AzAAE O ABAAA :Private:          off
+<- AzAAE O ABAAA :Limit:            0
+<- AzAAE O ABAAA :IgnoreReciepts:   off
+<- AzAAE O ABAAA :SendReciepts:     off
+<- AzAAE O ABAAA :-------------End of Options-------------
+log [12:05:15 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET carol
+-> ABAAA P MemoServ@x3.test :OSET carol LIMIT 10
+<- AzAAE O ABAAA :Limit:            10
+log [12:05:20 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET carol LIMIT 10
+-> ABAAA P MemoServ@x3.test :OSET *carol AUTHNOTIFY on
+<- AzAAE O ABAAA :AuthNotify:       on
+log [12:05:25 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET *carol AUTHNOTIFY on
+-> ABAAA P MemoServ@x3.test :OSET *bob NEWNOTIFY off
+<- AzAAE O ABAAA :NewNotify:        off
+log [12:05:30 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET *bob NEWNOTIFY off
+-> ABAAA P MemoServ@x3.test :OSET *bob PRIVMSG off
+<- AzAAE O ABAAA :Privmsg:          off
+log [12:05:35 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET *bob PRIVMSG off
+-> ABAAA P MemoServ@x3.test :OSET *bob PRIVATE on
+<- AzAAE O ABAAA :Private:          on
+log [12:05:40 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET *bob PRIVATE on
+-> ABAAA P MemoServ@x3.test :OSET *bob IGNORERECIEPTS on
+<- AzAAE O ABAAA :IgnoreReciepts:   on
+log [12:05:45 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET *bob IGNORERECIEPTS on
+-> ABAAA P MemoServ@x3.test :OSET *bob SENDRECIEPTS on
+<- AzAAE O ABAAA :SendReciepts:     on
+log [12:05:50 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET *bob SENDRECIEPTS on
+-> ABAAA P MemoServ@x3.test :OSET bob
+<- AzAAE O ABAAA :Messaging Options
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :AuthNotify:       on
+<- AzAAE O ABAAA :NewNotify:        off
+<- AzAAE O ABAAA :Privmsg:          off
+<- AzAAE O ABAAA :Private:          on
+<- AzAAE O ABAAA :Limit:            30
+<- AzAAE O ABAAA :IgnoreReciepts:   on
+<- AzAAE O ABAAA :SendReciepts:     on
+<- AzAAE O ABAAA :-------------End of Options-------------
+log [12:05:55 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: OSET bob
+-> ABAAA P MemoServ@x3.test :OSET bob COLOUR on
+<- AzAAE O ABAAA :COLOUR is not a valid option.
+log debug: Checking for expired bans
+-> ABAAA P MemoServ@x3.test :OSET *nobody LIMIT 1
+<- AzAAC O ABAAA :Account nobody has not been registered.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

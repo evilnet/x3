@@ -1,0 +1,62 @@
+# SpamServ advertising scan: a line that names another existing channel or
+# contains www., http:, ftp. or ftp: earns a warning the first time and the
+# AdvReaction after that.  Shows ADVSCAN and ADVREACTION acting, what counts
+# as an advertisement, the exception list, and the 1-hour ban expiring.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+ABAAD J #test 1798804830
+ABAAE J #test 1798804830
+ABAAF J #test 1798804830
+# A second channel that exists, to advertise.
+ABAAA C #elsewhere 1798804900
+
+# The flood scan is off because its timer reads freed memory once a speaker
+# falls silent (spamserv-bug-flood-timer-uaf.test).
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+
+# AdvScan is off by default: an advertisement is ignored.
+ABAAC P #test :come and visit www.example.com
+ABAAA P SpamServ@x3.test :SET #test ADVSCAN ON
+
+# Default AdvReaction 3 (long timed ban).  carol's first advertisement: a
+# warning.  Her second: a 1-hour ban and a kick.
+ABAAC P #test :everybody join #elsewhere now
+ABAAC P #test :really, join #ELSEWHERE
+ABAAA P X3@x3.test :LAMERS #test
+
+# What is not an advertisement: a channel that does not exist
+# (adv_chan_must_exist is on in the config), a # with nothing after it, an
+# https: address without www.
+ABAAD P #test :join #nosuchchannel
+ABAAD P #test :we are #1
+ABAAD P #test :read https://example.org/page
+# What is: www., http:, ftp. and ftp: anywhere in the line.  dave is
+# warned for the first and banned for the second; AdvReaction 0 (kick) and
+# 1 (kickban) for erin and frank.
+ABAAD P #test :files at ftp.example.org
+ABAAD P #test :or ftp://example.org/pub
+ABAAA P SpamServ@x3.test :SET #test ADVREACTION 0
+ABAAE P #test :go to http://example.net/
+ABAAE P #test :go to www.example.net
+ABAAA P SpamServ@x3.test :SET #test ADVREACTION 1
+ABAAF P #test :see www.example.com/shop
+ABAAF P #test :see www.example.com/sale
+
+# A line containing a word from the exception list is not an advertisement:
+# bob can post the network's own address, but not another one.
+ABAAA P SpamServ@x3.test :ADDEXCEPTION #test afternet.org
+ABAAB P #test :the rules are at www.afternet.org/aup
+ABAAB P #test :and http://afternet.org too
+ABAAB P #test :but www.example.com is something else
+
+# AdvScan off, and an hour later: carol's and dave's 1-hour bans are gone
+# from the channel and from ChanServ's list, and bob can advertise.
+ABAAA P SpamServ@x3.test :SET #test ADVSCAN OFF
+@+1h
+ABAAA P X3@x3.test :LAMERS #test
+ABAAB P #test :www.example.com once more
+ABAAA P SpamServ@x3.test :SET #test ADVSCAN

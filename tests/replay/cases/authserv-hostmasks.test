@@ -1,0 +1,79 @@
+# AuthServ hostmasks: ADDMASK, DELMASK, OADDMASK, ODELMASK and ALLOWAUTH,
+# and their effect on AUTH from a matching and a non-matching host.
+# An account registered with the default config has the hostmask *@*.
+
+%include include/users.inc
+
+# ADDMASK without an argument adds a mask made from the caller's own host;
+# then an explicit mask, a duplicate, and a mask without user@host form.
+ABAAB P AuthServ@x3.test :ADDMASK
+ABAAB P AuthServ@x3.test :ADDMASK bob@other.example.net
+ABAAB P AuthServ@x3.test :ADDMASK *@*.example.net
+ABAAB P AuthServ@x3.test :ADDMASK not-a-mask
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+
+# DELMASK: an unknown mask, then two removals; the last remaining mask is
+# kept.
+ABAAB P AuthServ@x3.test :DELMASK *@nowhere.example
+ABAAB P AuthServ@x3.test :DELMASK *@*
+ABAAB P AuthServ@x3.test :DELMASK bob@other.example.net
+ABAAB P AuthServ@x3.test :DELMASK *@*.example.net
+
+# With only *@*.example.net left, carol (third.example.org) cannot log in
+# to bob's account even with the right password; a new client on
+# example.net can.
+ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+AB N bobby 1 1798804900 bob2 dialup.example.net +i B]AAAE ABAAD :Bob at home
+ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+
+# The O* commands and ALLOWAUTH need security override (OpServ GOD): bob
+# has no access, and alice is refused until she turns it on.
+ABAAB P AuthServ@x3.test :OADDMASK *bob *@third.example.org
+ABAAA P AuthServ@x3.test :ALLOWAUTH carol bob
+ABAAA P O3@x3.test :GOD ON
+
+# ALLOWAUTH lets carol log in to bob's account once despite the hostmask.
+# No hostmask is added for her.
+ABAAA P AuthServ@x3.test :ALLOWAUTH carol bob
+ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+ABAAC P AuthServ@x3.test :ACCOUNTINFO
+ABAAD Q :Quit
+
+# ALLOWAUTH refusals: a user who is logged in, an unknown nick, an unknown
+# account, a staff account without the STAFF word.  With STAFF it is
+# granted, and ALLOWAUTH without an account cancels it again (twice: the
+# second time there is nothing to cancel).
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAF ABAAE :Dave
+ABAAA P AuthServ@x3.test :ALLOWAUTH carol bob
+ABAAA P AuthServ@x3.test :ALLOWAUTH nobody bob
+ABAAA P AuthServ@x3.test :ALLOWAUTH dave nobody
+ABAAA P AuthServ@x3.test :ALLOWAUTH dave alice
+ABAAA P AuthServ@x3.test :ALLOWAUTH dave alice STAFF
+ABAAA P AuthServ@x3.test :ALLOWAUTH dave
+ABAAA P AuthServ@x3.test :ALLOWAUTH dave
+
+# The cancelled allowauth is gone: dave's host does not match bob's mask.
+ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+
+# OADDMASK by *account and by nick; a duplicate is refused.
+ABAAA P AuthServ@x3.test :OADDMASK *bob *@fourth.example.org
+ABAAA P AuthServ@x3.test :OADDMASK bob dave@*
+ABAAA P AuthServ@x3.test :OADDMASK *bob dave@*
+ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# ODELMASK: unknown mask, then all three masks.  Unlike DELMASK it removes
+# the last one too.
+ABAAA P AuthServ@x3.test :ODELMASK *bob *@nowhere.example
+ABAAA P AuthServ@x3.test :ODELMASK *bob dave@*
+ABAAA P AuthServ@x3.test :ODELMASK *bob *@fourth.example.org
+ABAAA P AuthServ@x3.test :ODELMASK *bob *@*.example.net
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# An account without any hostmask accepts a login from any host, and the
+# first such login adds a mask for that client's host.
+ABAAC Q :Quit
+ABAAE Q :Quit
+AB N erin 1 1798805100 erin sixth.example.com +i B]AAAG ABAAF :Erin
+ABAAF P AuthServ@x3.test :AUTH bob secretpw2
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob

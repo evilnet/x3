@@ -1,0 +1,87 @@
+# The modcmd commands that only look things up or talk, sent to OpServ (O3),
+# where the modcmd module is bound: HELP, COMMAND, SHOWCOMMANDS, STATS
+# MODULES, STATS SERVICES, HELPFILES (display), JOINER, VERSION, CREDITS,
+# TIMECMD, READHELP, TELL and GOD.
+
+# VERSION: the source revision and the build date and time.
+%mask (?<=\+\[)[^\]]*(?=\])
+%mask (?<=Built: )\w+ +\d+ \d+, [\d:]+
+# TIMECMD and READHELP report how long they took in real time.
+%mask (?<=finished in )[\d.]+(?= seconds)
+%mask (?<=help database in )[\d.]+(?= seconds)
+
+%include include/users.inc
+# erin is an IRC operator with an account but no OpServ access.
+AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+
+# HELP: the index, a command's entry, an unknown topic.
+ABAAA P O3@x3.test :HELP
+ABAAA P O3@x3.test :HELP READHELP
+ABAAA P O3@x3.test :HELP nosuchtopic
+
+# COMMAND: who may use a command.  One with an OpServ level, one for any
+# oper, another service's command, an alias, and an unknown name.
+ABAAA P O3@x3.test :COMMAND bind
+ABAAA P O3@x3.test :COMMAND stats uptime
+ABAAA P O3@x3.test :COMMAND X3.register
+ABAAA P O3@x3.test :COMMAND X3.addowner
+ABAAA P O3@x3.test :COMMAND nosuch
+
+# SHOWCOMMANDS: the commands the user may run, limited to those needing at
+# most the given OpServ level.  erin has no access and sees fewer than alice.
+ABAAA P O3@x3.test :SHOWCOMMANDS 100
+ABAAD P O3@x3.test :SHOWCOMMANDS
+
+# STATS MODULES / STATS SERVICES: the overview, and one module or service.
+ABAAA P O3@x3.test :STATS MODULES
+ABAAA P O3@x3.test :STATS MODULES modcmd
+ABAAA P O3@x3.test :STATS MODULES nosuch
+ABAAA P O3@x3.test :STATS SERVICES
+ABAAA P O3@x3.test :STATS SERVICES Global
+ABAAA P O3@x3.test :STATS SERVICES nosuch
+
+# HELPFILES with only a service: the order its help files are searched.
+ABAAA P O3@x3.test :HELPFILES O3
+
+# JOINER lists the subcommands of the name it is bound as: nothing for
+# "joiner" itself, the SERVICE and ROUTING commands for those two bindings;
+# with a subcommand it runs "<name> <subcommand>".
+ABAAA P O3@x3.test :JOINER
+ABAAA P O3@x3.test :SERVICE
+ABAAA P O3@x3.test :ROUTING
+ABAAA P O3@x3.test :STATS UPLINK
+ABAAA P O3@x3.test :STATS nosuch
+
+ABAAA P O3@x3.test :VERSION
+ABAAA P O3@x3.test :CREDITS
+
+# TIMECMD runs a command and reports how long it took.
+ABAAA P O3@x3.test :TIMECMD STATS UPLINK
+
+# READHELP re-reads a module's help file from the installed help directory.
+ABAAA P O3@x3.test :READHELP modcmd
+ABAAA P O3@x3.test :READHELP nosuch
+
+# TELL has the service send a line to a user.
+ABAAA P O3@x3.test :TELL bob Hello from OpServ
+ABAAA P O3@x3.test :TELL nobody Hello
+
+# GOD: toggle, explicit on and off, and what it says when nothing changes.
+ABAAA P O3@x3.test :GOD
+ABAAA P O3@x3.test :GOD on
+ABAAA P O3@x3.test :GOD off
+ABAAA P O3@x3.test :GOD off
+ABAAA P O3@x3.test :GOD maybe
+# Left on, the override ends by itself after god_timeout (30m); the notice
+# comes from ChanServ.
+ABAAA P O3@x3.test :GOD on
+@+31m
+ABAAA P O3@x3.test :GOD on
+ABAAA P O3@x3.test :GOD off
+
+# Refused: READHELP needs OpServ access 650 and TIMECMD needs 1; erin has 0.
+# bob is not an oper at all.
+ABAAD P O3@x3.test :READHELP modcmd
+ABAAD P O3@x3.test :TIMECMD VERSION
+ABAAB P O3@x3.test :VERSION

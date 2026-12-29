@@ -1,0 +1,258 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB C #lobby 1798804840
+-> ABAAA P O3@x3.test :ADDALERT watchhost NOTICE host *.suspect.example.org
+<- AzAAA O ABAAA :Added alert named watchhost.
+log [12:00:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT watchhost NOTICE host *.suspect.example.org
+-> AB N mallory 1 1798804850 mal box.suspect.example.org +i DAAAIK ABAAD :Mallory
+<- AzAAA O #TheOps :Alert watchhost triggered by user mallory!mal@box.suspect.example.org (watchhost).
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAA P O3@x3.test :ADDALERT watchnick NOTICE nick guest* target #staff reason Unregistered guest nick
+<- AzAAA O ABAAA :Added alert named watchnick.
+log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT watchnick NOTICE nick guest* target #staff reason Unregistered guest nick
+-> ABAAA P O3@x3.test :ADDALERT watchacct NOTICE account car* reason Carol logged in
+<- AzAAA O ABAAA :Added alert named watchacct.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT watchacct NOTICE account car* reason Carol logged in
+-> AB N guest42 1 1798804870 web123 cable.example.com +i DAAAIL ABAAE :Guest
+<- AzAAA O #staff :Alert watchnick triggered by user guest42!web123@cable.example.com (Unregistered guest nick).
+-> ABAAD N guest77 1798804880
+<- AzAAA O #staff :Alert watchnick triggered by user guest77!mal@box.suspect.example.org (Unregistered guest nick).
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+<- Az AC ABAAC R carol 1798804875
+<- AzAAA O #TheOps :Alert watchacct triggered by user carol!carol@third.example.org (Carol logged in).
+<- AzAAC O ABAAC :Account has been registered to you.
+log [12:01:20 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol **** carol@example.org
+-> ABAAA P O3@x3.test :DELALERT watchnick watchhost
+<- AzAAA O ABAAA :Removed alert named watchnick.
+<- AzAAA O ABAAA :Removed alert named watchhost.
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELALERT watchnick watchhost
+-> ABAAA P O3@x3.test :ADDALERT webhello NOTICEUSER ident web* reason Welcome! Web users please read the rules.
+<- AzAAA O ABAAA :Added alert named webhello.
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT webhello NOTICEUSER ident web* reason Welcome! Web users please read the rules.
+-> ABAAA P O3@x3.test :ADDALERT javahello MSGUSER ident java* reason Java clients are limited to three channels.
+<- AzAAA O ABAAA :Added alert named javahello.
+log [12:01:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT javahello MSGUSER ident java* reason Java clients are limited to three channels.
+-> AB N webby 1 1798804900 web999 cable.example.com +i DAAAIM ABAAF :Webby
+<- AzAAA O ABAAF :Welcome! Web users please read the rules.
+<- AzAAB O ABAAA :New user count record: 11
+-> AB N jane 1 1798804905 java77 dsl.example.com +i DAAAIN ABAAG :Jane
+<- AzAAA P ABAAG :Java clients are limited to three channels.
+-> ABAAA P O3@x3.test :ADDALERT askversion VERSION host *.shell.example.org
+<- AzAAA O ABAAA :Added alert named askversion.
+log [12:01:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT askversion VERSION host *.shell.example.org
+-> ABAAA P O3@x3.test :ADDALERT oldclient NOTICE version *mIRC*6.* reason Outdated client
+<- AzAAA O ABAAA :Added alert named oldclient.
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT oldclient NOTICE version *mIRC*6.* reason Outdated client
+-> AB N sheldon 1 1798804920 sh box.shell.example.org +i DAAAIO ABAAH :Sheldon
+<- AzAAA P ABAAH :VERSION
+log debug: Checking for expired bans
+-> ABAAH O AzAAA :VERSION mIRC v6.35 Khaled Mardam-Bey
+<- AzAAA O #TheOps :Alert oldclient triggered by user sheldon!sh@box.shell.example.org (Outdated client).
+-> ABAAA P O3@x3.test :ADDALERT tagvpn MARK host *.vpn.example.net mark vpn
+<- AzAAA O ABAAA :Added alert named tagvpn.
+log [12:02:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT tagvpn MARK host *.vpn.example.net mark vpn
+-> ABAAA P O3@x3.test :ADDALERT herdvpn SVSJOIN host *.vpn.example.net chantarget #vpn-users
+<- AzAAA O ABAAA :Added alert named herdvpn.
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT herdvpn SVSJOIN host *.vpn.example.net chantarget #vpn-users
+-> ABAAA P O3@x3.test :ADDALERT keepout SVSPART host *.vpn.example.net chantarget #lobby
+<- AzAAA O ABAAA :Added alert named keepout.
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT keepout SVSPART host *.vpn.example.net chantarget #lobby
+-> AB N victor 1 1798804950 vic exit1.vpn.example.net +i DAAAIP ABAAI :Victor
+<- Az SJ ABAAI #vpn-users 1798804940
+<- Az MARK victor DNSBL +m vpn.exit1.vpn.example.net
+<- Az MARK victor DNSBL_DATA vpn
+<- Az FAKE ABAAI vpn.exit1.vpn.example.net
+<- Az MODE victor +x
+<- AzAAB O ABAAA :New user count record: 14
+-> ABAAI C #vpn-users 1798804955
+-> ABAAI J #lobby 1798804840
+<- Az SP ABAAI #lobby
+-> ABAAI L #lobby
+-> ABAAA P O3@x3.test :STATS ALERTS
+<- AzAAA O ABAAA :Current O3 alerts matching '*'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :askversion           version (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.shell.example.org
+<- AzAAA O ABAAA :   Triggered: 45s
+<- AzAAA O ABAAA :herdvpn              svsjoin (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net chantarget #vpn-users
+<- AzAAA O ABAAA :   Triggered: 15s
+<- AzAAA O ABAAA :javahello            msguser (by alice)
+<- AzAAA O ABAAA :   Criteria: ident java* reason Java clients are limited to three channels.
+<- AzAAA O ABAAA :   Triggered: 1m, 5s
+<- AzAAA O ABAAA :keepout              svspart (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net chantarget #lobby
+<- AzAAA O ABAAA :   Triggered: 15s
+<- AzAAA O ABAAA :oldclient            notice (by alice)
+<- AzAAA O ABAAA :   Criteria: version *mIRC*6.* reason Outdated client
+<- AzAAA O ABAAA :   Triggered: 45s
+<- AzAAA O ABAAA :tagvpn               mark   (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net mark vpn
+<- AzAAA O ABAAA :   Triggered: 10s
+<- AzAAA O ABAAA :watchacct            notice (by alice)
+<- AzAAA O ABAAA :   Criteria: account car* reason Carol logged in
+<- AzAAA O ABAAA :   Triggered: 1m, 25s
+<- AzAAA O ABAAA :webhello             noticeuser (by alice)
+<- AzAAA O ABAAA :   Criteria: ident web* reason Welcome! Web users please read the rules.
+<- AzAAA O ABAAA :   Triggered: 1m, 10s
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS
+-> ABAAA P O3@x3.test :STATS ALERTS tagvpn
+<- AzAAA O ABAAA :Current O3 alerts matching 'tagvpn'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :tagvpn               mark   (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net mark vpn
+<- AzAAA O ABAAA :   Triggered: 15s
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS tagvpn
+-> ABAAA P O3@x3.test :STATS ALERTS *vpn*
+<- AzAAA O ABAAA :Current O3 alerts matching '*vpn*'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :herdvpn              svsjoin (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net chantarget #vpn-users
+<- AzAAA O ABAAA :   Triggered: 25s
+<- AzAAA O ABAAA :keepout              svspart (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net chantarget #lobby
+<- AzAAA O ABAAA :   Triggered: 25s
+<- AzAAA O ABAAA :tagvpn               mark   (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net mark vpn
+<- AzAAA O ABAAA :   Triggered: 20s
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS *vpn*
+-> ABAAA P O3@x3.test :ADDALERT tagvpn NOTICE host *.vpn.example.net
+<- AzAAA O ABAAA :An alert named tagvpn already exists.
+<- AzAAA O ABAAA :Unable to add alert. Check syntax, required parts,  and access
+-> ABAAA P O3@x3.test :ADDALERT new1 EXPLODE nick foo*
+<- AzAAA O ABAAA :Unknown alert reaction EXPLODE.
+-> ABAAA P O3@x3.test :ADDALERT new2 SILENT nick foo*
+<- AzAAA O ABAAA :Unknown alert reaction SILENT.
+-> ABAAA P O3@x3.test :ADDALERT new3 TRACK nick foo*
+<- AzAAA O ABAAA :Tracking is not currently compiled into X3
+-> ABAAA P O3@x3.test :ADDALERT new4 NOTICE colour blue
+<- AzAAA O ABAAA :colour is an invalid search criteria.
+<- AzAAA O ABAAA :Unable to add alert. Check syntax, required parts,  and access
+-> ABAAA P O3@x3.test :ADDALERT new5 SVSJOIN nick foo*
+<- AzAAA O ABAAA :Unable to add alert. Check syntax, required parts,  and access
+-> ABAAA P O3@x3.test :ADDALERT new6 SVSPART nick foo*
+<- AzAAA O ABAAA :Unable to add alert. Check syntax, required parts,  and access
+-> ABAAA P O3@x3.test :ADDALERT new7 MARK nick foo*
+<- AzAAA O ABAAA :Unable to add alert. Check syntax, required parts,  and access
+-> ABAAA P O3@x3.test :DELALERT herdvpn keepout nosuchalert
+<- AzAAA O ABAAA :Removed alert named herdvpn.
+<- AzAAA O ABAAA :Removed alert named keepout.
+<- AzAAA O ABAAA :No alert named nosuchalert could be found.
+log [12:03:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELALERT herdvpn keepout nosuchalert
+-> ABAAA P O3@x3.test :DELALERT webhello javahello askversion oldclient
+<- AzAAA O ABAAA :Removed alert named webhello.
+<- AzAAA O ABAAA :Removed alert named javahello.
+<- AzAAA O ABAAA :Removed alert named askversion.
+<- AzAAA O ABAAA :Removed alert named oldclient.
+log [12:03:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELALERT webhello javahello askversion oldclient
+-> ABAAA P O3@x3.test :ACCESS bob 800
+log info: Account alice setting oper level for account bob to 800 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 800 access.
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 800
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :ADDALERT bobwatch NOTICE host *.example.info
+<- AzAAA O ABAAB :Added alert named bobwatch.
+log [12:04:00 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: ADDALERT bobwatch NOTICE host *.example.info
+log debug: Checking for expired bans
+-> ABAAB P O3@x3.test :ADDALERT bobkill KILL host *.example.info
+<- AzAAA O ABAAB :Access denied.
+<- AzAAA O ABAAB :Unable to add alert. Check syntax, required parts,  and access
+-> ABAAB P O3@x3.test :ADDALERT bobmark MARK host *.example.info mark info
+<- AzAAA O ABAAB :Access denied.
+<- AzAAA O ABAAB :Unable to add alert. Check syntax, required parts,  and access
+-> ABAAB P O3@x3.test :DELALERT bobwatch
+<- AzAAA O ABAAB :Removed alert named bobwatch.
+log [12:04:15 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: DELALERT bobwatch
+-> ABAAA P O3@x3.test :ADDALERT brief NOTICE expire 10m host *.suspect.example.org
+<- AzAAA O ABAAA :Added alert named brief.
+log [12:04:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT brief NOTICE expire 10m host *.suspect.example.org
+-> ABAAA P O3@x3.test :STATS ALERTS
+<- AzAAA O ABAAA :Current O3 alerts matching '*'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :brief                notice (by alice)
+<- AzAAA O ABAAA :   Expires:: 2027-01-01 12:14:15 +0000
+<- AzAAA O ABAAA :   Criteria: host *.suspect.example.org
+<- AzAAA O ABAAA :   Triggered: Never
+<- AzAAA O ABAAA :tagvpn               mark   (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net mark vpn
+<- AzAAA O ABAAA :   Triggered: 1m, 50s
+<- AzAAA O ABAAA :watchacct            notice (by alice)
+<- AzAAA O ABAAA :   Criteria: account car* reason Carol logged in
+<- AzAAA O ABAAA :   Triggered: 3m, 5s
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:04:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS
+-> ABAAA P O3@x3.test :STATS ALERTS brief
+<- AzAAA O ABAAA :Current O3 alerts matching 'brief'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :brief                notice (by alice)
+<- AzAAA O ABAAA :   Expires:: 2027-01-01 12:14:15 +0000
+<- AzAAA O ABAAA :   Criteria: host *.suspect.example.org
+<- AzAAA O ABAAA :   Triggered: Never
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:04:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS brief
+-> ABAAA P O3@x3.test :ACCESS
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :STATS ALERTS brief
+<- AzAAA O ABAAA :Current O3 alerts matching 'brief'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:19:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS brief
+-> AB N trudy 1 1798805900 tru box.suspect.example.org +i DAAAIQ ABAAJ :Trudy
+<- AzAAB O ABAAA :New user count record: 15
+<- AzAAB O ABAAB :New user count record: 15
+-> ABAAA P O3@x3.test :STATS ALERTS
+<- AzAAA O ABAAA :Current O3 alerts matching '*'
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :Name                 Action (by Oper)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :tagvpn               mark   (by alice)
+<- AzAAA O ABAAA :   Criteria: host *.vpn.example.net mark vpn
+<- AzAAA O ABAAA :   Triggered: 17m, 10s
+<- AzAAA O ABAAA :watchacct            notice (by alice)
+<- AzAAA O ABAAA :   Criteria: account car* reason Carol logged in
+<- AzAAA O ABAAA :   Triggered: 18m, 25s
+<- AzAAA O ABAAA :----------------End of Alerts-----------------
+log [12:19:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ALERTS
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

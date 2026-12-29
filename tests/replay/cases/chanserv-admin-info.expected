@@ -1,0 +1,171 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804865
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> AB N erin 1 1798804800 erin fifth.example.com +i B]AAAF ABAAE :Erin
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 200
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+-> ABAAA P X3@x3.test :ADDUSER #test *dave 100
+<- AzAAD O ABAAA :Added dave to the #test user list with access Peon (100).
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave 100
+-> ABAAA T #test :Welcome to the test channel
+-> ABAAA P X3@x3.test :ADDLAMER #test *!*@bad.example.org spam
+<- AzAAD M #test +b *!*@bad.example.org 1798804830
+<- AzAAD O ABAAA :Added *!*@bad.example.org to #test LAMERs.
+log [12:01:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDLAMER *!*@bad.example.org spam
+-> ABAAA P X3@x3.test :INFO #test
+<- AzAAD O ABAAA :Information About #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Mode Lock:           +tn
+<- AzAAD O ABAAA :Record Visitors:     4
+<- AzAAD O ABAAA :Owner:               alice
+<- AzAAD O ABAAA :Total User Count:    3
+<- AzAAD O ABAAA :Lamer Count:         1
+<- AzAAD O ABAAA :Visited:             55s ago.
+<- AzAAD O ABAAA :Registered:          55s ago.
+<- AzAAD O ABAAA :Registrar:           alice
+<- AzAAD O ABAAA :---------------End of Info--------------
+-> ABAAD P X3@x3.test :INFO #test
+<- AzAAD O ABAAD :Information About #test
+<- AzAAD O ABAAD :----------------------------------------
+<- AzAAD O ABAAD :Record Visitors:     4
+<- AzAAD O ABAAD :Owner:               alice
+<- AzAAD O ABAAD :Total User Count:    3
+<- AzAAD O ABAAD :Lamer Count:         1
+<- AzAAD O ABAAD :Visited:             1m ago.
+<- AzAAD O ABAAD :Registered:          1m ago.
+<- AzAAD O ABAAD :Registrar:           alice
+<- AzAAD O ABAAD :---------------End of Info--------------
+-> ABAAC P #test :!info
+<- AzAAD O ABAAC :Information About #test
+<- AzAAD O ABAAC :Record Visitors:     4
+<- AzAAD O ABAAC :Owner:               alice
+<- AzAAD O ABAAC :Total User Count:    3
+<- AzAAD O ABAAC :Lamer Count:         1
+<- AzAAD O ABAAC :Visited:             1m, 5s ago.
+<- AzAAD O ABAAC :Registered:          1m, 5s ago.
+<- AzAAD O ABAAC :Registrar:           alice
+<- AzAAD O ABAAC :End of Info
+-> ABAAC C #carol 1798804900
+-> ABAAC P X3@x3.test :INFO #carol
+<- AzAAD O ABAAC :#carol has not been registered with X3.
+log debug: Checking for expired bans
+-> ABAAC P X3@x3.test :INFO #nosuch
+<- AzAAD O ABAAC :The channel name you specified does not exist.
+-> ABAAB P X3@x3.test :PEEK #test
+<- AzAAD O ABAAB :Status of #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :Topic:          Welcome to the test channel
+<- AzAAD O ABAAB :Modes:          +tnR
+<- AzAAD O ABAAB :Total users:    4
+<- AzAAD O ABAAB :Ops:
+<- AzAAD O ABAAB :alice
+<- AzAAD O ABAAB :-------------End of Status--------------
+-> ABAAD P X3@x3.test :PEEK #test
+<- AzAAD O ABAAD :You lack sufficient access in #test to use this command.
+-> ABAAA M #test -o ABAAA
+-> ABAAB P X3@x3.test :PEEK #test
+<- AzAAD O ABAAB :Status of #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :Topic:          Welcome to the test channel
+<- AzAAD O ABAAB :Modes:          +tnR
+<- AzAAD O ABAAB :Total users:    4
+<- AzAAD O ABAAB :Ops:            None present
+<- AzAAD O ABAAB :-------------End of Status--------------
+-> ABAAC P X3@x3.test :NAMES #test
+<- AzAAD O ABAAC :Users in #test: 500:alice(alice) 200:bob(bob)
+<- AzAAD O ABAAC :End of names in #test
+-> ABAAC P X3@x3.test :SEEN #test bob
+<- AzAAD O ABAAC :bob is in the channel right now.
+-> ABAAC P X3@x3.test :SEEN #test dave
+<- AzAAD O ABAAC :dave has never been seen in #test.
+-> ABAAB L #test :bye
+-> ABAAC P X3@x3.test :SEEN #test bob
+<- AzAAD O ABAAC :bob was last seen in #test 10m, 5s ago.
+log debug: Checking for expired bans
+-> ABAAC P X3@x3.test :SEEN #test X3
+<- AzAAD O ABAAC :X3 is the channel service bot.
+-> ABAAC P X3@x3.test :SEEN #test nobody
+<- AzAAD O ABAAC :Account nobody has not been registered.
+-> ABAAA M #test +s
+-> ABAAE P X3@x3.test :SEEN #test bob
+<- AzAAD O ABAAE :You must be in #test (or on its userlist) to use this command.
+-> ABAAE P X3@x3.test :INFO #test
+<- AzAAD O ABAAE :You must be in #test (or on its userlist) to use this command.
+-> ABAAC P X3@x3.test :NETINFO
+<- AzAAD O ABAAC :Network Information:
+<- AzAAD O ABAAC :Servers:             2
+<- AzAAD O ABAAC :Total Users:         10
+<- AzAAD O ABAAC :IRC Operators:       1
+<- AzAAD O ABAAC :Registered Channels: 1
+<- AzAAD O ABAAC :Total Lamer Count:   1
+<- AzAAD O ABAAC :Total User Count:    3
+<- AzAAD O ABAAC :Services Uptime:     <masked>
+<- AzAAD O ABAAC :Last Burst Length:   20s
+-> ABAAC P X3@x3.test :IRCOPS
+<- AzAAD O ABAAC :IRC Operators:
+<- AzAAD O ABAAC :alice
+-> ABAAC P X3@x3.test :HELPERS
+<- AzAAD O ABAAC :Helpers:
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:13:35 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OSET bob FLAGS +h
+<- AzAAC O ABAAA :FLAGS:        hc
+log [12:13:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET bob FLAGS +h
+-> ABAAC P X3@x3.test :HELPERS
+<- AzAAD O ABAAC :Helpers:
+<- AzAAD O ABAAC :bob
+-> ABAAB A :gone fishing
+-> ABAAC P X3@x3.test :STAFF
+<- AzAAD O ABAAC :Online Network Staff:
+<- AzAAD O ABAAC :IRC Operators:
+<- AzAAD O ABAAC :alice
+<- AzAAD O ABAAC :Helpers:
+<- AzAAD O ABAAC :(bob)
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.
+<- AzAAB O ABAAB :#test terminating.

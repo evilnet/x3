@@ -1,0 +1,45 @@
+# OpServ JUMP: leave the current uplink and link to another one from the
+# config.  In replay mode there is no socket and X3 opens no connection: it
+# switches to the other uplink's settings and sends its introduction again,
+# and the script plays the new uplink's side of the link.
+
+# The config's second uplink, "Hub-west", is disabled; enable it, and have
+# it accept the password the test's uplink sends.  X3 starts on Hub-west
+# (the last uplink in the config comes first) and sends that uplink's
+# password, "ekrpat", when it links.
+%conf "enabled"        "0"; // Set this to 1 to use this server.. => "enabled" "1";
+%conf "uplink_password" "ekrpat"; => "uplink_password" "laoo,rpe";
+
+%include include/users.inc
+ABAAA P O3@x3.test :STATS UPLINK
+
+# JUMP to the other uplink, "Hub".  X3 names its address and starts a new
+# link with Hub's password, "laoo,rpe".
+# Unlike RECONNECT, this JUMP sends no QUIT for the service bots and no
+# SQUIT to the uplink it leaves: X3 has already switched to the new uplink,
+# which is not connected, when it writes them.  This records what X3 does
+# today; it looks wrong.
+ABAAA P O3@x3.test :JUMP Hub
+
+# Hub links and bursts its users.
+PASS :laoo,rpe
+SERVER irc.test 1 1798804800 1798804900 J10 AB]]] +h6 :Test ircd
+AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+AB EB
+AB EA
+
+# alice logs in again; the uplink in use is now Hub.
+ABAAA P AuthServ@x3.test :AUTH alice secretpw1
+ABAAA P O3@x3.test :STATS UPLINK
+ABAAA P O3@x3.test :JUMP Hub
+
+# JUMP back to Hub-west.  This time the QUITs and the SQUIT are sent (X3
+# still has Hub-west marked as connected from before).
+ABAAA P O3@x3.test :JUMP Hub-west
+PASS :laoo,rpe
+SERVER irc.test 1 1798804800 1798805000 J10 AB]]] +h6 :Test ircd
+AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+AB EB
+AB EA
+ABAAA P AuthServ@x3.test :AUTH alice secretpw1
+ABAAA P O3@x3.test :STATS UPLINK

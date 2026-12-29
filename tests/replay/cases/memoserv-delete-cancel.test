@@ -1,0 +1,52 @@
+# MemoServ DELETE (one memo, then all of them with * CONFIRM or ALL CONFIRM)
+# and CANCEL (the sender withdraws a memo that has not been read yet).
+# HISTORY keeps listing a memo after it is deleted or cancelled (the help
+# text says a deleted memo leaves it; X3 does not do that today).
+
+%include include/users.inc
+%include include/memoserv-setup.inc
+
+# alice sends bob four memos (IDs 1-4); bob sends alice one (ID 5).
+ABAAA P MemoServ@x3.test :SEND bob first memo
+ABAAA P MemoServ@x3.test :SEND bob second memo
+ABAAA P MemoServ@x3.test :SEND bob third memo
+ABAAA P MemoServ@x3.test :SEND bob fourth memo
+ABAAB P MemoServ@x3.test :SEND alice a memo for alice
+
+# DELETE takes the position in LIST, not the ID.  Deleting position 0 removes
+# "first memo"; the rest move up.
+ABAAB P MemoServ@x3.test :DELETE 0
+ABAAB P MemoServ@x3.test :LIST
+ABAAB P MemoServ@x3.test :READ 0
+# Not a position bob has, and not a number.
+ABAAB P MemoServ@x3.test :DELETE 7
+ABAAB P MemoServ@x3.test :DELETE first
+
+# CANCEL takes the ID that SEND reported.  alice cancels ID 3 ("third memo"),
+# which bob has not read.
+ABAAA P MemoServ@x3.test :CANCEL 3
+ABAAB P MemoServ@x3.test :LIST
+# ID 2 has been read, ID 5 was sent by bob, ID 1 is already deleted, and the
+# ID has to be a number: all refused.
+ABAAA P MemoServ@x3.test :CANCEL 2
+ABAAA P MemoServ@x3.test :CANCEL 5
+ABAAA P MemoServ@x3.test :CANCEL 1
+ABAAA P MemoServ@x3.test :CANCEL third
+
+# alice's history still lists all four, including the cancelled ID 3 and
+# the deleted ID 1.
+ABAAA P MemoServ@x3.test :HISTORY
+
+# DELETE * (or ALL) asks for CONFIRM first, then empties the inbox.
+ABAAB P MemoServ@x3.test :DELETE *
+ABAAB P MemoServ@x3.test :DELETE * CONFIRM
+ABAAB P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :DELETE all
+ABAAA P MemoServ@x3.test :DELETE all confirm
+ABAAA P MemoServ@x3.test :LIST
+# With nothing left, DELETE of a non-number says the inbox is empty.
+ABAAA P MemoServ@x3.test :DELETE first
+
+ABAAA P MemoServ@x3.test :HISTORY
+ABAAB P MemoServ@x3.test :HISTORY
+ABAAA P MemoServ@x3.test :STATUS

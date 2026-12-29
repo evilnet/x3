@@ -1,0 +1,22 @@
+# MemoServ with message_expiry set to 0 (expiry turned off).  EXPIRY says so
+# and no timer deletes anything, however old.  The staff command EXPIRE still
+# runs, and with a limit of 0 seconds it deletes every memo that is more than
+# 0 seconds old.
+
+%conf "message_expiry" "30d"; => "message_expiry" "0";
+%include include/users.inc
+%include include/memoserv-setup.inc
+
+ABAAB P MemoServ@x3.test :EXPIRY
+ABAAA P MemoServ@x3.test :SEND bob a memo to keep
+
+# 90 days later the memo is still there.
+@+90d
+ABAAB P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :STATUS
+
+# A second memo, sent a few seconds before EXPIRE.  Both are deleted.
+ABAAA P MemoServ@x3.test :SEND bob a fresh memo
+ABAAA P MemoServ@x3.test :EXPIRE
+ABAAB P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :STATUS

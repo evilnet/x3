@@ -1,0 +1,97 @@
+# OpServ's network bans: GLINE, UNGLINE, BLOCK, GTRACE (PRINT, COUNT, UNGLINE
+# with each criterion), REFRESHG, GSYNC, and a G-line expiring.  STATS GLINES
+# shows what is on the list.
+
+%include include/users.inc
+# dave connects from 192.0.2.7 and erin from 192.0.2.8.
+AB N dave 1 1798804800 dave fourth.example.com +i DAAAIH ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.com +i DAAAII ABAAE :Erin
+
+# GLINE mask duration reason; the list is empty before.
+ABAAA P O3@x3.test :STATS GLINES
+ABAAA P O3@x3.test :GLINE *@bad.example.org 1h Spamming the network
+ABAAA P O3@x3.test :GLINE *@*.spam.example.net 3d Open proxies
+ABAAA P O3@x3.test :GLINE #warez 2h Channel is closed
+ABAAA P O3@x3.test :STATS GLINES
+ABAAA P O3@x3.test :STATS GLINES *@bad.example.org
+ABAAA P O3@x3.test :STATS GLINES *@nothere.example.org
+
+# A mask that is not user@host, one that covers everybody, a zero duration.
+ABAAA P O3@x3.test :GLINE notamask 1h No good
+ABAAA P O3@x3.test :GLINE *@* 1h Everybody
+ABAAA P O3@x3.test :GLINE *@short.example.org 0 Never
+
+# BLOCK G-lines *@ip of a nick for block_gline_duration (12h), or for a
+# given time; the reason is optional.  Opers' addresses and services are spared.
+ABAAA P O3@x3.test :BLOCK dave
+ABAAA P O3@x3.test :BLOCK erin 30m Go away
+ABAAA P O3@x3.test :STATS GLINES *@192.0.2.7
+ABAAA P O3@x3.test :STATS GLINES *@192.0.2.8
+ABAAA P O3@x3.test :BLOCK alice
+ABAAA P O3@x3.test :BLOCK O3
+ABAAA P O3@x3.test :BLOCK nosuchnick
+
+# GTRACE PRINT and COUNT with each criterion.
+ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+ABAAA P O3@x3.test :GTRACE PRINT mask subset *@*.example.org
+ABAAA P O3@x3.test :GTRACE PRINT mask superset *@host.spam.example.net
+ABAAA P O3@x3.test :GTRACE PRINT mask exact *@bad.example.org
+ABAAA P O3@x3.test :GTRACE PRINT reason *prox*
+ABAAA P O3@x3.test :GTRACE PRINT issuer alice limit 2
+ABAAA P O3@x3.test :GTRACE COUNT after 1d
+ABAAA P O3@x3.test :GTRACE COUNT before 10s
+ABAAA P O3@x3.test :GTRACE COUNT issuer nobody
+ABAAA P O3@x3.test :GTRACE PRINT colour blue
+ABAAA P O3@x3.test :GTRACE PRINT mask
+ABAAA P O3@x3.test :GTRACE DANCE mask *@*
+
+# REFRESHG sends every G-line again, to all servers or to those matching.
+ABAAA P O3@x3.test :REFRESHG
+ABAAA P O3@x3.test :REFRESHG irc.*
+ABAAA P O3@x3.test :REFRESHG nosuch.*
+
+# UNGLINE removes one; for a mask that is not listed it still tells the ircd.
+ABAAA P O3@x3.test :UNGLINE *@bad.example.org
+ABAAA P O3@x3.test :UNGLINE *@bad.example.org
+ABAAA P O3@x3.test :GTRACE UNGLINE mask *@192.0.2.*
+ABAAA P O3@x3.test :STATS GLINES
+
+# GSYNC asks the uplink (or a named server) for its G-lines.  The ircd
+# answers with 247 numerics, which X3 adds to its list; one marked inactive
+# ("-") is skipped.  The numerics are in the two layouts X3's parser reads
+# (cmd_num_gline in proto-p10.c): with and without the +/- field.
+ABAAA P O3@x3.test :GSYNC
+AB 247 AzAAA G *@sync1.example.org 1798812000 :Synced from the ircd
+AB 247 AzAAA G *@sync2.example.org 1798812000 + :Synced and active
+AB 247 AzAAA G *@sync3.example.org 1798812000 - :Synced but inactive
+AB 219 AzAAA G :End of /STATS report
+ABAAA P O3@x3.test :GTRACE PRINT issuer irc.test
+ABAAA P O3@x3.test :GSYNC irc.test
+ABAAA P O3@x3.test :GSYNC nosuch.test
+
+# bob is an oper with access 100: enough for BLOCK with the default duration
+# and for GTRACE, but not for GLINE or for a BLOCK of another length.
+ABAAA P O3@x3.test :ACCESS bob 100
+ABAAB M bob +o
+ABAAB P O3@x3.test :BLOCK dave
+ABAAB P O3@x3.test :BLOCK dave 5m Shorter
+ABAAB P O3@x3.test :GLINE *@other.example.org 1h Not allowed
+ABAAB P O3@x3.test :GTRACE COUNT mask *@*
+
+# UNGLINE needs access 600 and refuses bob, but GTRACE UNGLINE lets him
+# remove the same G-line with access 100.
+ABAAA P O3@x3.test :GLINE *@scratch.example.org 1h For bob to remove
+ABAAB P O3@x3.test :UNGLINE *@scratch.example.org
+ABAAB P O3@x3.test :GTRACE UNGLINE mask *@scratch.example.org
+
+# The G-lines expire.  Three hours later the one on #warez (2h) and the two
+# from GSYNC (until 14:00) are gone; bob's BLOCK (12h) and the 3d one remain.
+# Four days later the list is empty.
+ABAAA P O3@x3.test :STATS GLINES
+@+3h
+ABAAA P O3@x3.test :STATS GLINES
+ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+ABAAA P O3@x3.test :GTRACE PRINT mask #*
+@+4d
+ABAAA P O3@x3.test :STATS GLINES
+ABAAA P O3@x3.test :GTRACE COUNT mask *@*

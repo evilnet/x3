@@ -1,0 +1,42 @@
+# AuthServ account expiry.  An account nobody is logged in to is removed
+# after nochan_account_expire_delay (365 days) without a login, or after
+# account_expire_delay (900 days) if it has access in a channel.  Accounts
+# with OpServ access, accounts on VACATION, accounts with the no-delete
+# flag and accounts somebody is logged in to are kept.
+
+%include include/users.inc
+%include include/channel.inc
+
+# The accounts: alice (root, online), bob (no channel access), carol
+# (access in #test), dan (on vacation), erin (no-delete flag), frank (stays
+# online).  Everyone but alice and frank then quits.
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+ABAAA P X3@x3.test :ADDUSER #test *carol 200
+AB N dan 1 1798804900 dan fourth.example.org +i B]AAAE ABAAD :Dan
+AB N erin 1 1798804900 erin sixth.example.com +i B]AAAF ABAAE :Erin
+AB N frank 1 1798804900 frank seventh.example.com +i B]AAAG ABAAF :Frank
+ABAAD P AuthServ@x3.test :REGISTER dan secretpw4
+ABAAE P AuthServ@x3.test :REGISTER erin secretpw5
+ABAAF P AuthServ@x3.test :REGISTER frank secretpw6
+ABAAD P AuthServ@x3.test :VACATION
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *erin FLAGS +n
+ABAAB Q :Quit
+ABAAC Q :Quit
+ABAAD Q :Quit
+ABAAE Q :Quit
+
+# 364 days later all six are still there.
+@+364d
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+
+# Two more days and bob, who has no channel access, has expired.  dan's
+# account still shows as on vacation.
+@+2d
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *dan
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+
+# After 900 days carol has expired too.  dan, erin and frank remain.
+@+535d
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+ABAAA P X3@x3.test :USERS #test

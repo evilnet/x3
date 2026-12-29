@@ -1,0 +1,61 @@
+# ChanServ SET changing every option once, with a full listing afterwards and
+# a reset with SET DEFAULTS.  The first line has OpServ turn off the audit log
+# for SET (MODCMD X3.SET FLAGS +nolog): the bug recorded in
+# chanserv-set-bug-set-audit-uaf.test is in writing that log line, so with it
+# off SET can be used here.  What each option then does is in the other
+# chanserv-set-* tests.
+#
+# set_shows names every option, and off_channel is 2 so that OffChannel exists.
+
+%conf "off_channel" "no"; => "off_channel" "2";
+%conf "Toys", "DynLimit", "NoDelete"); => "Toys", "DynLimit", "NoDelete", "EnfHalfOps", "AutoMode", "TopicRefresh", "Resync", "MaxSetInfo", "Unreviewed", "OffChannel");
+
+%include include/users.inc
+%include include/channel.inc
+
+%include include/set-nolog.inc
+
+# Text options.  Topic is another name for DefaultTopic.
+ABAAA P X3@x3.test :SET #test DefaultTopic Welcome
+ABAAA P X3@x3.test :SET #test Topic Welcome to the test channel
+ABAAA P X3@x3.test :SET #test TopicMask Welcome*
+ABAAA P X3@x3.test :SET #test Greeting Hello
+ABAAA P X3@x3.test :SET #test UserGreeting Hello again
+ABAAA P X3@x3.test :SET #test Modes +s
+ABAAA P X3@x3.test :SET #test MaxSetInfo 100
+
+# Level options, by number and by name.
+ABAAA P X3@x3.test :SET #test PubCmd 1
+ABAAA P X3@x3.test :SET #test InviteMe 100
+ABAAA P X3@x3.test :SET #test UserInfo op
+ABAAA P X3@x3.test :SET #test EnfOps coowner
+ABAAA P X3@x3.test :SET #test EnfHalfOps 250
+ABAAA P X3@x3.test :SET #test EnfModes manager
+ABAAA P X3@x3.test :SET #test EnfTopic 150
+ABAAA P X3@x3.test :SET #test TopicSnarf 450
+ABAAA P X3@x3.test :SET #test Setters owner
+
+# Enumerated options.
+ABAAA P X3@x3.test :SET #test CTCPReaction 2
+ABAAA P X3@x3.test :SET #test BanTimeout 3
+ABAAA P X3@x3.test :SET #test Protect 1
+ABAAA P X3@x3.test :SET #test Toys 0
+ABAAA P X3@x3.test :SET #test AutoMode 5
+ABAAA P X3@x3.test :SET #test TopicRefresh 2
+ABAAA P X3@x3.test :SET #test Resync 3
+
+# On/off options.  With OffChannel off ChanServ joins the channel.
+ABAAA P X3@x3.test :SET #test DynLimit on
+ABAAA P X3@x3.test :SET #test NoDelete 1
+ABAAA P X3@x3.test :SET #test Unreviewed off
+ABAAA P X3@x3.test :SET #test OffChannel off
+
+# The same command in the channel, and an option shown by name.
+ABAAA P #test :!set greeting Hello there
+ABAAA P #test :!set greeting
+
+ABAAA P X3@x3.test :SET #test
+
+# SET DEFAULTS leaves the text options, MaxSetInfo and Unreviewed alone.
+ABAAA P X3@x3.test :SET #test Defaults fa40d0d5
+ABAAA P X3@x3.test :SET #test

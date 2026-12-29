@@ -1,0 +1,101 @@
+# SpamServ's network-wide punishments, used only on this test's own users.
+# Reaction 4 (kill, settable by opers only) kills the offender; if the same
+# address comes back within 30 minutes and offends again, it is G-lined for
+# an hour instead.  Separately, every warning and punishment raises a
+# user's warn level: at 6 SpamServ sends a last warning, above 6 it kills
+# whatever the channel's reaction is.  The level drops by one every 30
+# minutes.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAD J #test 1798804830
+ABAAE J #test 1798804830
+ABAAF J #test 1798804830
+ABAAA P X3@x3.test :ADDUSER #test *dave 400
+
+# The flood scan is off because its timer reads freed memory once a speaker
+# falls silent (spamserv-bug-flood-timer-uaf.test).  SpamLimit 0: the second
+# identical line is warned, the third punished.
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 0
+
+# dave is a coowner but not an oper: he may not choose the kill reaction.
+# alice, an oper, may.
+ABAAD P SpamServ@x3.test :SET #test WARNREACTION 4
+ABAAA P SpamServ@x3.test :SET #test WARNREACTION 4
+
+# carol repeats herself: warned, then killed.  SpamServ forgets the user.
+ABAAC P #test :buy now
+ABAAC P #test :buy now
+ABAAC P #test :buy now
+ABAAA P SpamServ@x3.test :STATUS
+
+# She reconnects from the same address (SpamServ notes it in the debug
+# channel) and does it again: this time her host is G-lined for an hour.
+AB N carol 1 1798804900 carol third.example.org +i B]AAAD ABAAG :Carol
+ABAAG J #test 1798804900
+ABAAG P #test :buy now
+ABAAG P #test :buy now
+ABAAG P #test :buy now
+ABAAA P O3@x3.test :STATS GLINES
+# The ircd removes the G-lined user.
+AB D ABAAG :irc.test G-lined
+
+# erin is killed too, but comes back an hour later: SpamServ has forgotten
+# the kill, says nothing about her return, and kills (not G-lines) her when
+# she offends again.
+ABAAE P #test :cheap watches
+ABAAE P #test :cheap watches
+ABAAE P #test :cheap watches
+@+1h
+ABAAA P O3@x3.test :STATS GLINES
+AB N erin 1 1798808600 erin fifth.example.org +i B]AAAF ABAAH :Erin
+ABAAH J #test 1798808600
+ABAAH P #test :cheap watches
+ABAAH P #test :cheap watches
+ABAAH P #test :cheap watches
+
+# Warn levels.  With WarnReaction 0 (kick), frank is warned and kicked
+# three times.  The third kick brings his level to 6 and with it a last
+# warning, sent as a notice and as a private message.  The next warning
+# takes him over 6 and he is killed, although the channel only asks for a
+# kick.
+ABAAA P SpamServ@x3.test :SET #test WARNREACTION 0
+ABAAF P #test :one
+ABAAF P #test :one
+ABAAF P #test :one
+ABAAF J #test 1798804830
+ABAAF P #test :two
+ABAAF P #test :two
+ABAAF P #test :two
+ABAAF J #test 1798804830
+ABAAF P #test :three
+ABAAF P #test :three
+ABAAF P #test :three
+ABAAF J #test 1798804830
+ABAAF P #test :four
+ABAAF P #test :four
+
+# The level drops with time.  bob is warned and kicked twice, like frank.
+# Two half-hours pass (the STATUS lines only give the half-hourly timer its
+# two runs).  His third round then ends in a kick without the last warning
+# that frank got at this point.
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAB J #test 1798804830
+ABAAB P #test :two
+ABAAB P #test :two
+ABAAB P #test :two
+ABAAB J #test 1798804830
+ABAAA P SpamServ@x3.test :STATUS
+@+31m
+ABAAA P SpamServ@x3.test :STATUS
+@+31m
+ABAAB P #test :three
+ABAAB P #test :three
+ABAAB P #test :three

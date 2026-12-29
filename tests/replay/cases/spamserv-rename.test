@@ -1,0 +1,34 @@
+# SpamServ keeping its records across renames: a user's repeat count
+# follows a nick change, and a channel renamed by the network (P10 RENAME)
+# stays registered with SpamServ, with its settings and users' counts.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+# The flood scan is off because its timer reads freed memory once a
+# speaker falls silent: see spamserv-bug-flood-timer-uaf.test.
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 2
+
+# bob repeats a line twice, changes nick to bobby and repeats it twice
+# more: the fourth repeat is still counted and draws the warning.
+ABAAB P #test :buy my stuff
+ABAAB P #test :buy my stuff
+ABAAB N bobby 1798805000
+ABAAB P #test :buy my stuff
+ABAAB P #test :buy my stuff
+
+# The network renames #test to #renamed.  SpamServ lists the new name and
+# keeps the SpamLimit set above.
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+AB RN #test #renamed :moved
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+ABAAA P SpamServ@x3.test :SET #renamed SPAMLIMIT
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT
+
+# bobby's fifth repeat, now in #renamed, is punished there (the default
+# WarnReaction, a 15-minute ban).
+ABAAB P #renamed :buy my stuff
+ABAAA P X3@x3.test :LAMERS #renamed
+ABAAA P SpamServ@x3.test :SET #renamed WARNREACTION
+@+15m
+ABAAA P X3@x3.test :LAMERS #renamed

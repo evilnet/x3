@@ -1,0 +1,155 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA P O3@x3.test :BIND MemoServ * *MemoServ.*
+<- AzAAA O ABAAA :Bound 11 commands from MemoServ to MemoServ.
+log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND MemoServ * *MemoServ.*
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+<- Az AC ABAAC R carol 1798804845
+<- AzAAC O ABAAC :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol **** carol@example.org
+-> ABAAA P MemoServ@x3.test :SEND bob from alice to bob
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 1).
+log [12:00:55 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob from alice to bob
+-> ABAAB P MemoServ@x3.test :SEND alice from bob to alice
+<- AzAAE P ABAAA :You have a new message from bob. Use LIST to see your messages.
+<- AzAAE O ABAAB :Message sent to alice (ID# 2).
+log [12:01:00 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SEND alice from bob to alice
+-> ABAAB P MemoServ@x3.test :SEND carol from bob to carol
+<- AzAAE P ABAAC :You have a new message from bob. Use LIST to see your messages.
+<- AzAAE O ABAAB :Message sent to carol (ID# 3).
+log [12:01:05 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: SEND carol from bob to carol
+-> ABAAC P MemoServ@x3.test :SEND alice from carol to alice
+<- AzAAE P ABAAA :You have a new message from carol. Use LIST to see your messages.
+<- AzAAE O ABAAC :Message sent to alice (ID# 4).
+log [12:01:10 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SEND alice from carol to alice
+-> ABAAB P AuthServ@x3.test :ADDIGNORE *!*@third.example.org
+<- AzAAC O ABAAB :Hostmask *!*@third.example.org added.
+<- Az U ABAAB +*!*@third.example.org
+log [12:01:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDIGNORE *
+-> ABAAC P MemoServ@x3.test :SEND bob from carol to bob
+<- AzAAE O ABAAC :You cannot send to account bob.
+-> ABAAA P MemoServ@x3.test :SEND bob alice is not ignored
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 5).
+log [12:01:25 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob alice is not ignored
+-> ABAAA P AuthServ@x3.test :RENAME *bob robert
+<- AzAAC O ABAAA :bob's account name has been changed to robert.
+<- AzAAB O ABAAA :alice renamed account bob to robert.
+log [12:01:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: RENAME *bob robert
+-> ABAAB P MemoServ@x3.test :LIST
+<- AzAAE O ABAAB :ID   From       Time Sent
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :0      alice           12:00 PM, 01/01/2027
+<- AzAAE O ABAAB :1      alice           12:01 PM, 01/01/2027
+<- AzAAE O ABAAB :Found 2 matches.
+<- AzAAE O ABAAB :Use READ <ID> to read a message.
+<- AzAAE O ABAAB :--------------End of Memos--------------
+log [12:01:35 01/01/2027] (MemoServ:) [bob!bob@other.example.net:robert]: LIST
+-> ABAAB P MemoServ@x3.test :HISTORY
+<- AzAAE O ABAAB :ID   To          Time Sent
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :2      alice              12:00 PM, 01/01/2027
+<- AzAAE O ABAAB :3      carol              12:01 PM, 01/01/2027
+<- AzAAE O ABAAB :Found 2 matches.
+<- AzAAE O ABAAB :--------------End of Memos--------------
+log [12:01:40 01/01/2027] (MemoServ:) [bob!bob@other.example.net:robert]: HISTORY
+-> ABAAA P MemoServ@x3.test :LIST
+<- AzAAE O ABAAA :ID   From       Time Sent
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :0      robert           12:00 PM, 01/01/2027
+<- AzAAE O ABAAA :1      carol           12:01 PM, 01/01/2027
+<- AzAAE O ABAAA :Found 2 matches.
+<- AzAAE O ABAAA :Use READ <ID> to read a message.
+<- AzAAE O ABAAA :--------------End of Memos--------------
+log [12:01:45 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: LIST
+-> ABAAA P MemoServ@x3.test :SEND *robert sent under the new name
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to robert (ID# 6).
+log [12:01:50 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND *robert sent under the new name
+-> ABAAA P MemoServ@x3.test :STATUS
+<- AzAAE O ABAAA :I have 6 history entries in my database.
+<- AzAAE O ABAAA :I have 6 memos in my database.
+<- AzAAE O ABAAA :0 memos expired during the time I am awake.
+<- AzAAE O ABAAA :6 memos have been sent.
+log [12:01:55 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: STATUS
+-> ABAAB P AuthServ@x3.test :UNREGISTER secretpw2
+<- Az AC ABAAB U
+<- AzAAC O ABAAB :Account robert has been unregistered.
+log [12:02:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net]: UNREGISTER ****
+log debug: Checking for expired bans
+-> ABAAA P MemoServ@x3.test :STATUS
+<- AzAAE O ABAAA :I have 1 history entries in my database.
+<- AzAAE O ABAAA :I have 1 memos in my database.
+<- AzAAE O ABAAA :0 memos expired during the time I am awake.
+<- AzAAE O ABAAA :6 memos have been sent.
+log [12:02:05 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: STATUS
+-> ABAAA P MemoServ@x3.test :LIST
+<- AzAAE O ABAAA :ID   From       Time Sent
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :0      carol           12:01 PM, 01/01/2027
+<- AzAAE O ABAAA :Found 1 matches.
+<- AzAAE O ABAAA :Use READ <ID> to read a message.
+<- AzAAE O ABAAA :--------------End of Memos--------------
+log [12:02:10 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: LIST
+-> ABAAA P MemoServ@x3.test :HISTORY
+<- AzAAE O ABAAA :ID   To          Time Sent
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :None
+<- AzAAE O ABAAA :--------------End of Memos--------------
+log [12:02:15 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: HISTORY
+-> ABAAC P MemoServ@x3.test :LIST
+<- AzAAE O ABAAC :ID   From       Time Sent
+<- AzAAE O ABAAC :----------------------------------------
+<- AzAAE O ABAAC :None
+<- AzAAE O ABAAC :--------------End of Memos--------------
+log [12:02:20 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: LIST
+-> ABAAA P MemoServ@x3.test :SEND *robert is anyone there
+<- AzAAE O ABAAA :Account robert has not been registered.
+-> ABAAA P O3@x3.test :DEFCON 4
+<- AzAAA O ABAAA :DefCon is at level 4 and enforcing:
+<- AzAAA O ABAAA :Disallowing New Memos
+<- AzAAB O ABAAA :alice is changing the DefCon level to 4
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 4
+-> ABAAC P MemoServ@x3.test :SEND alice during defcon
+<- AzAAE O ABAAC :You cannot send new memos at this time, please try again soon.
+-> ABAAA P MemoServ@x3.test :SEND carol opers can still send
+<- AzAAE P ABAAC :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to carol (ID# 7).
+log [12:02:40 01/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND carol opers can still send
+-> ABAAA P O3@x3.test :DEFCON 5
+<- AzAAA O ABAAA :DefCon is at level 5 and allowing everything
+<- AzAAB O $* :Services are now back to normal, sorry for any inconvenience
+<- AzAAB O ABAAA :alice is changing the DefCon level to 5
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 5
+-> ABAAC P MemoServ@x3.test :SEND alice after defcon
+<- AzAAE P ABAAA :You have a new message from carol. Use LIST to see your messages.
+<- AzAAE O ABAAC :Message sent to alice (ID# 8).
+log [12:02:45 01/01/2027] (MemoServ:) [carol!carol@third.example.org:carol]: SEND alice after defcon
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

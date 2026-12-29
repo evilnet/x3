@@ -1,0 +1,47 @@
+# ChanServ ADDUSER and CLVL with a duration: access that removes itself and
+# a level change that reverts itself.  This test needs
+# "leak:chanserv_expire_tempuser" and "leak:chanserv_expire_tempclvl" in
+# lsan.supp: both expiry functions leak a copy of the account name.
+# No user list is shown while an expiry is pending; that crashes, see
+# chanserv-access-bug-users-expiry.
+
+%include include/chanserv-access-cast.inc
+
+# bob gets op access for one hour and is opped in the channel.
+ABAAA P X3@x3.test :ADDUSER #test bob op 1h
+ABAAA P X3@x3.test :OP #test bob
+ABAAA P X3@x3.test :ACCESS #test bob
+
+# dave (op) is raised to manager for 30 minutes, erin (peon) to op.
+ABAAA P X3@x3.test :ADDUSER #test dave op
+ABAAA P X3@x3.test :ADDUSER #test erin peon
+ABAAA P X3@x3.test :CLVL #test dave manager 30m
+ABAAA P X3@x3.test :CLVL #test erin op 30m
+ABAAE P X3@x3.test :UP #test
+ABAAA P X3@x3.test :ACCESS #test dave
+ABAAA P X3@x3.test :ACCESS #test erin
+
+# Refused: a timed CLVL for bob, whose access is itself temporary.
+ABAAA P X3@x3.test :CLVL #test bob manager 30m
+
+# After 45 minutes the levels are back; both users are told, and erin,
+# back at peon, loses her op.
+@+45m
+ABAAA P X3@x3.test :ACCESS #test dave
+ABAAA P X3@x3.test :ACCESS #test erin
+
+# After the hour bob is told, deopped and off the list.
+@+30m
+ABAAA P X3@x3.test :ACCESS #test bob
+ABAAA P X3@x3.test :USERS #test
+
+# A second timed CLVL on top of a pending one: gina (peon) goes to op for
+# 30 minutes, then to manager for 2 hours.  When the first timer runs she
+# is set back to the level saved by the second CLVL (op), and the second
+# timer then finds nothing to do, so she keeps op for good.
+ABAAA P X3@x3.test :ADDUSER #test gina peon
+ABAAA P X3@x3.test :CLVL #test gina op 30m
+ABAAA P X3@x3.test :CLVL #test gina manager 2h
+@+3h
+ABAAA P X3@x3.test :ACCESS #test gina
+ABAAA P X3@x3.test :USERS #test

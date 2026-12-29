@@ -1,0 +1,48 @@
+# ChanServ CSUSPEND and CUNSUSPEND: a timed suspension that runs out, a
+# permanent one that is lifted by hand, changing a suspension with "!", and
+# what a suspended channel answers to its users.
+
+%include include/users.inc
+%include include/channel.inc
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+
+# CSUSPEND needs security override: alice without it is refused, bob is no
+# staff at all.
+ABAAA P X3@x3.test :CSUSPEND #test 1h spam
+ABAAB P X3@x3.test :CSUSPEND #test 1h spam
+ABAAA P X3@x3.test :GOD ON
+
+# A bad duration, then a one-hour suspension: ChanServ leaves the channel.
+ABAAA P X3@x3.test :CSUSPEND #test never spam
+ABAAA P X3@x3.test :CSUSPEND #test 1h spamming the network
+# A second CSUSPEND is refused and shows the first.
+ABAAA P X3@x3.test :CSUSPEND #test 2h again
+# bob's commands in the channel are refused while it is suspended, INFO
+# included.  alice, with override on, is shown the suspension.
+ABAAB P X3@x3.test :TOPIC #test hello
+ABAAB P X3@x3.test :INFO #test
+ABAAA P X3@x3.test :INFO #test
+ABAAA P X3@x3.test :SEARCH PRINT FLAGS SUSPENDED
+
+# "!" before the duration replaces the running suspension: now 3 hours.
+ABAAA P X3@x3.test :CSUSPEND #test !3h still spamming
+
+# Two hours on the channel is still suspended (alice's override ran out
+# after 30 minutes, so alice is refused like bob).  After four hours it is
+# not: ChanServ rejoined when the suspension ran out, and INFO lists both
+# suspensions as history.
+@+2h
+ABAAA P X3@x3.test :INFO #test
+@+2h
+ABAAA P X3@x3.test :INFO #test
+
+# A permanent suspension (duration 0) is still there three days later and
+# is lifted with CUNSUSPEND; a second CUNSUSPEND is refused.
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :CSUSPEND #test 0 owner request
+@+3d
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :INFO #test
+ABAAA P X3@x3.test :CUNSUSPEND #test
+ABAAA P X3@x3.test :CUNSUSPEND #test
+ABAAA P X3@x3.test :SEARCH COUNT FLAGS SUSPENDED

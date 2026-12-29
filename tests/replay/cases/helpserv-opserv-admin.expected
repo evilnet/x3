@@ -1,0 +1,254 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAA P O3@x3.test :HELPSERV
+<- AzAAA O ABAAA : Hello there!
+<- AzAAA O ABAAA : I'm O3, your helper service.
+<- AzAAA O ABAAA :
+<- AzAAA O ABAAA : With this service you can request help. Your
+<- AzAAA O ABAAA : request will be picked up by a helper and you
+<- AzAAA O ABAAA : will be assisted.
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :  QUEUE   - Managing the request queue.
+<- AzAAA O ABAAA :  USERS   - Managing O3 helpers
+<- AzAAA O ABAAA :  OPER    - IRC operator administration commands
+<- AzAAA O ABAAA :
+<- AzAAA O ABAAA : See /msg O3 help <command> for syntax
+<- AzAAA O ABAAA : and usage for a command.
+-> ABAAA P O3@x3.test :HELPSERV HELP
+<- AzAAA O ABAAA :Help topic: <INDEX>
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA : Hello there!
+<- AzAAA O ABAAA : I'm O3, your helper service.
+<- AzAAA O ABAAA :
+<- AzAAA O ABAAA : With this service you can request help. Your
+<- AzAAA O ABAAA : request will be picked up by a helper and you
+<- AzAAA O ABAAA : will be assisted.
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :  QUEUE   - Managing the request queue.
+<- AzAAA O ABAAA :  USERS   - Managing O3 helpers
+<- AzAAA O ABAAA :  OPER    - IRC operator administration commands
+<- AzAAA O ABAAA :
+<- AzAAA O ABAAA : See /msg O3 help <command> for syntax
+<- AzAAA O ABAAA : and usage for a command.
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELPSERV HELP REGISTER
+<- AzAAA O ABAAA :Help topic: REGISTER
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :/msg O3 HELPSERV REGISTER <bot-nick> <#channel> <owner-nick|*account>
+<- AzAAA O ABAAA :Registers a new HelpServ bot to the specified channel, and adds the given user as owner.
+<- AzAAA O ABAAA :See also: unregister, helpers
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :HELPSERV HELP OPER
+<- AzAAA O ABAAA :Help topic: OPER
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :IRC operator administration commands
+<- AzAAA O ABAAA :  REGISTER    Register a new HelpServ bot
+<- AzAAA O ABAAA :  SUSPEND     Suspend a HelpServ bot
+<- AzAAA O ABAAA :  UNSUSPEND   Unsuspend a HelpServ bot
+<- AzAAA O ABAAA :  ADDOWNER    Add an owner to an existing HelpServ
+<- AzAAA O ABAAA :  DELOWNER    Remove an owner from an existing HelpServ
+<- AzAAA O ABAAA :  MOVE        Change the channel or nick the service helps on
+<- AzAAA O ABAAA :  UNREGISTER  Unregister a HelpServ bot
+<- AzAAA O ABAAA :  BOTS        List registered HelpServ instances
+<- AzAAA O ABAAA :  EXPIRE      Expire inactive channels
+<- AzAAA O ABAAA :  READHELP    Re-read help file
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELPSERV HELP NOSUCHTOPIC
+<- AzAAA O ABAAA :Help topic: NOSUCHTOPIC
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :No help on that topic.
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELPSERV READHELP
+<- AzAAA O ABAAA :Read HelpServ help database in <masked> seconds.
+-> ABAAB P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAB :O3 is a privileged service.
+-> ABAAA P O3@x3.test :HELPSERV FROBNICATE
+<- AzAAA O ABAAA :FROBNICATE is an unknown command.
+-> ABAAA P O3@x3.test :HELPSERV HELPERS
+<- AzAAA O ABAAA :This command requires a valid HelpServ bot name.
+-> ABAAA P O3@x3.test :HELPSERV HELPERS NoSuchBot
+<- AzAAA O ABAAA :This command requires a valid HelpServ bot name.
+-> ABAAA P O3@x3.test :HELPSERV NEXT HelpBot
+<- AzAAA O ABAAA :This command cannot be used via O3. If you really need to use it, add yourself to the userlist.
+-> ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 #second
+<- AzAAA O ABAAA :REGISTER requires more parameters.
+<- AzAAA O ABAAA :Help topic: REGISTER
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :/msg O3 HELPSERV REGISTER <bot-nick> <#channel> <owner-nick|*account>
+<- AzAAA O ABAAA :Registers a new HelpServ bot to the specified channel, and adds the given user as owner.
+<- AzAAA O ABAAA :See also: unregister, helpers
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELPSERV REGISTER 2Bot #second *bob
+<- AzAAA O ABAAA :2Bot is an illegal nick; cannot use it.
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #second *bob
+<- AzAAA O ABAAA :The nick HelpBot is in use by someone else.
+-> ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 second *bob
+<- AzAAA O ABAAA :second is an illegal channel; cannot use it.
+<- AzAAA O ABAAA :Help topic: REGISTER
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :/msg O3 HELPSERV REGISTER <bot-nick> <#channel> <owner-nick|*account>
+<- AzAAA O ABAAA :Registers a new HelpServ bot to the specified channel, and adds the given user as owner.
+<- AzAAA O ABAAA :See also: unregister, helpers
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 #second *nobody
+<- AzAAA O ABAAA :Account nobody has not been registered.
+-> ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 #second dave
+<- Az N Bot2 1 1798804985 Bot2 x3.test +oik AAAAAA AzAAG :Help Queue Manager
+<- AzAAG C #second 1798804990
+<- AzAAA O ABAAA :dave now has ownership of bot Bot2.
+<- AzAAB O ABAAA :HelpServ Bot2 (#second) registered to dave by alice.
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot     Channel   Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot2    #second   dave  57y, 2w
+<- AzAAA O ABAAA :HelpBot #helpdesk bob   57y, 2w
+<- AzAAA O ABAAA :----------End (2 rows)-------------
+-> ABAAA P O3@x3.test :HELPSERV MOVE Bot2 Bot3
+<- AzAAG N Bot3 1798804995
+<- AzAAA O ABAAA :Bot2 has been renamed to Bot3.
+<- AzAAB O ABAAA :HelpServ bot Bot2 (in #second) renamed to Bot3 by alice.
+-> ABAAA P O3@x3.test :HELPSERV MOVE Bot3 #third
+<- AzAAG L #second :Moved to #third by alice.
+<- AzAAG C #third 1798805005
+<- AzAAB O ABAAA :HelpServ Bot3 (#second) moved to #third by alice.
+-> ABAAA P O3@x3.test :HELPSERV MOVE Bot3 #helpdesk
+<- AzAAG L #third :Moved to #helpdesk by alice.
+<- AzAAG J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAG 1798804830
+<- AzAAB O ABAAA :HelpServ Bot3 (#third) moved to #helpdesk by alice.
+-> ABAAA P O3@x3.test :HELPSERV MOVE Bot3 alice
+<- AzAAA O ABAAA :The nick alice is in use by someone else.
+-> ABAAA P O3@x3.test :HELPSERV MOVE Bot3 #HELPDESK
+<- AzAAA O ABAAA :You cannot move Bot3 to the same channel it is on.
+-> ABAAA P O3@x3.test :HELPSERV MOVE Bot3 +elsewhere
+<- AzAAA O ABAAA :+elsewhere is not a valid nick or channel name.
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot     Channel   Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot3    #helpdesk dave  57y, 2w
+<- AzAAA O ABAAA :HelpBot #helpdesk bob   57y, 2w
+<- AzAAA O ABAAA :----------End (2 rows)-------------
+-> ABAAD P Bot3@x3.test :HELPERS
+<- AzAAG O ABAAD :Bot3 users:
+<- AzAAG O ABAAD :-----------------------
+<- AzAAG O ABAAD :Level Handle WeekStart 
+<- AzAAG O ABAAD :-----------------------
+<- AzAAG O ABAAD :Owner dave   Sunday
+<- AzAAG O ABAAD :----End (1 rows)-------
+log [12:03:55 01/01/2027] (Bot3:#helpdesk) [dave:dave]: HELPERS
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Level Handle WeekStart 
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Owner bob    Sunday
+<- AzAAF O ABAAB :----End (1 rows)-------
+log [12:04:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HELPERS
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :ADDOWNER frank
+<- AzAAF O ABAAB :This command can only be executed via O3.
+-> ABAAA P O3@x3.test :HELPSERV ADDOWNER HelpBot frank
+<- AzAAA O ABAAA :Added new Owner frank to the user list.
+-> ABAAA P O3@x3.test :HELPSERV ADDOWNER HelpBot frank
+<- AzAAA O ABAAA :frank is already on the user list.
+-> ABAAA P O3@x3.test :HELPSERV WLIST HelpBot
+<- AzAAA O ABAAA :HelpBot users:
+<- AzAAA O ABAAA :-----------------------
+<- AzAAA O ABAAA :Level Handle WeekStart 
+<- AzAAA O ABAAA :-----------------------
+<- AzAAA O ABAAA :Owner bob    Sunday
+<- AzAAA O ABAAA :Owner frank  Sunday
+<- AzAAA O ABAAA :----End (2 rows)-------
+-> ABAAA P O3@x3.test :HELPSERV GIVEOWNERSHIP HelpBot *dave
+<- AzAAA O ABAAA :dave lacks access to HelpBot.
+-> ABAAA P O3@x3.test :HELPSERV ADDHELPER HelpBot dave
+<- AzAAA O ABAAA :Added new Helper dave to the user list.
+-> ABAAA P O3@x3.test :HELPSERV GIVEOWNERSHIP HelpBot *dave
+<- AzAAA O ABAAA :There is more than one owner of HelpBot; please use other commands to change ownership.
+-> ABAAA P O3@x3.test :HELPSERV DELOWNER HelpBot *frank
+<- AzAAA O ABAAA :Deleted Owner frank from the user list.
+-> ABAAA P O3@x3.test :HELPSERV DELOWNER HelpBot *frank
+<- AzAAA O ABAAA :frank lacks access to HelpBot.
+-> ABAAA P O3@x3.test :HELPSERV GIVEOWNERSHIP HelpBot *dave
+<- AzAAA O ABAAA :Ownership of HelpBot has been transferred to account dave.
+-> ABAAA P O3@x3.test :HELPSERV HELPERS HelpBot
+<- AzAAA O ABAAA :HelpBot users:
+<- AzAAA O ABAAA :-------------------------
+<- AzAAA O ABAAA :Level   Handle WeekStart 
+<- AzAAA O ABAAA :-------------------------
+<- AzAAA O ABAAA :Owner   dave   Sunday
+<- AzAAA O ABAAA :Manager bob    Sunday
+<- AzAAA O ABAAA :-----End (2 rows)--------
+-> ABAAA P O3@x3.test :HELPSERV UNREGISTER Bot3
+<- AzAAG Q :Unregistered by alice
+<- AzAAB O ABAAA :HelpServ Bot3 (#helpdesk) unregistered by alice.
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot     Channel   Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :HelpBot #helpdesk dave  57y, 2w
+<- AzAAA O ABAAA :----------End (1 rows)-------------
+-> ABAAD P Bot3@x3.test :HELPERS
+<- :x3.test 401 dave Bot3@x3.test :No such nick
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

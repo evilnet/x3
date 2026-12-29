@@ -1,0 +1,59 @@
+# OpServ GAG and UNGAG: all services ignore private messages from users who
+# match a gag.  Shows a gag applied to connected users, to a user who
+# connects later and to a nick change, the gag list (STATS GAGS), removal,
+# and a timed gag expiring.
+
+# The probe is a message from the user to OpServ, which answers anyone who is
+# not an oper with one line; a gagged user gets no answer.
+
+%include include/users.inc
+
+# carol is answered before the gag and ignored after it.
+ABAAC P O3@x3.test :ACCESS
+ABAAA P O3@x3.test :STATS GAGS
+ABAAA P O3@x3.test :GAG *!*@third.example.org 10m Being rude to staff
+ABAAC P O3@x3.test :ACCESS
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+ABAAA P O3@x3.test :WHOIS carol
+
+# A gag with duration 0 never expires.  One that an existing gag already
+# covers is refused, and so is a mask that is not nick!user@host.
+ABAAA P O3@x3.test :GAG troll*!*@* 0 Trolls are not welcome
+ABAAA P O3@x3.test :GAG *!carol@third.example.org 1h Covered already
+ABAAA P O3@x3.test :GAG third.example.org 1h Not a mask
+ABAAA P O3@x3.test :STATS GAGS
+
+# A user who connects from a gagged host is gagged on arrival.
+AB N dave 1 1798804900 dave third.example.org +i B]AAAE ABAAD :Dave
+ABAAD P O3@x3.test :ACCESS
+
+# A nick change is checked against the gags: bob is ignored as troll42 and
+# answered again as bob.
+ABAAB N troll42 1798804910
+ABAAB P O3@x3.test :ACCESS
+ABAAB N bob 1798804920
+ABAAB P O3@x3.test :ACCESS
+
+# Opers are never gagged.
+ABAAA P O3@x3.test :GAG *!*@host.example.com 1h Covers alice
+ABAAA P O3@x3.test :ACCESS
+
+# UNGAG takes the exact mask.
+ABAAA P O3@x3.test :UNGAG *!*@host.example.com
+ABAAA P O3@x3.test :UNGAG troll*!*@*
+ABAAA P O3@x3.test :UNGAG troll*!*@*
+ABAAA P O3@x3.test :STATS GAGS
+
+# bob is an oper with access 500, below the 600 that GAG needs.
+ABAAA P O3@x3.test :ACCESS bob 500
+ABAAB M bob +o
+ABAAB P O3@x3.test :GAG *!*@fourth.example.com 1h Not allowed
+ABAAB P O3@x3.test :UNGAG *!*@third.example.org
+
+# Fifteen minutes later the 10m gag has expired: carol and dave are answered.
+ABAAC P O3@x3.test :ACCESS
+ABAAA P O3@x3.test :STATS GAGS
+@+15m
+ABAAC P O3@x3.test :ACCESS
+ABAAD P O3@x3.test :ACCESS
+ABAAA P O3@x3.test :STATS GAGS

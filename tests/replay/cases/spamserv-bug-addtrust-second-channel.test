@@ -1,0 +1,18 @@
+# ADDTRUST for an account that is already trusted in another channel, named
+# by nick: the second channel's name is stored as a pointer into the command
+# line instead of a copy, and the next LISTTRUST reads it after that line's
+# buffer is gone.
+
+%include include/spamserv-channel.inc
+%xfail ADDTRUST stores a pointer to its argument for a second channel; LISTTRUST then reads freed stack (cmd_listtrust, spamserv.c:2415)
+
+# A second channel with SpamServ in it.
+ABAAA C #second 1798804900
+ABAAA P X3@x3.test :REGISTER #second
+ABAAA P O3@x3.test :GOD ON
+ABAAA P SpamServ@x3.test :REGISTER #second
+ABAAA P O3@x3.test :GOD OFF
+
+ABAAA P SpamServ@x3.test :ADDTRUST bob #test
+ABAAA P SpamServ@x3.test :ADDTRUST bob #second
+ABAAA P SpamServ@x3.test :LISTTRUST #second

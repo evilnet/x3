@@ -1,0 +1,11 @@
+# HELPSERV SUSPEND on a bot that is the only member of its help channel.
+# The bot parts, the channel is destroyed with it, and cmd_suspend() then
+# reads the channel's name for its reply.
+
+%xfail heap-use-after-free reading the freed help channel's name after the bot parts it (cmd_suspend, mod-helpserv.c:3065)
+%include include/helpserv-setup.inc
+
+# #lonely does not exist yet: Bot2 creates it and is alone in it.
+ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 #lonely *bob
+ABAAA P O3@x3.test :HELPSERV SUSPEND Bot2 1h nobody else is here
+ABAAA P O3@x3.test :HELPSERV BOTS

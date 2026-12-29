@@ -1,0 +1,69 @@
+# ChanServ information commands: INFO, PEEK, NAMES and SEEN for a channel,
+# and the network-wide NETINFO, STAFF, IRCOPS and HELPERS.
+
+# NETINFO's uptime is the real clock minus the scripted start time.
+%mask (?<=Services Uptime:     \x02).*
+
+%include include/users.inc
+%include include/channel.inc
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+AB N erin 1 1798804800 erin fifth.example.com +i B]AAAF ABAAE :Erin
+
+# bob is an op and in the channel, dave a peon who never joined.  alice sets
+# a topic and bans a mask.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :ADDUSER #test *dave 100
+ABAAA T #test :Welcome to the test channel
+ABAAA P X3@x3.test :ADDLAMER #test *!*@bad.example.org spam
+
+# INFO: the owner sees the default topic (none is set) and the mode lock;
+# dave, below op, and carol, with no account, do not.
+ABAAA P X3@x3.test :INFO #test
+ABAAD P X3@x3.test :INFO #test
+ABAAC P #test :!info
+# INFO needs a registered channel.
+ABAAC C #carol 1798804900
+ABAAC P X3@x3.test :INFO #carol
+ABAAC P X3@x3.test :INFO #nosuch
+
+# PEEK shows the live topic, modes and ops; it needs op access.
+ABAAB P X3@x3.test :PEEK #test
+ABAAD P X3@x3.test :PEEK #test
+# With nobody opped but ChanServ.
+ABAAA M #test -o ABAAA
+ABAAB P X3@x3.test :PEEK #test
+
+# NAMES lists the channel's users who are in it, with their access.
+ABAAC P X3@x3.test :NAMES #test
+
+# SEEN: bob is in the channel; dave has never been; after bob left, bob was
+# last seen that long ago.  ChanServ itself, an account without access and
+# an unknown account get their own answers.
+ABAAC P X3@x3.test :SEEN #test bob
+ABAAC P X3@x3.test :SEEN #test dave
+ABAAB L #test :bye
+@+10m
+ABAAC P X3@x3.test :SEEN #test bob
+ABAAC P X3@x3.test :SEEN #test X3
+ABAAC P X3@x3.test :SEEN #test nobody
+# #test becomes secret (+s): erin, outside it and without access, is
+# refused both SEEN and INFO.
+ABAAA M #test +s
+ABAAE P X3@x3.test :SEEN #test bob
+ABAAE P X3@x3.test :INFO #test
+
+# NETINFO counts servers, users, opers, registered channels, lamers and
+# channel users.
+ABAAC P X3@x3.test :NETINFO
+
+# Staff lists.  alice is the only oper; bob becomes a support helper (alice
+# needs security override to set the flag), and is shown in brackets once
+# away.
+ABAAC P X3@x3.test :IRCOPS
+ABAAC P X3@x3.test :HELPERS
+ABAAA P X3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET bob FLAGS +h
+ABAAC P X3@x3.test :HELPERS
+ABAAB A :gone fishing
+ABAAC P X3@x3.test :STAFF

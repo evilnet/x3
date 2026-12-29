@@ -1,0 +1,267 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAB P HelpBot@x3.test :ADDTRIAL frank
+<- AzAAF O ABAAB :Added new Trial frank to the user list.
+log [12:01:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDTRIAL frank
+-> ABAAA C #staff 1798804900
+-> ABAAB P HelpBot@x3.test :SET
+<- AzAAF O ABAAB :HelpServ Queue Options:
+<- AzAAF O ABAAB :PageTarget       None
+<- AzAAF O ABAAB :AlertPageTarget  None
+<- AzAAF O ABAAB :StatusPageTarget None
+<- AzAAF O ABAAB :PageType         None
+<- AzAAF O ABAAB :AlertPageType    None
+<- AzAAF O ABAAB :StatusPageType   None
+<- AzAAF O ABAAB :Greeting         None
+<- AzAAF O ABAAB :ReqOpened        None
+<- AzAAF O ABAAB :ReqAssigned      None
+<- AzAAF O ABAAB :ReqClosed        None
+<- AzAAF O ABAAB :IdleDelay        0 (Disabled)
+<- AzAAF O ABAAB :WhineDelay       0 (Disabled)
+<- AzAAF O ABAAB :WhineInterval    0 (Disabled)
+<- AzAAF O ABAAB :EmptyInterval    0 (Disabled)
+<- AzAAF O ABAAB :StaleDelay       0 (Disabled)
+<- AzAAF O ABAAB :ReqPersist       part
+<- AzAAF O ABAAB :HelperPersist    part
+<- AzAAF O ABAAB :Notification     None
+<- AzAAF O ABAAB :IDWrap           0
+<- AzAAF O ABAAB :ReqMaxLen        0
+<- AzAAF O ABAAB :PrivmsgOnly      Off
+<- AzAAF O ABAAB :ReqOnJoin        Off
+<- AzAAF O ABAAB :AutoVoice        Off
+<- AzAAF O ABAAB :AutoDevoice      Off
+<- AzAAF O ABAAB :JoinTotal        Off
+<- AzAAF O ABAAB :AlertNew         Off
+log [12:02:05 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :SET PAGETARGET
+<- AzAAF O ABAAB :PageTarget       None
+-> ABAAB P HelpBot@x3.test :SET NOSUCHOPTION
+<- AzAAF O ABAAB :NOSUCHOPTION is not a valid option.
+-> ABAAD P HelpBot@x3.test :SET PAGETYPE
+<- AzAAF O ABAAD :PageType         None
+-> ABAAD P HelpBot@x3.test :SET PAGETYPE notice
+<- AzAAF O ABAAD :Only managers or higher can do this.
+-> ABAAF P HelpBot@x3.test :SET PAGETYPE
+<- AzAAF O ABAAF :You lack access to this command.
+-> ABAAD P HelpBot@x3.test :PAGE Is anybody out there?
+log [12:02:30 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: PAGE Is anybody out there?
+-> ABAAB P HelpBot@x3.test :SET PAGETARGET #staff
+<- AzAAF O ABAAB :This option can only be set by an oper.
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot PAGETARGET #staff
+<- AzAAF J #staff 1798804900
+<- Az M #staff +o AzAAF 1798804900
+<- AzAAA O ABAAA :PageTarget       #staff
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot PAGETARGET staff
+<- AzAAA O ABAAA :The channel name you specified is not a valid channel name.
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET
+<- AzAAA O ABAAA :AlertPageTarget  None
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET #alerts
+<- AzAAF C #alerts 1798804975
+<- AzAAF M #alerts +o AzAAF 1798804975
+<- AzAAA O ABAAA :AlertPageTarget  #alerts
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET
+<- AzAAA O ABAAA :StatusPageTarget None
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET #status
+<- AzAAF C #status 1798804985
+<- AzAAF M #status +o AzAAF 1798804985
+<- AzAAA O ABAAA :StatusPageTarget #status
+-> ABAAB P HelpBot@x3.test :SET PAGETYPE notice
+<- AzAAF O ABAAB :PageType         notice
+log [12:03:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET PAGETYPE notice
+-> ABAAB P HelpBot@x3.test :SET PAGETYPE loud
+<- AzAAF O ABAAB :loud is not a valid option.
+-> ABAAB P HelpBot@x3.test :SET ALERTPAGETYPE
+<- AzAAF O ABAAB :AlertPageType    None
+-> ABAAB P HelpBot@x3.test :SET ALERTPAGETYPE onotice
+<- AzAAF O ABAAB :AlertPageType    onotice
+log [12:03:30 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET ALERTPAGETYPE onotice
+-> ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE
+<- AzAAF O ABAAB :StatusPageType   None
+-> ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE privmsg
+<- AzAAF O ABAAB :StatusPageType   privmsg
+log [12:03:40 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET STATUSPAGETYPE privmsg
+-> ABAAB P HelpBot@x3.test :SET
+<- AzAAF O ABAAB :HelpServ Queue Options:
+<- AzAAF O ABAAB :PageTarget       #staff
+<- AzAAF O ABAAB :AlertPageTarget  #alerts
+<- AzAAF O ABAAB :StatusPageTarget #status
+<- AzAAF O ABAAB :PageType         notice
+<- AzAAF O ABAAB :AlertPageType    onotice
+<- AzAAF O ABAAB :StatusPageType   privmsg
+<- AzAAF O ABAAB :Greeting         None
+<- AzAAF O ABAAB :ReqOpened        None
+<- AzAAF O ABAAB :ReqAssigned      None
+<- AzAAF O ABAAB :ReqClosed        None
+<- AzAAF O ABAAB :IdleDelay        0 (Disabled)
+<- AzAAF O ABAAB :WhineDelay       0 (Disabled)
+<- AzAAF O ABAAB :WhineInterval    0 (Disabled)
+<- AzAAF O ABAAB :EmptyInterval    0 (Disabled)
+<- AzAAF O ABAAB :StaleDelay       0 (Disabled)
+<- AzAAF O ABAAB :ReqPersist       part
+<- AzAAF O ABAAB :HelperPersist    part
+<- AzAAF O ABAAB :Notification     None
+<- AzAAF O ABAAB :IDWrap           0
+<- AzAAF O ABAAB :ReqMaxLen        0
+<- AzAAF O ABAAB :PrivmsgOnly      Off
+<- AzAAF O ABAAB :ReqOnJoin        Off
+<- AzAAF O ABAAB :AutoVoice        Off
+<- AzAAF O ABAAB :AutoDevoice      Off
+<- AzAAF O ABAAB :JoinTotal        Off
+<- AzAAF O ABAAB :AlertNew         Off
+log [12:03:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET
+-> ABAAD P HelpBot@x3.test :PAGE Need a second pair of eyes.
+<- AzAAF O #staff :Page from dave: Need a second pair of eyes.
+log [12:03:50 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: PAGE Need a second pair of eyes.
+-> ABAAB P HelpBot@x3.test :SET PAGE privmsg
+<- AzAAF O ABAAB :PageType         privmsg
+log [12:03:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET PAGE privmsg
+-> ABAAD P HelpBot@x3.test :PAGE Still need help.
+<- AzAAF P #staff :Page from dave: Still need help.
+log [12:04:00 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: PAGE Still need help.
+-> ABAAB P HelpBot@x3.test :SET PAGE onotice
+<- AzAAF O ABAAB :PageType         onotice
+log [12:04:05 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET PAGE onotice
+log debug: Checking for expired bans
+-> ABAAD P HelpBot@x3.test :PAGE Anyone?
+<- AzAAF WC #staff :Page from dave: Anyone?
+log [12:04:10 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: PAGE Anyone?
+-> ABAAD P HelpBot@x3.test :PAGE
+<- AzAAF O ABAAD :PAGE requires more parameters.
+<- AzAAF O ABAAD :Help topic: PAGE
+<- AzAAF O ABAAD :=---------------------------------------=
+<- AzAAF O ABAAD :/msg HelpBot PAGE <reason for page>
+<- AzAAF O ABAAD :Pages the current page target, requesting attention.
+<- AzAAF O ABAAD :See also: set
+<- AzAAF O ABAAD :=------------- End of Help -------------=
+-> ABAAC P HelpBot@x3.test :My nick is stuck.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+<- AzAAF P #status :New request (ID#1) from carol (Not logged in)
+-> ABAAE P HelpBot@x3.test :I need a vhost.
+<- AzAAF O ABAAE :Your message has been recorded and assigned request ID#2. A helper should contact you shortly. The oldest unhandled request has been waiting for 5s. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+<- AzAAF P #status :New request (ID#2) from erin (Account erin)
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:04:15 UTC (15s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   My nick is stuck.
+<- AzAAF O ABAAC :Your helper for request ID#1 is dave (Current nick: dave)
+<- AzAAF P #status :Request ID#1 from carol (Not authed) has been assigned to dave.
+log [12:04:30 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAD P HelpBot@x3.test :PICKUP 2
+<- AzAAF O ABAAD :You have been assigned request ID#2:
+<- AzAAF O ABAAD : - Nick erin / Account erin
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:04:20 UTC (15s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   I need a vhost.
+<- AzAAF O ABAAE :Your helper for request ID#2 is dave (Current nick: dave)
+<- AzAAF P #status :Request ID#2 from erin (Account erin) has been assigned to dave.
+log [12:04:35 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: PICKUP 2
+-> ABAAD P HelpBot@x3.test :CLOSE 1 Done.
+<- AzAAF O ABAAD :Request 1 has been closed.
+<- AzAAF P #status :Request ID#1 from carol (Not authed) has been closed by dave.
+log [12:04:40 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: CLOSE 1 Done.
+-> ABAAE P HelpBot@x3.test :@closereq Never mind.
+<- AzAAF O ABAAE :Request 2 has been closed.
+<- AzAAF P #status :Request ID#2 from erin (Account erin) has been closed by erin.
+-> ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE none
+<- AzAAF O ABAAB :StatusPageType   None
+log [12:04:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET STATUSPAGETYPE none
+-> ABAAC P HelpBot@x3.test :Stuck again.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#3. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET *
+<- AzAAF L #status :Changing page target.
+<- AzAAA O ABAAA :StatusPageTarget None
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET #staff
+<- AzAAF L #alerts :Changing page target.
+<- AzAAA O ABAAA :AlertPageTarget  #staff
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot PAGETARGET *
+<- AzAAA O ABAAA :PageTarget       None
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot
+<- AzAAA O ABAAA :HelpServ Queue Options:
+<- AzAAA O ABAAA :PageTarget       None
+<- AzAAA O ABAAA :AlertPageTarget  #staff
+<- AzAAA O ABAAA :StatusPageTarget None
+<- AzAAA O ABAAA :PageType         onotice
+<- AzAAA O ABAAA :AlertPageType    onotice
+<- AzAAA O ABAAA :StatusPageType   None
+<- AzAAA O ABAAA :Greeting         None
+<- AzAAA O ABAAA :ReqOpened        None
+<- AzAAA O ABAAA :ReqAssigned      None
+<- AzAAA O ABAAA :ReqClosed        None
+<- AzAAA O ABAAA :IdleDelay        0 (Disabled)
+<- AzAAA O ABAAA :WhineDelay       0 (Disabled)
+<- AzAAA O ABAAA :WhineInterval    0 (Disabled)
+<- AzAAA O ABAAA :EmptyInterval    0 (Disabled)
+<- AzAAA O ABAAA :StaleDelay       0 (Disabled)
+<- AzAAA O ABAAA :ReqPersist       part
+<- AzAAA O ABAAA :HelperPersist    part
+<- AzAAA O ABAAA :Notification     None
+<- AzAAA O ABAAA :IDWrap           0
+<- AzAAA O ABAAA :ReqMaxLen        0
+<- AzAAA O ABAAA :PrivmsgOnly      Off
+<- AzAAA O ABAAA :ReqOnJoin        Off
+<- AzAAA O ABAAA :AutoVoice        Off
+<- AzAAA O ABAAA :AutoDevoice      Off
+<- AzAAA O ABAAA :JoinTotal        Off
+<- AzAAA O ABAAA :AlertNew         Off
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

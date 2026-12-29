@@ -1,0 +1,72 @@
+# HelpServ SET, the options about what the bot says and to whom: GREETING,
+# REQOPENED, REQASSIGNED, REQCLOSED (texts sent to users), PRIVMSGONLY
+# (send them as PRIVMSG), ALERTNEW (tell the staff about each new request)
+# and JOINTOTAL (tell a helper who joins how many requests are waiting).
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+
+# Each text is shown, set, and shown again.
+ABAAB P HelpBot@x3.test :SET GREETING
+ABAAB P HelpBot@x3.test :SET GREETING Welcome! Tell HelpBot what you need: /msg HelpBot <question>
+ABAAB P HelpBot@x3.test :SET REQOPENED
+ABAAB P HelpBot@x3.test :SET REQOPENED Thanks, we have your question.
+ABAAB P HelpBot@x3.test :SET REQASSIGNED
+ABAAB P HelpBot@x3.test :SET REQASSIGNED A helper is with you now.
+ABAAB P HelpBot@x3.test :SET REQCLOSED
+ABAAB P HelpBot@x3.test :SET REQCLOSED Your request is closed. Goodbye!
+
+# GREETING goes to a user who joins the help channel: carol leaves and comes
+# back.  dave, who is on the user list, gets no greeting when he does.
+ABAAC L #helpdesk
+ABAAC J #helpdesk 1798804830
+ABAAD L #helpdesk
+ABAAD J #helpdesk 1798804830
+
+# REQOPENED comes before the standard text when carol opens a request,
+# REQASSIGNED when dave takes it, REQCLOSED when he closes it.
+ABAAC P HelpBot@x3.test :I need a hand.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :CLOSE 1
+
+# PRIVMSGONLY: what the bot tells users now comes as PRIVMSG (P) instead of
+# NOTICE (O); what it tells its helpers stays a NOTICE.  The standard "Your
+# message has been recorded" reply to a new request is still a NOTICE.
+ABAAB P HelpBot@x3.test :SET PRIVMSGONLY
+ABAAB P HelpBot@x3.test :SET PRIVMSGONLY on
+ABAAB P HelpBot@x3.test :SET PRIVMSGONLY perhaps
+ABAAE P HelpBot@x3.test :Me too.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAE P HelpBot@x3.test :@helper
+ABAAD P HelpBot@x3.test :CLOSE 2
+ABAAB P HelpBot@x3.test :SET PRIVMSGONLY off
+
+# A text of * removes it again.
+ABAAB P HelpBot@x3.test :SET GREETING *
+ABAAB P HelpBot@x3.test :SET REQOPENED *
+ABAAB P HelpBot@x3.test :SET REQASSIGNED *
+ABAAB P HelpBot@x3.test :SET REQCLOSED *
+ABAAC L #helpdesk
+ABAAC J #helpdesk 1798804830
+
+# ALERTNEW: everyone on the user list who is online (bob and dave) is told
+# about a new request.
+ABAAB P HelpBot@x3.test :SET ALERTNEW
+ABAAB P HelpBot@x3.test :SET ALERTNEW on
+ABAAC P HelpBot@x3.test :Another question.
+ABAAB P HelpBot@x3.test :SET ALERTNEW off
+
+# JOINTOTAL: a helper who joins the help channel is told how many requests
+# are unassigned (carol's and erin's).  Nothing is said when none are.
+ABAAB P HelpBot@x3.test :SET JOINTOTAL
+ABAAB P HelpBot@x3.test :SET JOINTOTAL on
+ABAAE P HelpBot@x3.test :And another.
+ABAAD L #helpdesk
+ABAAD J #helpdesk 1798804830
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :CLOSE 3
+ABAAD P HelpBot@x3.test :CLOSE 4
+ABAAD L #helpdesk
+ABAAD J #helpdesk 1798804830
+ABAAB P HelpBot@x3.test :SET

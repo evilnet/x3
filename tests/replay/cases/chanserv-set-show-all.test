@@ -1,0 +1,12 @@
+# ChanServ SET with no option lists what set_shows in the config names.  Here
+# set_shows names every option there is, including the ones the example
+# config leaves out, and off_channel is 2 so that the OffChannel option
+# exists.  The listing shows the value each has in a new channel.
+
+%conf "off_channel" "no"; => "off_channel" "2";
+%conf "Toys", "DynLimit", "NoDelete"); => "Toys", "DynLimit", "NoDelete", "EnfHalfOps", "AutoMode", "TopicRefresh", "Resync", "MaxSetInfo", "Unreviewed", "OffChannel");
+
+%include include/users.inc
+%include include/channel.inc
+
+ABAAA P X3@x3.test :SET #test

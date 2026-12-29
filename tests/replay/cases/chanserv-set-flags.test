@@ -1,0 +1,58 @@
+# ChanServ SET NoDelete and Unreviewed, the two settings only network staff
+# may change, and SET DEFAULTS with its confirmation string, which puts the
+# flags, the mode lock and the level and enumerated options back to their
+# defaults.
+#
+# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
+# recorded in chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+# NoDelete: alice is an IRC operator, so she may set it.  The channel then
+# cannot be unregistered, even by its owner.
+ABAAA P X3@x3.test :SET #test NoDelete on
+ABAAA P X3@x3.test :SET #test NoDelete
+ABAAA P X3@x3.test :UNREGISTER #test
+ABAAA P X3@x3.test :SET #test NoDelete off
+
+# Unreviewed is on for a new channel.  An operator may turn it off; turning
+# it on again needs security override (GOD).
+ABAAA P X3@x3.test :SET #test Unreviewed
+ABAAA P X3@x3.test :SET #test Unreviewed off
+ABAAA P X3@x3.test :SET #test Unreviewed on
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :SET #test Unreviewed on
+ABAAA P X3@x3.test :GOD off
+ABAAA P X3@x3.test :SET #test Unreviewed off
+
+# SET DEFAULTS: change one setting of each kind, then reset.  The greeting
+# and the Unreviewed flag are kept; everything else in the listing goes back
+# to its default, NoDelete included.
+ABAAA P X3@x3.test :SET #test Greeting Hello
+ABAAA P X3@x3.test :SET #test Modes +s
+ABAAA P X3@x3.test :SET #test EnfOps 400
+ABAAA P X3@x3.test :SET #test Protect 0
+ABAAA P X3@x3.test :SET #test DynLimit on
+ABAAA P X3@x3.test :SET #test NoDelete on
+ABAAA P X3@x3.test :SET #test
+ABAAA P X3@x3.test :SET #test Defaults fa40d0d5
+ABAAA P X3@x3.test :SET #test
+ABAAA P X3@x3.test :SET #test Unreviewed
+
+# bob registers a channel of his own and alice, with security override,
+# marks it NoDelete.  bob is not an operator and may not change NoDelete, but
+# resetting his channel to the defaults clears it, and he can then
+# unregister the channel.
+ABAAB C #bobs 1798804900
+ABAAB P X3@x3.test :REGISTER #bobs
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :SET #bobs NoDelete on
+ABAAA P X3@x3.test :GOD off
+ABAAB P X3@x3.test :SET #bobs NoDelete off
+ABAAB P X3@x3.test :UNREGISTER #bobs
+ABAAB P X3@x3.test :SET #bobs Defaults
+ABAAB P X3@x3.test :SET #bobs Defaults 8dc61b8c
+ABAAB P X3@x3.test :SET #bobs
+ABAAB P X3@x3.test :UNREGISTER #bobs 8dc61b8c

@@ -1,0 +1,73 @@
+# The database commands of the saxdb module (WRITE, WRITEALL, STATS
+# DATABASES) and the banned-address commands of the mail module (BANEMAIL,
+# UNBANEMAIL, STATS EMAIL), all bound to OpServ (O3).  Mail itself is off in
+# the test config; these commands only manage the list of banned addresses.
+
+# The test config names the database file by the full path of the test's
+# temporary directory, which would show in STATS DATABASES; use a relative
+# name instead (X3's working directory is that temporary directory).
+%conf "filename" "@RUNDIR@/x3.db"; => "filename" "x3.db";
+# WRITE and WRITEALL report how long the write took in real time.
+%mask (?<=\(in )\d+\.\d+(?= seconds\))
+# STATS DATABASES, last column: the real time the last write took in whole
+# seconds, 0 unless the write happened to cross a second boundary.
+%mask (?<= )[01] seconds?$
+
+%include include/users.inc
+# erin is an IRC operator with an account but no OpServ access.
+AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+
+# STATS DATABASES lists the databases that have a file of their own: the
+# MemoServ module's, and "mondo", which holds all the others.  Nothing has
+# been written yet.
+ABAAA P O3@x3.test :STATS DATABASES
+
+# WRITE one database: one with its own file, the mondo file, two at once
+# with an unknown name between them, one that is a section of the mondo
+# file (refused) and an unknown one.
+ABAAA P O3@x3.test :WRITE MemoServ
+ABAAA P O3@x3.test :WRITE mondo
+ABAAA P O3@x3.test :WRITE MemoServ nosuch mondo
+ABAAA P O3@x3.test :WRITE ChanServ
+ABAAA P O3@x3.test :WRITE nosuch
+@+2m
+ABAAA P O3@x3.test :STATS DATABASES
+
+# WRITEALL writes every database.
+@+10m
+ABAAA P O3@x3.test :WRITEALL
+ABAAA P O3@x3.test :STATS DATABASES
+
+# The banned-address list starts empty.
+ABAAA P O3@x3.test :STATS EMAIL
+
+# BANEMAIL takes one address or a glob, and a reason.  Banning the same
+# thing twice is refused.
+ABAAA P O3@x3.test :BANEMAIL nobody@example.org Bounces
+ABAAA P O3@x3.test :BANEMAIL *@spam.example Throwaway mail domain
+ABAAA P O3@x3.test :BANEMAIL *@spam.example Again
+ABAAA P O3@x3.test :STATS EMAIL
+
+# A banned address cannot be used for an account.  AuthServ only looks at
+# addresses when its email support is on, so that is switched on with SET
+# for these two lines (the mailer itself stays off, and a refused REGISTER
+# sends nothing): carol is refused for the exact address and for one that
+# matches the glob.
+ABAAA P O3@x3.test :SET services/nickserv/email_enabled 1
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 nobody@example.org
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@spam.example
+ABAAA P O3@x3.test :SET services/nickserv/email_enabled 0
+
+# UNBANEMAIL removes an entry; one that is not there is reported.
+ABAAA P O3@x3.test :UNBANEMAIL *@spam.example
+ABAAA P O3@x3.test :UNBANEMAIL *@spam.example
+ABAAA P O3@x3.test :UNBANEMAIL nobody@example.org
+ABAAA P O3@x3.test :STATS EMAIL
+
+# Refused: WRITE and WRITEALL need OpServ access 800, BANEMAIL 601 and the
+# STATS joiner 101; erin has 0.
+ABAAD P O3@x3.test :WRITEALL
+ABAAD P O3@x3.test :WRITE MemoServ
+ABAAD P O3@x3.test :BANEMAIL *@example.net No access
+ABAAD P O3@x3.test :STATS EMAIL

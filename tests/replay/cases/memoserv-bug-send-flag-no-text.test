@@ -1,0 +1,11 @@
+# MemoServ SEND with a flag word and no message after it ("SEND bob -r").
+# cmd_send() joins zero words into the memo text, and unsplit_string() then
+# writes its terminating NUL 4 GB past the buffer.  Any logged-in user can
+# do this.
+
+%xfail SEGV writing far outside the buffer when joining zero words: unsplit_string (tools.c:1076) called from cmd_send (mod-memoserv.c:457)
+%include include/users.inc
+%include include/memoserv-setup.inc
+
+ABAAB P MemoServ@x3.test :SEND alice -r
+ABAAA P MemoServ@x3.test :LIST

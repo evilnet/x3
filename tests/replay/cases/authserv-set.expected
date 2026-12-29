@@ -1,0 +1,332 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 200
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+-> ABAAB P AuthServ@x3.test :SET
+<- AzAAC O ABAAB :AuthServ account settings
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :INFO:         None
+<- AzAAC O ABAAB :WIDTH:        0
+<- AzAAC O ABAAB :TABLEWIDTH:   0
+<- AzAAC O ABAAB :COLOR:        On
+<- AzAAC O ABAAB :PRIVMSG:      Off
+<- AzAAC O ABAAB :STYLE:        Normal
+<- AzAAC O ABAAB :ANNOUNCEMENTS: default
+<- AzAAC O ABAAB :AUTOHIDE:     Off
+<- AzAAC O ABAAB :MAXLOGINS:    3
+<- AzAAC O ABAAB :LANGUAGE:     C
+<- AzAAC O ABAAB :FAKEHOST:     bob.Users.AfterNET.Org
+<- AzAAC O ABAAB :TITLE:        Users
+<- AzAAC O ABAAB :EPITHET:      None
+<- AzAAC O ABAAB :ADVANCED:     Off
+<- AzAAC O ABAAB :-------------End Of Settings------------
+log [12:01:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET
+-> ABAAB P AuthServ@x3.test :SET NOSUCH value
+<- AzAAC O ABAAB :NOSUCH is an invalid account setting.
+-> ABAAB P AuthServ@x3.test :SET INFO
+<- AzAAC O ABAAB :INFO:         None
+log [12:01:20 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET INFO
+-> ABAAB P AuthServ@x3.test :SET INFO Bob was here
+<- AzAAC O ABAAB :INFO:         Bob was here
+log [12:01:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET INFO Bob was here
+-> ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: carol (carol@third.example.org) authed to your account.
+<- Az AC ABAAC R bob 1798804835
+<- AzAAD M #test +o ABAAC 1798804830
+<- AzAAC O ABAAC :I recognize you.
+log [12:01:30 01/01/2027] (AuthServ:) [carol!carol@third.example.org:bob]: AUTH bob ****
+-> ABAAC P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAC :Account Information for bob
+<- AzAAC O ABAAC :----------------------------------------
+<- AzAAC O ABAAC :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAC :Last seen: Right now!
+<- AzAAC O ABAAC :Infoline: Bob was here
+<- AzAAC O ABAAC :Flags: +c
+<- AzAAC O ABAAC :Last quit hostmask: Unknown
+<- AzAAC O ABAAC :Hostmask(s): *@*
+<- AzAAC O ABAAC :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAC :Ignore(s): None
+<- AzAAC O ABAAC :Channel(s): Op:#test
+<- AzAAC O ABAAC :Current nickname(s): carol bob
+<- AzAAC O ABAAC :----------End of Account Info-----------
+log [12:01:35 01/01/2027] (AuthServ:) [carol!carol@third.example.org:bob]: ACCOUNTINFO
+-> ABAAB P AuthServ@x3.test :SET INFO Bob was here twice
+<- AzAAC O ABAAB :INFO:         Bob was here twice
+log [12:01:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET INFO Bob was here twice
+-> ABAAB P AuthServ@x3.test :SET INFO *
+<- AzAAC O ABAAB :INFO:         None
+log [12:01:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET INFO *
+-> ABAAC Q :Quit
+-> ABAAB P AuthServ@x3.test :HELP ADDMASK
+<- AzAAC O ABAAB :Command help for: ADDMASK
+<- AzAAC O ABAAB :=---------------------------------------=
+<- AzAAC O ABAAB :/msg AuthServ ADDMASK [user@host]
+<- AzAAC O ABAAB :Adds the specified user@host to the account you are authenticated to with AuthServ. If no mask is given, it uses your current mask.
+<- AzAAC O ABAAB :See Also: auth, delmask
+<- AzAAC O ABAAB :=------------- End of Help -------------=
+-> ABAAB P AuthServ@x3.test :SET WIDTH
+<- AzAAC O ABAAB :WIDTH:        0
+log [12:02:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET WIDTH
+log debug: Checking for expired bans
+-> ABAAB P AuthServ@x3.test :SET WIDTH 60
+<- AzAAC O ABAAB :WIDTH:        60
+log [12:02:05 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET WIDTH 60
+-> ABAAB P AuthServ@x3.test :HELP ADDMASK
+<- AzAAC O ABAAB :Command help for: ADDMASK
+<- AzAAC O ABAAB :=---------------------------------------=
+<- AzAAC O ABAAB :/msg AuthServ ADDMASK [user@host]
+<- AzAAC O ABAAB :Adds the specified user@host to the account you are
+<- AzAAC O ABAAB :authenticated to with AuthServ. If no mask is given, it
+<- AzAAC O ABAAB :uses your current mask.
+<- AzAAC O ABAAB :See Also: auth, delmask
+<- AzAAC O ABAAB :=------------- End of Help -------------=
+-> ABAAB P AuthServ@x3.test :SET WIDTH 5
+<- AzAAC O ABAAB :WIDTH:        40
+log [12:02:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET WIDTH 5
+-> ABAAB P AuthServ@x3.test :SET WIDTH 9999
+<- AzAAC O ABAAB :WIDTH:        450
+log [12:02:20 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET WIDTH 9999
+-> ABAAB P AuthServ@x3.test :SET WIDTH 0
+<- AzAAC O ABAAB :WIDTH:        0
+log [12:02:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET WIDTH 0
+-> ABAAB P AuthServ@x3.test :SET TABLEWIDTH
+<- AzAAC O ABAAB :TABLEWIDTH:   0
+log [12:02:30 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLEWIDTH
+-> ABAAB P AuthServ@x3.test :SET TABLEWIDTH 70
+<- AzAAC O ABAAB :TABLEWIDTH:   70
+log [12:02:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLEWIDTH 70
+-> ABAAB P AuthServ@x3.test :SET TABLEWIDTH 5
+<- AzAAC O ABAAB :TABLEWIDTH:   40
+log [12:02:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLEWIDTH 5
+-> ABAAB P AuthServ@x3.test :SET TABLEWIDTH 9999
+<- AzAAC O ABAAB :TABLEWIDTH:   9999
+log [12:02:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLEWIDTH 9999
+-> ABAAB P AuthServ@x3.test :SET TABLEWIDTH 0
+<- AzAAC O ABAAB :TABLEWIDTH:   0
+log [12:02:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLEWIDTH 0
+-> ABAAB P AuthServ@x3.test :SET COLOR
+<- AzAAC O ABAAB :COLOR:        On
+log [12:02:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET COLOR
+-> ABAAB P AuthServ@x3.test :SET COLOR off
+<- AzAAC O ABAAB :COLOR:        Off
+log [12:03:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET COLOR off
+-> ABAAB P AuthServ@x3.test :HELP ADDMASK
+<- AzAAC O ABAAB :Command help for: ADDMASK
+<- AzAAC O ABAAB :=---------------------------------------=
+<- AzAAC O ABAAB :/msg AuthServ ADDMASK [user@host]
+<- AzAAC O ABAAB :Adds the specified user@host to the account you are authenticated to with AuthServ. If no mask is given, it uses your current mask.
+<- AzAAC O ABAAB :See Also: auth, delmask
+<- AzAAC O ABAAB :=------------- End of Help -------------=
+-> ABAAB P AuthServ@x3.test :SET COLOR maybe
+<- AzAAC O ABAAB :maybe is an invalid binary value.
+-> ABAAB P AuthServ@x3.test :SET COLOR on
+<- AzAAC O ABAAB :COLOR:        On
+log [12:03:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET COLOR on
+-> ABAAB P AuthServ@x3.test :SET PRIVMSG
+<- AzAAC O ABAAB :PRIVMSG:      Off
+log [12:03:20 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET PRIVMSG
+-> ABAAB P AuthServ@x3.test :SET PRIVMSG on
+<- AzAAC P ABAAB :PRIVMSG:      On
+log [12:03:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET PRIVMSG on
+-> ABAAB P AuthServ@x3.test :SET PRIVMSG off
+<- AzAAC O ABAAB :PRIVMSG:      Off
+log [12:03:30 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET PRIVMSG off
+-> ABAAB P AuthServ@x3.test :SET PRIVMSG
+<- AzAAC O ABAAB :PRIVMSG:      Off
+log [12:03:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET PRIVMSG
+-> ABAAB P AuthServ@x3.test :SET STYLE
+<- AzAAC O ABAAB :STYLE:        Normal
+log [12:03:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET STYLE
+-> ABAAB P X3@x3.test :USERS #test
+<- AzAAD O ABAAB :#test Users From Level Peon To Owner
+<- AzAAD O ABAAB :---------------------------------------
+<- AzAAD O ABAAB :Access Account Last Seen Status Expiry 
+<- AzAAD O ABAAB :---------------------------------------
+<- AzAAD O ABAAB :Owner  alice   Here      Normal Never
+<- AzAAD O ABAAB :Op     bob     Here      Normal Never
+<- AzAAD O ABAAB :------------End (2 rows)---------------
+-> ABAAB P AuthServ@x3.test :SET STYLE clean
+<- AzAAC O ABAAB :STYLE:        Clean
+log [12:03:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET STYLE clean
+-> ABAAB P X3@x3.test :USERS #test
+<- AzAAD O ABAAB :#test Users From Level Peon To Owner
+<- AzAAD O ABAAB :Access Account Last Seen Status Expiry 
+<- AzAAD O ABAAB :Owner  alice   Here      Normal Never
+<- AzAAD O ABAAB :Op     bob     Here      Normal Never
+-> ABAAB P AuthServ@x3.test :SET STYLE advanced
+<- AzAAC O ABAAB :STYLE:        Advanced
+log [12:04:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET STYLE advanced
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :USERS #test
+<- AzAAD O ABAAB :#test Users From Level Peon To Owner
+<- AzAAD O ABAAB :---------------------------------------------
+<- AzAAD O ABAAB :Access Level Account Last Seen Status Expiry 
+<- AzAAD O ABAAB :---------------------------------------------
+<- AzAAD O ABAAB :Owner    500 alice   Here      Normal Never
+<- AzAAD O ABAAB :Op       200 bob     Here      Normal Never
+<- AzAAD O ABAAB :---------------End (2 rows)------------------
+-> ABAAB P AuthServ@x3.test :SET STYLE classic
+<- AzAAC O ABAAB :STYLE:        Classic
+log [12:04:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET STYLE classic
+-> ABAAB P X3@x3.test :USERS #test
+<- AzAAD O ABAAB :#test Users From Level Peon To Owner
+<- AzAAD O ABAAB :--------------------------------------
+<- AzAAD O ABAAB :Level Account Last Seen Status Expiry 
+<- AzAAD O ABAAB :--------------------------------------
+<- AzAAD O ABAAB :  500 alice   Here      Normal Never
+<- AzAAD O ABAAB :  200 bob     Here      Normal Never
+<- AzAAD O ABAAB :------------End (2 rows)--------------
+-> ABAAB P AuthServ@x3.test :SET STYLE bogus
+<- AzAAC O ABAAB :STYLE:        Normal
+log [12:04:20 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET STYLE bogus
+-> ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS
+<- AzAAC O ABAAB :ANNOUNCEMENTS: default
+log [12:04:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET ANNOUNCEMENTS
+-> ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS on
+<- AzAAC O ABAAB :ANNOUNCEMENTS: On
+log [12:04:30 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET ANNOUNCEMENTS on
+-> ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS off
+<- AzAAC O ABAAB :ANNOUNCEMENTS: Off
+log [12:04:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET ANNOUNCEMENTS off
+-> ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS default
+<- AzAAC O ABAAB :ANNOUNCEMENTS: default
+log [12:04:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET ANNOUNCEMENTS default
+-> ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS sometimes
+<- AzAAC O ABAAB :sometimes is an invalid announcements value.
+-> ABAAB P AuthServ@x3.test :SET ADVANCED
+<- AzAAC O ABAAB :ADVANCED:     Off
+log [12:04:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET ADVANCED
+-> ABAAB P AuthServ@x3.test :SET ADVANCED on
+<- AzAAC O ABAAB :ADVANCED:     On
+log [12:04:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET ADVANCED on
+-> ABAAB P AuthServ@x3.test :SET ADVANCED off
+<- AzAAC O ABAAB :ADVANCED:     Off
+log [12:05:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET ADVANCED off
+-> ABAAB P AuthServ@x3.test :SET LANGUAGE
+<- AzAAC O ABAAB :LANGUAGE:     C
+log [12:05:05 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET LANGUAGE
+-> ABAAB P AuthServ@x3.test :SET LANGUAGE de
+<- AzAAC O ABAAB :Language de is not supported; C was the closest available match.
+<- AzAAC O ABAAB :LANGUAGE:     C
+log [12:05:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET LANGUAGE de
+-> ABAAB P AuthServ@x3.test :SET LANGUAGE C
+<- AzAAC O ABAAB :LANGUAGE:     C
+log [12:05:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET LANGUAGE C
+-> ABAAB P AuthServ@x3.test :SET MAXLOGINS
+<- AzAAC O ABAAB :MAXLOGINS:    3
+log [12:05:20 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET MAXLOGINS
+-> ABAAB P AuthServ@x3.test :SET MAXLOGINS 11
+<- AzAAC O ABAAB :MaxLogins must be at most 10.
+-> ABAAB P AuthServ@x3.test :SET MAXLOGINS 1
+<- AzAAC O ABAAB :MAXLOGINS:    1
+log [12:05:30 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET MAXLOGINS 1
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+-> ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAD :Your account already has its limit of 1 user(s) logged in.
+log [12:05:40 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org]: AUTH bob MAXLOGINS
+-> ABAAB P AuthServ@x3.test :SET MAXLOGINS 0
+<- AzAAC O ABAAB :MAXLOGINS:    3
+log [12:05:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET MAXLOGINS 0
+-> ABAAB P AuthServ@x3.test :SET AUTOHIDE
+<- AzAAC O ABAAB :AUTOHIDE:     Off
+log [12:05:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET AUTOHIDE
+-> ABAAB P AuthServ@x3.test :SET AUTOHIDE on
+<- AzAAC O ABAAB :AUTOHIDE:     On
+log [12:05:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET AUTOHIDE on
+-> ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: dave (dave@fourth.example.org) authed to your account.
+<- Az AC ABAAD R bob 1798804835
+<- AzAAC O ABAAD :I recognize you.
+<- Az M dave +x 
+log [12:06:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: AUTH bob ****
+log debug: Checking for expired bans
+-> ABAAB P AuthServ@x3.test :SET AUTOHIDE off
+<- AzAAC O ABAAB :AUTOHIDE:     Off
+log [12:06:05 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET AUTOHIDE off
+-> ABAAB P AuthServ@x3.test :SET PASSWORD newsecret2
+<- AzAAC O ABAAB :Please use the PASS command to change your password.
+-> ABAAB P AuthServ@x3.test :SET FLAGS +g
+<- AzAAC O ABAAB :FLAGS is a privileged setting.
+-> ABAAB P AuthServ@x3.test :SET LEVEL 500
+<- AzAAC O ABAAB :LEVEL is a privileged setting.
+-> ABAAB P AuthServ@x3.test :SET KARMA +5
+<- AzAAC O ABAAB :KARMA is a privileged setting.
+-> ABAAB P AuthServ@x3.test :SET NOTE hello
+<- AzAAC O ABAAB :NOTE is a privileged setting.
+-> ABAAB P AuthServ@x3.test :SET EPITHET King
+<- AzAAC O ABAAB :Access denied.
+<- AzAAC O ABAAB :EPITHET:      None
+log [12:06:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET EPITHET King
+-> ABAAB P AuthServ@x3.test :SET TITLE King
+<- AzAAC O ABAAB :Access denied.
+<- AzAAC O ABAAB :TITLE:        Users
+log [12:06:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TITLE King
+-> ABAAB P AuthServ@x3.test :SET FAKEHOST bob.example.org
+<- AzAAC O ABAAB :Access denied.
+<- AzAAC O ABAAB :FAKEHOST:     bob.Users.AfterNET.Org
+log [12:06:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET FAKEHOST bob.example.org
+-> ABAAB P AuthServ@x3.test :SET STYLE clean
+<- AzAAC O ABAAB :STYLE:        Clean
+log [12:06:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET STYLE clean
+-> ABAAB P AuthServ@x3.test :SET WIDTH 100
+<- AzAAC O ABAAB :WIDTH:        100
+log [12:06:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET WIDTH 100
+-> ABAAB P AuthServ@x3.test :SET
+<- AzAAC O ABAAB :AuthServ account settings
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :INFO:         None
+<- AzAAC O ABAAB :WIDTH:        100
+<- AzAAC O ABAAB :TABLEWIDTH:   0
+<- AzAAC O ABAAB :COLOR:        On
+<- AzAAC O ABAAB :PRIVMSG:      Off
+<- AzAAC O ABAAB :STYLE:        Clean
+<- AzAAC O ABAAB :ANNOUNCEMENTS: default
+<- AzAAC O ABAAB :AUTOHIDE:     Off
+<- AzAAC O ABAAB :MAXLOGINS:    3
+<- AzAAC O ABAAB :LANGUAGE:     C
+<- AzAAC O ABAAB :FAKEHOST:     bob.Users.AfterNET.Org
+<- AzAAC O ABAAB :TITLE:        Users
+<- AzAAC O ABAAB :EPITHET:      None
+<- AzAAC O ABAAB :ADVANCED:     Off
+<- AzAAC O ABAAB :-------------End Of Settings------------
+log [12:06:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

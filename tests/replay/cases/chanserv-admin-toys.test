@@ -1,0 +1,59 @@
+# ChanServ toy commands: PING, UNF, WUT, HUGGLE, REPLY, CALC, D (dice),
+# ROULETTE and SHOOT.  Typed in a registered channel with the "!" trigger
+# they answer in the channel (SET TOYS is at its default, public); sent to
+# ChanServ by message they answer the user.
+#
+# The dice and the roulette chamber come from rand(), which replay mode
+# seeds with the script's start time, so they are the same on every run.
+
+%include include/users.inc
+%include include/channel.inc
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAD J #test 1798804830
+
+# In the channel.
+ABAAA P #test :!ping
+ABAAB P #test :!unf
+ABAAC P #test :!wut
+ABAAC P #test :!huggle
+ABAAB P #test :!reply hello there
+ABAAB P #test :!calc (2+3)*4
+ABAAB P #test :!d 6
+ABAAB P #test :!d 2d6+3
+
+# By message.  A channel named in the message is ignored for a toy: the
+# answer still goes to the user.
+ABAAC P X3@x3.test :PING
+ABAAC P X3@x3.test :PING #test
+ABAAC P X3@x3.test :UNF
+ABAAC P X3@x3.test :WUT
+ABAAC P X3@x3.test :HUGGLE
+ABAAC P X3@x3.test :REPLY hello
+ABAAC P X3@x3.test :CALC 6*7
+ABAAC P X3@x3.test :D 20
+
+# Dice ChanServ will not roll: one side, more than ten dice, not a number.
+# A toy's complaint goes to the user even when it was typed in the channel.
+ABAAB P #test :!d 1
+ABAAB P #test :!d 11d6
+ABAAB P X3@x3.test :D banana
+ABAAB P #test :!calc
+
+# Roulette.  SHOOT before ROULETTE asks for a new round.  ROULETTE loads one
+# of six chambers; a second ROULETTE while the gun is loaded kills its
+# caller (dave).  Each SHOOT is a click until the loaded chamber comes up:
+# that user is killed too (a KILL from ChanServ), and the round is over.
+ABAAB P #test :!shoot
+ABAAB P #test :!roulette
+ABAAD P #test :!roulette
+ABAAB P #test :!shoot
+ABAAA P #test :!shoot
+ABAAB P #test :!shoot
+ABAAA P #test :!shoot
+ABAAC P #test :!shoot
+ABAAB P #test :!shoot
+# By message ROULETTE and SHOOT do nothing and say nothing.
+ABAAB P X3@x3.test :ROULETTE
+ABAAB P X3@x3.test :SHOOT
+# Who is left in the channel.
+ABAAA P X3@x3.test :PEEK #test

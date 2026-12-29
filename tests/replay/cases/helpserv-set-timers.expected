@@ -1,0 +1,229 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAB P HelpBot@x3.test :ADDTRIAL frank
+<- AzAAF O ABAAB :Added new Trial frank to the user list.
+log [12:01:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDTRIAL frank
+-> ABAAA C #staff 1798804900
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET #staff
+<- AzAAF J #staff 1798804900
+<- Az M #staff +o AzAAF 1798804900
+<- AzAAA O ABAAA :AlertPageTarget  #staff
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET #staff
+<- AzAAA O ABAAA :StatusPageTarget #staff
+-> ABAAB P HelpBot@x3.test :SET ALERTPAGETYPE notice
+<- AzAAF O ABAAB :AlertPageType    notice
+log [12:02:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET ALERTPAGETYPE notice
+-> ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE privmsg
+<- AzAAF O ABAAB :StatusPageType   privmsg
+log [12:02:20 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET STATUSPAGETYPE privmsg
+-> ABAAB P HelpBot@x3.test :SET WHINEDELAY
+<- AzAAF O ABAAB :WhineDelay       0 (Disabled)
+-> ABAAB P HelpBot@x3.test :SET WHINEDELAY 30
+<- AzAAF O ABAAB :Sorry, WhineDelay       %s must be at least 1m.
+-> ABAAB P HelpBot@x3.test :SET WHINEDELAY soon
+<- AzAAF O ABAAB :Invalid time span 'soon'.
+-> ABAAB P HelpBot@x3.test :SET WHINEDELAY 5m
+<- AzAAF O ABAAB :WhineDelay       5m
+log [12:02:40 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET WHINEDELAY 5m
+-> ABAAB P HelpBot@x3.test :SET IDLEDELAY
+<- AzAAF O ABAAB :IdleDelay        0 (Disabled)
+-> ABAAB P HelpBot@x3.test :SET IDLEDELAY 30m
+<- AzAAF O ABAAB :IdleDelay        30m
+log [12:02:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET IDLEDELAY 30m
+-> ABAAB P HelpBot@x3.test :SET STALEDELAY
+<- AzAAF O ABAAB :StaleDelay       0 (Disabled)
+-> ABAAB P HelpBot@x3.test :SET STALEDELAY 30m
+<- AzAAF O ABAAB :StaleDelay       30m
+log [12:03:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET STALEDELAY 30m
+-> ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL
+<- AzAAF O ABAAB :EmptyInterval    0 (Disabled)
+-> ABAAB P HelpBot@x3.test :SET WHINEINTERVAL
+<- AzAAF O ABAAB :WhineInterval    0 (Disabled)
+-> ABAAB P HelpBot@x3.test :SET WHINEINTERVAL 10m
+<- AzAAF O ABAAB :WhineInterval    10m
+log [12:03:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET WHINEINTERVAL 10m
+-> ABAAC P HelpBot@x3.test :Is this the right place to ask?
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+<- AzAAF P #staff :New request (ID#1) from carol (Not logged in)
+log debug: Checking for expired bans
+-> ABAAE P #helpdesk :hello everyone
+-> ABAAB P HelpBot@x3.test :SET WHINEDELAY
+<- AzAAF O ABAAB :WhineDelay       5m
+log debug: Checking for expired bans
+<- AzAAF O #staff :1 unhandled request(s) waiting at least 5m (1 unhandled, 1 total)
+-> ABAAD P HelpBot@x3.test :LIST
+<- AzAAF O ABAAD :Listing all unassigned requests (1 in list).
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :ID# User  Helper       Time open User status 
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :  1 carol (Unassigned) 32m, 20s  Online
+<- AzAAF O ABAAD :---------------End (1 rows)------------------
+log [12:35:35 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST
+log debug: Checking for expired bans
+<- AzAAF O #staff :1 unhandled request(s) waiting at least 5m (1 unhandled, 1 total)
+<- AzAAF P #staff :3 users in #helpdesk idle at least 30m:
+<- AzAAF P #staff :--------------------------------
+<- AzAAF P #staff :Nick  Account    ID#  Idle time 
+<- AzAAF P #staff :--------------------------------
+<- AzAAF P #staff :dave  dave       None 34m, 20s
+<- AzAAF P #staff :frank frank      None 34m, 15s
+<- AzAAF P #staff :carol Not authed    1 34m, 10s
+<- AzAAF P #staff :---------End (3 rows)-----------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:03:15 UTC (32m, 25s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Is this the right place to ask?
+<- AzAAF O ABAAC :Your helper for request ID#1 is dave (Current nick: dave)
+<- AzAAF P #staff :Request ID#1 from carol (Not authed) has been assigned to dave.
+log [12:35:40 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAB P HelpBot@x3.test :SET IDLEDELAY 0
+<- AzAAF O ABAAB :IdleDelay        0 (Disabled)
+log [12:45:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET IDLEDELAY 0
+log debug: Checking for expired bans
+-> ABAAC P HelpBot@x3.test :Sorry, I was away. Still need help.
+<- AzAAF P #staff :Request ID#1 has been updated by carol (not authed). Request was initially opened at Fri, 01 Jan 2027 12:03:15 UTC, and was last updated 36m, 25s ago.
+<- AzAAF P ABAAD :Message from carol: Sorry, I was away. Still need help.
+-> ABAAD P HelpBot@x3.test :SHOW 1
+<- AzAAF O ABAAD :Request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:03:15 UTC (42m, 40s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Is this the right place to ask?
+<- AzAAF O ABAAD :   [Stale request updated at Fri, 01 Jan 2027 12:45:50 UTC]
+<- AzAAF O ABAAD :   Sorry, I was away. Still need help.
+log [12:45:55 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: SHOW 1
+-> ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL 10m
+<- AzAAF O ABAAB :EmptyInterval    10m
+log [12:46:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET EMPTYINTERVAL 10m
+-> ABAAD L #helpdesk
+<- AzAAF O ABAAC :Your helper for request ID#1 has parted #helpdesk, so your request is no longer being handled by them. It has been placed near the front of the unhandled request queue, based on how long ago your request was opened.
+<- AzAAF P #staff :Request ID#1 from carol (Not authed) has been unassigned, as its helper, dave has parted #helpdesk.
+-> ABAAB L #helpdesk
+<- AzAAF O #staff :#helpdesk has no full helpers present because bob has left (1 trial(s) present; 1 unhandled request(s))
+-> ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL
+<- AzAAF O ABAAB :EmptyInterval    10m
+log debug: Checking for expired bans
+<- AzAAF O #staff :#helpdesk has no full helpers present (1 trial(s) present; 1 unhandled request(s))
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+-> ABAAF L #helpdesk
+-> ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL
+<- AzAAF O ABAAB :EmptyInterval    10m
+log debug: Checking for expired bans
+<- AzAAF O #staff :#helpdesk has no helpers present (1 unhandled request(s))
+-> ABAAD J #helpdesk 1798804830
+<- AzAAF O #staff :dave has joined #helpdesk; cancelling the "no helpers present" alert
+-> ABAAB P HelpBot@x3.test :LIST
+<- AzAAF O ABAAB :Listing all unassigned requests (1 in list).
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :ID# User  Helper       Time open User status 
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :  1 carol (Unassigned) 1h, 58m   Online
+<- AzAAF O ABAAB :---------------End (1 rows)------------------
+log [14:01:35 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: LIST
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+<- AzAAF O #staff :1 unhandled request(s) waiting at least 5m (1 unhandled, 1 total)
+-> ABAAB P HelpBot@x3.test :SET WHINEINTERVAL 0
+<- AzAAF O ABAAB :WhineInterval    0 (Disabled)
+log [14:01:40 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET WHINEINTERVAL 0
+-> ABAAB P HelpBot@x3.test :SET EMPTYINTERVAL 0
+<- AzAAF O ABAAB :EmptyInterval    0 (Disabled)
+log [15:01:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET EMPTYINTERVAL 0
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+-> ABAAB P HelpBot@x3.test :SET
+<- AzAAF O ABAAB :HelpServ Queue Options:
+<- AzAAF O ABAAB :PageTarget       None
+<- AzAAF O ABAAB :AlertPageTarget  #staff
+<- AzAAF O ABAAB :StatusPageTarget #staff
+<- AzAAF O ABAAB :PageType         None
+<- AzAAF O ABAAB :AlertPageType    notice
+<- AzAAF O ABAAB :StatusPageType   privmsg
+<- AzAAF O ABAAB :Greeting         None
+<- AzAAF O ABAAB :ReqOpened        None
+<- AzAAF O ABAAB :ReqAssigned      None
+<- AzAAF O ABAAB :ReqClosed        None
+<- AzAAF O ABAAB :IdleDelay        0 (Disabled)
+<- AzAAF O ABAAB :WhineDelay       5m
+<- AzAAF O ABAAB :WhineInterval    0 (Disabled)
+<- AzAAF O ABAAB :EmptyInterval    0 (Disabled)
+<- AzAAF O ABAAB :StaleDelay       30m
+<- AzAAF O ABAAB :ReqPersist       part
+<- AzAAF O ABAAB :HelperPersist    part
+<- AzAAF O ABAAB :Notification     None
+<- AzAAF O ABAAB :IDWrap           0
+<- AzAAF O ABAAB :ReqMaxLen        0
+<- AzAAF O ABAAB :PrivmsgOnly      Off
+<- AzAAF O ABAAB :ReqOnJoin        Off
+<- AzAAF O ABAAB :AutoVoice        Off
+<- AzAAF O ABAAB :AutoDevoice      Off
+<- AzAAF O ABAAB :JoinTotal        Off
+<- AzAAF O ABAAB :AlertNew         Off
+log [15:01:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

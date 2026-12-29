@@ -1,0 +1,70 @@
+# SpamServ ADDEXCEPTION, DELEXCEPTION, ADDBADWORD and DELBADWORD: channel
+# coowners and owners keep two word lists per channel.  Each command lists
+# the words when given none.  Words must be 4 to 12 characters and a list
+# holds 10, unless an oper adds more.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+# STATUS MEMORY prints sizes of C structures, which depend on the build.
+%mask [ ]+[0-9.e+-]+ (Byte|KiloByte|MegaByte)
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAD J #test 1798804830
+# bob is an op (200), dave a coowner (400), alice the owner and an oper.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :ADDUSER #test *dave 400
+
+# Both lists start empty; each command without a word shows its list.
+ABAAD P SpamServ@x3.test :ADDEXCEPTION #test
+ABAAD P SpamServ@x3.test :DELEXCEPTION #test
+ABAAD P SpamServ@x3.test :ADDBADWORD #test
+ABAAD P SpamServ@x3.test :DELBADWORD #test
+
+# Exceptions: add, refuse a duplicate (in any case), a short and a long
+# word, list, delete, refuse a word that is not there.
+ABAAD P SpamServ@x3.test :ADDEXCEPTION #test afternet.org
+ABAAD P SpamServ@x3.test :ADDEXCEPTION #test support
+ABAAD P SpamServ@x3.test :ADDEXCEPTION #test AfterNET.org
+ABAAD P SpamServ@x3.test :ADDEXCEPTION #test abc
+ABAAD P SpamServ@x3.test :ADDEXCEPTION #test thirteenchars
+ABAAD P SpamServ@x3.test :ADDEXCEPTION #test
+ABAAD P SpamServ@x3.test :DELEXCEPTION #test SUPPORT
+ABAAD P SpamServ@x3.test :DELEXCEPTION #test support
+ABAAD P #test :%delexception
+
+# Bad words: the same, by the channel trigger for one of them.
+ABAAD P SpamServ@x3.test :ADDBADWORD #test viagra
+ABAAD P #test :%addbadword casino
+ABAAD P SpamServ@x3.test :ADDBADWORD #test Viagra
+ABAAD P SpamServ@x3.test :ADDBADWORD #test abc
+ABAAD P SpamServ@x3.test :ADDBADWORD #test thirteenchars
+ABAAD P SpamServ@x3.test :ADDBADWORD #test
+ABAAD P SpamServ@x3.test :DELBADWORD #test casino
+ABAAD P SpamServ@x3.test :DELBADWORD #test casino
+ABAAD P SpamServ@x3.test :DELBADWORD #test
+
+# Refused: an op (below coowner), a user with no account, a channel
+# SpamServ is not in.
+ABAAB P SpamServ@x3.test :ADDBADWORD #test lottery
+ABAAB P SpamServ@x3.test :DELBADWORD #test viagra
+ABAAB P SpamServ@x3.test :ADDEXCEPTION #test lottery
+ABAAB P SpamServ@x3.test :DELEXCEPTION #test afternet.org
+ABAAC P SpamServ@x3.test :ADDBADWORD #test lottery
+ABAAD P SpamServ@x3.test :ADDBADWORD #OperServ lottery
+
+# The list is full at 10 words for dave; alice, an oper, can add an 11th.
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word02
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word03
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word04
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word05
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word06
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word07
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word08
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word09
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word10
+ABAAD P SpamServ@x3.test :ADDBADWORD #test word11
+ABAAA P SpamServ@x3.test :ADDBADWORD #test word11
+ABAAA P SpamServ@x3.test :ADDBADWORD #test
+# With bad words and an exception on the lists, STATUS MEMORY counts them.
+ABAAA P SpamServ@x3.test :STATUS MEMORY

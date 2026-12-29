@@ -1,0 +1,62 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA C #second 1798804900
+-> ABAAA P X3@x3.test :REGISTER #second
+<- AzAAD J #second 1798804900
+<- Az M #second +tno AzAAD 1798804900
+<- AzAAD M #second +R 1798804900
+<- AzAAB O ABAAA :#second registered to alice by alice.
+log [12:01:10 01/01/2027] (X3:#second) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #second 1798804900
+-> ABAAB P #test :!spin
+<- AzAAD P #test :ACTION spins the wheel of misfortune for: bob
+<- AzAAD P #test :Round and round she goes, where she stops, nobody knows...!
+<- AzAAD P #test :The wheel of misfortune has stopped on...
+<- AzAAD P #test :Gline: /gline for random amount of time
+<- Az GL * +*@other.example.net 391 1798804880 :<X3> Reward for spinning the wheel of misfortune!
+log [12:01:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: spin
+-> ABAAA P O3@x3.test :GTRACE COUNT MASK *@other.example.net
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE COUNT MASK *@other.example.net
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #second -Rz 1798804900
+<- AzAAD L #second :#second terminating.
+<- AzAAB O ABAAA :#second terminating.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

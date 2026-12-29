@@ -1,0 +1,75 @@
+# The HELPSERV command through OpServ: REGISTER, BOTS, MOVE (nick and
+# channel), ADDOWNER, DELOWNER, GIVEOWNERSHIP, UNREGISTER, HELP and
+# READHELP, with what it refuses.  The bot HelpBot itself is registered in
+# include/helpserv-setup.inc.
+
+# READHELP reports how long it took.
+%mask (?<=help database in )[0-9]+\.[0-9]+(?= seconds)
+%include include/helpserv-setup.inc
+
+# With no subcommand HELPSERV sends the help index; HELP does the same with
+# a header, or shows one topic.
+ABAAA P O3@x3.test :HELPSERV
+ABAAA P O3@x3.test :HELPSERV HELP
+ABAAA P O3@x3.test :HELPSERV HELP REGISTER
+ABAAA P O3@x3.test :HELPSERV HELP OPER
+ABAAA P O3@x3.test :HELPSERV HELP NOSUCHTOPIC
+ABAAA P O3@x3.test :HELPSERV READHELP
+
+# Refused: bob is not an oper; an unknown subcommand; a command that needs a
+# bot's name and gets none or a wrong one; and NEXT, which never works
+# through OpServ.
+ABAAB P O3@x3.test :HELPSERV BOTS
+ABAAA P O3@x3.test :HELPSERV FROBNICATE
+ABAAA P O3@x3.test :HELPSERV HELPERS
+ABAAA P O3@x3.test :HELPSERV HELPERS NoSuchBot
+ABAAA P O3@x3.test :HELPSERV NEXT HelpBot
+
+# REGISTER refuses a missing argument, an illegal nick, a nick in use, a name
+# that is not a channel, and an unknown account.
+ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 #second
+ABAAA P O3@x3.test :HELPSERV REGISTER 2Bot #second *bob
+ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #second *bob
+ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 second *bob
+ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 #second *nobody
+# A second bot, for a channel that does not exist yet, owned by dave (named
+# by nick this time).  The bot creates the channel.
+ABAAA P O3@x3.test :HELPSERV REGISTER Bot2 #second dave
+ABAAA P O3@x3.test :HELPSERV BOTS
+
+# MOVE with a nick renames the bot; with a channel it moves the bot there.
+# Refused: a nick in use, the channel it is already in, and a name that is
+# neither.
+ABAAA P O3@x3.test :HELPSERV MOVE Bot2 Bot3
+ABAAA P O3@x3.test :HELPSERV MOVE Bot3 #third
+ABAAA P O3@x3.test :HELPSERV MOVE Bot3 #helpdesk
+ABAAA P O3@x3.test :HELPSERV MOVE Bot3 alice
+ABAAA P O3@x3.test :HELPSERV MOVE Bot3 #HELPDESK
+ABAAA P O3@x3.test :HELPSERV MOVE Bot3 +elsewhere
+ABAAA P O3@x3.test :HELPSERV BOTS
+# Both bots answer in #helpdesk now; each has its own user list.
+ABAAD P Bot3@x3.test :HELPERS
+ABAAB P HelpBot@x3.test :HELPERS
+
+# ADDOWNER and DELOWNER work only through OpServ: bob, an owner, is told so
+# by the bot.
+ABAAB P HelpBot@x3.test :ADDOWNER frank
+ABAAA P O3@x3.test :HELPSERV ADDOWNER HelpBot frank
+ABAAA P O3@x3.test :HELPSERV ADDOWNER HelpBot frank
+ABAAA P O3@x3.test :HELPSERV WLIST HelpBot
+# GIVEOWNERSHIP through OpServ: the new owner must be on the user list, and
+# with two owners it does not know whom to demote.
+ABAAA P O3@x3.test :HELPSERV GIVEOWNERSHIP HelpBot *dave
+ABAAA P O3@x3.test :HELPSERV ADDHELPER HelpBot dave
+ABAAA P O3@x3.test :HELPSERV GIVEOWNERSHIP HelpBot *dave
+# DELOWNER removes frank; a second try finds him gone.
+ABAAA P O3@x3.test :HELPSERV DELOWNER HelpBot *frank
+ABAAA P O3@x3.test :HELPSERV DELOWNER HelpBot *frank
+# With one owner left, dave becomes owner and bob drops to manager.
+ABAAA P O3@x3.test :HELPSERV GIVEOWNERSHIP HelpBot *dave
+ABAAA P O3@x3.test :HELPSERV HELPERS HelpBot
+
+# UNREGISTER through OpServ needs no CONFIRM.  The bot quits.
+ABAAA P O3@x3.test :HELPSERV UNREGISTER Bot3
+ABAAA P O3@x3.test :HELPSERV BOTS
+ABAAD P Bot3@x3.test :HELPERS

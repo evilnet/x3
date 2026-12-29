@@ -1,0 +1,76 @@
+# ChanServ commands that act on the channel itself: MODE, TOPIC, INVITE,
+# INVITEME, OPEN and OPCHAN.
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob op
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAA P X3@x3.test :ADDUSER #test erin peon
+ABAAA P X3@x3.test :ADDUSER #test frank halfop
+
+# MODE with arguments sets them; MODE alone re-applies the channel's
+# default modes (+nt).
+ABAAB P X3@x3.test :MODE #test +ml 10
+ABAAB P X3@x3.test :MODE #test +k-m sesame
+ABAAB P X3@x3.test :MODE #test -lk sesame
+ABAAA M #test -n
+ABAAB P X3@x3.test :MODE #test
+# Refused: a mode letter that does not exist; erin (peon) is below op.
+ABAAB P X3@x3.test :MODE #test +Y
+ABAAE P X3@x3.test :MODE #test +m
+
+# TOPIC sets the topic; "*" clears it; in the channel with the ! trigger.
+ABAAB P X3@x3.test :TOPIC #test Welcome to the test channel
+ABAAB P #test :!topic Second topic
+ABAAB P X3@x3.test :TOPIC #test *
+# TOPIC alone re-applies the channel's default topic.  There is none yet.
+ABAAB P X3@x3.test :TOPIC #test
+# A topic set by someone at or above the TopicSnarf level becomes the
+# default topic.  That level is 501 by default, above owner, so only staff
+# with security override reach it.  (SET DEFAULTTOPIC would be the usual
+# way, but SET crashes: see chanserv-set-bug-set-audit-uaf.)
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :TOPIC #test The default topic
+ABAAA P X3@x3.test :GOD off
+ABAAB P X3@x3.test :TOPIC #test Something else
+ABAAB P X3@x3.test :TOPIC #test
+# Refused: frank (halfop) is below the op level TOPIC needs; gina has no
+# access at all.
+ABAAF P X3@x3.test :TOPIC #test Frank was here
+ABAAG P X3@x3.test :TOPIC #test Mine now
+
+# INVITE: another user, with and without a reason, and (no nick) yourself.
+ABAAD P X3@x3.test :INVITE #test hank
+ABAAD P X3@x3.test :INVITE #test hank come and see
+ABAAD L #test :stepping out
+ABAAD P X3@x3.test :INVITE #test
+ABAAD J #test 1798804830
+# Refused: already in the channel, no such nick, and bob (op) is below
+# the manager level INVITE needs.
+ABAAD P X3@x3.test :INVITE #test bob
+ABAAD P X3@x3.test :INVITE #test nobody
+ABAAB P X3@x3.test :INVITE #test hank
+
+# INVITEME invites the caller, who must have access and be outside.
+ABAAE P X3@x3.test :INVITEME #test
+ABAAE L #test :stepping out
+ABAAE P X3@x3.test :INVITEME #test
+ABAAH P X3@x3.test :INVITEME #test
+
+# OPEN removes what keeps the caller out: +i, +l, +k and bans that match
+# them.  bob leaves; the channel is locked and bob banned; bob opens it.
+ABAAB L #test :stepping out
+ABAAA M #test +ilk 5 sesame
+ABAAA M #test +b *!*@other.example.net
+ABAAA M #test +b *!*@unrelated.example.org
+ABAAB P X3@x3.test :OPEN #test
+# Refused: gina has no access.
+ABAAG P X3@x3.test :OPEN #test
+
+# OPCHAN has ChanServ op itself, here after alice deopped it.  Users may
+# use it once after a restart; staff with security override at any time.
+ABAAA M #test -o AzAAD
+ABAAA P X3@x3.test :OPCHAN #test
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :OPCHAN #test
+ABAAA P X3@x3.test :GOD off

@@ -1,0 +1,56 @@
+# ChanServ ADDUSER and the ADD* aliases: adding accounts to a channel's user
+# list by level name, by number, by nick, for a limited time, and for a user
+# who has not logged in yet (a pending add that completes when they do).
+
+%include include/chanserv-access-cast.inc
+
+# By account (*name) with a level name, by nick with a number.
+ABAAA P X3@x3.test :ADDUSER #test *bob manager
+ABAAA P X3@x3.test :ADDUSER #test dave 250
+
+# The aliases put the level in for you.  ADDOWNER and ADDCOOWNER need more
+# access than the level they give, so alice (owner) may use ADDCOOWNER and
+# ADDCO but is refused ADDOWNER until she turns on security override (GOD).
+ABAAA P X3@x3.test :ADDCOOWNER #test erin
+ABAAA P X3@x3.test :ADDOWNER #test frank
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :ADDOWNER #test frank
+ABAAA P X3@x3.test :GOD off
+ABAAA P X3@x3.test :DELUSER #test erin
+ABAAA P X3@x3.test :ADDCO #test erin
+ABAAA P X3@x3.test :DELUSER #test *bob
+ABAAA P X3@x3.test :ADDMANAGER #test bob
+ABAAA P X3@x3.test :DELUSER #test dave
+ABAAA P X3@x3.test :ADDOP #test dave
+ABAAA P X3@x3.test :ADDHOP #test gina
+ABAAA P X3@x3.test :USERS #test
+
+# ADDPEON and ADDPAL both give level 1.
+ABAAA P X3@x3.test :DELUSER #test gina
+ABAAA P X3@x3.test :ADDPEON #test gina
+ABAAA P X3@x3.test :DELUSER #test gina
+ABAAA P X3@x3.test :ADDPAL #test gina
+
+# Refused: already on the list, a level that is not below your own, an
+# unknown level, an unknown account.
+ABAAA P X3@x3.test :ADDUSER #test bob op
+ABAAB P X3@x3.test :ADDUSER #test carol manager
+ABAAA P X3@x3.test :ADDUSER #test gina wizard
+ABAAA P X3@x3.test :ADDUSER #test *nobody op
+
+# Refused: dave (op) is below the manager level ADDUSER needs.
+ABAAD P X3@x3.test :ADDUSER #test gina peon
+
+# carol is in the channel but has no account: the add is held as pending,
+# and carol is told to log in.  A second attempt says it is already pending.
+ABAAA P X3@x3.test :ADDUSER #test carol op
+ABAAA P X3@x3.test :ADDUSER #test carol op
+# PENDING (staff with security override) lists the adds that are waiting.
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :PENDING
+ABAAA P X3@x3.test :GOD off
+# When carol registers an account she gets the access.
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+ABAAA P X3@x3.test :ACCESS #test carol
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :PENDING

@@ -1,0 +1,16 @@
+# ChanServ SET that names an option reads freed stack memory when the command
+# is written to the audit log.  cmd_set puts its local buffer in argv[1] before
+# it calls the option's handler; when the handler reports success, the caller
+# joins argv for the audit log after cmd_set has returned.
+#
+# This happens for every SET that changes a value, and for SET with just the
+# name of an option that is not a level option (their handlers report failure
+# when only showing the value, so nothing is logged).  SET with no option and
+# SET requests that are refused are not affected; USET is not affected.
+
+%xfail stack-use-after-return in SET <option>: cmd_set's local buf (chanserv.c:7396) is left in argv[1] and read by unsplit_string for the audit log (svccmd_invoke_argv, modcmd.c:830)
+
+%include include/users.inc
+%include include/channel.inc
+
+ABAAA P X3@x3.test :SET #test Greeting Welcome to the test channel

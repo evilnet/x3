@@ -1,0 +1,123 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAC P O3@x3.test :ACCESS
+<- AzAAA O ABAAC :O3 is a privileged service.
+-> ABAAA P O3@x3.test :STATS GAGS
+<- AzAAA O ABAAA :No gags have been set.
+log [12:00:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GAGS
+-> ABAAA P O3@x3.test :GAG *!*@third.example.org 10m Being rude to staff
+<- AzAAA O ABAAA :Gagged *!*@third.example.org, affecting 1 users.
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GAG *!*@third.example.org 10m Being rude to staff
+-> ABAAC P O3@x3.test :ACCESS
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+-> ABAAA P O3@x3.test :WHOIS carol
+<- AzAAA O ABAAA :Nick         : carol
+<- AzAAA O ABAAA :Host         : carol@third.example.org
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 127.0.0.3
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i (gagged) 
+<- AzAAA O ABAAA :Info         : Carol
+<- AzAAA O ABAAA :Numnick      : ABAAC
+<- AzAAA O ABAAA :Server       : irc.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 1m, 10s
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS carol
+-> ABAAA P O3@x3.test :GAG troll*!*@* 0 Trolls are not welcome
+<- AzAAA O ABAAA :Gagged troll*!*@*.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GAG troll*!*@* 0 Trolls are not welcome
+-> ABAAA P O3@x3.test :GAG *!carol@third.example.org 1h Covered already
+<- AzAAA O ABAAA :Gag *!carol@third.example.org is redundant.
+-> ABAAA P O3@x3.test :GAG third.example.org 1h Not a mask
+<- AzAAA O ABAAA :third.example.org is an invalid IRC hostmask.
+-> ABAAA P O3@x3.test :STATS GAGS
+<- AzAAA O ABAAA :-----------------------------------------------------------
+<- AzAAA O ABAAA :Mask                  Owner Expires Reason 
+<- AzAAA O ABAAA :-----------------------------------------------------------
+<- AzAAA O ABAAA :troll*!*@*            alice Never   Trolls are not welcome
+<- AzAAA O ABAAA :*!*@third.example.org alice 9m, 25s Being rude to staff
+<- AzAAA O ABAAA :----------------------End (2 rows)-------------------------
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GAGS
+-> AB N dave 1 1798804900 dave third.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P O3@x3.test :ACCESS
+-> ABAAB N troll42 1798804910
+-> ABAAB P O3@x3.test :ACCESS
+-> ABAAB N bob 1798804920
+-> ABAAB P O3@x3.test :ACCESS
+<- AzAAA O ABAAB :O3 is a privileged service.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :GAG *!*@host.example.com 1h Covers alice
+<- AzAAA O ABAAA :Gagged *!*@host.example.com, affecting 1 users.
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GAG *!*@host.example.com 1h Covers alice
+-> ABAAA P O3@x3.test :ACCESS
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+-> ABAAA P O3@x3.test :UNGAG *!*@host.example.com
+<- AzAAA O ABAAA :Ungagged *!*@host.example.com, affecting 1 users.
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNGAG *!*@host.example.com
+-> ABAAA P O3@x3.test :UNGAG troll*!*@*
+<- AzAAA O ABAAA :Ungagged troll*!*@*.
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNGAG troll*!*@*
+-> ABAAA P O3@x3.test :UNGAG troll*!*@*
+<- AzAAA O ABAAA :Could not find gag troll*!*@*.
+-> ABAAA P O3@x3.test :STATS GAGS
+<- AzAAA O ABAAA :--------------------------------------------------------
+<- AzAAA O ABAAA :Mask                  Owner Expires Reason 
+<- AzAAA O ABAAA :--------------------------------------------------------
+<- AzAAA O ABAAA :*!*@third.example.org alice 8m, 25s Being rude to staff
+<- AzAAA O ABAAA :---------------------End (1 rows)-----------------------
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GAGS
+-> ABAAA P O3@x3.test :ACCESS bob 500
+log info: Account alice setting oper level for account bob to 500 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 500 access.
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 500
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :GAG *!*@fourth.example.com 1h Not allowed
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :UNGAG *!*@third.example.org
+<- AzAAA O ABAAB :Access denied.
+-> ABAAC P O3@x3.test :ACCESS
+-> ABAAA P O3@x3.test :STATS GAGS
+<- AzAAA O ABAAA :--------------------------------------------------------
+<- AzAAA O ABAAA :Mask                  Owner Expires Reason 
+<- AzAAA O ABAAA :--------------------------------------------------------
+<- AzAAA O ABAAA :*!*@third.example.org alice 7m, 55s Being rude to staff
+<- AzAAA O ABAAA :---------------------End (1 rows)-----------------------
+log [12:18:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GAGS
+log debug: Checking for expired bans
+-> ABAAC P O3@x3.test :ACCESS
+<- AzAAA O ABAAC :O3 is a privileged service.
+-> ABAAD P O3@x3.test :ACCESS
+<- AzAAA O ABAAD :O3 is a privileged service.
+-> ABAAA P O3@x3.test :STATS GAGS
+<- AzAAA O ABAAA :No gags have been set.
+log [12:18:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GAGS
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

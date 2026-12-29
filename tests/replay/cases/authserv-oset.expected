@@ -1,0 +1,285 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P AuthServ@x3.test :OSET *alice INFO hacked
+<- AzAAC O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P AuthServ@x3.test :OSET *bob
+<- AzAAC O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OSET *bob
+<- AzAAC O ABAAA :AuthServ account settings
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :INFO:         None
+<- AzAAC O ABAAA :WIDTH:        0
+<- AzAAC O ABAAA :TABLEWIDTH:   0
+<- AzAAC O ABAAA :COLOR:        On
+<- AzAAC O ABAAA :PRIVMSG:      Off
+<- AzAAC O ABAAA :STYLE:        Normal
+<- AzAAC O ABAAA :ANNOUNCEMENTS: default
+<- AzAAC O ABAAA :AUTOHIDE:     Off
+<- AzAAC O ABAAA :MAXLOGINS:    3
+<- AzAAC O ABAAA :LANGUAGE:     C
+<- AzAAC O ABAAA :FAKEHOST:     bob.Users.AfterNET.Org
+<- AzAAC O ABAAA :TITLE:        Users
+<- AzAAC O ABAAA :EPITHET:      None
+<- AzAAC O ABAAA :ADVANCED:     Off
+<- AzAAC O ABAAA :-------------End Of Settings------------
+log [12:01:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob
+-> ABAAA P AuthServ@x3.test :OSET *bob NOSUCH 1
+<- AzAAC O ABAAA :NOSUCH is an invalid account setting.
+-> ABAAA P AuthServ@x3.test :OSET *nobody INFO x
+<- AzAAC O ABAAA :Account nobody has not been registered.
+-> ABAAA P AuthServ@x3.test :OSET bob INFO Set by staff
+<- AzAAC O ABAAA :INFO:         Set by staff
+log [12:01:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET bob INFO Set by staff
+-> ABAAA P AuthServ@x3.test :OSET *bob MAXLOGINS 20
+<- AzAAC O ABAAA :MAXLOGINS:    20
+log [12:01:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob MAXLOGINS 20
+-> ABAAA P AuthServ@x3.test :OSET *bob PASS firsttry
+<- AzAAC O ABAAA :PASSWORD:     ***
+log [12:01:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob PASS firsttry
+-> ABAAA P AuthServ@x3.test :OSET *bob PASSWORD staffsetpw
+<- AzAAC O ABAAA :PASSWORD:     ***
+log [12:01:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob PASSWORD staffsetpw
+-> ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAC :Incorrect password; please try again.
+log [12:01:35 01/01/2027] (AuthServ:) [carol!carol@third.example.org]: AUTH bob BADPASS
+-> ABAAC P AuthServ@x3.test :AUTH bob staffsetpw
+<- AzAAC O ABAAB :Warning: carol (carol@third.example.org) authed to your account.
+<- Az AC ABAAC R bob 1798804835
+<- AzAAC O ABAAC :I recognize you.
+log [12:01:40 01/01/2027] (AuthServ:) [carol!carol@third.example.org:bob]: AUTH bob ****
+-> ABAAC Q :Quit
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS
+<- AzAAC O ABAAA :FLAGS:        c
+log [12:01:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS +nb
+<- AzAAC O ABAAA :FLAGS:        cnb
+log [12:01:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS +nb
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS -nb
+<- AzAAC O ABAAA :FLAGS:        c
+log [12:02:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS -nb
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS +Z
+<- AzAAC O ABAAA :Z is not a valid AuthServ account flag.
+<- AzAAC O ABAAA :FLAGS:        c
+log [12:02:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS +Z
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS +s
+<- AzAAC O ABAAA :FLAGS:        sc
+log [12:02:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS +s
+-> ABAAB P AuthServ@x3.test :SET INFO
+<- AzAAC O ABAAB :Your account has been suspended.
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+-> ABAAD P AuthServ@x3.test :AUTH bob staffsetpw
+<- AzAAC O ABAAD :Your AuthServ account has been suspended; you may not use it.
+log [12:02:25 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org]: AUTH bob SUSPENDED
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS -s
+<- AzAAC O ABAAA :FLAGS:        c
+log [12:02:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS -s
+-> ABAAB P AuthServ@x3.test :SET INFO
+<- AzAAC O ABAAB :INFO:         Set by staff
+log [12:02:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET INFO
+-> ABAAA P AuthServ@x3.test :OSET *bob LEVEL
+<- AzAAC O ABAAA :LEVEL:        0
+-> ABAAA P AuthServ@x3.test :OSET *bob LEVEL 200
+log info: Account alice setting oper level for account bob to 200 (from 0).
+<- AzAAC O ABAAA :LEVEL:        200
+log [12:02:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob LEVEL 200
+-> ABAAA P AuthServ@x3.test :OSET *bob ACCESS 300
+log info: Account alice setting oper level for account bob to 300 (from 200).
+<- AzAAC O ABAAA :LEVEL:        300
+log [12:02:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob ACCESS 300
+-> ABAAA P AuthServ@x3.test :OSET *bob ACCESS
+<- AzAAC O ABAAA :LEVEL:        300
+-> ABAAA P AuthServ@x3.test :OSET *alice LEVEL 900
+<- AzAAC O ABAAA :Please ask someone else to demote you.
+<- AzAAC O ABAAA :LEVEL:        1000
+-> ABAAA P AuthServ@x3.test :OSET *bob EPITHET
+<- AzAAC O ABAAA :EPITHET:      None
+log [12:03:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob EPITHET
+-> ABAAA P AuthServ@x3.test :OSET *bob EPITHET Bringer of Tests
+<- Az SW ABAAB :Bringer of Tests
+<- AzAAC O ABAAA :EPITHET:      Bringer of Tests
+log [12:03:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob EPITHET Bringer of Tests
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: Set by staff
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Opserv level: 300 
+<- AzAAC O ABAAA :Epithet: Bringer of Tests
+<- AzAAC O ABAAA :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P AuthServ@x3.test :OSET *bob EPITHET *
+<- Az SW ABAAB 
+<- AzAAC O ABAAA :EPITHET:      None
+log [12:03:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob EPITHET *
+-> ABAAA P AuthServ@x3.test :OSET *bob LEVEL 0
+log info: Account alice setting oper level for account bob to 0 (from 300).
+<- AzAAC O ABAAA :LEVEL:        0
+log [12:03:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob LEVEL 0
+-> ABAAA P AuthServ@x3.test :OSET *bob TITLE
+<- AzAAC O ABAAA :TITLE:        Users
+log [12:03:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob TITLE
+-> ABAAA P AuthServ@x3.test :OSET *bob TITLE Tester
+<- Az FA ABAAB bob.Tester.AfterNET.Org
+<- AzAAC O ABAAA :TITLE:        Tester
+log [12:03:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob TITLE Tester
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST
+<- AzAAC O ABAAA :FAKEHOST:     bob.Tester.AfterNET.Org
+log [12:03:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FAKEHOST
+-> ABAAA P AuthServ@x3.test :OSET *bob TITLE bad.title
+<- AzAAC O ABAAA :Titles may contain only a-z, A-Z, 0-9, and '-'.  Please choose another.
+-> ABAAA P AuthServ@x3.test :OSET *bob TITLE bad_title
+<- AzAAC O ABAAA :Titles may contain only a-z, A-Z, 0-9, and '-'.  Please choose another.
+-> ABAAA P AuthServ@x3.test :OSET *bob TITLE *
+<- Az FA ABAAB bob.Users.AfterNET.Org
+<- AzAAC O ABAAA :TITLE:        *
+log [12:03:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob TITLE *
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST
+<- AzAAC O ABAAA :FAKEHOST:     bob.Users.AfterNET.Org
+log [12:04:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FAKEHOST
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST bob.is.testing.example
+<- Az FA ABAAB bob.is.testing.example
+<- AzAAC O ABAAA :FAKEHOST:     bob.is.testing.example
+log [12:04:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FAKEHOST bob.is.testing.example
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: Set by staff
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Fake host: bob.is.testing.example
+<- AzAAC O ABAAA :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:04:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST nodots
+<- AzAAC O ABAAA :nodots is not a valid vhost. (needs at least one dot)
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST bob@example.org
+<- AzAAC O ABAAA :bob@example.org is not a valid vhost. (it can not have a '@')
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST sex.example.org
+<- AzAAC O ABAAA :Access denied because there's a prohibited word in sex.example.org (sex).
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST .example.org
+<- AzAAC O ABAAA :Fake hosts must be shorter than 75 characters and cannot start with a dot.
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST b!b.example.org
+log info: regexec error: No match (1)
+<- AzAAC O ABAAA :b!b.example.org is not allowed by the admin, consult the valid vhost regex pattern in the config file under nickserv/valid_fakehost_regex.
+-> ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST *
+<- Az FA ABAAB bob.Users.AfterNET.Org
+<- AzAAC O ABAAA :FAKEHOST:     None
+log [12:04:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FAKEHOST *
+-> ABAAA P AuthServ@x3.test :OSET *bob NOTE
+<- AzAAC O ABAAA :NOTE:         None
+log [12:04:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob NOTE
+-> ABAAA P AuthServ@x3.test :OSET *bob NOTE Watch this one
+<- AzAAC O ABAAA :NOTE:         Watch this one
+log [12:04:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob NOTE Watch this one
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: Set by staff
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Note (by alice on Jan 01 2027): Watch this one 
+<- AzAAC O ABAAA :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:04:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: Set by staff
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:05:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> ABAAA P AuthServ@x3.test :OSET *bob NOTE *
+<- AzAAC O ABAAA :NOTE:         None
+log [12:05:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob NOTE *
+-> ABAAA P AuthServ@x3.test :OSET *bob KARMA
+<- AzAAC O ABAAA :KARMA:       0
+log [12:05:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob KARMA
+-> ABAAA P AuthServ@x3.test :OSET *bob KARMA +10
+<- AzAAC O ABAAA :KARMA:       10
+log [12:05:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob KARMA +10
+-> ABAAA P AuthServ@x3.test :OSET *bob KARMA -3
+<- AzAAC O ABAAA :KARMA:       7
+log [12:05:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob KARMA -3
+-> ABAAA P AuthServ@x3.test :OSET *bob KARMA 5
+<- AzAAC O ABAAA :5 is not a valid karma modifier.
+<- AzAAC O ABAAA :KARMA:       7
+log [12:05:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob KARMA 5
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: Set by staff
+<- AzAAC O ABAAA :Karma: 7
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:05:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

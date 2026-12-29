@@ -1,0 +1,15 @@
+# ChanServ SPIN landing on "kickbanall": in every channel the spinner is in
+# they lose op, halfop and voice, are banned by nick and host, and kicked.
+
+%conf "wheel" ( => "wheel" ("kickbanall"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin
+# X3 takes a kicked user out of a channel when the ircd answers the kick
+# with a PART.  The script sends none, so bob can spin again: the bans are
+# there already, which bob is told, and bob is kicked again.
+ABAAB P #test :!spin
+ABAAA P X3@x3.test :PEEK #test

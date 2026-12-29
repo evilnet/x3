@@ -1,0 +1,48 @@
+# Global: when stored messages reach a user without being asked for.
+# A user who connects gets the "users" (and "all") messages under a
+# "Network Announcements" banner; a helper who logs in gets the "helpers"
+# (and "staff") messages; a user who becomes an oper gets the "opers" (and
+# "staff") messages.  Expired and removed messages are not delivered.
+
+%include include/users.inc
+
+# bob becomes a support helper (needs security override).
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS +h
+ABAAA P O3@x3.test :GOD OFF
+
+ABAAA P Global@x3.test :MESSAGE text Welcome to the test network
+ABAAA P Global@x3.test :MESSAGE target all duration 10m text Netsplit expected in ten minutes
+ABAAA P Global@x3.test :MESSAGE target helpers text Helpers, read the new guide
+ABAAA P Global@x3.test :MESSAGE target opers text Oper meeting on Friday
+ABAAA P Global@x3.test :MESSAGE target staff from Boss text Staff rota has changed
+ABAAA P Global@x3.test :MESSAGE target authed text Thanks for registering
+ABAAA P Global@x3.test :MESSAGE target announcement text Community quiz on Friday
+ABAAA P Global@x3.test :LIST
+
+# dave connects: he gets the users and all messages.  alice, an oper, is
+# told about the new user count record.
+AB N dave 1 1798804900 dave fourth.example.org +i B]AAAE ABAAD :Dave
+# dave logs in to bob's account, which is a helper's: he gets the helpers
+# and staff messages (not the authed one).
+ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+# carol becomes an oper: she gets the opers and staff messages.
+ABAAC M carol +o
+
+# A server links: erin arrives in its burst and gets no greeting, gina
+# connects to it after the burst and gets the same greeting as dave.
+AB S leaf.test 2 0 1798804800 J10 ACAAB +h6 :A leaf
+AC N erin 2 1798804950 erin fifth.example.org +i B]AAAF ACAAA :Erin
+AC EB
+AC EA
+AC N gina 2 1798804960 gina seventh.example.org +i B]AAAH ACAAB :Gina
+
+# After 15 minutes the 10-minute message has expired, and the oper removes
+# the welcome message: frank, connecting now, gets no banner at all.  He can
+# still ask for messages; the "authed" one is shown to him although he is
+# not logged in.
+@+15m
+ABAAA P Global@x3.test :LIST
+ABAAA P Global@x3.test :REMOVE 0
+AB N frank 1 1798805900 frank sixth.example.org +i B]AAAG ABAAE :Frank
+ABAAE P Global@x3.test :MESSAGES

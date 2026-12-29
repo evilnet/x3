@@ -1,0 +1,96 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N bob2 1 1798804800 bob laptop.example.net +i B]AAAE ABAAD :Bob again
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: bob2 (bob@laptop.example.net) authed to your account.
+<- Az AC ABAAD R bob 1798804835
+<- AzAAC O ABAAD :I recognize you.
+log [12:01:10 01/01/2027] (AuthServ:) [bob2!bob@laptop.example.net:bob]: AUTH bob ****
+-> ABAAB P X3@x3.test :SAY #test hello
+<- AzAAD O ABAAB :say is a privileged command.
+-> ABAAB P X3@x3.test :EMOTE #test waves
+<- AzAAD O ABAAB :emote is a privileged command.
+-> ABAAA P X3@x3.test :SAY #test Maintenance in ten minutes.
+<- AzAAD P #test :Maintenance in ten minutes.
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SAY Maintenance in ten minutes.
+-> ABAAA P #test :!say typed in the channel
+<- AzAAD P #test :typed in the channel
+log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: say typed in the channel
+-> ABAAC C #unreg 1798804900
+-> ABAAA P X3@x3.test :SAY #unreg hello over there
+<- AzAAD P #unreg :hello over there
+log [12:01:40 01/01/2027] (X3:#unreg) [alice!alice@host.example.com:alice]: SAY hello over there
+-> ABAAA P X3@x3.test :EMOTE #test waves at everyone
+<- AzAAD P #test :ACTION waves at everyone
+log [12:01:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: EMOTE waves at everyone
+-> ABAAA P #test :!emote dances
+<- AzAAD P #test :ACTION dances
+log [12:01:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: emote dances
+-> ABAAA P X3@x3.test :SAY carol please log in
+<- AzAAD P ABAAC :please log in
+log [12:01:55 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: SAY carol please log in
+-> ABAAA P X3@x3.test :SAY *bob your channel was reviewed
+<- AzAAD P ABAAD :your channel was reviewed
+<- AzAAD P ABAAB :your channel was reviewed
+log [12:02:00 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: SAY *bob your channel was reviewed
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :EMOTE carol pokes you
+<- AzAAD P ABAAC :ACTION pokes you
+log [12:02:05 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: EMOTE carol pokes you
+-> ABAAA P X3@x3.test :EMOTE *bob nods
+<- AzAAD P ABAAD :ACTION nods
+<- AzAAD P ABAAB :ACTION nods
+log [12:02:10 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: EMOTE *bob nods
+-> ABAAA P X3@x3.test :SAY nobody hello
+<- AzAAD O ABAAA :You must provide the name of a channel or user.
+-> ABAAA P X3@x3.test :SAY *nobody hello
+<- AzAAD O ABAAA :Account nobody has not been registered.
+-> ABAAA P X3@x3.test :SAY #nosuch hello
+<- AzAAD O ABAAA :You must provide the name of a channel or user.
+-> ABAAA P X3@x3.test :EMOTE nobody waves
+<- AzAAD O ABAAA :You must provide the name of a channel or user.
+-> ABAAA P X3@x3.test :EMOTE *nobody waves
+<- AzAAD O ABAAA :Account nobody has not been registered.
+-> ABAAA P X3@x3.test :SAY carol
+<- AzAAD O ABAAA :SAY requires more parameters.
+<- AzAAD O ABAAA :/msg X3 SAY <#channel|nick|*account> <text>
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

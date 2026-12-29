@@ -35,3 +35,7 @@ x3
 autom4te.cache/
 .claude/settings.local.json
 _replay
+_cov
+*.gcno
+*.gcda
+__pycache__

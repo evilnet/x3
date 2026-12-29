@@ -1,0 +1,165 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB C #lobby 1798804840
+-> ABAAA P O3@x3.test :CLONE ADD puppet pup@strings.example.org A puppet on strings
+<- Az N puppet 1 1798804845 pup strings.example.org +i AAAAAA AzAAF :A puppet on strings
+<- AzAAA O ABAAA :Added clone puppet.
+log [12:00:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE ADD puppet pup@strings.example.org A puppet on strings
+-> ABAAA P O3@x3.test :CLONE ADD puppet pup@strings.example.org Again
+<- AzAAA O ABAAA :Nick puppet is already in use.
+-> ABAAA P O3@x3.test :CLONE ADD puppet2 no-at-sign Bad mask
+<- AzAAA O ABAAA :The hostmask must be in user@host form.
+-> ABAAA P O3@x3.test :CLONE JOIN puppet #lobby
+<- AzAAF J #lobby 1798804840
+<- AzAAA O ABAAA :puppet has joined #lobby.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE JOIN puppet #lobby
+-> ABAAA P O3@x3.test :CLONE OP puppet #lobby
+<- Az M #lobby +o AzAAF 1798804840
+<- AzAAA O ABAAA :I have given ops in #lobby to puppet.
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE OP puppet #lobby
+-> ABAAA P O3@x3.test :CLONE HOP puppet #lobby
+<- Az M #lobby +h AzAAF 1798804840
+<- AzAAA O ABAAA :I have given halfops in #lobby to puppet.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE HOP puppet #lobby
+-> ABAAA P O3@x3.test :CLONE SAY puppet #lobby Hello from the puppet
+<- AzAAF P #lobby :Hello from the puppet
+<- AzAAA O ABAAA :puppet has spoken to #lobby.
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE SAY puppet #lobby Hello from the puppet
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (2):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+<- AzAAA O ABAAA : @puppet (pup@strings.example.org)
+log [12:01:25 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :WHOIS puppet
+<- AzAAA O ABAAA :Nick         : puppet
+<- AzAAA O ABAAA :Host         : pup@strings.example.org
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : ::
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i 
+<- AzAAA O ABAAA :Info         : A puppet on strings
+<- AzAAA O ABAAA :Numnick      : AzAAF
+<- AzAAA O ABAAA :Server       : x3.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 45s
+<- AzAAA O ABAAA :Channels     : @%#lobby 
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS puppet
+-> ABAAA P O3@x3.test :CLONE PART puppet #lobby
+<- AzAAA O ABAAA :puppet has left #lobby.
+<- AzAAF L #lobby :Leaving.
+log [12:01:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE PART puppet #lobby
+-> ABAAA P O3@x3.test :CLONE PART puppet #lobby
+<- AzAAA O ABAAA :puppet does not seem to be on #lobby.
+-> ABAAA P O3@x3.test :CLONE JOIN puppet #puppetshow
+<- AzAAF C #puppetshow 1798804900
+<- AzAAA O ABAAA :puppet has joined #puppetshow.
+log [12:01:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE JOIN puppet #puppetshow
+-> ABAAA P O3@x3.test :CLONE OP puppet #lobby
+<- AzAAA O ABAAA :puppet does not seem to be on #lobby.
+-> ABAAA P O3@x3.test :CLONE JOIN bob #lobby
+<- AzAAA O ABAAA :Har har.  bob isn't a clone.
+-> ABAAA P O3@x3.test :CLONE REMOVE O3
+<- AzAAA O ABAAA :Har har.  O3 isn't a clone.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :CLONE JOIN nosuchnick #lobby
+<- AzAAA O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :CLONE DANCE puppet #lobby wildly
+<- AzAAA O ABAAA :DANCE is not a valid subcommand of CLONE.
+-> ABAAA P O3@x3.test :CLONE JOIN puppet
+<- AzAAA O ABAAA :JOIN requires more parameters.
+<- AzAAA O ABAAA :/msg O3 CLONE <sub-command> <sub-command arguments>
+-> ABAAA P O3@x3.test :CLONE REMOVE puppet The show is over
+<- AzAAF Q :The show is over
+<- AzAAA O ABAAA :Removed clone puppet.
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE REMOVE puppet The show is over
+-> ABAAA P O3@x3.test :CLONE ADD puppet pup@strings.example.org Second act
+<- Az N puppet 1 1798804940 pup strings.example.org +i AAAAAA AzAAF :Second act
+<- AzAAA O ABAAA :Added clone puppet.
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE ADD puppet pup@strings.example.org Second act
+-> ABAAA P O3@x3.test :CLONE REMOVE puppet
+<- AzAAF Q :puppet has no reason.
+<- AzAAA O ABAAA :Removed clone puppet.
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CLONE REMOVE puppet
+-> ABAAA P O3@x3.test :RESERVE Admin admin reserved.example.org Reserved for staff
+<- Az N Admin 1 1798804950 admin reserved.example.org +i AAAAAA AzAAF :Reserved for staff
+<- AzAAA O ABAAA :Now reserving nick Admin.
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: RESERVE Admin admin reserved.example.org Reserved for staff
+-> ABAAA P O3@x3.test :STATS RESERVED
+<- AzAAA O ABAAA :List of reserved nicks:
+<- AzAAA O ABAAA :Admin
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats RESERVED
+-> ABAAA P O3@x3.test :UNRESERVE Admin
+<- AzAAF Q :Admin has no reason.
+<- AzAAA O ABAAA :Nick Admin is no longer reserved.
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNRESERVE Admin
+-> ABAAA P O3@x3.test :UNRESERVE Admin
+<- AzAAA O ABAAA :Nick Admin is not reserved.
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNRESERVE Admin
+-> ABAAA P O3@x3.test :COLLIDE carol thief stolen.example.org Nick taken over
+<- Az D ABAAC :x3.test (Overruled by older nick)
+<- Az N carol 1 1798804799 thief stolen.example.org +i AAAAAA AzAAF :Nick taken over
+<- AzAAA O ABAAA :Now temporarily holding nick carol.
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: COLLIDE carol thief stolen.example.org Nick taken over
+-> ABAAA P O3@x3.test :WHOIS carol
+<- AzAAA O ABAAA :Nick         : carol
+<- AzAAA O ABAAA :Host         : thief@stolen.example.org
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : ::
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i 
+<- AzAAA O ABAAA :Info         : Nick taken over
+<- AzAAA O ABAAA :Numnick      : AzAAF
+<- AzAAA O ABAAA :Server       : x3.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 3m, 1s
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS carol
+-> ABAAA P O3@x3.test :COLLIDE AuthServ thief stolen.example.org Nick taken over
+<- AzAAA O ABAAA :AuthServ may not be kicked, killed, banned, or deopped.
+<- AzAAA O ABAAA :Unable to add user AuthServ.
+-> ABAAA P O3@x3.test :STATS RESERVED
+<- AzAAA O ABAAA :List of reserved nicks:
+<- AzAAA O ABAAA :carol
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats RESERVED
+-> ABAAA P O3@x3.test :UNRESERVE carol
+<- AzAAF Q :carol has no reason.
+<- AzAAA O ABAAA :Nick carol is no longer reserved.
+log [12:03:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNRESERVE carol
+-> ABAAA P O3@x3.test :STATS RESERVED
+<- AzAAA O ABAAA :List of reserved nicks:
+log [12:03:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats RESERVED
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

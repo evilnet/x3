@@ -1,0 +1,244 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N SpamServ 1 1798804800 SpamServ x3.test +oik AAAAAA AzAAE :Anti Spam Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAF :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +smtinO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P SpamServ@x3.test :REGISTER #test
+<- AzAAE J #test 1798804830
+<- Az M #test +o AzAAE 1798804830
+<- AzAAB O ABAAA :SpamServ (channel #test) registered by alice.
+<- AzAAE O ABAAA :Channel #test registered.
+log [12:01:10 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :CSUSPEND #test 1h spam complaints
+<- AzAAE L #test :spam complaints
+<- AzAAD L #test :spam complaints
+<- AzAAD O ABAAA :X3 access to #test has been temporarily suspended.
+<- AzAAB O ABAAA :#test suspended by alice.
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CSUSPEND 1h spam complaints
+-> ABAAA P SpamServ@x3.test :SET #test
+<- AzAAE O ABAAA :SpamServ access to #test has been temporarily suspended.
+-> ABAAA P SpamServ@x3.test :ADDBADWORD #test
+<- AzAAE O ABAAA :SpamServ access to #test has been temporarily suspended.
+-> ABAAA P SpamServ@x3.test :ADDEXCEPTION #test
+<- AzAAE O ABAAA :SpamServ access to #test has been temporarily suspended.
+-> ABAAA P SpamServ@x3.test :ADDTRUST *bob #test
+<- AzAAE O ABAAA :SpamServ access to #test has been temporarily suspended.
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 1
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :#test
+log [12:01:50 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+-> ABAAA P X3@x3.test :CUNSUSPEND #test
+<- AzAAD J #test 1798804830
+<- AzAAE J #test 1798804830
+<- Az M #test +oo AzAAD AzAAE 1798804830
+<- AzAAD M #test +tn 1798804830
+<- AzAAD O ABAAA :X3 access to #test has been restored.
+<- AzAAB O ABAAA :#test unsuspended by alice.
+log [12:01:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CUNSUSPEND
+-> ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT
+<- AzAAE O ABAAA :SpamLimit     1 - Users may send the same message 3 times.
+log [12:02:00 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET SPAMLIMIT
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :CSUSPEND #test 10m again
+<- AzAAE L #test :again
+<- AzAAD L #test :again
+<- AzAAD O ABAAA :X3 access to #test has been temporarily suspended.
+<- AzAAB O ABAAA :#test suspended by alice.
+log [12:02:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CSUSPEND 10m again
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 1
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :#test
+log [12:13:10 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+log debug: Checking for expired bans
+<- AzAAD J #test 1798804830
+<- AzAAE J #test 1798804830
+<- Az M #test +oo AzAAD AzAAE 1798804830
+<- AzAAD M #test +tn 1798804830
+-> ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 3
+<- AzAAE O ABAAA :SpamLimit     3 - Users may send the same message 5 times.
+log [12:13:15 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET SPAMLIMIT 3
+-> ABAAA C #newhome 1798805600
+-> ABAAA P X3@x3.test :MOVE #test #newhome
+<- AzAAD M #test -Rz 1798804830
+<- AzAAE L #test :Channel moved to #newhome by alice.
+<- AzAAB O ABAAA :SpamServ (channel #test) moved into #newhome by alice.
+<- AzAAD J #newhome 1798805600
+<- AzAAE J #newhome 1798805600
+<- Az M #newhome +oo AzAAD AzAAE 1798805600
+<- AzAAD M #newhome +R 1798805600
+<- AzAAD L #test :Channel moved to #newhome by alice.
+<- AzAAB O ABAAA :#test moved to #newhome by alice.
+<- AzAAD O ABAAA :Channel registration has been moved to #newhome.
+log [12:13:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: MOVE #newhome
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 1
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :#newhome
+log [12:13:30 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+-> ABAAA P SpamServ@x3.test :SET #newhome SPAMLIMIT
+<- AzAAE O ABAAA :SpamLimit     3 - Users may send the same message 5 times.
+log [12:13:35 01/01/2027] (SpamServ:#newhome) [alice!alice@host.example.com:alice]: SET SPAMLIMIT
+-> ABAAA C #other 1798805600
+-> ABAAA P X3@x3.test :REGISTER #other
+<- AzAAD J #other 1798805600
+<- Az M #other +tno AzAAD 1798805600
+<- AzAAD M #other +R 1798805600
+<- AzAAB O ABAAA :#other registered to alice by alice.
+log [12:13:45 01/01/2027] (X3:#other) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :MERGE #newhome #other
+<- AzAAE J #other 1798805600
+<- Az M #other +o AzAAE 1798805600
+<- AzAAE L #newhome :#newhome merged into #other by alice.
+<- AzAAB O ABAAA :SpamServ (channel #newhome) merged into #other by alice.
+<- AzAAD M #newhome -Rz 1798805600
+<- AzAAD L #newhome :#newhome merged into #other by alice.
+<- AzAAB O ABAAA :#newhome merged into #other by alice.
+<- AzAAD O ABAAA :Channel successfully merged into #other.
+log [12:13:50 01/01/2027] (X3:#newhome) [alice!alice@host.example.com:alice]: MERGE #other
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 1
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :#other
+log [12:13:55 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+-> ABAAA P SpamServ@x3.test :SET #other SPAMLIMIT
+<- AzAAE O ABAAA :SpamLimit     3 - Users may send the same message 5 times.
+log [12:14:00 01/01/2027] (SpamServ:#other) [alice!alice@host.example.com:alice]: SET SPAMLIMIT
+-> ABAAA P X3@x3.test :UNREGISTER #other
+<- AzAAD M #other -Rz 1798805600
+<- AzAAD L #other :#other unregistered by alice.
+<- AzAAB O ABAAA :#other unregistered by alice.
+<- AzAAB O ABAAA :SpamServ (channel #other) unregistered by alice.
+<- AzAAE L #other :#other unregistered by alice.
+<- AzAAD O ABAAA :#other has been unregistered.
+log [12:14:05 01/01/2027] (X3:#other) [alice!alice@host.example.com:alice]: UNREGISTER
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 0
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :No channels registered.
+log [12:14:10 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+-> ABAAB C #bobs 1798805700
+-> ABAAA P X3@x3.test :REGISTER #bobs *bob
+<- AzAAD J #bobs 1798805700
+<- Az M #bobs +tno AzAAD 1798805700
+<- AzAAD M #bobs +R 1798805700
+<- AzAAD O ABAAA :bob now has ownership of #bobs.
+<- AzAAB O ABAAA :#bobs registered to bob by alice.
+log [12:14:20 01/01/2027] (X3:#bobs) [alice!alice@host.example.com:alice]: REGISTER *bob
+-> ABAAA P SpamServ@x3.test :REGISTER #bobs
+<- AzAAE J #bobs 1798805700
+<- Az M #bobs +o AzAAE 1798805700
+<- AzAAB O ABAAA :SpamServ (channel #bobs) registered by alice.
+<- AzAAE O ABAAA :Channel #bobs registered.
+log [12:14:25 01/01/2027] (SpamServ:#bobs) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB P AuthServ@x3.test :UNREGISTER secretpw2
+<- AzAAD O ABAAB :As a result of your account unregistration, you have been deleted from all of your channels' userlists.
+<- AzAAB O ABAAA :SpamServ (channel #bobs) lost all users.
+<- AzAAE L #bobs :#bobs lost all users.
+<- AzAAD M #bobs -Rz 1798805700
+<- AzAAD L #bobs :#bobs lost all users.
+<- AzAAB O ABAAA :#bobs lost all users.
+<- Az AC ABAAB U
+<- AzAAC O ABAAB :Account bob has been unregistered.
+log [12:14:30 01/01/2027] (AuthServ:) [bob!bob@other.example.net]: UNREGISTER ****
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 0
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :No channels registered.
+log [12:14:35 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+-> ABAAA C #idle 1798805800
+-> ABAAA P X3@x3.test :REGISTER #idle
+<- AzAAD J #idle 1798805800
+<- Az M #idle +tno AzAAD 1798805800
+<- AzAAD M #idle +R 1798805800
+<- AzAAB O ABAAA :#idle registered to alice by alice.
+log [12:14:45 01/01/2027] (X3:#idle) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P SpamServ@x3.test :REGISTER #idle
+<- AzAAE J #idle 1798805800
+<- Az M #idle +o AzAAE 1798805800
+<- AzAAB O ABAAA :SpamServ (channel #idle) registered by alice.
+<- AzAAE O ABAAA :Channel #idle registered.
+log [12:14:50 01/01/2027] (SpamServ:#idle) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA L #idle
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 1
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :#idle
+log [12:15:00 04/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1806668100
+log info: (#idle) Channel registration expired.
+<- AzAAB O ABAAA :SpamServ (channel #idle) registration expired.
+<- AzAAE L #idle :#idle registration expired.
+<- AzAAD M #idle -Rz 1798805800
+<- AzAAD L #idle :#idle registration expired.
+<- AzAAB O ABAAA :#idle registration expired.
+-> ABAAA P SpamServ@x3.test :STATUS CHANNELS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 0
+<- AzAAE O ABAAA :Registered Channels:
+<- AzAAE O ABAAA :No channels registered.
+log [12:15:00 04/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS CHANNELS
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

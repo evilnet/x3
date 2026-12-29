@@ -1,0 +1,19 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N SpamServ 1 1798804800 SpamServ x3.test +oik AAAAAA AzAAE :Anti Spam Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAF :User-User Memorandum Services
+-> AB EB
+<- Az B #OperServ 1798804800 +smtinO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az EB
+<- Az EA
+-> AB EA
+log error: Connection to server lost.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

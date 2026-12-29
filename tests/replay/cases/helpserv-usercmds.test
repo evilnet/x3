@@ -1,0 +1,39 @@
+# The commands a HelpServ bot takes from the people asking for help.  A line
+# that starts with the user_escape character (@ in the example config) is a
+# command instead of text for the request: @HELP, @WAIT, @HELPER, @SHOWREQ
+# and @CLOSEREQ.  Only @HELP works without an open request.
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+
+# No request yet: @WAIT is refused, @HELP shows the users' index or a topic.
+ABAAC P HelpBot@x3.test :@wait
+ABAAC P HelpBot@x3.test :@help
+ABAAC P HelpBot@x3.test :@help wait
+ABAAC P HelpBot@x3.test :@help no such topic
+
+# carol and erin open requests.
+ABAAC P HelpBot@x3.test :My client keeps disconnecting.
+ABAAE P HelpBot@x3.test :I lost my password.
+
+# @WAIT gives the place in the queue, @HELPER the helper (none yet), and
+# @SHOWREQ what the request holds.  The commands are not added to the text.
+ABAAC P HelpBot@x3.test :@wait
+ABAAE P HelpBot@x3.test :@wait
+ABAAE P HelpBot@x3.test :@helper
+ABAAE P HelpBot@x3.test :@showreq
+ABAAE P HelpBot@x3.test :@help closereq
+ABAAE P HelpBot@x3.test :@frobnicate
+
+# dave picks up carol's request: @WAIT and @HELPER now name him.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAC P HelpBot@x3.test :@wait
+ABAAC P HelpBot@x3.test :@helper
+ABAAC P HelpBot@x3.test :@showreq
+
+# @CLOSEREQ closes the user's own request, assigned or not.  It is always
+# given a reason here: without one X3 crashes (helpserv-bug-closereq-no-reason).
+ABAAC P HelpBot@x3.test :@closereq It works now, thanks.
+ABAAE P HelpBot@x3.test :@closereq Found it myself.
+ABAAD P HelpBot@x3.test :LIST all
+ABAAE P HelpBot@x3.test :@showreq

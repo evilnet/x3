@@ -1,0 +1,45 @@
+# ChanServ GIVEOWNERSHIP: the owner hands the channel to another user on the
+# list, after confirming with a code; the old owner becomes coowner.  An
+# owner must wait giveownership_timeout after registering or receiving the
+# channel before giving it away (set to 1h here; the example config leaves
+# it unset, which means no wait).  Staff with security override can
+# transfer with FORCE.  This test needs "leak:cmd_giveownership" in lsan.supp:
+# the transfer history a successful GIVEOWNERSHIP records is never freed.
+%conf "max_owned" "2"; => "max_owned" "2"; "giveownership_timeout" "1h";
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob op
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+
+# Refused: alice registered #test under an hour ago.
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test bob
+@+1h
+
+# Refused: to yourself, to someone not on the list, to an unknown account,
+# and by dave, who is not the owner.
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test alice
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test erin
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test *nobody
+ABAAD P X3@x3.test :GIVEOWNERSHIP #test bob
+
+# The first call shows the confirmation code; a wrong code shows it again.
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test bob
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test bob 00000000
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test bob fa40d0d5
+ABAAA P X3@x3.test :USERS #test
+
+# bob has to wait an hour before he can pass it on; then he gives it back.
+ABAAB P X3@x3.test :GIVEOWNERSHIP #test alice
+@+1h
+ABAAB P X3@x3.test :GIVEOWNERSHIP #test alice
+ABAAB P X3@x3.test :GIVEOWNERSHIP #test alice 8dce26c0
+ABAAA P X3@x3.test :USERS #test
+
+# Staff with security override need no code and no wait, and with FORCE the
+# new owner need not be on the list.  The rest of the line is the reason.
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :GIVEOWNERSHIP #test erin FORCE she asked nicely
+ABAAA P X3@x3.test :GOD off
+ABAAA P X3@x3.test :USERS #test
+ABAAA P X3@x3.test :INFO #test

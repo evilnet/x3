@@ -1,0 +1,80 @@
+# AuthServ: REGISTER, AUTH, ACCOUNTINFO, USERINFO, STATUS, PASS and VACATION.
+# Covers the first-account rule (an IRC operator must register first), login
+# from a second client, account loss on quit, and the refusals for a wrong
+# password and an unknown account.
+
+AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+AB EB
+AB EA
+
+# The first account must be registered by an oper: bob is refused, alice
+# succeeds and gets root access (OpServ level 1000).
+ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+
+# Refused registrations: already logged in, name taken, password too short,
+# password equal to the account name, a dictionary password, a bad name.
+ABAAB P AuthServ@x3.test :REGISTER bobby secretpw2
+ABAAC P AuthServ@x3.test :REGISTER alice secretpw3
+ABAAC P AuthServ@x3.test :REGISTER carol pw
+ABAAC P AuthServ@x3.test :REGISTER carol carol
+ABAAC P AuthServ@x3.test :REGISTER carol password
+ABAAC P AuthServ@x3.test :REGISTER ca,rol secretpw3
+
+# STATUS works without an account; USERINFO needs one.
+ABAAC P AuthServ@x3.test :STATUS
+ABAAC P AuthServ@x3.test :USERINFO bob
+ABAAB P AuthServ@x3.test :USERINFO bob
+ABAAB P AuthServ@x3.test :USERINFO carol
+ABAAB P AuthServ@x3.test :USERINFO nobody
+
+# ACCOUNTINFO: own account, another user's by nick and by *account (a plain
+# user sees only the public part), and without being logged in.
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+ABAAB P AuthServ@x3.test :ACCOUNTINFO alice
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAC P AuthServ@x3.test :ACCOUNTINFO
+ABAAC P AuthServ@x3.test :ACCOUNTINFO *nobody
+
+# AUTH refusals: unknown account, wrong password, already logged in.
+ABAAC P AuthServ@x3.test :AUTH nobody secretpw2
+ABAAC P AuthServ@x3.test :AUTH bob wrongpass
+ABAAB P AuthServ@x3.test :AUTH bob secretpw2
+
+# A second client logs in to bob's account: bob is told about it, and both
+# nicks are listed by ACCOUNTINFO.
+ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+
+# PASS: wrong old password, too-short new password, then a change.  The old
+# password stops working and the new one logs in.
+ABAAB P AuthServ@x3.test :PASS wrongpass newsecret2
+ABAAB P AuthServ@x3.test :PASS secretpw2 abc
+ABAAB P AuthServ@x3.test :PASS secretpw2 newsecret2
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+ABAAD P AuthServ@x3.test :AUTH bob newsecret2
+
+# AUTH with only a password uses the nick as the account name.
+ABAAD Q :Quit
+AB N bob2 1 1798805100 bob fifth.example.org +i B]AAAF ABAAE :Bob again
+ABAAE P AuthServ@x3.test :AUTH newsecret2
+ABAAB N bob_ 1798805200
+ABAAE N bob 1798805210
+ABAAE P AuthServ@x3.test :AUTH newsecret2
+
+# VACATION marks the account; it shows in ACCOUNTINFO once everyone on the
+# account has quit ("Last seen" then counts from the last quit), and the
+# next login clears it.
+ABAAB P AuthServ@x3.test :VACATION
+ABAAB Q :Quit
+ABAAC Q :Quit
+ABAAE Q :Quit
+@+2h
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+AB N bob 1 1798813000 bob other.example.net +i B]AAAC ABAAB :Bob
+ABAAB P AuthServ@x3.test :AUTH bob newsecret2
+ABAAB P AuthServ@x3.test :ACCOUNTINFO

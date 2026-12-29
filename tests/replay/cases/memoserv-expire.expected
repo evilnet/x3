@@ -1,0 +1,120 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA P O3@x3.test :BIND MemoServ * *MemoServ.*
+<- AzAAA O ABAAA :Bound 11 commands from MemoServ to MemoServ.
+log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND MemoServ * *MemoServ.*
+-> ABAAB P MemoServ@x3.test :EXPIRY
+<- AzAAE O ABAAB :Messages will be expired when they are 4w, 2d old (2592000 seconds).
+log [12:00:50 01/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: EXPIRY
+-> ABAAA P MemoServ@x3.test :SEND bob old memo
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 1).
+log [12:00:55 01/03/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob old memo
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1799064055
+-> ABAAA P MemoServ@x3.test :SEND bob newer memo
+<- AzAAE P ABAAB :You have a new message from alice. Use LIST to see your messages.
+<- AzAAE O ABAAA :Message sent to bob (ID# 2).
+log [12:01:00 01/03/2027] (MemoServ:) [alice!alice@host.example.com:alice]: SEND bob newer memo
+-> ABAAB P MemoServ@x3.test :LIST
+<- AzAAE O ABAAB :ID   From       Time Sent
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :0      alice           12:00 PM, 01/01/2027
+<- AzAAE O ABAAB :1      alice           12:00 PM, 01/03/2027
+<- AzAAE O ABAAB :Found 2 matches.
+<- AzAAE O ABAAB :Use READ <ID> to read a message.
+<- AzAAE O ABAAB :--------------End of Memos--------------
+log [12:01:05 01/03/2027] (MemoServ:) [bob!bob@other.example.net:bob]: LIST
+-> ABAAA P MemoServ@x3.test :STATUS
+<- AzAAE O ABAAA :I have 2 history entries in my database.
+<- AzAAE O ABAAA :I have 2 memos in my database.
+<- AzAAE O ABAAA :0 memos expired during the time I am awake.
+<- AzAAE O ABAAA :2 memos have been sent.
+log [12:01:10 01/03/2027] (MemoServ:) [alice!alice@host.example.com:alice]: STATUS
+-> ABAAB P MemoServ@x3.test :EXPIRE
+<- AzAAE O ABAAB :expire is a privileged command.
+-> ABAAA P MemoServ@x3.test :EXPIRE
+<- AzAAE O ABAAA :0 message(s) expired.
+log [12:01:20 02/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: EXPIRE
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1801569680
+-> ABAAB P MemoServ@x3.test :LIST
+<- AzAAE O ABAAB :ID   From       Time Sent
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :0      alice           12:00 PM, 01/03/2027
+<- AzAAE O ABAAB :Found 1 matches.
+<- AzAAE O ABAAB :Use READ <ID> to read a message.
+<- AzAAE O ABAAB :--------------End of Memos--------------
+log [12:01:25 02/01/2027] (MemoServ:) [bob!bob@other.example.net:bob]: LIST
+-> ABAAA P MemoServ@x3.test :HISTORY
+<- AzAAE O ABAAA :ID   To          Time Sent
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :2      bob              12:00 PM, 01/03/2027
+<- AzAAE O ABAAA :Found 1 matches.
+<- AzAAE O ABAAA :--------------End of Memos--------------
+log [12:01:30 02/01/2027] (MemoServ:) [alice!alice@host.example.com:alice]: HISTORY
+-> ABAAA P MemoServ@x3.test :STATUS
+<- AzAAE O ABAAA :I have 1 history entries in my database.
+<- AzAAE O ABAAA :I have 1 memos in my database.
+<- AzAAE O ABAAA :2 memos expired during the time I am awake.
+<- AzAAE O ABAAA :2 memos have been sent.
+log [12:01:35 02/03/2027] (MemoServ:) [alice!alice@host.example.com:alice]: STATUS
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1801742495
+-> ABAAA P MemoServ@x3.test :EXPIRE
+<- AzAAE O ABAAA :2 message(s) expired.
+log [12:01:40 02/03/2027] (MemoServ:) [alice!alice@host.example.com:alice]: EXPIRE
+-> ABAAB P MemoServ@x3.test :LIST
+<- AzAAE O ABAAB :ID   From       Time Sent
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :None
+<- AzAAE O ABAAB :--------------End of Memos--------------
+log [12:01:45 02/03/2027] (MemoServ:) [bob!bob@other.example.net:bob]: LIST
+-> ABAAA P MemoServ@x3.test :HISTORY
+<- AzAAE O ABAAA :ID   To          Time Sent
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :None
+<- AzAAE O ABAAA :--------------End of Memos--------------
+log [12:01:50 02/03/2027] (MemoServ:) [alice!alice@host.example.com:alice]: HISTORY
+-> ABAAA P MemoServ@x3.test :STATUS
+<- AzAAE O ABAAA :I have 0 history entries in my database.
+<- AzAAE O ABAAA :I have 0 memos in my database.
+<- AzAAE O ABAAA :4 memos expired during the time I am awake.
+<- AzAAE O ABAAA :2 memos have been sent.
+log [12:01:50 02/03/2027] (MemoServ:) [alice!alice@host.example.com:alice]: STATUS
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

@@ -1,0 +1,117 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD J #test 1798804830
+-> ABAAA P #test :!ping
+<- AzAAD P #test :alice: Pong!
+-> ABAAB P #test :!unf
+<- AzAAD P #test :bob: I don't want to be part of your sick fantasies!
+-> ABAAC P #test :!wut
+<- AzAAD P #test :carol: wut
+-> ABAAC P #test :!huggle
+<- AzAAD P #test :ACTION huggles carol
+-> ABAAB P #test :!reply hello there
+<- AzAAD P #test :bob: hello there
+-> ABAAB P #test :!calc (2+3)*4
+<- AzAAD P #test :bob: 20
+-> ABAAB P #test :!d 6
+<- AzAAD P #test :bob: A 3 shows on the 6-sided die.
+-> ABAAB P #test :!d 2d6+3
+<- AzAAD P #test :bob: The total is 7 from rolling 2d6+3.
+-> ABAAC P X3@x3.test :PING
+<- AzAAD O ABAAC :Pong!
+-> ABAAC P X3@x3.test :PING #test
+<- AzAAD O ABAAC :Pong!
+log debug: Checking for expired bans
+-> ABAAC P X3@x3.test :UNF
+<- AzAAD O ABAAC :I don't want to be part of your sick fantasies!
+-> ABAAC P X3@x3.test :WUT
+<- AzAAD O ABAAC :wut
+-> ABAAC P X3@x3.test :HUGGLE
+<- AzAAD P ABAAC :ACTION huggles you
+-> ABAAC P X3@x3.test :REPLY hello
+<- AzAAD O ABAAC :hello
+-> ABAAC P X3@x3.test :CALC 6*7
+<- AzAAD O ABAAC :42
+-> ABAAC P X3@x3.test :D 20
+<- AzAAD O ABAAC :A 16 shows on the 20-sided die.
+-> ABAAB P #test :!d 1
+<- AzAAD O ABAAB :I do not understand 1.  Please use either a single number or standard 4d6+3 format.
+-> ABAAB P #test :!d 11d6
+<- AzAAD O ABAAB :11 is too many dice.  Please use at most 10.
+-> ABAAB P X3@x3.test :D banana
+<- AzAAD O ABAAB :I do not understand banana.  Please use either a single number or standard 4d6+3 format.
+-> ABAAB P #test :!calc
+<- AzAAD O ABAAB :calc requires more parameters.
+<- AzAAD O ABAAB :/msg X3 CALC <expression>
+-> ABAAB P #test :!shoot
+<- AzAAD O ABAAB :Please type !roulette to start a new round
+-> ABAAB P #test :!roulette
+<- AzAAD P #test :ACTION loads the gun and sets it on the table
+-> ABAAD P #test :!roulette
+<- AzAAD D ABAAD :x3.test!X3 (BANG - Don't stuff bullets into a loaded gun)
+-> ABAAB P #test :!shoot
+<- AzAAD O ABAAB :Click
+-> ABAAA P #test :!shoot
+<- AzAAD O ABAAA :Click
+-> ABAAB P #test :!shoot
+<- AzAAD O ABAAB :Click
+-> ABAAA P #test :!shoot
+<- AzAAD O ABAAA :Click
+-> ABAAC P #test :!shoot
+<- AzAAD O ABAAC :Bang!!!
+<- AzAAD O ABAAC :Better luck next time, carol
+<- AzAAD D ABAAC :x3.test!X3 (BANG!!!!)
+-> ABAAB P #test :!shoot
+<- AzAAD O ABAAB :Please type !roulette to start a new round
+-> ABAAB P X3@x3.test :ROULETTE
+-> ABAAB P X3@x3.test :SHOOT
+-> ABAAA P X3@x3.test :PEEK #test
+<- AzAAD O ABAAA :Status of #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Topic:          
+<- AzAAD O ABAAA :Modes:          +tnR
+<- AzAAD O ABAAA :Total users:    3
+<- AzAAD O ABAAA :Ops:
+<- AzAAD O ABAAA :alice
+<- AzAAD O ABAAA :-------------End of Status--------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

@@ -1,0 +1,75 @@
+# SpamServ caps scan and badword scan: the first offending line earns a
+# warning, the next one the CapsReaction / BadReaction.  Shows CAPSSCAN,
+# CAPSMIN, CAPSPERCENT, CAPSREACTION, BADWORDSCAN and BADREACTION acting,
+# and the exception list sparing a line that contains a bad word.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+ABAAD J #test 1798804830
+ABAAE J #test 1798804830
+ABAAF J #test 1798804830
+
+# The flood scan is off because its timer reads freed memory once a speaker
+# falls silent (spamserv-bug-flood-timer-uaf.test).
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+
+# Caps scan, defaults: CapsMin 10, CapsPercent 25, CapsReaction 2 (short
+# timed ban).  Before the scan is on, shouting is ignored.
+ABAAC P #test :NOBODY IS LISTENING YET
+ABAAA P SpamServ@x3.test :SET #test CAPSSCAN ON
+# carol's first shouted line: a warning.  A line with only 5 capitals: fine.
+# Her second shouted line: a 15-minute ban and a kick.
+ABAAC P #test :HELLO EVERYONE, HOW ARE YOU TODAY
+ABAAC P #test :Just A Few Capitals Here
+ABAAC P #test :I SAID HELLO EVERYONE, ANSWER ME
+ABAAA P X3@x3.test :LAMERS #test
+
+# CapsMin 5: "HELLO there" (5 capitals, 45% of the line) now counts.
+ABAAA P SpamServ@x3.test :SET #test CAPSMIN 5
+ABAAD P #test :HELLO there
+# CapsPercent 50 and CapsReaction 0 (kick): a line with 5 capitals out of
+# 25 characters passes, one with 10 out of 17 gets dave kicked.
+ABAAA P SpamServ@x3.test :SET #test CAPSPERCENT 50
+ABAAA P SpamServ@x3.test :SET #test CAPSREACTION 0
+ABAAD P #test :HELLO there again friends
+ABAAD P #test :HELLO THERE again
+
+# A caps warning does not lapse: frank is warned, and an hour later his
+# next shouted line is punished, not warned again.
+ABAAF P #test :FRANK HERE, ANYONE AROUND
+@+1h
+ABAAF P #test :STILL NOBODY AROUND, I SEE
+
+# CapsScan off again: erin shouts and nothing happens.
+ABAAA P SpamServ@x3.test :SET #test CAPSSCAN OFF
+ABAAE P #test :ERIN CAN SHOUT ALL SHE LIKES NOW
+
+# Badword scan, default BadReaction 2 (short timed ban).  A bad word on the
+# list does nothing until the scan is on.
+ABAAA P SpamServ@x3.test :ADDBADWORD #test viagra
+ABAAE P #test :viagra is not scanned for yet
+ABAAA P SpamServ@x3.test :SET #test BADWORDSCAN ON
+# erin's first line with the word (in any case, anywhere in the line): a
+# warning.  A clean line: fine.  The second: a 15-minute ban and a kick.
+ABAAE P #test :cheap VIAGRA here
+ABAAE P #test :a perfectly clean line
+ABAAE P #test :more viagraaa for everyone
+ABAAA P X3@x3.test :LAMERS #test
+
+# A line that also contains a word from the exception list is let through.
+ABAAA P SpamServ@x3.test :ADDEXCEPTION #test pharmacy
+ABAAB P #test :the pharmacy sells viagra
+# BadReaction 1 (kickban): bob is warned, then banned on the channel and
+# kicked.
+ABAAA P SpamServ@x3.test :SET #test BADREACTION 1
+ABAAB P #test :viagra one
+ABAAB P #test :viagra two
+
+# BadWordScan off: nothing happens to frank.
+ABAAA P SpamServ@x3.test :SET #test BADWORDSCAN OFF
+ABAAF J #test 1798804830
+ABAAF P #test :viagra viagra
+ABAAA P SpamServ@x3.test :SET #test BADWORDSCAN

@@ -1,0 +1,53 @@
+# The commands ChanServ has from the modcmd module rather than its own:
+# HELP, VERSION, CREDITS, COMMAND and GOD (security override), which are
+# bound to it by default, and SHOWCOMMANDS, which is not and is bound here
+# with OpServ BIND first.
+
+# VERSION shows the source revision the build was made from ("release"
+# outside a git checkout) and the date and time X3 was compiled.
+%mask (?<=X3 2\.0\+\[)[^\]]*(?=\])
+%mask (?<=Built: )[A-Z][a-z]{2} [ \d]\d \d{4}, \d\d:\d\d:\d\d
+
+%include include/users.inc
+%include include/channel.inc
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+
+# HELP: ChanServ's index, a command, a topic for staff, an unknown topic.
+ABAAC P X3@x3.test :HELP
+ABAAC P X3@x3.test :HELP REGISTER
+ABAAC P X3@x3.test :HELP STAFF REGISTER
+ABAAC P X3@x3.test :HELP nosuchtopic
+
+ABAAC P X3@x3.test :VERSION
+ABAAC P X3@x3.test :CREDITS
+
+# COMMAND shows what a command name is bound to and what it requires: a
+# plain command, a staff command, an alias, a channel command asked about
+# by someone with and without the access, an unknown name.
+ABAAC P X3@x3.test :COMMAND REGISTER
+ABAAC P X3@x3.test :COMMAND NOREGISTER
+ABAAC P X3@x3.test :COMMAND ADDOWNER
+ABAAB P X3@x3.test :COMMAND CSUSPEND
+ABAAC P X3@x3.test :COMMAND nosuch
+
+# GOD turns security override on and off.  It needs an account, and an
+# oper or network helper: carol and bob are refused.  alice toggles it with
+# no argument and sets it with ON and OFF; setting it to what it is already
+# is refused, as is a word that means neither.
+ABAAC P X3@x3.test :GOD
+ABAAB P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :GOD
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :GOD
+ABAAA P X3@x3.test :GOD OFF
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :GOD maybe
+ABAAA P X3@x3.test :GOD OFF
+
+# SHOWCOMMANDS is unknown to ChanServ until it is bound.  It lists the
+# commands the caller may use: bob, an op in #test, asks for that channel;
+# alice, asking in general, sees the staff commands too.
+ABAAC P X3@x3.test :SHOWCOMMANDS
+ABAAA P O3@x3.test :BIND X3 SHOWCOMMANDS *modcmd.showcommands
+ABAAB P X3@x3.test :SHOWCOMMANDS #test
+ABAAA P X3@x3.test :SHOWCOMMANDS

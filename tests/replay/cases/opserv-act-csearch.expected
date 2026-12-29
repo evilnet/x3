@@ -1,0 +1,163 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+-> AC N dave 2 1798804800 dave dsl-7.fourth.example.com +i DAAAIH ACAAA :Dave
+-> AC N erin 2 1798804800 erin dsl-8.fourth.example.com +iw DAAAII ACAAB : Erin
+-> AC N frank 2 1798804800 frank 192.0.2.9 +i DAAAIJ ACAAC :frank
+-> AC N grace 2 1798804800 ~grace 192.0.2.9 +i DAAAIJ ACAAD :Grace
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+-> AC EA
+-> ABAAB C #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ACAAA J #lobby 1798804840
+-> ACAAB J #lobby 1798804840
+-> ACAAC J #lobby 1798804840
+-> ABAAB M #lobby +vo ACAAA ACAAB
+-> ABAAA C #cooking 1798801200
+-> ACAAA J #cooking 1798801200
+-> ABAAA T #cooking :Recipes and kitchen talk
+-> ACAAB C #cooks-corner 1798804900
+log debug: Checking for expired bans
+-> ABAAB T #lobby :Welcome to the lobby
+-> ABAAA P O3@x3.test :CSEARCH PRINT name *
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :#cooks-corner [1 users]  
+<- AzAAA O ABAAA :#lobby [5 users]  Welcome to the lobby
+<- AzAAA O ABAAA :#OperServ [5 users] +stnO 
+<- AzAAA O ABAAA :#TheOps [5 users] +tnSO 
+<- AzAAA O ABAAA :-----------Found   5 Matches------------
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT name *
+-> ABAAA P O3@x3.test :CSEARCH COUNT name *
+<- AzAAA O ABAAA :-----------Found   5 Matches------------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH COUNT name *
+-> ABAAA P O3@x3.test :CSEARCH PRINT name #cook*
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :#cooks-corner [1 users]  
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT name #cook*
+-> ABAAA P O3@x3.test :CSEARCH PRINT topic *kitchen*
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT topic *kitchen*
+-> ABAAA P O3@x3.test :CSEARCH COUNT name #cook* topic *
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH COUNT name #cook* topic *
+-> ABAAA P O3@x3.test :CSEARCH PRINT users >2
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#lobby [5 users]  Welcome to the lobby
+<- AzAAA O ABAAA :#OperServ [5 users] +stnO 
+<- AzAAA O ABAAA :#TheOps [5 users] +tnSO 
+<- AzAAA O ABAAA :-----------Found   3 Matches------------
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT users >2
+-> ABAAA P O3@x3.test :CSEARCH PRINT users >=2 name #*o*
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :#lobby [5 users]  Welcome to the lobby
+<- AzAAA O ABAAA :#OperServ [5 users] +stnO 
+<- AzAAA O ABAAA :#TheOps [5 users] +tnSO 
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT users >=2 name #*o*
+-> ABAAA P O3@x3.test :CSEARCH PRINT users <2
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooks-corner [1 users]  
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT users <2
+-> ABAAA P O3@x3.test :CSEARCH COUNT users <=2
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH COUNT users <=2
+-> ABAAA P O3@x3.test :CSEARCH PRINT users =2
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT users =2
+-> ABAAA P O3@x3.test :CSEARCH PRINT users 5
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#lobby [5 users]  Welcome to the lobby
+<- AzAAA O ABAAA :#OperServ [5 users] +stnO 
+<- AzAAA O ABAAA :#TheOps [5 users] +tnSO 
+<- AzAAA O ABAAA :-----------Found   3 Matches------------
+log [12:03:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT users 5
+-> ABAAA P O3@x3.test :CSEARCH PRINT timestamp <30m
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT timestamp <30m
+-> ABAAA P O3@x3.test :CSEARCH COUNT timestamp <=30m
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:03:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH COUNT timestamp <=30m
+-> ABAAA P O3@x3.test :CSEARCH COUNT timestamp >30m
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:03:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH COUNT timestamp >30m
+-> ABAAA P O3@x3.test :CSEARCH PRINT timestamp >=1798804900
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooks-corner [1 users]  
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:03:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT timestamp >=1798804900
+-> ABAAA P O3@x3.test :CSEARCH PRINT timestamp =1798801200
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT timestamp =1798801200
+-> ABAAA P O3@x3.test :CSEARCH COUNT timestamp 1m
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:03:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH COUNT timestamp 1m
+-> ABAAA P O3@x3.test :CSEARCH PRINT name * limit 2
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :#cooking [2 users]  Recipes and kitchen talk
+<- AzAAA O ABAAA :#cooks-corner [1 users]  
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:03:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT name * limit 2
+-> ABAAA P O3@x3.test :CSEARCH PRINT name #nosuch*
+<- AzAAA O ABAAA :The following channels were found:
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:03:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CSEARCH PRINT name #nosuch*
+-> ABAAA P O3@x3.test :CSEARCH DELETE name *
+<- AzAAA O ABAAA :Unrecognized trace action DELETE.
+-> ABAAA P O3@x3.test :CSEARCH PRINT colour blue
+<- AzAAA O ABAAA :colour is an invalid search criteria.
+-> ABAAA P O3@x3.test :CSEARCH PRINT name #lobby topic
+<- AzAAA O ABAAA :topic requires more parameters.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :CSEARCH PRINT
+<- AzAAA O ABAAA :CSEARCH requires more parameters.
+<- AzAAA O ABAAA :/msg O3 CSEARCH <action> <criteria> <value> [<criteria> <value>]...
+-> ABAAC P O3@x3.test :CSEARCH COUNT name *
+<- AzAAA O ABAAC :O3 is a privileged service.
+-> ABAAA P O3@x3.test :ACCESS bob 50
+log info: Account alice setting oper level for account bob to 50 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 50 access.
+log [12:04:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 50
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :CSEARCH COUNT name *
+<- AzAAA O ABAAB :Access denied.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

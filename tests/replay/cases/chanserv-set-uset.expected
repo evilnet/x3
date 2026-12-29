@@ -1,0 +1,162 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+<- Az AC ABAAD R dave 1798804865
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.org
+-> ABAAA P X3@x3.test :ADDUSER #test *bob op
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob op
+-> ABAAA P X3@x3.test :ADDUSER #test *dave pal
+<- AzAAD O ABAAA :Added dave to the #test user list with access Peon (1).
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave pal
+-> ABAAB P X3@x3.test :USET #test
+<- AzAAD O ABAAB :User Options:
+<- AzAAD O ABAAB :AutoOp       On
+<- AzAAD O ABAAB :AutoInvite   Off
+<- AzAAD O ABAAB :AutoJoin     Off
+<- AzAAD O ABAAB :Info         None
+log [12:01:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET
+-> ABAAD P X3@x3.test :USET #test
+<- AzAAD O ABAAD :User Options:
+<- AzAAD O ABAAD :AutoVoice    On
+<- AzAAD O ABAAD :AutoInvite   Off
+<- AzAAD O ABAAD :AutoJoin     Off
+<- AzAAD O ABAAD :Info         None
+log [12:01:30 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: USET
+-> ABAAB P #test :!uset
+<- AzAAD O ABAAB :User Options:
+<- AzAAD O ABAAB :AutoOp       On
+<- AzAAD O ABAAB :AutoInvite   Off
+<- AzAAD O ABAAB :AutoJoin     Off
+<- AzAAD O ABAAB :Info         None
+log [12:01:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: uset
+-> ABAAB P X3@x3.test :USET #test AutoOp
+<- AzAAD O ABAAB :AutoOp       On
+log [12:01:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoOp
+-> ABAAB P X3@x3.test :USET #test AutoInvite
+<- AzAAD O ABAAB :AutoInvite   Off
+log [12:01:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoInvite
+-> ABAAB P X3@x3.test :USET #test AutoJoin
+<- AzAAD O ABAAB :AutoJoin     Off
+log [12:01:50 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoJoin
+-> ABAAB P X3@x3.test :USET #test Info
+<- AzAAD O ABAAB :Info         None
+log [12:01:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info
+-> ABAAB L #test
+-> ABAAB J #test 1798804830
+<- AzAAD M #test +o ABAAB 1798804830
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :USET #test AutoOp off
+<- AzAAD O ABAAB :AutoOp       Off
+log [12:02:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoOp off
+-> ABAAB L #test
+-> ABAAB J #test 1798804830
+-> ABAAB P #test :!uset autoop on
+<- AzAAD O ABAAB :AutoOp       On
+log [12:02:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: uset autoop on
+-> ABAAD P X3@x3.test :USET #test AutoVoice off
+<- AzAAD O ABAAD :AutoVoice    Off
+log [12:02:30 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: USET AutoVoice off
+-> ABAAD J #test 1798804830
+-> ABAAD P X3@x3.test :USET #test AutoVoice on
+<- AzAAD O ABAAD :AutoVoice    On
+log [12:02:40 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: USET AutoVoice on
+-> ABAAD L #test
+-> ABAAD J #test 1798804830
+<- AzAAD M #test +v ABAAD 1798804830
+-> ABAAB P X3@x3.test :USET #test Info Bob the builder
+<- AzAAD O ABAAB :Info         Bob the builder
+log [12:02:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info Bob the builder
+-> ABAAB L #test
+-> ABAAB J #test 1798804830
+<- AzAAD M #test +o ABAAB 1798804830
+<- AzAAD P #test :[bob] Bob the builder
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :USET #test Info *
+<- AzAAD O ABAAB :Info         None
+log [12:06:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info *
+-> ABAAB P X3@x3.test :USET #test Info one two three
+<- AzAAD O ABAAB :You may not use the character \001 in your infoline.
+-> ABAAB P X3@x3.test :USET #test AutoInvite on
+<- AzAAD O ABAAB :AutoInvite   On
+log [12:06:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoInvite on
+-> ABAAB L #test
+-> AB N robert 1 1798804800 bob other.example.net +i B]AAAC ABAAE :Bob again
+<- AzAAB O ABAAA :New user count record: 10
+-> ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: robert (bob@other.example.net) authed to your account.
+<- Az AC ABAAE R bob 1798804835
+<- AzAAD I robert #test
+<- AzAAC O ABAAE :I recognize you.
+log [12:06:35 01/01/2027] (AuthServ:) [robert!bob@other.example.net:bob]: AUTH bob ****
+-> ABAAB P X3@x3.test :USET #test AutoInvite off
+<- AzAAD O ABAAB :AutoInvite   Off
+log [12:06:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoInvite off
+-> ABAAB P X3@x3.test :USET #test AutoJoin on
+<- AzAAD O ABAAB :AutoJoin     On
+log [12:06:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoJoin on
+-> AB N bobby 1 1798804800 bob other.example.net +i B]AAAC ABAAF :Bob once more
+-> ABAAF P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAE :Warning: bobby (bob@other.example.net) authed to your account.
+<- AzAAC O ABAAB :Warning: bobby (bob@other.example.net) authed to your account.
+<- Az AC ABAAF R bob 1798804835
+<- Az SJ ABAAF #test 1798805215
+<- AzAAC O ABAAF :I recognize you.
+log [12:06:55 01/01/2027] (AuthServ:) [bobby!bob@other.example.net:bob]: AUTH bob ****
+-> ABAAB P X3@x3.test :USET #test
+<- AzAAD O ABAAB :User Options:
+<- AzAAD O ABAAB :AutoOp       On
+<- AzAAD O ABAAB :AutoInvite   Off
+<- AzAAD O ABAAB :AutoJoin     On
+<- AzAAD O ABAAB :Info         None
+log [12:07:00 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET
+-> ABAAB P X3@x3.test :USET #test Colour blue
+<- AzAAD O ABAAB :Colour is not a valid USET option.
+-> ABAAB P X3@x3.test :USET #test AutoJoin maybe
+<- AzAAD O ABAAB :maybe is an invalid binary value.
+-> ABAAC P X3@x3.test :USET #test
+<- AzAAD O ABAAC :You lack access to #test.
+-> ABAAC P X3@x3.test :USET #test Info hello
+<- AzAAD O ABAAC :You lack access to #test.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

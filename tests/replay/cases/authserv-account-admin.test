@@ -1,0 +1,91 @@
+# AuthServ account administration: OREGISTER, UNREGISTER, OUNREGISTER,
+# RENAME, GHOST, CHECKPASS and CHECKEMAIL (with email off, so no address is
+# ever stored).
+
+%include include/users.inc
+
+# OREGISTER needs security override.
+ABAAB P AuthServ@x3.test :OREGISTER dan secretpw4
+ABAAA P AuthServ@x3.test :OREGISTER dan secretpw4
+ABAAA P O3@x3.test :GOD ON
+
+# OREGISTER: an account alone (hostmask *@*), with a hostmask, and with the
+# nick of an online user, who is logged in to the new account and told.
+ABAAA P AuthServ@x3.test :OREGISTER dan secretpw4
+ABAAA P AuthServ@x3.test :OREGISTER erin secretpw5 erin@*.example.com
+ABAAA P AuthServ@x3.test :OREGISTER carol secretpw3 carol
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *erin
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *carol
+
+# OREGISTER refusals: the name is taken, the name is invalid, the password
+# is too short, the nick is unknown, the user already has an account.
+ABAAA P AuthServ@x3.test :OREGISTER dan secretpw4
+ABAAA P AuthServ@x3.test :OREGISTER d,an secretpw4
+ABAAA P AuthServ@x3.test :OREGISTER frank pw
+ABAAA P AuthServ@x3.test :OREGISTER frank secretpw6 *@* nosuchnick
+ABAAA P AuthServ@x3.test :OREGISTER frank secretpw6 bob
+
+# The account made for dan works: a new client logs in to it.
+AB N dan 1 1798805000 dan fourth.example.org +i B]AAAE ABAAD :Dan
+ABAAD P AuthServ@x3.test :AUTH dan secretpw4
+
+# CHECKPASS (OpServ level 601) tells staff whether a password is right;
+# bob may not use it.  CHECKEMAIL reports that no address is set.
+ABAAA P AuthServ@x3.test :CHECKPASS bob secretpw2
+ABAAA P AuthServ@x3.test :CHECKPASS bob wrongpass
+ABAAA P AuthServ@x3.test :CHECKPASS nobody secretpw2
+ABAAB P AuthServ@x3.test :CHECKPASS alice secretpw1
+ABAAA P AuthServ@x3.test :CHECKEMAIL *bob bob@example.net
+
+# RENAME: a user may rename their own account but not someone else's; the
+# new name must be valid and free.  Staff rename any account they outrank.
+# Opers are told about each rename.
+ABAAB P AuthServ@x3.test :RENAME *carol caroline
+ABAAB P AuthServ@x3.test :RENAME *bob alice
+ABAAB P AuthServ@x3.test :RENAME *bob b,ob
+ABAAB P AuthServ@x3.test :RENAME *bob robert
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+ABAAA P AuthServ@x3.test :RENAME carol caroline
+ABAAA P AuthServ@x3.test :USERINFO carol
+
+# GHOST disconnects another client that is logged in to the caller's own
+# account: not the caller, not a user of another account, not an unknown
+# nick.
+AB N bobby 1 1798805100 bob fifth.example.org +i B]AAAF ABAAE :Bob again
+ABAAE P AuthServ@x3.test :AUTH robert secretpw2
+ABAAE P AuthServ@x3.test :GHOST bobby
+ABAAE P AuthServ@x3.test :GHOST carol
+ABAAE P AuthServ@x3.test :GHOST nosuchnick
+ABAAE P AuthServ@x3.test :GHOST bob
+ABAAE P AuthServ@x3.test :ACCOUNTINFO
+
+# UNREGISTER needs the account's password.  It removes the account and
+# tells the ircd to drop the login (AC U), but AuthServ goes on treating the
+# connection as one that has logged in before and refuses a new REGISTER on
+# it.
+ABAAD P AuthServ@x3.test :UNREGISTER wrongpass
+ABAAD P AuthServ@x3.test :UNREGISTER secretpw4
+ABAAD P AuthServ@x3.test :ACCOUNTINFO
+ABAAD P AuthServ@x3.test :REGISTER dan secretpw4
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *dan
+
+# OUNREGISTER: an account somebody is logged in to needs FORCE, as does one
+# with a protected flag; one that was never used does not.  An account with
+# the no-delete flag (n) cannot be removed even with FORCE.  Staff are told
+# about each removal.
+ABAAA P AuthServ@x3.test :OUNREGISTER *nobody
+ABAAA P AuthServ@x3.test :OUNREGISTER *caroline
+ABAAA P AuthServ@x3.test :OUNREGISTER *caroline FORCE
+ABAAA P AuthServ@x3.test :OUNREGISTER *erin
+ABAAA P AuthServ@x3.test :OSET *robert FLAGS +n
+ABAAA P AuthServ@x3.test :OUNREGISTER *robert FORCE
+ABAAA P AuthServ@x3.test :OSET *robert FLAGS -n
+ABAAE Q :Quit
+ABAAA P AuthServ@x3.test :OUNREGISTER *robert
+
+# robert was last seen a moment ago, so without FORCE the account is only
+# removable after ounregister_inactive (1 month).
+@+32d
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OUNREGISTER *robert
+ABAAA P AuthServ@x3.test :STATUS

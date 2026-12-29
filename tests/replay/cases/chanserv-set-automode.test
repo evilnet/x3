@@ -1,0 +1,64 @@
+# ChanServ SET AutoMode and Resync: which modes ChanServ gives a user who
+# joins, for each of the seven AutoMode values, and the periodic resync of
+# the channel's ops and voices with the userlist.
+#
+# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
+# recorded in chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+# bob is an op (200), dave a pal (1), carol is not logged in.
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAA P X3@x3.test :ADDUSER #test *bob op
+ABAAA P X3@x3.test :ADDUSER #test *dave pal
+
+# AutoMode 1, the default: op for ops, voice for pals, nothing for others.
+ABAAA P X3@x3.test :SET #test AutoMode
+ABAAB L #test
+ABAAB J #test 1798804830
+ABAAD J #test 1798804830
+ABAAC L #test
+ABAAC J #test 1798804830
+
+# AutoMode 2, 3 and 4: as 1, and everyone else gets voice, halfop or op.
+ABAAA P X3@x3.test :SET #test AutoMode 2
+ABAAC L #test
+ABAAC J #test 1798804830
+ABAAA P X3@x3.test :SET #test AutoMode 3
+ABAAC L #test
+ABAAC J #test 1798804830
+ABAAA P X3@x3.test :SET #test AutoMode 4
+ABAAC L #test
+ABAAC J #test 1798804830
+
+# AutoMode 5: ops are opped, pals get nothing.
+ABAAA P X3@x3.test :SET #test AutoMode 5
+ABAAD L #test
+ABAAD J #test 1798804830
+ABAAB L #test
+ABAAB J #test 1798804830
+
+# AutoMode 6: everyone on the userlist gets voice and no more.
+ABAAA P X3@x3.test :SET #test AutoMode 6
+ABAAB L #test
+ABAAB J #test 1798804830
+
+# AutoMode 0: nobody gets anything.
+ABAAA P X3@x3.test :SET #test AutoMode 0
+ABAAB L #test
+ABAAB J #test 1798804830
+ABAAD L #test
+ABAAD J #test 1798804830
+
+# Resync 1: bob and dave are in the channel without modes and carol, who has
+# no access, was opped under AutoMode 4.  When refresh_period (10 hours) has
+# passed ChanServ gives and takes modes as the userlist and AutoMode 1 say.
+ABAAA P X3@x3.test :SET #test AutoMode 1
+ABAAA P X3@x3.test :SET #test Resync 4
+ABAAA P X3@x3.test :SET #test Resync 1
+ABAAA P X3@x3.test :SET #test Resync
+@+10h
+ABAAA P X3@x3.test :SET #test Resync 0

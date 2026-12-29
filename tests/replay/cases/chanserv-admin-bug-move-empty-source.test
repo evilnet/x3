@@ -1,0 +1,14 @@
+# MOVE of a registration whose source channel has nobody in it but ChanServ.
+# ChanServ leaves the source, UnlockChannel() frees it, and cmd_move then
+# reads the freed channel's name for the notice to opers.
+%xfail heap-use-after-free of the source channel's name after UnlockChannel() freed it (cmd_move, chanserv.c:3149)
+
+%include include/users.inc
+
+# alice registers #test and moves it to #moved, which only ChanServ joins.
+ABAAA C #test 1798804830
+ABAAA P X3@x3.test :REGISTER #test
+ABAAA P X3@x3.test :MOVE #test #moved
+# The source of this second MOVE holds ChanServ alone.
+ABAAA P X3@x3.test :MOVE #moved #again
+ABAAA P X3@x3.test :INFO #again

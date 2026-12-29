@@ -1,0 +1,177 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 1h Staff meeting.
+<- AzAAF L #helpdesk :Staff meeting.
+<- AzAAA O ABAAA :O3 access to #helpdesk has been temporarily suspended.
+<- AzAAB O ABAAA :#helpdesk suspended by alice. (HelpServ)
+-> ABAAC P HelpBot@x3.test :Is anyone there?
+<- AzAAF O ABAAC :HelpBot access to HelpBot has been temporarily suspended.
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot access to HelpBot has been temporarily suspended.
+-> ABAAA P HelpBot@x3.test :Testing while suspended.
+<- AzAAF O ABAAA :You cannot open this request as you are not in #helpdesk.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+-> ABAAC P HelpBot@x3.test :Is anyone there now?
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 Until further notice.
+<- AzAAF L #helpdesk :Until further notice.
+<- AzAAA O ABAAA :O3 access to #helpdesk has been temporarily suspended.
+<- AzAAB O ABAAA :#helpdesk suspended by alice. (HelpServ)
+-> ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :O3 access to #helpdesk has been restored.
+<- AzAAB O ABAAA :#helpdesk unsuspended by alice. (HelpServ)
+-> ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
+<- AzAAA O ABAAA :#helpdesk is not suspended.
+-> ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot
+<- AzAAA O ABAAA :SUSPEND requires more parameters.
+<- AzAAA O ABAAA :Help topic: SUSPEND
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :/msg O3 SUSPEND <HelpBot> <duration> <reason>
+<- AzAAA O ABAAA :This command will temporarily remove O3 from a channel and suspend its registration.
+<- AzAAA O ABAAA :The duration may be "0" to make it never expire; otherwise, O3 will automatically unsuspend the channel after duration.
+<- AzAAA O ABAAA :See Also: unregister, unsuspend, durations
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot soon
+<- AzAAA O ABAAA :Invalid time span 'HelpBot'.
+-> ABAAA P O3@x3.test :HELPSERV SUSPEND NoSuchBot 1h Reason.
+<- AzAAA O ABAAA :HelpServ bot NoSuchBot does not exist.
+-> ABAAA P O3@x3.test :HELPSERV UNSUSPEND NoSuchBot
+<- AzAAA O ABAAA :HelpServ bot NoSuchBot does not exist.
+-> ABAAB P HelpBot@x3.test :SUSPEND HelpBot 1h Reason.
+<- AzAAF O ABAAB :This command can only be executed via O3.
+-> ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 First.
+<- AzAAF L #helpdesk :First.
+<- AzAAA O ABAAA :O3 access to #helpdesk has been temporarily suspended.
+<- AzAAB O ABAAA :#helpdesk suspended by alice. (HelpServ)
+-> ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 Second.
+<- AzAAF L #helpdesk :Second.
+<- AzAAA O ABAAA :O3 access to #helpdesk has been temporarily suspended.
+<- AzAAB O ABAAA :#helpdesk suspended by alice. (HelpServ)
+-> ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :O3 access to #helpdesk has been restored.
+<- AzAAB O ABAAA :#helpdesk unsuspended by alice. (HelpServ)
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 14:02:10 UTC (1m, 5s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Is anyone there now?
+<- AzAAF O ABAAC :Your helper for request ID#1 is dave (Current nick: dave)
+log [14:03:15 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAA P O3@x3.test :HELPSERV REGISTER IdleBot #helpdesk *bob
+<- Az N IdleBot 1 1798812195 IdleBot x3.test +oik AAAAAA AzAAG :Help Queue Manager
+<- AzAAG J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAG 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot IdleBot.
+<- AzAAB O ABAAA :HelpServ IdleBot (#helpdesk) registered to bob by alice.
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot     Channel   Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :HelpBot #helpdesk bob   15s
+<- AzAAA O ABAAA :IdleBot #helpdesk bob   57y, 2w
+<- AzAAA O ABAAA :----------End (2 rows)-------------
+-> ABAAA P O3@x3.test :HELPSERV EXPIRE
+<- AzAAG Q :Registration expired due to inactivity
+<- AzAAB O ABAAA :HelpServ IdleBot (#helpdesk) expired at request of alice.
+<- AzAAA O ABAAA :1 eligible HelpServ bots have retired.
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot     Channel   Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :HelpBot #helpdesk bob   25s
+<- AzAAA O ABAAA :----------End (1 rows)-------------
+-> ABAAB P HelpBot@x3.test :EXPIRE
+<- AzAAF O ABAAB :This command can only be executed via O3.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1804169020
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Bot     Channel   Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :HelpBot #helpdesk bob   8w, 5d
+<- AzAAA O ABAAA :----------End (1 rows)-------------
+-> ABAAA P O3@x3.test :HELPSERV EXPIRE
+<- AzAAF Q :Registration expired due to inactivity
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) expired at request of alice.
+<- AzAAA O ABAAA :1 eligible HelpServ bots have retired.
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------
+<- AzAAA O ABAAA :Bot Channel Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------
+<- AzAAA O ABAAA :-------End (0 rows)----------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

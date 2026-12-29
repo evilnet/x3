@@ -1,0 +1,76 @@
+# ChanServ staff tools over all registered channels: PENDING, SEARCH (PRINT
+# and COUNT with each criterion), UNVISITED, and EXPIRE, which unregisters
+# channels nobody with access has visited for chan_expire_delay (30 days).
+
+%include include/users.inc
+
+# alice registers #alpha and stays in it; bob registers #beta and #bravo.
+ABAAA C #alpha 1798804830
+ABAAA P X3@x3.test :REGISTER #alpha
+ABAAB C #beta 1798804830
+ABAAB P X3@x3.test :REGISTER #beta
+ABAAB C #bravo 1798804830
+ABAAB P X3@x3.test :REGISTER #bravo
+
+# These commands need security override: bob is refused, alice turns it on.
+ABAAB P X3@x3.test :SEARCH PRINT NAME *
+ABAAB P X3@x3.test :UNVISITED
+ABAAB P X3@x3.test :PENDING
+ABAAB P X3@x3.test :EXPIRE
+ABAAA P X3@x3.test :GOD ON
+
+# PENDING lists the ADDUSERs waiting for a nick to log in: none, then
+# carol, whom alice adds by nick while carol has no account.
+ABAAA P X3@x3.test :PENDING
+ABAAC J #alpha 1798804830
+ABAAA P X3@x3.test :ADDUSER #alpha carol 200
+ABAAA P X3@x3.test :PENDING
+
+# SEARCH by name mask, by registrar, by both; COUNT only counts; LIMIT
+# cuts the list short.
+ABAAA P X3@x3.test :SEARCH PRINT NAME #b*
+ABAAA P X3@x3.test :SEARCH PRINT REGISTRAR alice
+ABAAA P X3@x3.test :SEARCH COUNT NAME *a REGISTRAR b*
+ABAAA P X3@x3.test :SEARCH COUNT NAME #nomatch
+ABAAA P X3@x3.test :SEARCH PRINT NAME * LIMIT 2
+# Refused: an unknown action, criterion or flag, and a criterion without a
+# value.
+ABAAA P X3@x3.test :SEARCH DELETE NAME *
+ABAAA P X3@x3.test :SEARCH PRINT OWNER bob
+ABAAA P X3@x3.test :SEARCH PRINT FLAGS shiny
+ABAAA P X3@x3.test :SEARCH PRINT NAME
+
+# bob leaves #beta; EXPIRE finds nothing old enough.  Two hours later alice
+# registers #gamma: REGISTERED finds channels registered less than that long
+# ago, UNVISITED those not visited for at least that long.  No channel has
+# the NoDelete flag.
+ABAAB L #beta :bye
+ABAAA P X3@x3.test :EXPIRE
+@+2h
+ABAAA P X3@x3.test :GOD ON
+ABAAA C #gamma 1798812100
+ABAAA P X3@x3.test :REGISTER #gamma
+ABAAA P X3@x3.test :SEARCH PRINT REGISTERED 1h
+ABAAA P X3@x3.test :SEARCH PRINT UNVISITED 1h
+ABAAA P X3@x3.test :SEARCH PRINT FLAGS NODELETE
+
+# UNVISITED: with the default of 30 days nothing is listed; with one hour
+# the three older channels are, or only the first of them with a limit of 1.
+ABAAA P X3@x3.test :UNVISITED
+ABAAA P X3@x3.test :UNVISITED 1h
+ABAAA P X3@x3.test :UNVISITED 1h 1
+ABAAA P X3@x3.test :EXPIRE
+
+# Just under 30 days after bob left #beta neither the daily expiry run nor
+# EXPIRE touches it.  Two hours later it is over 30 days and EXPIRE
+# unregisters it.  #bravo is as old, but bob, its owner, is in it; alice is
+# in the others.
+@+29d
+@+21h
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :UNVISITED 29d
+ABAAA P X3@x3.test :EXPIRE
+@+2h
+ABAAA P X3@x3.test :EXPIRE
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :SEARCH PRINT NAME *

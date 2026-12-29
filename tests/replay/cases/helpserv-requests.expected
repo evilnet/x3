@@ -1,0 +1,286 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :ADDMANAGER frank
+<- AzAAF O ABAAB :Added new Manager frank to the user list.
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDMANAGER frank
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:01:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAD P HelpBot@x3.test :LIST
+<- AzAAF O ABAAD :Listing all unassigned requests (0 in list).
+<- AzAAF O ABAAD :There are no matching requests.
+log [12:02:00 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST
+log debug: Checking for expired bans
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :There are no unassigned requests.
+-> ABAAC P HelpBot@x3.test :I cannot log in to my account.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAC P HelpBot@x3.test :It says the password is wrong.
+-> ABAAE P HelpBot@x3.test :How do I register a channel?
+<- AzAAF O ABAAE :Your message has been recorded and assigned request ID#2. A helper should contact you shortly. The oldest unhandled request has been waiting for 10s. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD P HelpBot@x3.test :LIST
+<- AzAAF O ABAAD :Listing all unassigned requests (2 in list).
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :ID# User  Helper       Time open User status 
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :  1 carol (Unassigned) 20s       Online
+<- AzAAF O ABAAD :  2 erin  (Unassigned) 10s       Online
+<- AzAAF O ABAAD :---------------End (2 rows)------------------
+log [12:02:25 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST
+-> ABAAD P HelpBot@x3.test :LIST all
+<- AzAAF O ABAAD :Listing all requests (2 in list).
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :ID# User  Helper       Time open User status 
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :  1 carol (Unassigned) 25s       Online
+<- AzAAF O ABAAD :  2 erin  (Unassigned) 15s       Online
+<- AzAAF O ABAAD :---------------End (2 rows)------------------
+log [12:02:30 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST all
+-> ABAAD P HelpBot@x3.test :LIST assigned
+<- AzAAF O ABAAD :Listing all assigned requests (0 in list).
+<- AzAAF O ABAAD :There are no matching requests.
+log [12:02:35 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST assigned
+-> ABAAD P HelpBot@x3.test :LIST me
+<- AzAAF O ABAAD :Listing your requests (0 in list).
+<- AzAAF O ABAAD :There are no matching requests.
+log [12:02:40 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST me
+-> ABAAD P HelpBot@x3.test :LIST urgent
+<- AzAAF O ABAAD :I don't know how to list urgent requests.
+-> ABAAD P HelpBot@x3.test :SHOW 1
+<- AzAAF O ABAAD :Request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:05 UTC (45s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   I cannot log in to my account.
+<- AzAAF O ABAAD :   It says the password is wrong.
+log [12:02:50 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: SHOW 1
+-> ABAAD P HelpBot@x3.test :SHOW erin
+<- AzAAF O ABAAD :Request ID#2:
+<- AzAAF O ABAAD : - Nick erin / Account erin
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:15 UTC (40s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   How do I register a channel?
+log [12:02:55 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: SHOW erin
+-> ABAAD P HelpBot@x3.test :SHOW *erin
+<- AzAAF O ABAAD :Request ID#2:
+<- AzAAF O ABAAD : - Nick erin / Account erin
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:15 UTC (45s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   How do I register a channel?
+log [12:03:00 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: SHOW *erin
+-> ABAAD P HelpBot@x3.test :SHOW 9
+<- AzAAF O ABAAD :9 is not a valid request ID, or there are no requests for that nick or account.
+-> ABAAD P HelpBot@x3.test :SHOW
+<- AzAAF O ABAAD :SHOW requires more parameters.
+<- AzAAF O ABAAD :Help topic: SHOW
+<- AzAAF O ABAAD :=---------------------------------------=
+<- AzAAF O ABAAD :/msg HelpBot SHOW <reqid|nick|*account>
+<- AzAAF O ABAAD :Shows the details of the specified request.
+<- AzAAF O ABAAD :See also: list
+<- AzAAF O ABAAD :=------------- End of Help -------------=
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:05 UTC (1m, 10s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   I cannot log in to my account.
+<- AzAAF O ABAAD :   It says the password is wrong.
+<- AzAAF O ABAAC :Your helper for request ID#1 is dave (Current nick: dave)
+log [12:03:15 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAC P HelpBot@x3.test :I am sure I typed it right.
+<- AzAAF P ABAAD :Message from carol: I am sure I typed it right.
+-> ABAAD P HelpBot@x3.test :SHOW carol
+<- AzAAF O ABAAD :Request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:05 UTC (1m, 20s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   I cannot log in to my account.
+<- AzAAF O ABAAD :   It says the password is wrong.
+<- AzAAF O ABAAD :   I am sure I typed it right.
+log [12:03:25 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: SHOW carol
+-> ABAAF P HelpBot@x3.test :PICKUP erin
+<- AzAAF O ABAAF :You have been assigned request ID#2:
+<- AzAAF O ABAAF : - Nick erin / Account erin
+<- AzAAF O ABAAF : - Opened at Fri, 01 Jan 2027 12:02:15 UTC (1m, 15s ago)
+<- AzAAF O ABAAF : - Message:
+<- AzAAF O ABAAF :   How do I register a channel?
+<- AzAAF O ABAAE :Your helper for request ID#2 is frank (Current nick: frank)
+log [12:03:30 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: PICKUP erin
+-> ABAAF P HelpBot@x3.test :PICKUP 9
+<- AzAAF O ABAAF :9 is not a valid request ID, or there are no requests for that nick or account.
+-> ABAAD P HelpBot@x3.test :LIST
+<- AzAAF O ABAAD :Listing all unassigned requests (0 in list).
+<- AzAAF O ABAAD :There are no matching requests.
+log [12:03:40 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST
+-> ABAAD P HelpBot@x3.test :LIST assigned
+<- AzAAF O ABAAD :Listing all assigned requests (2 in list).
+<- AzAAF O ABAAD :---------------------------------------
+<- AzAAF O ABAAD :ID# User  Helper Time open User status 
+<- AzAAF O ABAAD :---------------------------------------
+<- AzAAF O ABAAD :  1 carol dave   1m, 40s   Online
+<- AzAAF O ABAAD :  2 erin  frank  1m, 30s   Online
+<- AzAAF O ABAAD :------------End (2 rows)---------------
+log [12:03:45 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST assigned
+-> ABAAD P HelpBot@x3.test :LIST me
+<- AzAAF O ABAAD :Listing your requests (1 in list).
+<- AzAAF O ABAAD :---------------------------------------
+<- AzAAF O ABAAD :ID# User  Helper Time open User status 
+<- AzAAF O ABAAD :---------------------------------------
+<- AzAAF O ABAAD :  1 carol dave   1m, 45s   Online
+<- AzAAF O ABAAD :------------End (1 rows)---------------
+log [12:03:50 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST me
+-> ABAAD P HelpBot@x3.test :LIST all
+<- AzAAF O ABAAD :Listing all requests (2 in list).
+<- AzAAF O ABAAD :---------------------------------------
+<- AzAAF O ABAAD :ID# User  Helper Time open User status 
+<- AzAAF O ABAAD :---------------------------------------
+<- AzAAF O ABAAD :  1 carol dave   1m, 50s   Online
+<- AzAAF O ABAAD :  2 erin  frank  1m, 40s   Online
+<- AzAAF O ABAAD :------------End (2 rows)---------------
+log [12:03:55 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST all
+-> ABAAD P HelpBot@x3.test :ADDNOTE 1 Asked the user to try a password reset.
+<- AzAAF O ABAAD :Your note for request ID#1 has been recorded.
+log [12:04:00 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: ADDNOTE 1 Asked the user to try a password reset.
+log debug: Checking for expired bans
+-> ABAAD P HelpBot@x3.test :ADDNOTE 9 no such request
+<- AzAAF O ABAAD :9 is not a valid request ID, or there are no requests for that nick or account.
+-> ABAAD P HelpBot@x3.test :ADDNOTE 1
+<- AzAAF O ABAAD :ADDNOTE requires more parameters.
+<- AzAAF O ABAAD :Help topic: ADDNOTE
+<- AzAAF O ABAAD :=---------------------------------------=
+<- AzAAF O ABAAD :/msg HelpBot ADDNOTE <reqid|nick|*account> <message>
+<- AzAAF O ABAAD :Adds a helper note to a request (useful for requests that last a long period of time).
+<- AzAAF O ABAAD :See also: show
+<- AzAAF O ABAAD :=------------- End of Help -------------=
+-> ABAAD P HelpBot@x3.test :REASSIGN 1 bob
+<- AzAAF O ABAAD :You lack access to this command.
+-> ABAAF P HelpBot@x3.test :REASSIGN 1 bob
+<- AzAAF O ABAAB :You have been assigned request ID#1 (reassigned from dave):
+<- AzAAF O ABAAB : - Nick carol / Not authed
+<- AzAAF O ABAAB : - Opened at Fri, 01 Jan 2027 12:02:05 UTC (2m, 15s ago)
+<- AzAAF O ABAAB : - Message:
+<- AzAAF O ABAAB :   I cannot log in to my account.
+<- AzAAF O ABAAB :   It says the password is wrong.
+<- AzAAF O ABAAB :   I am sure I typed it right.
+<- AzAAF O ABAAB :   [Helper note at Fri, 01 Jan 2027 12:03:55 UTC]:
+<- AzAAF O ABAAB :     <dave> Asked the user to try a password reset.
+<- AzAAF O ABAAC :Your helper for request ID#1 has been changed to bob (Current nick: bob)
+log [12:04:20 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: REASSIGN 1 bob
+-> ABAAF P HelpBot@x3.test :REASSIGN 1 nobody
+<- AzAAF O ABAAF :User with nick nobody does not exist.
+-> ABAAF P HelpBot@x3.test :REASSIGN 1 carol
+<- AzAAF O ABAAF :carol must first authenticate with AuthServ.
+-> ABAAF P HelpBot@x3.test :REASSIGN 1 alice
+<- AzAAF O ABAAF :alice lacks access to HelpBot.
+-> ABAAF P HelpBot@x3.test :REASSIGN 9 bob
+<- AzAAF O ABAAF :9 is not a valid request ID, or there are no requests for that nick or account.
+-> ABAAB P HelpBot@x3.test :SHOW 1
+<- AzAAF O ABAAB :Request ID#1:
+<- AzAAF O ABAAB : - Nick carol / Not authed
+<- AzAAF O ABAAB : - Opened at Fri, 01 Jan 2027 12:02:05 UTC (2m, 40s ago)
+<- AzAAF O ABAAB : - Message:
+<- AzAAF O ABAAB :   I cannot log in to my account.
+<- AzAAF O ABAAB :   It says the password is wrong.
+<- AzAAF O ABAAB :   I am sure I typed it right.
+<- AzAAF O ABAAB :   [Helper note at Fri, 01 Jan 2027 12:03:55 UTC]:
+<- AzAAF O ABAAB :     <dave> Asked the user to try a password reset.
+log [12:04:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SHOW 1
+-> ABAAD P HelpBot@x3.test :CLOSE 1
+<- AzAAF O ABAAD :Request 1 is not assigned to you; it is currently assigned to bob.
+-> ABAAD P HelpBot@x3.test :CLOSE 9
+<- AzAAF O ABAAD :9 is not a valid request ID, or there are no requests for that nick or account.
+-> ABAAB P HelpBot@x3.test :CLOSE 1 Password reset sent.
+<- AzAAF O ABAAB :Request 1 has been closed.
+log [12:05:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE 1 Password reset sent.
+-> ABAAF P HelpBot@x3.test :CLOSE erin
+<- AzAAF O ABAAF :Request 2 has been closed.
+log [12:05:05 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: CLOSE erin
+-> ABAAD P HelpBot@x3.test :LIST all
+<- AzAAF O ABAAD :Listing all requests (0 in list).
+<- AzAAF O ABAAD :There are no matching requests.
+log [12:05:10 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: LIST all
+-> ABAAE P HelpBot@x3.test :One more question.
+<- AzAAF O ABAAE :Your message has been recorded and assigned request ID#3. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD P HelpBot@x3.test :CLOSE 3
+<- AzAAF O ABAAD :Request 3 is not assigned to you; it is currently unassigned.
+-> ABAAB P HelpBot@x3.test :CLOSE *erin
+<- AzAAF O ABAAB :Request 3 has been closed.
+log [12:05:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE *erin
+-> ABAAC P HelpBot@x3.test :Still locked out.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#4. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#4:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:05:25 UTC (10s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Still locked out.
+<- AzAAF O ABAAC :Your helper for request ID#4 is dave (Current nick: dave)
+log [12:05:35 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAB P HelpBot@x3.test :DELUSER dave
+<- AzAAF O ABAAC :Your helper for request ID#4 has been deleted, so your request is no longer being handled by them. It has been placed near the front of the unhandled request queue, based on how long ago your request was opened.
+<- AzAAF O ABAAB :Deleted Helper dave from the user list.
+log [12:05:40 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: DELUSER dave
+-> ABAAB P HelpBot@x3.test :LIST
+<- AzAAF O ABAAB :Listing all unassigned requests (1 in list).
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :ID# User  Helper       Time open User status 
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :  4 carol (Unassigned) 15s       Online
+<- AzAAF O ABAAB :---------------End (1 rows)------------------
+log [12:05:40 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: LIST
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

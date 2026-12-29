@@ -1,0 +1,49 @@
+# OpServ's fake users: CLONE (ADD, JOIN, OP, HOP, SAY, PART, REMOVE), COLLIDE,
+# RESERVE and UNRESERVE.  They are users on X3's own server.  STATS RESERVED
+# lists the nicks held by COLLIDE and RESERVE.
+
+%include include/users.inc
+
+ABAAB C #lobby 1798804840
+
+# CLONE ADD nick ident@host info, then drive the clone around.
+ABAAA P O3@x3.test :CLONE ADD puppet pup@strings.example.org A puppet on strings
+ABAAA P O3@x3.test :CLONE ADD puppet pup@strings.example.org Again
+ABAAA P O3@x3.test :CLONE ADD puppet2 no-at-sign Bad mask
+ABAAA P O3@x3.test :CLONE JOIN puppet #lobby
+ABAAA P O3@x3.test :CLONE OP puppet #lobby
+ABAAA P O3@x3.test :CLONE HOP puppet #lobby
+ABAAA P O3@x3.test :CLONE SAY puppet #lobby Hello from the puppet
+ABAAA P O3@x3.test :CHANINFO #lobby
+ABAAA P O3@x3.test :WHOIS puppet
+ABAAA P O3@x3.test :CLONE PART puppet #lobby
+ABAAA P O3@x3.test :CLONE PART puppet #lobby
+ABAAA P O3@x3.test :CLONE JOIN puppet #puppetshow
+ABAAA P O3@x3.test :CLONE OP puppet #lobby
+
+# Only clones can be driven: not real users, not services.
+ABAAA P O3@x3.test :CLONE JOIN bob #lobby
+ABAAA P O3@x3.test :CLONE REMOVE O3
+ABAAA P O3@x3.test :CLONE JOIN nosuchnick #lobby
+ABAAA P O3@x3.test :CLONE DANCE puppet #lobby wildly
+ABAAA P O3@x3.test :CLONE JOIN puppet
+
+# CLONE REMOVE with and without a quit reason.
+ABAAA P O3@x3.test :CLONE REMOVE puppet The show is over
+ABAAA P O3@x3.test :CLONE ADD puppet pup@strings.example.org Second act
+ABAAA P O3@x3.test :CLONE REMOVE puppet
+
+# RESERVE holds a nick with a fake user until UNRESERVE.
+ABAAA P O3@x3.test :RESERVE Admin admin reserved.example.org Reserved for staff
+ABAAA P O3@x3.test :STATS RESERVED
+ABAAA P O3@x3.test :UNRESERVE Admin
+ABAAA P O3@x3.test :UNRESERVE Admin
+
+# COLLIDE takes a nick that is in use: carol is killed and the clone gets it.
+# A service's nick cannot be taken.
+ABAAA P O3@x3.test :COLLIDE carol thief stolen.example.org Nick taken over
+ABAAA P O3@x3.test :WHOIS carol
+ABAAA P O3@x3.test :COLLIDE AuthServ thief stolen.example.org Nick taken over
+ABAAA P O3@x3.test :STATS RESERVED
+ABAAA P O3@x3.test :UNRESERVE carol
+ABAAA P O3@x3.test :STATS RESERVED

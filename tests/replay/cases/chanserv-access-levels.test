@@ -1,0 +1,8 @@
+# ChanServ LEVELS: the table of access level names and their numeric ranges.
+# It is in a file of its own because cmd_levels() leaks the table it builds,
+# so this test needs "leak:cmd_levels" in lsan.supp.
+
+%include include/users.inc
+
+# Anyone may ask, logged in or not; no channel is needed.
+ABAAC P X3@x3.test :LEVELS

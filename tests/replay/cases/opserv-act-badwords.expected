@@ -1,0 +1,213 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA P O3@x3.test :STATS BAD
+<- AzAAA O ABAAA :Bad words: 
+<- AzAAA O ABAAA :Exempted channels: 
+log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats BAD
+-> ABAAB C #warez-trade 1798804840
+-> ABAAC J #warez-trade 1798804840
+-> ABAAB C #chat 1798804840
+-> ABAAA P O3@x3.test :ADDBAD warez
+<- AzAAA O ABAAA :Added warez to the bad-word list.
+<- AzAAA J #warez-trade 1798804840
+<- Az M #warez-trade +siob AzAAA *!*@* 1798804840
+<- AzAAA K #warez-trade ABAAC :This channel is illegal.
+<- AzAAA K #warez-trade ABAAB :This channel is illegal.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDBAD warez
+-> ABAAC L #warez-trade
+-> ABAAB L #warez-trade
+-> ABAAA P O3@x3.test :CHANINFO #warez-trade
+<- AzAAA O ABAAA :#warez-trade Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: +si; bad-word channel
+<- AzAAA T #warez-trade
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (1):
+<- AzAAA O ABAAA :*!*@* by O3 (Fri Jan 01 12:01:05 2027)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA : @O3 (O3@X3.AfterNET.Services)
+log [12:01:20 01/01/2027] (O3:#warez-trade) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :STATS BAD
+<- AzAAA O ABAAA :Bad words: warez 
+<- AzAAA O ABAAA :Exempted channels: 
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats BAD
+-> ABAAC J #warez-trade 1798804840
+<- AzAAA O #TheOps :Found carol in bad-word channel #warez-trade; removing the user.
+<- AzAAA O ABAAC :#warez-trade is an ILLEGAL channel. Do not re-join it.
+<- AzAAA K #warez-trade ABAAC :This channel is illegal.
+-> ABAAC L #warez-trade
+-> ABAAC C #FreeWarez 1798804880
+<- AzAAA O #TheOps :Found carol in bad-word channel #FreeWarez; removing the user.
+<- AzAAA J #FreeWarez 1798804880
+<- Az M #FreeWarez +siob AzAAA *!*@* 1798804880
+<- AzAAA K #FreeWarez ABAAC :This channel is illegal.
+-> ABAAC L #FreeWarez
+-> ABAAA P O3@x3.test :WHOIS O3
+<- AzAAA O ABAAA :Nick         : O3
+<- AzAAA O ABAAA :Host         : O3@X3.AfterNET.Services
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : ::
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +oik 
+<- AzAAA O ABAAA :Info         : Oper Service Bot
+<- AzAAA O ABAAA :Numnick      : AzAAA
+<- AzAAA O ABAAA :Server       : x3.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 3m, 50s
+<- AzAAA O ABAAA :Channels     : @#TheOps @#OperServ @#warez-trade @#FreeWarez 
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS O3
+log debug: Checking for expired bans
+<- AzAAA L #warez-trade :Leaving.
+<- AzAAA L #FreeWarez :Leaving.
+-> ABAAA P O3@x3.test :WHOIS O3
+<- AzAAA O ABAAA :Nick         : O3
+<- AzAAA O ABAAA :Host         : O3@X3.AfterNET.Services
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : ::
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +oik 
+<- AzAAA O ABAAA :Info         : Oper Service Bot
+<- AzAAA O ABAAA :Numnick      : AzAAA
+<- AzAAA O ABAAA :Server       : x3.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 3m, 55s
+<- AzAAA O ABAAA :Channels     : @#TheOps @#OperServ 
+log [12:03:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS O3
+-> ABAAA P O3@x3.test :ADDBAD warezone
+<- AzAAA O ABAAA :warezone is already covered by a bad word (warez).
+log [12:04:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDBAD warezone
+-> ABAAA P O3@x3.test :ADDBAD kiddie
+<- AzAAA O ABAAA :Added kiddie to the bad-word list.
+log [12:04:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDBAD kiddie
+-> ABAAA P O3@x3.test :ADDBAD ware
+<- AzAAA O ABAAA :Replacing bad word warez with shorter bad word ware.
+log [12:04:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDBAD ware
+-> ABAAA P O3@x3.test :STATS BAD
+<- AzAAA O ABAAA :Bad words: ware kiddie 
+<- AzAAA O ABAAA :Exempted channels: 
+log [12:04:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats BAD
+-> ABAAA P O3@x3.test :ADDEXEMPT #software
+<- AzAAA O ABAAA :Added #software to the bad-word exemption list.
+log [12:04:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDEXEMPT #software
+-> ABAAA P O3@x3.test :ADDEXEMPT software
+<- AzAAA O ABAAA :The channel name you specified is not a valid channel name.
+<- AzAAA O ABAAA :/msg O3 ADDEXEMPT <#channel>
+-> ABAAB C #software 1798805060
+-> ABAAB C #hardware 1798805060
+<- AzAAA O #TheOps :Found bob in bad-word channel #hardware; removing the user.
+<- AzAAA J #hardware 1798805060
+<- Az M #hardware +siob AzAAA *!*@* 1798805060
+<- AzAAA K #hardware ABAAB :This channel is illegal.
+-> ABAAB L #hardware
+-> ABAAA P O3@x3.test :STATS BAD
+<- AzAAA O ABAAA :Bad words: ware kiddie 
+<- AzAAA O ABAAA :Exempted channels: #software 
+log [12:04:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats BAD
+-> ABAAA P O3@x3.test :ADDEXEMPT #hardware
+<- AzAAA L #hardware :Channel is now exempt from bad-word checking.
+<- AzAAA O ABAAA :Added #hardware to the bad-word exemption list.
+log [12:04:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDEXEMPT #hardware
+-> ABAAA P O3@x3.test :CHANINFO #hardware
+<- AzAAA O ABAAA :#hardware Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:04:20 2027 (1798805060)
+<- AzAAA O ABAAA :Modes: +si
+<- AzAAA T #hardware
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (1):
+<- AzAAA O ABAAA :*!*@* by O3 (Fri Jan 01 12:04:35 2027)
+<- AzAAA O ABAAA :Users (0):
+log [12:04:55 01/01/2027] (O3:#hardware) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :DELEXEMPT #software
+<- AzAAA O ABAAA :Removed #software from the exemption list.
+log [12:05:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELEXEMPT #software
+-> ABAAA P O3@x3.test :DELEXEMPT #software
+<- AzAAA O ABAAA :#software is not on the exempt list.
+-> ABAAA P O3@x3.test :DELEXEMPT software
+<- AzAAA O ABAAA :The channel name you specified is not a valid channel name.
+<- AzAAA O ABAAA :/msg O3 DELEXEMPT <#channel>
+-> ABAAC J #software 1798805060
+-> ABAAA P O3@x3.test :ADDBAD kiddie except #kiddiepool #kiddierides
+<- AzAAA O ABAAA :kiddie is already covered by a bad word (kiddie).
+<- AzAAA O ABAAA :The addbad ... except command has been deprecated, and will be removed in the future; please use addexempt instead.
+<- AzAAA O ABAAA :Added 2 exception(s) to the bad word list.
+log [12:05:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDBAD kiddie except #kiddiepool #kiddierides
+-> ABAAA P O3@x3.test :ADDBAD kiddie loudly
+<- AzAAA O ABAAA :kiddie is already covered by a bad word (kiddie).
+<- AzAAA O ABAAA :The addbad (with modifiers) command has been deprecated, and will be removed in the future; please use addbad instead.
+<- AzAAA O ABAAA :Unknown bad-word modifier loudly.
+log [12:05:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDBAD kiddie loudly
+-> ABAAA P O3@x3.test :STATS BAD
+<- AzAAA O ABAAA :Bad words: ware kiddie 
+<- AzAAA O ABAAA :Exempted channels: #hardware #kiddiepool #kiddierides 
+log [12:05:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats BAD
+-> ABAAC C #kiddieporn 1798805120
+<- AzAAA O #TheOps :Found carol in bad-word channel #kiddieporn; removing the user.
+<- AzAAA J #kiddieporn 1798805120
+<- Az M #kiddieporn +siob AzAAA *!*@* 1798805120
+<- AzAAA K #kiddieporn ABAAC :This channel is illegal.
+-> ABAAC L #kiddieporn
+-> ABAAA P O3@x3.test :DELBAD kiddie
+<- AzAAA L #kiddieporn :Channel name no longer contains a bad word.
+<- AzAAA O ABAAA :Removed kiddie from the bad-word list.
+log [12:05:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELBAD kiddie
+-> ABAAA P O3@x3.test :DELBAD kiddie
+<- AzAAA O ABAAA :kiddie is not a bad word.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :STATS BAD
+<- AzAAA O ABAAA :Bad words: ware 
+<- AzAAA O ABAAA :Exempted channels: #hardware #kiddiepool #kiddierides 
+log [12:05:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats BAD
+-> ABAAA P O3@x3.test :GLINE #cardz 1h Carding channel
+<- Az GL * +#cardz 3600 1798805155 :<alice> Carding channel
+<- AzAAA O ABAAA :G-line issued for #cardz.
+log [12:06:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GLINE #cardz 1h Carding channel
+-> ABAAC C #cardz 1798805150
+<- AzAAA O #TheOps :Found carol in bad-word channel #cardz; removing the user.
+<- AzAAA J #cardz 1798805150
+<- Az M #cardz +siob AzAAA *!*@* 1798805150
+<- AzAAA K #cardz ABAAC :This channel is illegal.
+-> ABAAC L #cardz
+-> ABAAA P O3@x3.test :ACCESS bob 700
+log info: Account alice setting oper level for account bob to 700 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 700 access.
+log [12:06:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 700
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :ADDBAD mp3z
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :DELBAD ware
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :ADDEXEMPT #beware
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :DELEXEMPT #hardware
+<- AzAAA O ABAAB :Access denied.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

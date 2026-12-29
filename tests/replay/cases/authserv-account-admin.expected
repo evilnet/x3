@@ -1,0 +1,226 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P AuthServ@x3.test :OREGISTER dan secretpw4
+<- AzAAC O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P AuthServ@x3.test :OREGISTER dan secretpw4
+<- AzAAC O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OREGISTER dan secretpw4
+<- AzAAC O ABAAA :Account has been registered.
+log [12:01:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGISTER dan ****
+-> ABAAA P AuthServ@x3.test :OREGISTER erin secretpw5 erin@*.example.com
+<- AzAAC O ABAAA :Account has been registered.
+log [12:01:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGISTER erin **** erin@*.example.com
+-> ABAAA P AuthServ@x3.test :OREGISTER carol secretpw3 carol
+<- Az AC ABAAC R carol 1798804865
+<- AzAAC O ABAAA :Account has been registered.
+<- AzAAC O ABAAC :alice has registered a new account for you (named carol).
+log [12:01:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGISTER carol **** carol
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *erin
+<- AzAAC O ABAAA :Account Information for erin
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:00 2027
+<- AzAAC O ABAAA :Last seen: 15s
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): erin@*.example.com
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *erin
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *carol
+<- AzAAC O ABAAA :Account Information for carol
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:05 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): carol
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *carol
+-> ABAAA P AuthServ@x3.test :OREGISTER dan secretpw4
+<- AzAAC O ABAAA :Account dan is already registered.
+-> ABAAA P AuthServ@x3.test :OREGISTER d,an secretpw4
+<- AzAAC O ABAAA :Account d,an is not allowed because it is reserved, is too long, or contains invalid characters.
+-> ABAAA P AuthServ@x3.test :OREGISTER frank pw
+<- AzAAC O ABAAA :Your password must be at least 4 characters long.
+-> ABAAA P AuthServ@x3.test :OREGISTER frank secretpw6 *@* nosuchnick
+<- AzAAC O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P AuthServ@x3.test :OREGISTER frank secretpw6 bob
+<- AzAAC O ABAAA :bob is already authenticated.
+-> AB N dan 1 1798805000 dan fourth.example.org +i B]AAAE ABAAD :Dan
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :AUTH dan secretpw4
+<- Az AC ABAAD R dan 1798804855
+<- AzAAC O ABAAD :I recognize you.
+log [12:01:55 01/01/2027] (AuthServ:) [dan!dan@fourth.example.org:dan]: AUTH dan ****
+-> ABAAA P AuthServ@x3.test :CHECKPASS bob secretpw2
+<- AzAAC O ABAAA :Yes.
+log [12:02:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: CHECKPASS bob ****
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :CHECKPASS bob wrongpass
+<- AzAAC O ABAAA :No.
+log [12:02:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: CHECKPASS bob ****
+-> ABAAA P AuthServ@x3.test :CHECKPASS nobody secretpw2
+<- AzAAC O ABAAA :Account nobody has not been registered.
+-> ABAAB P AuthServ@x3.test :CHECKPASS alice secretpw1
+<- AzAAC O ABAAB :CHECKPASS is a privileged command.
+-> ABAAA P AuthServ@x3.test :CHECKEMAIL *bob bob@example.net
+<- AzAAC O ABAAA :No email set.
+log [12:02:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: CHECKEMAIL *bob bob@example.net
+-> ABAAB P AuthServ@x3.test :RENAME *carol caroline
+<- AzAAC O ABAAB :carol outranks you (command has no effect).
+-> ABAAB P AuthServ@x3.test :RENAME *bob alice
+<- AzAAC O ABAAB :Account alice is already registered.
+-> ABAAB P AuthServ@x3.test :RENAME *bob b,ob
+<- AzAAC O ABAAB :Account *bob not renamed to b,ob because it is in use by a network services, or contains invalid characters.
+-> ABAAB P AuthServ@x3.test :RENAME *bob robert
+<- AzAAC O ABAAB :bob's account name has been changed to robert.
+<- AzAAB O ABAAA :robert renamed account bob to robert.
+log [12:02:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:robert]: RENAME *bob robert
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for robert
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:02:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:robert]: ACCOUNTINFO
+-> ABAAA P AuthServ@x3.test :RENAME carol caroline
+<- AzAAC O ABAAA :carol's account name has been changed to caroline.
+<- AzAAB O ABAAA :alice renamed account carol to caroline.
+log [12:02:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: RENAME carol caroline
+-> ABAAA P AuthServ@x3.test :USERINFO carol
+<- AzAAC O ABAAA :carol is authenticated to account caroline.
+log [12:02:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO carol
+-> AB N bobby 1 1798805100 bob fifth.example.org +i B]AAAF ABAAE :Bob again
+<- AzAAB O ABAAA :New user count record: 10
+-> ABAAE P AuthServ@x3.test :AUTH robert secretpw2
+<- AzAAC O ABAAB :Warning: bobby (bob@fifth.example.org) authed to your account.
+<- Az AC ABAAE R robert 1798804835
+<- AzAAC O ABAAE :I recognize you.
+log [12:03:05 01/01/2027] (AuthServ:) [bobby!bob@fifth.example.org:robert]: AUTH robert ****
+-> ABAAE P AuthServ@x3.test :GHOST bobby
+<- AzAAC O ABAAE :You may not ghost-kill yourself.
+-> ABAAE P AuthServ@x3.test :GHOST carol
+<- AzAAC O ABAAE :carol is not authed to your account; you may not ghost-kill them.
+-> ABAAE P AuthServ@x3.test :GHOST nosuchnick
+<- AzAAC O ABAAE :User with nick nosuchnick does not exist.
+-> ABAAE P AuthServ@x3.test :GHOST bob
+<- AzAAC D ABAAB :x3.test!AuthServ (Ghost kill on account robert (requested by bobby).)
+<- AzAAC O ABAAE :bob has been killed as a ghost.
+log [12:03:25 01/01/2027] (AuthServ:) [bobby!bob@fifth.example.org:robert]: GHOST bob
+-> ABAAE P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAE :Account Information for robert
+<- AzAAC O ABAAE :----------------------------------------
+<- AzAAC O ABAAE :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAE :Last seen: Right now!
+<- AzAAC O ABAAE :Infoline: None
+<- AzAAC O ABAAE :Flags: +c
+<- AzAAC O ABAAE :Last quit hostmask: bob@other.example.net
+<- AzAAC O ABAAE :Hostmask(s): *@*
+<- AzAAC O ABAAE :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAE :Ignore(s): None
+<- AzAAC O ABAAE :Channel(s): None
+<- AzAAC O ABAAE :Current nickname(s): bobby
+<- AzAAC O ABAAE :----------End of Account Info-----------
+log [12:03:30 01/01/2027] (AuthServ:) [bobby!bob@fifth.example.org:robert]: ACCOUNTINFO
+-> ABAAD P AuthServ@x3.test :UNREGISTER wrongpass
+log info: Account 'dan' tried to unregister with the wrong password.
+<- AzAAC O ABAAD :Incorrect password; please try again.
+-> ABAAD P AuthServ@x3.test :UNREGISTER secretpw4
+<- Az AC ABAAD U
+<- AzAAC O ABAAD :Account dan has been unregistered.
+log [12:03:40 01/01/2027] (AuthServ:) [dan!dan@fourth.example.org]: UNREGISTER ****
+-> ABAAD P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAD :You must be authenticated first.
+-> ABAAD P AuthServ@x3.test :REGISTER dan secretpw4
+<- AzAAC O ABAAD :You have already authenticated to an account once this session; you may not register a new account.
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *dan
+<- AzAAC O ABAAA :Account dan has not been registered.
+-> ABAAA P AuthServ@x3.test :OUNREGISTER *nobody
+<- AzAAC O ABAAA :Account nobody has not been registered.
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :OUNREGISTER *caroline
+<- AzAAC O ABAAA :Account caroline is not inactive or has special flags set; use FORCE to unregister it.
+-> ABAAA P AuthServ@x3.test :OUNREGISTER *caroline FORCE
+<- AzAAB O ABAAA :alice unregistered account caroline.
+<- Az AC ABAAC U
+<- AzAAC O ABAAA :Account caroline has been unregistered.
+log [12:04:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OUNREGISTER *caroline FORCE
+-> ABAAA P AuthServ@x3.test :OUNREGISTER *erin
+<- AzAAB O ABAAA :alice unregistered account erin.
+<- AzAAC O ABAAA :Account erin has been unregistered.
+log [12:04:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OUNREGISTER *erin
+-> ABAAA P AuthServ@x3.test :OSET *robert FLAGS +n
+<- AzAAC O ABAAA :FLAGS:        cn
+log [12:04:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *robert FLAGS +n
+-> ABAAA P AuthServ@x3.test :OUNREGISTER *robert FORCE
+<- AzAAC O ABAAA :Account robert is protected from unregistration.
+-> ABAAA P AuthServ@x3.test :OSET *robert FLAGS -n
+<- AzAAC O ABAAA :FLAGS:        c
+log [12:04:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *robert FLAGS -n
+-> ABAAE Q :Quit
+-> ABAAA P AuthServ@x3.test :OUNREGISTER *robert
+<- AzAAC O ABAAA :Account robert is not inactive or has special flags set; use FORCE to unregister it.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1801656280
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:04:45 02/02/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OUNREGISTER *robert
+<- AzAAB O ABAAA :alice unregistered account robert.
+<- AzAAC O ABAAA :Account robert has been unregistered.
+log [12:04:50 02/02/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OUNREGISTER *robert
+-> ABAAA P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAA :There are 1 accounts registered.
+log [12:04:50 02/02/2027] (AuthServ:) [alice!alice@host.example.com:alice]: STATUS
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

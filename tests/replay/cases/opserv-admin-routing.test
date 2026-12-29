@@ -1,0 +1,137 @@
+# OpServ's auto routing commands: ROUTING ADDPLAN, DELPLAN, ADDSERVER,
+# DELSERVER, SET and MAP, STATS ROUTING and REROUTE.  Sent to OpServ (O3)
+# by alice (root).  A routing plan says which server links to which; REROUTE
+# compares it with the network and sends CONNECT and SQUIT to fix it.
+#
+# After each CONNECT that X3 sends, the script links that server within 30
+# seconds, because a connect that times out crashes X3 (see
+# opserv-admin-bug-reroute-timeout).
+
+%include include/users.inc
+# erin is an IRC operator with an account but no OpServ access.
+AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+# The network: x3.test - irc.test - leaf.test - stray.test.
+AB S leaf.test 2 0 1798804800 J10 ACAAB +h6 :A leaf
+AC EB
+AC S stray.test 3 0 1798804800 J10 ADAAB +h6 :Linked in the wrong place
+AD EB
+
+# With no plan: nothing to list, no map, nothing to reroute, no options set.
+ABAAA P O3@x3.test :STATS ROUTING
+ABAAA P O3@x3.test :ROUTING MAP
+ABAAA P O3@x3.test :REROUTE T
+
+# ROUTING ADDPLAN makes an empty plan.  A second plan of the same name and
+# a name that means "off" are refused.
+ABAAA P O3@x3.test :ROUTING ADDPLAN main
+ABAAA P O3@x3.test :ROUTING ADDPLAN main
+ABAAA P O3@x3.test :ROUTING ADDPLAN off
+ABAAA P O3@x3.test :ROUTING ADDPLAN spare
+
+# ROUTING ADDSERVER <plan> <server>[:port] <uplink> [backup uplink].  The
+# port defaults to the DEFAULT_PORT option.  In this plan stray.test belongs
+# on irc.test, far.test (not linked) on leaf.test, and deep.test (not
+# linked) on far.test.
+ABAAA P O3@x3.test :ROUTING SET DEFAULT_PORT 4400
+ABAAA P O3@x3.test :ROUTING ADDSERVER main irc.test:7700 x3.test
+ABAAA P O3@x3.test :ROUTING ADDSERVER main leaf.test irc.test
+ABAAA P O3@x3.test :ROUTING ADDSERVER main stray.test irc.test
+ABAAA P O3@x3.test :ROUTING ADDSERVER main far.test:7701 leaf.test irc.test
+ABAAA P O3@x3.test :ROUTING ADDSERVER main deep.test far.test
+ABAAA P O3@x3.test :ROUTING ADDSERVER nosuch far.test:7701 leaf.test
+
+# STATS ROUTING: the plan names and options; with a mask, the servers of
+# the matching plans.
+ABAAA P O3@x3.test :STATS ROUTING
+ABAAA P O3@x3.test :STATS ROUTING main
+ABAAA P O3@x3.test :STATS ROUTING s*
+
+# ROUTING SET: ACTIVE chooses the plan in use (it must exist).  Then each of
+# the other options is changed, and all are shown.
+ABAAA P O3@x3.test :ROUTING SET ACTIVE nosuch
+ABAAA P O3@x3.test :ROUTING SET ACTIVE main
+ABAAA P O3@x3.test :ROUTING SET ACTIVE
+ABAAA P O3@x3.test :ROUTING SET RETRY_PERIOD 10m
+ABAAA P O3@x3.test :ROUTING SET CONN_PINGOUT on
+ABAAA P O3@x3.test :ROUTING SET CONN_READERROR on
+ABAAA P O3@x3.test :ROUTING SET KARMA on
+ABAAA P O3@x3.test :ROUTING SET KARMA maybe
+ABAAA P O3@x3.test :ROUTING SET NOSUCH 1
+ABAAA P O3@x3.test :ROUTING SET
+
+# ROUTING MAP draws the active plan: [X] linked as planned, [!] linked
+# elsewhere, [ ] not linked.
+ABAAA P O3@x3.test :ROUTING MAP
+
+# REROUTE T only says what would be done: connect far.test, move
+# stray.test; deep.test cannot be connected because its uplink is missing.
+ABAAA P O3@x3.test :REROUTE T
+
+# ROUTING DELSERVER takes a server out of a plan.
+ABAAA P O3@x3.test :ROUTING DELSERVER main deep.test
+ABAAA P O3@x3.test :ROUTING DELSERVER main deep.test
+ABAAA P O3@x3.test :ROUTING DELSERVER nosuch deep.test
+
+# REROUTE C connects missing servers only: X3 sends CONNECT for far.test,
+# which then links.  A second REROUTE C finds nothing missing.
+ABAAA P O3@x3.test :REROUTE C
+AC S far.test 3 0 1798804800 J10 AEAAB +h6 :Far away
+AE EB
+ABAAA P O3@x3.test :REROUTE C
+
+# REROUTE N also moves servers that are linked in the wrong place: X3 sends
+# SQUIT and CONNECT for stray.test, which then relinks on irc.test.  A
+# second REROUTE N finds nothing to do.
+ABAAA P O3@x3.test :REROUTE N
+AC SQ stray.test 0 :alice issued reroute.
+AB S stray.test 2 0 1798804800 J10 ADAAB +h6 :Linked in the right place
+AD EB
+ABAAA P O3@x3.test :REROUTE N
+ABAAA P O3@x3.test :REROUTE X
+ABAAA P O3@x3.test :ROUTING MAP
+
+# CONN_PINGOUT is on: when far.test drops with a ping timeout, X3 sends
+# CONNECT for it at once.  The ping timeout also costs far.test karma
+# (10 to 2).
+AC SQ far.test 0 :Ping timeout
+AC S far.test 3 0 1798804800 J10 AEAAB +h6 :Far away
+AE EB
+ABAAA P O3@x3.test :STATS ROUTING main
+
+# CONN_READERROR and KARMA are on: far.test drops again, with a read error.
+# Its karma goes below zero, so X3 plans it on its backup uplink, irc.test,
+# from now on, and sends the CONNECT for it there.  far.test links to
+# irc.test and the map shows it in its new place.
+AC SQ far.test 0 :Read error: Connection reset by peer
+AB S far.test 2 0 1798804800 J10 AEAAB +h6 :Far away
+AE EB
+ABAAA P O3@x3.test :ROUTING MAP
+ABAAA P O3@x3.test :STATS ROUTING main
+
+# RETRY_PERIOD: an operator's SQUIT is left alone at first, but when the
+# retry period (10 minutes) is over X3 sends CONNECT for the missing
+# server by itself.
+AB SQ stray.test 0 :Removed by an operator
+ABAAA P O3@x3.test :ROUTING MAP
+@+10m
+ABAAA P O3@x3.test :ROUTING MAP
+AB S stray.test 2 0 1798804800 J10 ADAAB +h6 :Linked in the right place
+AD EB
+
+# ROUTING SET ACTIVE off stops auto routing; the map is empty again.
+ABAAA P O3@x3.test :ROUTING SET ACTIVE off
+ABAAA P O3@x3.test :ROUTING MAP
+ABAAA P O3@x3.test :ROUTING SET ACTIVE main
+
+# ROUTING DELPLAN deletes a plan; deleting the active one also stops auto
+# routing.
+ABAAA P O3@x3.test :ROUTING DELPLAN spare
+ABAAA P O3@x3.test :ROUTING DELPLAN spare
+ABAAA P O3@x3.test :ROUTING DELPLAN main
+ABAAA P O3@x3.test :STATS ROUTING
+
+# Refused: the ROUTING commands and REROUTE need OpServ access 800 (the
+# ROUTING joiner itself 100); erin has 0.
+ABAAD P O3@x3.test :ROUTING ADDPLAN mine
+ABAAD P O3@x3.test :REROUTE T

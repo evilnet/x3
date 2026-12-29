@@ -1,0 +1,86 @@
+# The life of a help request: a user opens it by messaging the bot, it is
+# listed, picked up (NEXT, PICKUP), shown (SHOW), the user's further lines
+# are relayed to the helper, it is reassigned (REASSIGN), annotated
+# (ADDNOTE) and closed (CLOSE).  LIST is shown in each of its forms.
+# bob is the owner, frank a manager, dave a helper.
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDMANAGER frank
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+
+# Nothing is open yet.
+ABAAD P HelpBot@x3.test :LIST
+ABAAD P HelpBot@x3.test :NEXT
+
+# carol (not logged in) and erin (account erin) each open a request by
+# sending the bot a line.  More lines are added to the open request.
+ABAAC P HelpBot@x3.test :I cannot log in to my account.
+ABAAC P HelpBot@x3.test :It says the password is wrong.
+ABAAE P HelpBot@x3.test :How do I register a channel?
+
+# LIST defaults to the unassigned requests.
+ABAAD P HelpBot@x3.test :LIST
+ABAAD P HelpBot@x3.test :LIST all
+ABAAD P HelpBot@x3.test :LIST assigned
+ABAAD P HelpBot@x3.test :LIST me
+ABAAD P HelpBot@x3.test :LIST urgent
+
+# SHOW finds a request by ID, by nick or by *account.
+ABAAD P HelpBot@x3.test :SHOW 1
+ABAAD P HelpBot@x3.test :SHOW erin
+ABAAD P HelpBot@x3.test :SHOW *erin
+ABAAD P HelpBot@x3.test :SHOW 9
+ABAAD P HelpBot@x3.test :SHOW
+
+# NEXT gives dave the oldest unassigned request (carol's).  carol is told
+# who her helper is, and what she says next goes to dave as well as into
+# the request.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAC P HelpBot@x3.test :I am sure I typed it right.
+ABAAD P HelpBot@x3.test :SHOW carol
+
+# PICKUP takes a named request: frank picks up erin's.
+ABAAF P HelpBot@x3.test :PICKUP erin
+ABAAF P HelpBot@x3.test :PICKUP 9
+ABAAD P HelpBot@x3.test :LIST
+ABAAD P HelpBot@x3.test :LIST assigned
+ABAAD P HelpBot@x3.test :LIST me
+ABAAD P HelpBot@x3.test :LIST all
+
+# ADDNOTE puts a helper's note into the request text.
+ABAAD P HelpBot@x3.test :ADDNOTE 1 Asked the user to try a password reset.
+ABAAD P HelpBot@x3.test :ADDNOTE 9 no such request
+ABAAD P HelpBot@x3.test :ADDNOTE 1
+
+# REASSIGN is for managers: dave is refused; frank gives carol's request to
+# bob.  Both carol and bob are told.  The new helper must be online, logged
+# in, and on the bot's user list.
+ABAAD P HelpBot@x3.test :REASSIGN 1 bob
+ABAAF P HelpBot@x3.test :REASSIGN 1 bob
+ABAAF P HelpBot@x3.test :REASSIGN 1 nobody
+ABAAF P HelpBot@x3.test :REASSIGN 1 carol
+ABAAF P HelpBot@x3.test :REASSIGN 1 alice
+ABAAF P HelpBot@x3.test :REASSIGN 9 bob
+ABAAB P HelpBot@x3.test :SHOW 1
+
+# CLOSE: a helper can close only a request of his own (dave no longer has
+# one); a manager can close anyone's.  bob closes his with a reason, frank
+# closes his by the user's nick.
+ABAAD P HelpBot@x3.test :CLOSE 1
+ABAAD P HelpBot@x3.test :CLOSE 9
+ABAAB P HelpBot@x3.test :CLOSE 1 Password reset sent.
+ABAAF P HelpBot@x3.test :CLOSE erin
+ABAAD P HelpBot@x3.test :LIST all
+
+# A new request from erin gets the next ID.  dave cannot close it while it
+# is unassigned; bob, the owner, can.
+ABAAE P HelpBot@x3.test :One more question.
+ABAAD P HelpBot@x3.test :CLOSE 3
+ABAAB P HelpBot@x3.test :CLOSE *erin
+
+# A request leaves its helper when the helper is removed from the user
+# list, and goes back into the queue.
+ABAAC P HelpBot@x3.test :Still locked out.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAB P HelpBot@x3.test :DELUSER dave
+ABAAB P HelpBot@x3.test :LIST

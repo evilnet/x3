@@ -1,0 +1,79 @@
+# ChanServ SET Protect, CTCPReaction and BanTimeout: who is protected from
+# being deopped or kicked by whom, what happens to a user without access who
+# sends a CTCP to the channel, and the automatic removal of old bans.
+#
+# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
+# recorded in chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+# bob and dave are ops (200) and are opped when they join again; carol and
+# erin have no access.  alice ops carol.
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.com +i B]AAAF ABAAE :Erin
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAA P X3@x3.test :ADDUSER #test *bob op
+ABAAA P X3@x3.test :ADDUSER #test *dave op
+ABAAB L #test
+ABAAB J #test 1798804830
+ABAAD J #test 1798804830
+ABAAE J #test 1798804830
+ABAAA M #test +o ABAAC
+
+# Protect 2, the default: a user is protected from users with lower access.
+# bob may not kick alice (500) but may deop dave (200, the same as his own).
+# carol may kick erin, who is not on the userlist.
+ABAAA P X3@x3.test :SET #test Protect
+ABAAB P X3@x3.test :KICK #test alice
+ABAAB P X3@x3.test :DEOP #test dave
+ABAAA P X3@x3.test :OP #test dave
+ABAAC K #test ABAAE :out
+ABAAE J #test 1798804830
+
+# Protect 1: also protected from users with the same access.
+ABAAA P X3@x3.test :SET #test Protect 1
+ABAAB P X3@x3.test :DEOP #test dave
+
+# Protect 0: users who are not on the userlist are protected as well, from
+# others who are not on it.  ChanServ kicks carol for kicking erin.
+ABAAA P X3@x3.test :SET #test Protect 0
+ABAAC K #test ABAAE :out
+ABAAC J #test 1798804830
+ABAAE J #test 1798804830
+
+# Protect 3: nobody is protected.  bob may deop alice.
+ABAAA P X3@x3.test :SET #test Protect 3
+ABAAB P X3@x3.test :DEOP #test alice
+ABAAA P X3@x3.test :SET #test Protect 2
+
+# CTCPReaction 0, the default: a CTCP to the channel is ignored.
+ABAAC P #test :VERSION
+# CTCPReaction 1: carol is kicked.  A CTCP ACTION is not punished, and
+# neither is a CTCP from bob, who is on the userlist.
+ABAAA P X3@x3.test :SET #test CTCPReaction 1
+ABAAC P #test :ACTION waves
+ABAAB P #test :VERSION
+ABAAC P #test :VERSION
+ABAAC J #test 1798804830
+# CTCPReaction 2: kicked and banned.
+ABAAA P X3@x3.test :SET #test CTCPReaction 2
+ABAAC P #test :VERSION
+# CTCPReaction 3: erin is kicked and added to the lamer list for
+# ctcp_short_ban_duration (3 minutes); with 4 it would be for an hour.
+ABAAA P X3@x3.test :SET #test CTCPReaction 3
+ABAAE P #test :PING 12345
+ABAAA P X3@x3.test :LAMERS #test
+ABAAA P X3@x3.test :SET #test CTCPReaction 4
+ABAAA P X3@x3.test :SET #test CTCPReaction
+
+# BanTimeout 1: bans older than 10 minutes are removed the next time ChanServ
+# looks for them (every ban_timeout_freq, 2 minutes).  That takes the bans on
+# carol and erin set above, and the one alice sets here, off the channel.
+ABAAA M #test +b *!*@old.example.org
+ABAAA P X3@x3.test :SET #test BanTimeout 5
+ABAAA P X3@x3.test :SET #test BanTimeout 1
+ABAAA P X3@x3.test :SET #test BanTimeout
+@+15m
+ABAAA P X3@x3.test :LAMERS #test

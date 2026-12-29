@@ -1,0 +1,441 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+-> AC N dave 2 1798804800 dave dsl-7.fourth.example.com +i DAAAIH ACAAA :Dave
+-> AC N erin 2 1798804800 erin dsl-8.fourth.example.com +iw DAAAII ACAAB : Erin
+-> AC N frank 2 1798804800 frank 192.0.2.9 +i DAAAIJ ACAAC :frank
+-> AC N grace 2 1798804800 ~grace 192.0.2.9 +i DAAAIJ ACAAD :Grace
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+-> AC EA
+-> ABAAB C #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ACAAA J #lobby 1798804840
+-> ACAAB J #lobby 1798804840
+-> ACAAC J #lobby 1798804840
+-> ABAAB M #lobby +vo ACAAA ACAAB
+-> ABAAA P O3@x3.test :TRACE PRINT server leaf.test
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    4 matches -----------
+log [12:01:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT server leaf.test
+-> ABAAA P O3@x3.test :TRACE PRINT server x3.test
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :AuthServ          AuthServ@x3.test
+<- AzAAA O ABAAA :Global              Global@x3.test
+<- AzAAA O ABAAA :MemoServ          MemoServ@x3.test
+<- AzAAA O ABAAA :O3                      O3@X3.AfterNET.Services
+<- AzAAA O ABAAA :X3                      X3@x3.test
+<- AzAAA O ABAAA :------------ Found    5 matches -----------
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT server x3.test
+-> ABAAA P O3@x3.test :TRACE COUNT server *.test
+<- AzAAA O ABAAA :There were   12 matches
+log [12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT server *.test
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :TRACE PRINT mask *!*@*.fourth.example.com
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT mask *
+-> ABAAA P O3@x3.test :TRACE PRINT nick *a*
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :AuthServ          AuthServ@x3.test
+<- AzAAA O ABAAA :carol                carol@third.example.org
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :Global              Global@x3.test
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    7 matches -----------
+log [12:02:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT nick *a*
+-> ABAAA P O3@x3.test :TRACE PRINT ident ~*
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT ident ~*
+-> ABAAA P O3@x3.test :TRACE PRINT host *.example.??? limit 2
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT host *.example.??? limit 2
+-> ABAAA P O3@x3.test :TRACE PRINT info *e*
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :AuthServ          AuthServ@x3.test
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :Global              Global@x3.test
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :MemoServ          MemoServ@x3.test
+<- AzAAA O ABAAA :O3                      O3@X3.AfterNET.Services
+<- AzAAA O ABAAA :X3                      X3@x3.test
+<- AzAAA O ABAAA :------------ Found    9 matches -----------
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT info *e*
+-> ABAAA P O3@x3.test :TRACE PRINT ip 192.0.2.9
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT ip 192.0.2.9
+-> ABAAA P O3@x3.test :TRACE PRINT ip 192.0.2.0/24
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    4 matches -----------
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT ip 192.0.2.0/24
+-> ABAAA P O3@x3.test :ACCESS bob 300
+log info: Account alice setting oper level for account bob to 300 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 300 access.
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 300
+-> ABAAA P O3@x3.test :TRACE PRINT account b*
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT account b*
+-> ABAAA P O3@x3.test :TRACE PRINT authed yes
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT authed yes
+-> ABAAA P O3@x3.test :TRACE COUNT authed no server *.test
+<- AzAAA O ABAAA :There were   10 matches
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT authed no server *.test
+-> ABAAA P O3@x3.test :TRACE PRINT access >500
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT access >500
+-> ABAAA P O3@x3.test :TRACE PRINT access >=300
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:03:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT access >=300
+-> ABAAA P O3@x3.test :TRACE PRINT access =1000
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT access =1000
+-> ABAAA P O3@x3.test :TRACE PRINT access <=999
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:03:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT access <=999
+-> ABAAA P O3@x3.test :TRACE PRINT access <300
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:03:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT access <300
+-> ABAAA P O3@x3.test :TRACE PRINT access 301
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:03:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT access 301
+-> ABAAA P O3@x3.test :TRACE PRINT channel #lobby
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :carol                carol@third.example.org
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    5 matches -----------
+log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT channel #lobby
+-> ABAAA P O3@x3.test :TRACE PRINT channel @#lobby
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:03:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT channel @#lobby
+-> ABAAA P O3@x3.test :TRACE PRINT channel +#lobby
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:03:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT channel +#lobby
+-> ABAAA P O3@x3.test :TRACE PRINT channel -#lobby
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :carol                carol@third.example.org
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:03:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT channel -#lobby
+-> ABAAA P O3@x3.test :TRACE PRINT channel #TheOps channel #OperServ nick ?3
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :O3                      O3@X3.AfterNET.Services
+<- AzAAA O ABAAA :X3                      X3@x3.test
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT channel #TheOps channel #OperServ nick ?3
+-> ABAAA P O3@x3.test :TRACE PRINT numchannels 0 server leaf.test
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:03:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT numchannels 0 server leaf.test
+-> ABAAA P O3@x3.test :TRACE PRINT channel #nosuchchannel
+<- AzAAA O ABAAA :Channel with name #nosuchchannel does not exist.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :TRACE PRINT modes +w
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:04:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT modes +w
+-> ABAAA P O3@x3.test :TRACE PRINT modes +o-k
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:04:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT modes +o-k
+-> ABAAA P O3@x3.test :TRACE COUNT nickage <10s
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:04:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT nickage <10s
+-> ABAAA P O3@x3.test :TRACE COUNT nickage <=1h server leaf.test
+<- AzAAA O ABAAA :There were    4 matches
+log [12:04:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT nickage <=1h server leaf.test
+-> ABAAA P O3@x3.test :TRACE COUNT nickage >10m
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:04:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT nickage >10m
+-> ABAAA P O3@x3.test :TRACE COUNT linked >=1m server leaf.test
+<- AzAAA O ABAAA :There were    4 matches
+log [12:04:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT linked >=1m server leaf.test
+-> ABAAA P O3@x3.test :TRACE COUNT linked 1h server leaf.test
+<- AzAAA O ABAAA :There were    4 matches
+log [12:04:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT linked 1h server leaf.test
+-> ABAAA P O3@x3.test :TRACE COUNT last 1h server leaf.test
+<- AzAAA O ABAAA :There were    4 matches
+log [12:04:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT last 1h server leaf.test
+-> ABAAA P O3@x3.test :TRACE PRINT info_space yes
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:04:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT info_space yes
+-> ABAAA P O3@x3.test :TRACE COUNT info_space no server leaf.test
+<- AzAAA O ABAAA :There were    3 matches
+log [12:04:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT info_space no server leaf.test
+-> ABAAA P O3@x3.test :TRACE PRINT clones 2
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:04:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT clones 2
+-> ABAAA P O3@x3.test :TRACE PRINT info &nick
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :alice                alice@host.example.com (alice)
+<- AzAAA O ABAAA :bob                    bob@other.example.net (bob)
+<- AzAAA O ABAAA :carol                carol@third.example.org
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    6 matches -----------
+log [12:05:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT info &nick
+-> ABAAA P O3@x3.test :TRACE COUNT nick &ident
+<- AzAAA O ABAAA :There were   11 matches
+log [12:05:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT nick &ident
+-> ABAAA P O3@x3.test :TRACE PRINT regex yes nick ^[d-f] host example
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :erin                  erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:05:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT regex yes nick ^[d-f] host example
+-> ABAAA P O3@x3.test :TRACE PRINT regex yes nick ^[d-f
+<- AzAAA O ABAAA :Invalid regex: ^[d-f: Missing ']' (7)
+-> ABAAA P O3@x3.test :TRACE PRINT regex no nick ^[d-f]
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:05:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT regex no nick ^[d-f]
+-> AC MK frank SSLCLIFP :0123456789ABCDEF0123456789ABCDEF01234567
+-> ABAAA P O3@x3.test :TRACE PRINT certfp 01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:05:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT certfp 0123456789ABCDEF0123456789ABCDEF01234567
+-> ABAAA P O3@x3.test :TRACE COUNT certfp *
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT certfp *
+-> ABAAA P O3@x3.test :WHOIS frank
+<- AzAAA O ABAAA :Nick         : frank
+<- AzAAA O ABAAA :Host         : frank@192.0.2.9
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 192.0.2.9
+<- AzAAA O ABAAA :Cert f/print : 0123456789ABCDEF0123456789ABCDEF01234567
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i 
+<- AzAAA O ABAAA :Info         : frank
+<- AzAAA O ABAAA :Numnick      : ACAAC
+<- AzAAA O ABAAA :Server       : leaf.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 5m, 40s
+<- AzAAA O ABAAA :Channels     : #lobby 
+log [12:05:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS frank
+-> ABAAA P O3@x3.test :TRACE COUNT log ident ~grace
+log info: Logging matches for search:
+log info:   grace!~grace@192.0.2.9
+log info: End of matching users.
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT log ident ~grace
+-> ABAAA P O3@x3.test :TRACE DOMAINS server *.test
+<- AzAAA O ABAAA :192.0.* 2
+<- AzAAA O ABAAA :AfterNET.Services 1
+<- AzAAA O ABAAA :example.com 3
+<- AzAAA O ABAAA :example.net 1
+<- AzAAA O ABAAA :example.org 1
+<- AzAAA O ABAAA :x3.test 4
+<- AzAAA O ABAAA :There were   12 matches
+log [12:05:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE DOMAINS server *.test
+-> ABAAA P O3@x3.test :TRACE DOMAINS server leaf.test depth 3
+<- AzAAA O ABAAA :192.0.2.* 2
+<- AzAAA O ABAAA :fourth.example.com 2
+<- AzAAA O ABAAA :There were    4 matches
+log [12:05:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE DOMAINS server leaf.test depth 3
+-> ABAAA P O3@x3.test :TRACE DOMAINS server leaf.test depth 1 limit 1
+<- AzAAA O ABAAA :192.* 2
+<- AzAAA O ABAAA :There were    4 matches
+log [12:06:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE DOMAINS server leaf.test depth 1 limit 1
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :TRACE DANCE nick bob
+<- AzAAA O ABAAA :Unrecognized trace action DANCE.
+-> ABAAA P O3@x3.test :TRACE PRINT colour blue
+<- AzAAA O ABAAA :colour is an invalid search criteria.
+-> ABAAA P O3@x3.test :TRACE PRINT nick
+<- AzAAA O ABAAA :nick requires more parameters.
+-> ABAAA P O3@x3.test :TRACE PRINT mask bob
+<- AzAAA O ABAAA :bob is an invalid IRC hostmask.
+-> ABAAA P O3@x3.test :TRACE PRINT ip not.an.address
+<- AzAAA O ABAAA :not.an.address is not a valid IP address
+-> ABAAA P O3@x3.test :TRACE PRINT authed no account bob
+<- AzAAA O ABAAA :Invalid criteria: it is impossible to match an account mask but not be authed
+-> ABAAA P O3@x3.test :TRACE PRINT authed maybe
+<- AzAAA O ABAAA :maybe is an invalid binary value.
+-> ABAAA P O3@x3.test :TRACE PRINT nick zebra
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:06:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT nick zebra
+-> ABAAC P O3@x3.test :TRACE PRINT nick alice
+<- AzAAA O ABAAC :O3 is a privileged service.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

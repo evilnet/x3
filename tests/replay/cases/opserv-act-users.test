@@ -1,0 +1,76 @@
+# OpServ commands that look at or act on one user: ACCESS, WHOIS, MARK,
+# PRIVSET, SVSJOIN, SVSPART, SVSNICK.
+
+%include include/users.inc
+
+ABAAB C #lobby 1798804840
+ABAAC J #lobby 1798804840
+
+# ACCESS: own level, another nick, an account by *name, and the list.
+ABAAA P O3@x3.test :ACCESS
+ABAAA P O3@x3.test :ACCESS bob
+ABAAA P O3@x3.test :ACCESS *bob
+ABAAA P O3@x3.test :ACCESS carol
+ABAAA P O3@x3.test :ACCESS *
+
+# ACCESS with a level sets it.  alice cannot change her own.
+ABAAA P O3@x3.test :ACCESS bob 300
+ABAAA P O3@x3.test :ACCESS *
+ABAAA P O3@x3.test :ACCESS alice 900
+
+# bob has access 300 now but is not an oper: still refused.  Once opered he
+# may use commands up to his level (CHANINFO 0) but not above it (MARK 900),
+# and may not raise his own or lower alice's access.
+ABAAB P O3@x3.test :ACCESS
+ABAAB M bob +o
+ABAAB P O3@x3.test :ACCESS
+ABAAB P O3@x3.test :MARK carol sneaky
+ABAAB P O3@x3.test :ACCESS bob 500
+ABAAB P O3@x3.test :ACCESS alice 10
+
+# WHOIS by nick and by *numeric.
+ABAAA P O3@x3.test :WHOIS bob
+ABAAA P O3@x3.test :WHOIS *ABAAC
+ABAAA P O3@x3.test :WHOIS O3
+ABAAA P O3@x3.test :WHOIS nosuchnick
+
+# MARK sends a mark for the user to the ircd; the mark must be alphanumeric.
+ABAAA P O3@x3.test :MARK carol sneaky
+ABAAA P O3@x3.test :MARK carol not_valid!
+ABAAA P O3@x3.test :MARK nosuchnick sneaky
+
+# WHOIS of a marked user prints the marks of the oper who asks, not the
+# target's: carol's mark is "sneaky", alice's is "staff".  (When the oper has
+# no mark it crashes; see opserv-act-bug-whois-marks.)
+ABAAA P O3@x3.test :MARK alice staff
+ABAAA P O3@x3.test :WHOIS carol
+
+# PRIVSET adds and removes an ircd privilege; WHOIS lists the privileges.
+ABAAA P O3@x3.test :PRIVSET carol +CHAN_LIMIT
+ABAAA P O3@x3.test :PRIVSET carol SHOW_INVIS
+ABAAA P O3@x3.test :PRIVSET carol -CHAN_LIMIT
+ABAAA P O3@x3.test :PRIVSET carol +NO_SUCH_PRIV
+ABAAA P O3@x3.test :PRIVSET nosuchnick +CHAN_LIMIT
+
+# SVSJOIN, SVSPART and SVSNICK ask the ircd to move the user; the ircd then
+# sends the JOIN, PART or NICK itself.
+ABAAA P O3@x3.test :SVSJOIN carol #elsewhere
+ABAAC C #elsewhere 1798804990
+ABAAA P O3@x3.test :SVSJOIN carol #elsewhere
+ABAAA P O3@x3.test :SVSJOIN carol elsewhere
+ABAAA P O3@x3.test :SVSPART carol #elsewhere
+ABAAC L #elsewhere
+ABAAA P O3@x3.test :SVSPART bob #nosuchchan
+ABAAA P O3@x3.test :SVSNICK carol caroline
+ABAAC N caroline 1798805030
+ABAAA P O3@x3.test :SVSNICK caroline 9lives
+ABAAA P O3@x3.test :WHOIS caroline
+
+# A user who is not in the channel cannot be parted from it.  The reply
+# names OpServ instead of the user.
+ABAAA P O3@x3.test :SVSPART alice #lobby
+
+# Services and other users on X3's own server are not valid targets.
+ABAAA P O3@x3.test :SVSNICK O3 Oper
+ABAAA P O3@x3.test :SVSJOIN O3 #lobby
+ABAAA P O3@x3.test :SVSPART O3 #TheOps

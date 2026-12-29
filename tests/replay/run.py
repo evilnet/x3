@@ -11,6 +11,7 @@ one stored next to the script.  See README.md.
 import argparse
 import difflib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -69,36 +70,66 @@ class TestError(Exception):
 
 def parse_duration(text, where):
     try:
+        if not text[:-1].isdigit():
+            raise ValueError
         return timedelta(seconds=int(text[:-1]) * UNITS[text[-1]])
     except (KeyError, ValueError, IndexError):
         raise TestError(f"{where}: bad clock step '@+{text}' (use e.g. @+90s, @+5m, @+2h, @+3d)")
 
 
-def read_script(path):
-    """Return (replay file lines, config edits) for a .test file."""
-    now = START
-    replay = [stamp(now, line) for line in PREAMBLE]
-    edits = []
-    extra = timedelta()
-    for number, raw in enumerate(path.read_text().splitlines(), 1):
-        line = raw.rstrip()
-        where = f"{path.name}:{number}"
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("%conf "):
-            old, sep, new = line[len("%conf "):].partition(" => ")
-            if not sep:
-                raise TestError(f"{where}: expected '%conf OLD TEXT => NEW TEXT'")
-            edits.append((old, new))
-        elif line.startswith("@+"):
-            extra += parse_duration(line[2:], where)
-        elif line.startswith(("%", "@")):
-            raise TestError(f"{where}: unknown directive '{line}'")
-        else:
-            now += STEP + extra
-            extra = timedelta()
-            replay.append(stamp(now, line))
-    return replay, edits
+class Script:
+    """A .test file, read: what to send, and how to judge the result."""
+
+    def __init__(self):
+        self.now = START
+        self.extra = timedelta()
+        self.replay = [stamp(self.now, line) for line in PREAMBLE]
+        self.edits = []     # (old, new) config replacements
+        self.masks = []     # compiled regexes blanked out of the transcript
+        self.xfail = None   # why X3 is expected to crash, if it is
+        self.xfail_exit = None  # why X3 is expected to crash while shutting down
+        self.last = None    # the last line of the script proper
+
+    def read(self, path, including=()):
+        if path in including:
+            raise TestError(f"{path.name} includes itself")
+        try:
+            text = path.read_text()
+        except OSError as err:
+            raise TestError(f"cannot read {path}: {err.strerror}")
+        for number, raw in enumerate(text.splitlines(), 1):
+            line = raw.rstrip()
+            where = f"{path.name}:{number}"
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("%conf "):
+                old, sep, new = line[len("%conf "):].partition(" => ")
+                if not sep:
+                    raise TestError(f"{where}: expected '%conf OLD TEXT => NEW TEXT'")
+                self.edits.append((old, new))
+            elif line.startswith("%include "):
+                self.read(path.parent / line[len("%include "):].strip(), including + (path,))
+            elif line.startswith("%mask "):
+                try:
+                    self.masks.append(re.compile(line[len("%mask "):]))
+                except re.error as err:
+                    raise TestError(f"{where}: bad %mask pattern: {err}")
+            elif line.startswith("%xfail-exit "):
+                self.xfail_exit = line[len("%xfail-exit "):].strip()
+            elif line.startswith("%xfail "):
+                self.xfail = line[len("%xfail "):].strip()
+            elif line == "@same":
+                self.extra -= STEP
+            elif line.startswith("@+"):
+                self.extra += parse_duration(line[2:], where)
+            elif line.startswith(("%", "@")):
+                raise TestError(f"{where}: unknown directive '{line}'")
+            else:
+                self.now += max(STEP + self.extra, timedelta())
+                self.extra = timedelta()
+                self.replay.append(stamp(self.now, line))
+                self.last = line
+        return self
 
 
 def stamp(when, line):
@@ -118,7 +149,7 @@ def make_conf(rundir, edits):
     return text.replace("@RUNDIR@", str(rundir))
 
 
-def transcript_of(output):
+def transcript_of(output, masks=()):
     """Turn X3's raw output into the transcript that is compared."""
     lines = output.splitlines()
     if REPLAY_START not in lines:
@@ -127,6 +158,8 @@ def transcript_of(output):
     for line in lines[lines.index(REPLAY_START) + 1:]:
         if not line or line.startswith("    -") or line == "Initializing daemon...":
             continue  # start-up banner, which carries the build date
+        for mask in masks:
+            line = mask.sub("<masked>", line)
         if line.startswith(UNEXPECTED):
             result.append("<- " + line[len(UNEXPECTED):])
         elif line.startswith("   "):
@@ -136,8 +169,8 @@ def transcript_of(output):
     return "\n".join(result) + "\n"
 
 
-def sanitizer_report(output):
-    for marker in ("ERROR: AddressSanitizer", "ERROR: LeakSanitizer"):
+def sanitizer_report(output, markers=("ERROR: AddressSanitizer", "ERROR: LeakSanitizer")):
+    for marker in markers:
         at = output.find(marker)
         if at >= 0:
             start = output.rfind("\n", 0, at) + 1
@@ -146,13 +179,13 @@ def sanitizer_report(output):
 
 
 def run_case(x3, path, update):
-    """Run one test.  Returns None on success, or a description of the failure."""
+    """Run one test.  Returns (failure description or None, note or None)."""
     expected_path = path.with_suffix(".expected")
-    replay, edits = read_script(path)
+    script = Script().read(path)
     rundir = Path(tempfile.mkdtemp(prefix="x3-replay-"))
     try:
-        (rundir / "x3.conf").write_text(make_conf(rundir, edits))
-        (rundir / "script.replay").write_text("\n".join(replay) + "\n")
+        (rundir / "x3.conf").write_text(make_conf(rundir, script.edits))
+        (rundir / "script.replay").write_text("\n".join(script.replay) + "\n")
         env = dict(os.environ, TZ="UTC")
         env.setdefault("ASAN_OPTIONS", "detect_leaks=1:detect_stack_use_after_return=1")
         env.setdefault("LSAN_OPTIONS", f"suppressions={HERE / 'lsan.supp'}:print_suppressions=0")
@@ -161,34 +194,62 @@ def run_case(x3, path, update):
                 [str(x3), "-c", str(rundir / "x3.conf"), "-r", str(rundir / "script.replay"), "-f", "-d"],
                 cwd=rundir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
         except subprocess.TimeoutExpired:
-            return "X3 did not finish within 120 seconds"
+            return "X3 did not finish within 120 seconds", None
         output = done.stdout.decode("utf-8", "replace")
     finally:
         shutil.rmtree(rundir, ignore_errors=True)
 
+    if script.xfail:
+        # A test for a bug X3 still has: it passes while X3 still crashes.
+        # There is no transcript to compare, because a crash cuts it short.
+        crashed = sanitizer_report(output, ("ERROR: AddressSanitizer",)) or done.returncode < 0
+        if crashed:
+            return None, f"known bug: {script.xfail}"
+        return None, (f"X3 no longer crashes here ({script.xfail}).  If this x3 was built with "
+                      f"AddressSanitizer, the bug is fixed: remove the %xfail line and commit the transcript.")
+
+    note = None
     report = sanitizer_report(output)
+    if script.xfail_exit:
+        # A bug in X3's shutdown: everything up to the crash is still compared,
+        # so the test keeps its transcript.  The leak check never gets to run.
+        at = output.find("ERROR: AddressSanitizer")
+        if at >= 0:
+            output = output[:output.rfind("\n", 0, output.rfind("\n", 0, at)) + 1]
+            report = None
+            note = f"known bug at exit: {script.xfail_exit}"
+        elif done.returncode < 0:
+            # A build without the sanitizer died instead; how far its output
+            # got is not dependable, so there is nothing to compare.
+            return None, f"known bug at exit: {script.xfail_exit}; X3 crashed, transcript not compared"
+        elif not report:
+            note = (f"X3 no longer crashes at exit ({script.xfail_exit}).  If this x3 was built with "
+                    f"AddressSanitizer, the bug is fixed: remove the %xfail-exit line and run --update.")
     if report:
-        return "sanitizer error in X3:\n" + report
-    transcript = transcript_of(output)
+        return "sanitizer error in X3:\n" + report, None
+    transcript = transcript_of(output, script.masks)
     if transcript is None:
-        return "X3 did not get as far as the replay; its output:\n" + output[-3000:]
-    if done.returncode != 0:
-        return f"X3 exited with status {done.returncode}; end of its output:\n" + output[-3000:]
+        return "X3 did not get as far as the replay; its output:\n" + output[-3000:], None
+    if script.xfail_exit:
+        if f"-> {script.last}\n" not in transcript_of(output):
+            return "X3 crashed before the end of the script; end of its output:\n" + output[-3000:], None
+    elif done.returncode != 0:
+        return f"X3 exited with status {done.returncode}; end of its output:\n" + output[-3000:], None
 
     if update:
         if not expected_path.exists() or expected_path.read_text() != transcript:
             expected_path.write_text(transcript)
             print(f"  wrote {os.path.relpath(expected_path)}")
-        return None
+        return None, note
     if not expected_path.exists():
-        return f"no {expected_path.name}; run with --update, review the file, and commit it"
+        return f"no {expected_path.name}; run with --update, review the file, and commit it", None
     expected = expected_path.read_text()
     if expected == transcript:
-        return None
+        return None, note
     diff = difflib.unified_diff(
         expected.splitlines(), transcript.splitlines(),
         f"{expected_path.name} (expected)", "this run", lineterm="")
-    return "transcript differs:\n" + "\n".join(diff)
+    return "transcript differs:\n" + "\n".join(diff), None
 
 
 def main():
@@ -219,13 +280,15 @@ def main():
     failed = 0
     for path in paths:
         try:
-            problem = run_case(x3, path, args.update)
+            problem, note = run_case(x3, path, args.update)
         except (TestError, OSError) as err:
-            problem = str(err)
+            problem, note = str(err), None
         if problem:
             failed += 1
             print(f"FAIL {path.stem}")
             print("  " + problem.replace("\n", "\n  "))
+        elif note:
+            print(f"ok   {path.stem}  [{note}]")
         else:
             print(f"ok   {path.stem}")
     print(f"\n{len(paths) - failed} passed, {failed} failed")

@@ -1,0 +1,190 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N SpamServ 1 1798804800 SpamServ x3.test +oik AAAAAA AzAAE :Anti Spam Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAF :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +smtinO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P SpamServ@x3.test :REGISTER #test
+<- AzAAE J #test 1798804830
+<- Az M #test +o AzAAE 1798804830
+<- AzAAB O ABAAA :SpamServ (channel #test) registered by alice.
+<- AzAAE O ABAAA :Channel #test registered.
+log [12:01:10 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 10
+-> AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+<- Az AC ABAAD R dave 1798804890
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:35 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:dave]: REGISTER dave **** dave@example.org
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #test *dave 400
+<- AzAAD O ABAAA :Added dave to the #test user list with access Coowner (400).
+log [12:01:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave 400
+-> ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+<- AzAAE O ABAAA :ChanFloodScan Disabled.
+log [12:02:00 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET CHANFLOODSCAN OFF
+log debug: Checking for expired bans
+-> ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 0
+<- AzAAE O ABAAA :SpamLimit     0 - Users may send the same message 2 times.
+log [12:02:05 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET SPAMLIMIT 0
+-> ABAAD P SpamServ@x3.test :SET #test WARNREACTION 4
+<- AzAAE O ABAAD :You must be an irc operator to set this option.
+-> ABAAA P SpamServ@x3.test :SET #test WARNREACTION 4
+<- AzAAE O ABAAA :WarnReaction  4 - Kill after warning.
+log [12:02:15 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET WARNREACTION 4
+-> ABAAC P #test :buy now
+-> ABAAC P #test :buy now
+<- AzAAE O ABAAC :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAC P #test :buy now
+<- AzAAE D ABAAC :x3.test!SpamServ (Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup)
+<- AzAAE O #OperServ :Killed user carol, last violation in #test
+-> ABAAA P SpamServ@x3.test :STATUS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  5
+<- AzAAE O ABAAA :Registered Channels: 1
+log [12:02:35 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS
+-> AB N carol 1 1798804900 carol third.example.org +i B]AAAD ABAAG :Carol
+<- AzAAE O #OperServ :Killed user carol reconnected to the network
+-> ABAAG J #test 1798804900
+-> ABAAG P #test :buy now
+-> ABAAG P #test :buy now
+<- AzAAE O ABAAG :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAG P #test :buy now
+<- Az GL * +*@third.example.org 3600 1798804975 :<SpamServ> Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE O #OperServ :Glined user carol, host third.example.org, last violation in #test
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 1 glines active on the network.
+log [12:03:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> AB D ABAAG :irc.test G-lined
+-> ABAAE P #test :cheap watches
+-> ABAAE P #test :cheap watches
+<- AzAAE O ABAAE :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAE P #test :cheap watches
+<- AzAAE D ABAAE :x3.test!SpamServ (Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup)
+<- AzAAE O #OperServ :Killed user erin, last violation in #test
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 0 glines active on the network.
+log [13:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> AB N erin 1 1798808600 erin fifth.example.org +i B]AAAF ABAAH :Erin
+-> ABAAH J #test 1798808600
+-> ABAAH P #test :cheap watches
+-> ABAAH P #test :cheap watches
+<- AzAAE O ABAAH :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAH P #test :cheap watches
+<- AzAAE D ABAAH :x3.test!SpamServ (Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup)
+<- AzAAE O #OperServ :Killed user erin, last violation in #test
+-> ABAAA P SpamServ@x3.test :SET #test WARNREACTION 0
+<- AzAAE O ABAAA :WarnReaction  0 - Kick after warning.
+log [13:04:00 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET WARNREACTION 0
+-> ABAAF P #test :one
+-> ABAAF P #test :one
+<- AzAAE O ABAAF :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAF P #test :one
+<- AzAAE O #OperServ :Kicked user frank from #test, reason: Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAF :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAF J #test 1798804830
+-> ABAAF P #test :two
+-> ABAAF P #test :two
+<- AzAAE O ABAAF :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAF P #test :two
+<- AzAAE O #OperServ :Kicked user frank from #test, reason: Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAF :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAF J #test 1798804830
+-> ABAAF P #test :three
+-> ABAAF P #test :three
+<- AzAAE O ABAAF :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAF P #test :three
+<- AzAAE O ABAAF :You are violating the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE P ABAAF :You are violating the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE O #OperServ :Kicked user frank from #test, reason: Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAF :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAF J #test 1798804830
+-> ABAAF P #test :four
+-> ABAAF P #test :four
+<- AzAAE D ABAAF :x3.test!SpamServ (You are violating the network rules. Read the network rules at http://www.afternet.org/aup)
+<- AzAAE O #OperServ :Killed user frank, last violation in #test
+-> ABAAB P #test :one
+-> ABAAB P #test :one
+<- AzAAE O ABAAB :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAB P #test :one
+<- AzAAE O #OperServ :Kicked user bob from #test, reason: Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAB :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+log debug: Checking for expired bans
+-> ABAAB J #test 1798804830
+-> ABAAB P #test :two
+-> ABAAB P #test :two
+<- AzAAE O ABAAB :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAB P #test :two
+<- AzAAE O #OperServ :Kicked user bob from #test, reason: Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAB :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAB J #test 1798804830
+-> ABAAA P SpamServ@x3.test :STATUS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 1
+log [13:36:55 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+-> ABAAA P SpamServ@x3.test :STATUS
+<- AzAAE O ABAAA :Status:
+<- AzAAE O ABAAA :Total Users Online:  3
+<- AzAAE O ABAAA :Registered Channels: 1
+log [14:08:00 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STATUS
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAB P #test :three
+-> ABAAB P #test :three
+<- AzAAE O ABAAB :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAB P #test :three
+<- AzAAE O #OperServ :Kicked user bob from #test, reason: Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAB :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.

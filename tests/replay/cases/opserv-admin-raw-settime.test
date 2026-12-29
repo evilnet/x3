@@ -1,0 +1,30 @@
+# OpServ commands that write a P10 line of the operator's choosing to the
+# uplink: SETTIME, RAW and DUMP.  Sent to OpServ (O3) by alice (root).
+
+# SETTIME ... RESYNC sends the real clock, not the test's clock.
+%mask (?<=Az SE )\d+(?= leaf\.\*)
+
+%include include/users.inc
+# erin is an IRC operator with an account but no OpServ access.
+AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+
+# SETTIME sends the time X3 has to every server, or to those matching a
+# mask.  With RESYNC it sends the system clock instead of the network time.
+ABAAA P O3@x3.test :SETTIME
+ABAAA P O3@x3.test :SETTIME irc.test
+ABAAA P O3@x3.test :SETTIME leaf.* resync
+
+# DUMP sends a raw line if X3 itself can parse it: here a notice from O3 to
+# bob.  A line X3 cannot parse is refused and not sent.
+ABAAA P O3@x3.test :DUMP AzAAA O ABAAB :A notice sent with DUMP
+ABAAA P O3@x3.test :DUMP AzAAA NOSUCHTOKEN ABAAB :Not sent
+
+# RAW sends the line whether or not X3 can parse it.
+ABAAA P O3@x3.test :RAW AzAAA O ABAAB :A notice sent with RAW
+ABAAA P O3@x3.test :RAW AzAAA NOSUCHTOKEN ABAAB :Sent anyway
+
+# Refused: SETTIME needs OpServ access 901, RAW and DUMP 999; erin has 0.
+ABAAD P O3@x3.test :SETTIME
+ABAAD P O3@x3.test :DUMP AzAAA O ABAAB :Not sent
+ABAAD P O3@x3.test :RAW AzAAA O ABAAB :Not sent

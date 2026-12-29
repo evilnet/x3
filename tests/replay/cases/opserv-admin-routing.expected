@@ -1,0 +1,371 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+<- AzAAB O ABAAA :New user count record: 9
+<- AzAAB O ABAAD :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+<- Az AC ABAAD R erin 1798804845
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+-> AB S leaf.test 2 0 1798804800 J10 ACAAB +h6 :A leaf
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+-> AC S stray.test 3 0 1798804800 J10 ADAAB +h6 :Linked in the wrong place
+-> AD EB
+log debug: routing_handle_connect(stray.test, leaf.test)
+-> ABAAA P O3@x3.test :STATS ROUTING
+<- AzAAA O ABAAA :Routing Plans
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :------------End of Routing Plan(s)------------
+<- AzAAA O ABAAA :Option 'ACTIVE' is not currently set.
+<- AzAAA O ABAAA :Option 'RETRY_PERIOD' is not currently set.
+<- AzAAA O ABAAA :Option 'CONN_PINGOUT' is not currently set.
+<- AzAAA O ABAAA :Option 'CONN_READERROR' is not currently set.
+<- AzAAA O ABAAA :Option 'KARMA' is not currently set.
+<- AzAAA O ABAAA :Option 'DEFAULT_PORT' is not currently set.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ROUTING
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :No servers in route list
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+-> ABAAA P O3@x3.test :REROUTE T
+<- AzAAA O ABAAA :You have not configured routing. See $/msg O3 help routing.
+-> ABAAA P O3@x3.test :ROUTING ADDPLAN main
+<- AzAAA O ABAAA :Added new routing plan 'main'.
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDPLAN main
+-> ABAAA P O3@x3.test :ROUTING ADDPLAN main
+<- AzAAA O ABAAA :Could not add new plan 'main' (does it already exist?).
+-> ABAAA P O3@x3.test :ROUTING ADDPLAN off
+<- AzAAA O ABAAA :That routing plan name is not valid.
+-> ABAAA P O3@x3.test :ROUTING ADDPLAN spare
+<- AzAAA O ABAAA :Added new routing plan 'spare'.
+log [12:01:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDPLAN spare
+-> ABAAA P O3@x3.test :ROUTING SET DEFAULT_PORT 4400
+<- AzAAA O ABAAA :DEFAULT_PORT is set to 4400
+log [12:01:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET DEFAULT_PORT 4400
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER main irc.test:7700 x3.test
+log debug: Adding rp server irc.test with uplink x3.test
+<- AzAAA O ABAAA :Added irc.test to the routing plan.
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDSERVER main irc.test:7700 x3.test
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER main leaf.test irc.test
+log debug: Adding rp server leaf.test with uplink irc.test
+<- AzAAA O ABAAA :Added leaf.test to the routing plan.
+log [12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDSERVER main leaf.test irc.test
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER main stray.test irc.test
+log debug: Adding rp server stray.test with uplink irc.test
+<- AzAAA O ABAAA :Added stray.test to the routing plan.
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDSERVER main stray.test irc.test
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER main far.test:7701 leaf.test irc.test
+log debug: Adding rp server far.test with uplink leaf.test
+<- AzAAA O ABAAA :Added far.test to the routing plan.
+log [12:02:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDSERVER main far.test:7701 leaf.test irc.test
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER main deep.test far.test
+log debug: Adding rp server deep.test with uplink far.test
+<- AzAAA O ABAAA :Added deep.test to the routing plan.
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDSERVER main deep.test far.test
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER nosuch far.test:7701 leaf.test
+<- AzAAA O ABAAA :There is no routing plan called 'nosuch'.
+-> ABAAA P O3@x3.test :STATS ROUTING
+<- AzAAA O ABAAA :Routing Plans
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :main
+<- AzAAA O ABAAA :spare
+<- AzAAA O ABAAA :------------End of Routing Plan(s)------------
+<- AzAAA O ABAAA :Option 'ACTIVE' is not currently set.
+<- AzAAA O ABAAA :Option 'RETRY_PERIOD' is not currently set.
+<- AzAAA O ABAAA :Option 'CONN_PINGOUT' is not currently set.
+<- AzAAA O ABAAA :Option 'CONN_READERROR' is not currently set.
+<- AzAAA O ABAAA :Option 'KARMA' is not currently set.
+<- AzAAA O ABAAA :DEFAULT_PORT is set to 4400
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ROUTING
+-> ABAAA P O3@x3.test :STATS ROUTING main
+<- AzAAA O ABAAA :Routing Plan(s)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :main:
+<- AzAAA O ABAAA :      deep.test:4400 <-- far.test[10/online] (None)
+<- AzAAA O ABAAA :      far.test:7701 <-- leaf.test[10/online] (irc.test)
+<- AzAAA O ABAAA :      irc.test:7700 <-- x3.test[10/online] (None)
+<- AzAAA O ABAAA :      leaf.test:4400 <-- irc.test[10/online] (None)
+<- AzAAA O ABAAA :      stray.test:4400 <-- irc.test[10/online] (None)
+<- AzAAA O ABAAA :------------End of Routing Plan(s)------------
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ROUTING main
+-> ABAAA P O3@x3.test :STATS ROUTING s*
+<- AzAAA O ABAAA :Routing Plan(s)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :spare:
+<- AzAAA O ABAAA :------------End of Routing Plan(s)------------
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ROUTING s*
+-> ABAAA P O3@x3.test :ROUTING SET ACTIVE nosuch
+<- AzAAA O ABAAA :There is no routing plan called 'nosuch'.
+log warning: activate_routing() couldnt find active routing plan!
+-> ABAAA P O3@x3.test :ROUTING SET ACTIVE main
+log debug: activate_routing() adding deep.test:4400 far.test
+log debug: activate_routing() adding far.test:7701 leaf.test
+log debug: activate_routing() adding irc.test:7700 x3.test
+log debug: activate_routing() adding leaf.test:4400 irc.test
+log debug: activate_routing() adding stray.test:4400 irc.test
+log debug: change_route_uplinks(): running...
+log debug: Already centered
+log debug: rank_outsideness(): Running...
+log debug: 0:1: rank_outside_rec(stray.test) calling rank_outside_rec(irc.test)
+log debug: 0:2: rank_outside_rec(leaf.test) calling rank_outside_rec(irc.test)
+log debug: 1:4: rank_outside_rec(far.test) calling rank_outside_rec(leaf.test)
+log debug: 2:5: rank_outside_rec(deep.test) calling rank_outside_rec(far.test)
+<- AzAAA O ABAAA :Auto routing is active, using plan 'main'.
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET ACTIVE main
+-> ABAAA P O3@x3.test :ROUTING SET ACTIVE
+<- AzAAA O ABAAA :Auto routing is active, using plan 'main'.
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET ACTIVE
+-> ABAAA P O3@x3.test :ROUTING SET RETRY_PERIOD 10m
+<- AzAAA O ABAAA :RETRY_PERIOD is set to 10m
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET RETRY_PERIOD 10m
+-> ABAAA P O3@x3.test :ROUTING SET CONN_PINGOUT on
+<- AzAAA O ABAAA :CONN_PINGOUT is set to ENABLED
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET CONN_PINGOUT on
+-> ABAAA P O3@x3.test :ROUTING SET CONN_READERROR on
+<- AzAAA O ABAAA :CONN_READERROR is set to ENABLED
+log [12:03:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET CONN_READERROR on
+-> ABAAA P O3@x3.test :ROUTING SET KARMA on
+<- AzAAA O ABAAA :KARMA is set to ENABLED
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET KARMA on
+-> ABAAA P O3@x3.test :ROUTING SET KARMA maybe
+<- AzAAA O ABAAA :maybe is an invalid binary value.
+-> ABAAA P O3@x3.test :ROUTING SET NOSUCH 1
+<- AzAAA O ABAAA :There is no routing plan option 'NOSUCH'.
+-> ABAAA P O3@x3.test :ROUTING SET
+<- AzAAA O ABAAA :Auto routing is active, using plan 'main'.
+<- AzAAA O ABAAA :RETRY_PERIOD is set to 10m
+<- AzAAA O ABAAA :CONN_PINGOUT is set to ENABLED
+<- AzAAA O ABAAA :CONN_READERROR is set to ENABLED
+<- AzAAA O ABAAA :KARMA is set to ENABLED
+<- AzAAA O ABAAA :DEFAULT_PORT is set to 4400
+log [12:03:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :Routing plan: Servers as they SHOULD be linked
+<- AzAAA O ABAAA :x3.test (me)
+<- AzAAA O ABAAA :`-irc.test [X]
+<- AzAAA O ABAAA :  |-stray.test [!]
+<- AzAAA O ABAAA :  `-leaf.test [X]
+<- AzAAA O ABAAA :    `-far.test [ ]
+<- AzAAA O ABAAA :      `-deep.test [ ]
+<- AzAAA O ABAAA :map is centered, Maxdepth:3
+log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+-> ABAAA P O3@x3.test :REROUTE T
+<- AzAAA O ABAAA :Testing Reroute(): Commands not sent to socket..
+<- AzAAA O ABAAA :Inspecting server [stray.test]
+<- AzAAA O ABAAA :->squit stray.test
+<- AzAAA O ABAAA :->connect stray.test 4400 irc.test
+<- AzAAA O ABAAA :Inspecting server [deep.test]
+log debug: server uplink far.test was not found, cant connect deep.test
+<- AzAAA O ABAAA :Inspecting server [far.test]
+<- AzAAA O ABAAA :->connect far.test 7701 leaf.test
+<- AzAAA O ABAAA :Inspecting server [leaf.test]
+<- AzAAA O ABAAA :Reroute complete: Moved 1, connected 1, total 2 changes.
+<- AzAAA O ABAAA :1 servers' uplinks were missing, and were not connected.
+log [12:03:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REROUTE T
+-> ABAAA P O3@x3.test :ROUTING DELSERVER main deep.test
+<- AzAAA O ABAAA :The server has been deleted.
+log debug: activate_routing() adding far.test:7701 leaf.test
+log debug: activate_routing() adding irc.test:7700 x3.test
+log debug: activate_routing() adding leaf.test:4400 irc.test
+log debug: activate_routing() adding stray.test:4400 irc.test
+log debug: change_route_uplinks(): running...
+log debug: Already centered
+log debug: rank_outsideness(): Running...
+log debug: 0:1: rank_outside_rec(stray.test) calling rank_outside_rec(irc.test)
+log debug: 0:2: rank_outside_rec(leaf.test) calling rank_outside_rec(irc.test)
+log debug: 1:4: rank_outside_rec(far.test) calling rank_outside_rec(leaf.test)
+log [12:03:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing DELSERVER main deep.test
+-> ABAAA P O3@x3.test :ROUTING DELSERVER main deep.test
+<- AzAAA O ABAAA :The server 'deep.test' was not found in that routing plan.
+-> ABAAA P O3@x3.test :ROUTING DELSERVER nosuch deep.test
+<- AzAAA O ABAAA :There is no routing plan called 'nosuch'.
+-> ABAAA P O3@x3.test :REROUTE C
+<- AzAAA O ABAAA :Connecting missing servers only..
+<- AzAAA CO far.test 7701 AC
+<- AzAAA O ABAAA :Attempted to connect 1 missing servers.
+log [12:03:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REROUTE C
+-> AC S far.test 3 0 1798804800 J10 AEAAB +h6 :Far away
+-> AE EB
+log debug: routing_handle_connect(far.test, leaf.test)
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :REROUTE C
+<- AzAAA O ABAAA :Connecting missing servers only..
+<- AzAAA O ABAAA :No servers are missing.
+-> ABAAA P O3@x3.test :REROUTE N
+<- Az WA :Attempting a reroute of the network according to loaded map...
+<- AzAAA O ABAAA :Rerouting network according to loaded map..
+<- Az SQ stray.test 0 :alice issued reroute.
+<- AzAAA CO stray.test 4400 AB
+<- AzAAA O ABAAA :Reroute complete: Moved 1, connected 0, total 1 changes.
+log [12:04:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REROUTE N
+-> AC SQ stray.test 0 :alice issued reroute.
+log debug: Routing_handle_squit(stray.test, alice issued reroute.)
+-> AB S stray.test 2 0 1798804800 J10 ADAAB +h6 :Linked in the right place
+-> AD EB
+log debug: routing_handle_connect(stray.test, irc.test)
+-> ABAAA P O3@x3.test :REROUTE N
+<- Az WA :Attempting a reroute of the network according to loaded map...
+<- AzAAA O ABAAA :Rerouting network according to loaded map..
+<- AzAAA O ABAAA :No rerouting appears necessary.
+-> ABAAA P O3@x3.test :REROUTE X
+<- AzAAA O ABAAA :Reroute(): Invalid directive X
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :Routing plan: Servers as they SHOULD be linked
+<- AzAAA O ABAAA :x3.test (me)
+<- AzAAA O ABAAA :`-irc.test [X]
+<- AzAAA O ABAAA :  |-stray.test [X]
+<- AzAAA O ABAAA :  `-leaf.test [X]
+<- AzAAA O ABAAA :    `-far.test [X]
+<- AzAAA O ABAAA :map is centered, Maxdepth:2
+log [12:04:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+-> AC SQ far.test 0 :Ping timeout
+log debug: Routing_handle_squit(far.test, Ping timeout)
+log debug: Changing far.test karma by -8. new karma 2.
+<- AzAAA CO far.test 7701 AC
+-> AC S far.test 3 0 1798804800 J10 AEAAB +h6 :Far away
+-> AE EB
+log debug: routing_handle_connect(far.test, leaf.test)
+-> ABAAA P O3@x3.test :STATS ROUTING main
+<- AzAAA O ABAAA :Routing Plan(s)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :main:
+<- AzAAA O ABAAA :      far.test:7701 <-- leaf.test[2/online] (irc.test)
+<- AzAAA O ABAAA :      irc.test:7700 <-- x3.test[10/online] (None)
+<- AzAAA O ABAAA :      leaf.test:4400 <-- irc.test[10/online] (None)
+<- AzAAA O ABAAA :      stray.test:4400 <-- irc.test[10/online] (None)
+<- AzAAA O ABAAA :------------End of Routing Plan(s)------------
+log [12:05:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ROUTING main
+-> AC SQ far.test 0 :Read error: Connection reset by peer
+log debug: Routing_handle_squit(far.test, Read error: Connection reset by peer)
+log debug: Changing far.test karma by -5. new karma -3.
+log info: Server far.test just went negitive karma!
+log debug: activate_routing() adding far.test:7701 irc.test
+log debug: activate_routing() adding irc.test:7700 x3.test
+log debug: activate_routing() adding leaf.test:4400 irc.test
+log debug: activate_routing() adding stray.test:4400 irc.test
+log debug: change_route_uplinks(): running...
+log debug: Already centered
+log debug: rank_outsideness(): Running...
+log debug: 0:1: rank_outside_rec(stray.test) calling rank_outside_rec(irc.test)
+log debug: 0:2: rank_outside_rec(leaf.test) calling rank_outside_rec(irc.test)
+log debug: 0:4: rank_outside_rec(far.test) calling rank_outside_rec(irc.test)
+<- AzAAA CO far.test 7701 AB
+-> AB S far.test 2 0 1798804800 J10 AEAAB +h6 :Far away
+-> AE EB
+log debug: routing_handle_connect(far.test, irc.test)
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :Routing plan: Servers as they SHOULD be linked
+<- AzAAA O ABAAA :x3.test (me)
+<- AzAAA O ABAAA :`-irc.test [X]
+<- AzAAA O ABAAA :  |-stray.test [X]
+<- AzAAA O ABAAA :  |-leaf.test [X]
+<- AzAAA O ABAAA :  `-far.test [X]
+<- AzAAA O ABAAA :map is centered, Maxdepth:1
+log [12:05:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+-> ABAAA P O3@x3.test :STATS ROUTING main
+<- AzAAA O ABAAA :Routing Plan(s)
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :main:
+<- AzAAA O ABAAA :      far.test:7701 <-- leaf.test[-3/online] (irc.test)
+<- AzAAA O ABAAA :      irc.test:7700 <-- x3.test[10/online] (None)
+<- AzAAA O ABAAA :      leaf.test:4400 <-- irc.test[10/online] (None)
+<- AzAAA O ABAAA :      stray.test:4400 <-- irc.test[10/online] (None)
+<- AzAAA O ABAAA :------------End of Routing Plan(s)------------
+log [12:05:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ROUTING main
+-> AB SQ stray.test 0 :Removed by an operator
+log debug: Routing_handle_squit(stray.test, Removed by an operator)
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :Routing plan: Servers as they SHOULD be linked
+<- AzAAA O ABAAA :x3.test (me)
+<- AzAAA O ABAAA :`-irc.test [X]
+<- AzAAA O ABAAA :  |-stray.test [ ]
+<- AzAAA O ABAAA :  |-leaf.test [X]
+<- AzAAA O ABAAA :  `-far.test [X]
+<- AzAAA O ABAAA :map is centered, Maxdepth:1
+log [12:15:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+log debug: Checking for expired bans
+log debug: Reroute timer checking reroute()
+<- AzAAA CO stray.test 4400 AB
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :Routing plan: Servers as they SHOULD be linked
+<- AzAAA O ABAAA :x3.test (me)
+<- AzAAA O ABAAA :`-irc.test [X]
+<- AzAAA O ABAAA :  |-stray.test [ ]
+<- AzAAA O ABAAA :  |-leaf.test [X]
+<- AzAAA O ABAAA :  `-far.test [X]
+<- AzAAA O ABAAA :map is centered, Maxdepth:1
+log [12:15:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+-> AB S stray.test 2 0 1798804800 J10 ADAAB +h6 :Linked in the right place
+-> AD EB
+log debug: routing_handle_connect(stray.test, irc.test)
+-> ABAAA P O3@x3.test :ROUTING SET ACTIVE off
+<- AzAAA O ABAAA :Routing is now disabled.
+log [12:16:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET ACTIVE off
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :No servers in route list
+log [12:16:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+-> ABAAA P O3@x3.test :ROUTING SET ACTIVE main
+log debug: activate_routing() adding far.test:7701 irc.test
+log debug: activate_routing() adding irc.test:7700 x3.test
+log debug: activate_routing() adding leaf.test:4400 irc.test
+log debug: activate_routing() adding stray.test:4400 irc.test
+log debug: change_route_uplinks(): running...
+log debug: Already centered
+log debug: rank_outsideness(): Running...
+log debug: 0:1: rank_outside_rec(stray.test) calling rank_outside_rec(irc.test)
+log debug: 0:2: rank_outside_rec(leaf.test) calling rank_outside_rec(irc.test)
+log debug: 0:4: rank_outside_rec(far.test) calling rank_outside_rec(irc.test)
+<- AzAAA O ABAAA :Auto routing is active, using plan 'main'.
+log [12:16:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing SET ACTIVE main
+-> ABAAA P O3@x3.test :ROUTING DELPLAN spare
+<- AzAAA O ABAAA :The routing plan was sucessfully deleted.
+log [12:16:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing DELPLAN spare
+-> ABAAA P O3@x3.test :ROUTING DELPLAN spare
+<- AzAAA O ABAAA :There is no routing plan called 'spare'.
+-> ABAAA P O3@x3.test :ROUTING DELPLAN main
+<- AzAAA O ABAAA :Routing is now disabled.
+<- AzAAA O ABAAA :The routing plan was sucessfully deleted.
+log [12:16:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing DELPLAN main
+-> ABAAA P O3@x3.test :STATS ROUTING
+<- AzAAA O ABAAA :Routing Plans
+<- AzAAA O ABAAA :----------------------------------------------
+<- AzAAA O ABAAA :------------End of Routing Plan(s)------------
+<- AzAAA O ABAAA :Option 'ACTIVE' is not currently set.
+<- AzAAA O ABAAA :RETRY_PERIOD is set to 10m
+<- AzAAA O ABAAA :CONN_PINGOUT is set to ENABLED
+<- AzAAA O ABAAA :CONN_READERROR is set to ENABLED
+<- AzAAA O ABAAA :KARMA is set to ENABLED
+<- AzAAA O ABAAA :DEFAULT_PORT is set to 4400
+log [12:16:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats ROUTING
+-> ABAAD P O3@x3.test :ROUTING ADDPLAN mine
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :REROUTE T
+<- AzAAA O ABAAD :Access denied.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

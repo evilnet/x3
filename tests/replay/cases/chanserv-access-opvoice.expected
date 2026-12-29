@@ -1,0 +1,202 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB N gina 1 1798804800 gina seventh.example.com +i B]AAAH ABAAG :Gina
+-> AB N hank 1 1798804800 hank bad.example.org +i B]AAAI ABAAH :Hank
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804885
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:30 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804890
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:35 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804895
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:40 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAG P AuthServ@x3.test :REGISTER gina secretpw7 gina@example.com
+<- Az AC ABAAG R gina 1798804900
+<- AzAAC O ABAAG :Account has been registered to you.
+log [12:01:45 01/01/2027] (AuthServ:) [gina!gina@seventh.example.com:gina]: REGISTER gina **** gina@example.com
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAG J #test 1798804830
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :ADDUSER #test bob op
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER bob op
+-> ABAAA P X3@x3.test :ADDUSER #test dave halfop
+<- AzAAD O ABAAA :Added dave to the #test user list with access HalfOp (150).
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER dave halfop
+-> ABAAA P X3@x3.test :ADDUSER #test erin peon
+<- AzAAD O ABAAA :Added erin to the #test user list with access Peon (1).
+log [12:02:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER erin peon
+-> ABAAA P X3@x3.test :ADDUSER #test frank manager
+<- AzAAD O ABAAA :Added frank to the #test user list with access Manager (300).
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER frank manager
+-> ABAAB P X3@x3.test :UP #test
+<- AzAAD M #test +o ABAAB 1798804830
+log [12:02:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UP
+-> ABAAD P X3@x3.test :UP #test
+<- AzAAD M #test +h ABAAD 1798804830
+log [12:02:35 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: UP
+-> ABAAE P X3@x3.test :UP #test
+<- AzAAD M #test +v ABAAE 1798804830
+log [12:02:40 01/01/2027] (X3:#test) [erin!erin@fifth.example.net:erin]: UP
+-> ABAAB P X3@x3.test :UP #test
+<- AzAAD O ABAAB :You are already opped in #test.
+-> ABAAG P X3@x3.test :UP #test
+<- AzAAD O ABAAG :You lack access to #test.
+-> ABAAB P X3@x3.test :DOWN #test
+<- AzAAD M #test -o ABAAB 1798804830
+log [12:02:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DOWN
+-> ABAAB P X3@x3.test :DOWN #test
+<- AzAAD O ABAAB :You are not opped, halfopped, or voiced in #test.
+-> ABAAD P #test :!down
+<- AzAAD M #test -h ABAAD 1798804830
+log [12:03:05 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: down
+-> ABAAA C #second 1798805100
+-> ABAAA P X3@x3.test :REGISTER #second
+<- AzAAD J #second 1798805100
+<- Az M #second +tno AzAAD 1798805100
+<- AzAAD M #second +R 1798805100
+<- AzAAB O ABAAA :#second registered to alice by alice.
+log [12:03:15 01/01/2027] (X3:#second) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :ADDUSER #second bob peon
+<- AzAAD O ABAAA :Added bob to the #second user list with access Peon (1).
+log [12:03:20 01/01/2027] (X3:#second) [alice!alice@host.example.com:alice]: ADDUSER bob peon
+-> ABAAB P X3@x3.test :UP #second
+<- AzAAD O ABAAB :You aren't currently in #second.
+-> ABAAB P X3@x3.test :DOWN #second
+<- AzAAD O ABAAB :You aren't currently in #second.
+-> ABAAB J #second 1798805100
+<- AzAAD M #second +v ABAAB 1798805100
+-> ABAAB P X3@x3.test :UPALL
+<- AzAAD M #test +o ABAAB 1798804830
+log [12:03:40 01/01/2027] (X3:) [bob!bob@other.example.net:bob]: UPALL
+-> ABAAB P X3@x3.test :DOWNALL
+<- AzAAD M #second -v ABAAB 1798805100
+<- AzAAD M #test -o ABAAB 1798804830
+log [12:03:45 01/01/2027] (X3:) [bob!bob@other.example.net:bob]: DOWNALL
+-> ABAAA P X3@x3.test :OP #test bob carol
+<- AzAAD M #test +oo ABAAB ABAAC 1798804830
+<- AzAAD O ABAAA :Opped users in #test.
+log [12:03:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: OP bob carol
+-> ABAAA P X3@x3.test :DEOP #test bob carol
+<- AzAAD M #test -oo ABAAB ABAAC 1798804830
+<- AzAAD O ABAAA :Deopped users in #test.
+log [12:03:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: DEOP bob carol
+-> ABAAA P X3@x3.test :HOP #test dave gina
+<- AzAAD M #test +hh ABAAD ABAAG 1798804830
+<- AzAAD O ABAAA :Halfopped users in #test.
+log [12:04:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: HOP dave gina
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :DEHOP #test dave gina
+<- AzAAD M #test -hh ABAAD ABAAG 1798804830
+<- AzAAD O ABAAA :DeHalfopped users in #test.
+log [12:04:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: DEHOP dave gina
+-> ABAAA P X3@x3.test :VOICE #test erin carol
+<- AzAAD M #test +vv ABAAE ABAAC 1798804830
+<- AzAAD O ABAAA :Voiced users in #test.
+log [12:04:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: VOICE erin carol
+-> ABAAA P X3@x3.test :DEVOICE #test erin carol
+<- AzAAD M #test -vv ABAAE ABAAC 1798804830
+<- AzAAD O ABAAA :Devoiced users in #test.
+log [12:04:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: DEVOICE erin carol
+-> ABAAA P #test :!op bob
+<- AzAAD M #test +o ABAAB 1798804830
+<- AzAAD O ABAAA :Opped users in #test.
+log [12:04:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: op bob
+-> ABAAB P #test :!voice carol
+<- AzAAD M #test +v ABAAC 1798804830
+<- AzAAD O ABAAB :Voiced users in #test.
+log [12:04:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+-> ABAAB P #test :!devoice carol
+<- AzAAD M #test -v ABAAC 1798804830
+<- AzAAD O ABAAB :Devoiced users in #test.
+log [12:04:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: devoice carol
+-> ABAAA P X3@x3.test :VOICE #test carol hank
+<- AzAAD O ABAAA :X3 could not process some of the nicks you provided.
+<- AzAAD M #test +v ABAAC 1798804830
+<- AzAAD O ABAAA :Voiced users in #test.
+log [12:04:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: VOICE carol hank
+-> ABAAA P X3@x3.test :DEVOICE #test carol
+<- AzAAD M #test -v ABAAC 1798804830
+<- AzAAD O ABAAA :Devoiced users in #test.
+log [12:04:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: DEVOICE carol
+-> ABAAB P X3@x3.test :OP #test gina
+<- AzAAD O ABAAB :You may not op users who lack op or greater access.
+<- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
+log [12:04:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: OP gina
+-> ABAAB P X3@x3.test :HOP #test gina
+<- AzAAD O ABAAB :You may not halfop users who lack halfop or greater access.
+<- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
+log [12:04:50 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: HOP gina
+-> ABAAB P X3@x3.test :DEOP #test alice
+<- AzAAD O ABAAB :Sorry, alice is protected.
+<- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
+log [12:04:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP alice
+-> ABAAB P X3@x3.test :DEHOP #test alice
+<- AzAAD O ABAAB :Sorry, alice is protected.
+<- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
+log [12:05:00 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEHOP alice
+-> ABAAB P X3@x3.test :DEOP #test X3
+<- AzAAD O ABAAB :X3 may not be kicked, killed, banned, or deopped.
+<- AzAAD O ABAAB :X3 could not process some of the nicks you provided.
+log [12:05:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DEOP X3
+-> ABAAE P X3@x3.test :OP #test erin
+<- AzAAD O ABAAE :You lack sufficient access in #test to use this command.
+-> ABAAA M #test +o ABAAC
+-> ABAAF P X3@x3.test :RESYNC #test
+<- AzAAD M #test -o+hvo ABAAC ABAAD ABAAE ABAAF 1798804830
+<- AzAAD O ABAAF :Synchronized users in #test with the userlist.
+log [12:05:20 01/01/2027] (X3:#test) [frank!frank@sixth.example.org:frank]: RESYNC
+-> ABAAD P X3@x3.test :RESYNC #test
+<- AzAAD O ABAAD :You lack sufficient access in #test to use this command.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #second -Rz 1798805100
+<- AzAAD L #second :#second terminating.
+<- AzAAB O ABAAA :#second terminating.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

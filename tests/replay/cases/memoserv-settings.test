@@ -1,0 +1,101 @@
+# MemoServ SET and OSET: every option is shown, changed, and its effect on
+# SEND, READ and AUTH shown.  Options: NEWNOTIFY, PRIVMSG, AUTHNOTIFY,
+# IGNORERECIEPTS, SENDRECIEPTS, PRIVATE, LIMIT.
+
+%include include/users.inc
+%include include/memoserv-setup.inc
+
+# carol gets an account too; she shares no channel with anyone.
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+
+# The defaults, then an option that does not exist and a value that is not
+# on or off.
+ABAAB P MemoServ@x3.test :SET
+ABAAB P MemoServ@x3.test :SET COLOUR on
+ABAAB P MemoServ@x3.test :SET NEWNOTIFY maybe
+
+# PRIVMSG off: the "new message" line arrives as a NOTICE (O), not a PRIVMSG (P).
+ABAAB P MemoServ@x3.test :SET PRIVMSG
+ABAAB P MemoServ@x3.test :SET PRIVMSG off
+ABAAA P MemoServ@x3.test :SEND bob -r memo one
+# The receipt that READ sends back also announces itself to alice as a
+# NOTICE: X3 looks at the reader's PRIVMSG setting (bob's, off) there, not
+# at the setting of alice, who receives it (on).
+ABAAB P MemoServ@x3.test :READ 0
+ABAAB P MemoServ@x3.test :SET PRIVMSG on
+
+# NEWNOTIFY off: bob is not told about a new memo.
+ABAAB P MemoServ@x3.test :SET NEWNOTIFY
+ABAAB P MemoServ@x3.test :SET NEWNOTIFY off
+ABAAA P MemoServ@x3.test :SEND bob memo two
+ABAAB P MemoServ@x3.test :SET NEWNOTIFY on
+
+# IGNORERECIEPTS on: bob reads a memo that asks for a receipt and none is sent.
+ABAAB P MemoServ@x3.test :SET IGNORERECIEPTS
+ABAAB P MemoServ@x3.test :SET IGNORERECIEPTS on
+ABAAA P MemoServ@x3.test :SEND bob -r memo three
+ABAAB P MemoServ@x3.test :READ 2
+ABAAB P MemoServ@x3.test :SET IGNORERECIEPTS off
+
+# SENDRECIEPTS on: every memo bob RECEIVES gets a receipt request, with no -r
+# from the sender (the help text describes it as applying to memos bob sends).
+ABAAB P MemoServ@x3.test :SET SENDRECIEPTS
+ABAAB P MemoServ@x3.test :SET SENDRECIEPTS on
+ABAAA P MemoServ@x3.test :SEND bob memo four
+ABAAB P MemoServ@x3.test :LIST
+ABAAB P MemoServ@x3.test :READ 3
+ABAAB P MemoServ@x3.test :SET SENDRECIEPTS off
+
+# PRIVATE on: bob only takes memos from accounts that have access in a
+# channel where he has access.  carol has none and is refused; alice and bob
+# are both on #test's user list, so alice gets through.
+ABAAA C #test 1798804830
+ABAAA P X3@x3.test :REGISTER #test
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAB P MemoServ@x3.test :SET PRIVATE
+ABAAB P MemoServ@x3.test :SET PRIVATE on
+ABAAC P MemoServ@x3.test :SEND bob memo from carol
+ABAAA P MemoServ@x3.test :SEND bob memo five
+ABAAB P MemoServ@x3.test :SET PRIVATE off
+ABAAC P MemoServ@x3.test :SEND bob memo from carol again
+
+# LIMIT: a value above the configured maximum (30) is cut down to it.  With
+# LIMIT 2 carol's inbox takes three memos, and the fourth is refused: the
+# check is "more than LIMIT held", not "LIMIT reached".
+ABAAC P MemoServ@x3.test :SET LIMIT
+ABAAC P MemoServ@x3.test :SET LIMIT 500
+ABAAC P MemoServ@x3.test :SET LIMIT 2
+ABAAA P MemoServ@x3.test :SEND carol one
+ABAAA P MemoServ@x3.test :SEND carol two
+ABAAA P MemoServ@x3.test :SEND carol three
+ABAAA P MemoServ@x3.test :SEND carol four
+# LIMIT 0 is documented as "receive no messages"; one memo still gets in.
+ABAAC P MemoServ@x3.test :DELETE * CONFIRM
+ABAAC P MemoServ@x3.test :SET LIMIT 0
+ABAAA P MemoServ@x3.test :SEND carol five
+ABAAA P MemoServ@x3.test :SEND carol six
+
+# AUTHNOTIFY off: carol has an unread memo, logs in again, and is not told.
+ABAAC P MemoServ@x3.test :SET AUTHNOTIFY
+ABAAC P MemoServ@x3.test :SET AUTHNOTIFY off
+ABAAC Q :Quit
+AB N carol 1 1798805400 carol third.example.org +i B]AAAD ABAAF :Carol
+ABAAF P AuthServ@x3.test :AUTH carol secretpw3
+ABAAF P MemoServ@x3.test :SET
+
+# OSET is the staff form of SET for another account.  It needs security
+# override (GOD) on: bob is refused, and so is alice until she turns it on.
+ABAAB P MemoServ@x3.test :OSET carol LIMIT 10
+ABAAA P MemoServ@x3.test :OSET carol LIMIT 10
+ABAAA P X3@x3.test :GOD ON
+ABAAA P MemoServ@x3.test :OSET carol
+ABAAA P MemoServ@x3.test :OSET carol LIMIT 10
+ABAAA P MemoServ@x3.test :OSET *carol AUTHNOTIFY on
+ABAAA P MemoServ@x3.test :OSET *bob NEWNOTIFY off
+ABAAA P MemoServ@x3.test :OSET *bob PRIVMSG off
+ABAAA P MemoServ@x3.test :OSET *bob PRIVATE on
+ABAAA P MemoServ@x3.test :OSET *bob IGNORERECIEPTS on
+ABAAA P MemoServ@x3.test :OSET *bob SENDRECIEPTS on
+ABAAA P MemoServ@x3.test :OSET bob
+ABAAA P MemoServ@x3.test :OSET bob COLOUR on
+ABAAA P MemoServ@x3.test :OSET *nobody LIMIT 1

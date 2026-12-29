@@ -1,0 +1,68 @@
+# HelpServ SET REQPERSIST (how long a request lives: until its user parts
+# the help channel, quits, or until it is closed) and SET NOTIFICATION (what
+# the helper is told about the user of an assigned request: nothing, drops,
+# nick changes and reconnects, account changes).
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+ABAAB P HelpBot@x3.test :SET NOTIFICATION
+ABAAB P HelpBot@x3.test :SET NOTIFICATION reqdrop
+ABAAB P HelpBot@x3.test :SET NOTIFICATION loud
+ABAAB P HelpBot@x3.test :SET REQPERSIST
+
+# REQPERSIST part, the default: erin's request is dropped when she leaves
+# #helpdesk, dave is told (NOTIFICATION reqdrop), and from outside the
+# channel she cannot open another.
+ABAAE P HelpBot@x3.test :Request one.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAE L #helpdesk
+ABAAE P HelpBot@x3.test :Can I ask from out here?
+
+# REQPERSIST quit: now she can, and the request is dropped when she quits.
+ABAAB P HelpBot@x3.test :SET REQPERSIST quit
+ABAAB P HelpBot@x3.test :SET REQPERSIST forever
+ABAAE P HelpBot@x3.test :Request two.
+ABAAD P HelpBot@x3.test :PICKUP erin
+ABAAE Q :Quit: gone
+ABAAD P HelpBot@x3.test :LIST all
+
+# REQPERSIST close.  frank (logged in) and carol (not) open requests and
+# dave takes both.  With NOTIFICATION userchanges dave hears about frank's
+# nick change and about both of them quitting: frank's request stays, filed
+# under his account; carol has no account, so hers is dropped.
+ABAAB P HelpBot@x3.test :SET REQPERSIST close
+ABAAB P HelpBot@x3.test :SET NOTIFICATION userchanges
+ABAAF P HelpBot@x3.test :Request three.
+ABAAC P HelpBot@x3.test :Request four.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :NEXT
+ABAAF N frankie 1798805100
+ABAAF Q :Quit: bye
+ABAAC Q :Quit: bye
+ABAAD P HelpBot@x3.test :LIST all
+ABAAD P HelpBot@x3.test :SHOW 3
+ABAAD P HelpBot@x3.test :SHOW *frank
+
+# frank reconnects and logs in.  When he joins #helpdesk the request is his
+# again: he is welcomed back, dave is told, and what he says is relayed.
+AB N frank 1 1798805200 frank sixth.example.org +i B]AAAG ABAAG :Frank
+ABAAG P AuthServ@x3.test :AUTH frank secretpw6
+ABAAG J #helpdesk 1798804830
+ABAAG P HelpBot@x3.test :I am back.
+ABAAD P HelpBot@x3.test :LIST all
+
+# NOTIFICATION accountchanges can only be set through OpServ.  dave is then
+# told when a user he is helping fails a login, logs in, or has the account
+# renamed.  carol reconnects, opens a request, mistypes a password for
+# frank's account and then registers her own.
+ABAAB P HelpBot@x3.test :SET NOTIFICATION accountchanges
+ABAAA P O3@x3.test :HELPSERV SET HelpBot NOTIFICATION accountchanges
+AB N carol 1 1798805300 carol third.example.org +i B]AAAD ABAAH :Carol
+ABAAH P HelpBot@x3.test :Request five.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAH P AuthServ@x3.test :AUTH frank wrongpassword
+ABAAH P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+ABAAA P AuthServ@x3.test :RENAME *frank franklin
+ABAAD P HelpBot@x3.test :LIST all
+ABAAB P HelpBot@x3.test :SET NOTIFICATION none
+ABAAB P HelpBot@x3.test :SET

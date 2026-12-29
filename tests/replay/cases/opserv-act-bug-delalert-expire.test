@@ -1,0 +1,14 @@
+# An alert added with EXPIRE and then removed with DELALERT leaves its expiry
+# timer behind.  When the timer fires it looks the alert up by a name that
+# DELALERT freed.  (A second alert is needed so that the lookup compares the
+# freed name with something.)
+%xfail the expiry timer of a deleted alert reads the freed alert name (alert_expire, opserv.c:7221; freed by delete_alert, opserv.c:7213)
+
+%include include/users.inc
+
+ABAAA P O3@x3.test :ADDALERT keep NOTICE host *.other.example.org
+ABAAA P O3@x3.test :ADDALERT brief NOTICE expire 10m host *.suspect.example.org
+ABAAA P O3@x3.test :DELALERT brief
+ABAAA P O3@x3.test :STATS ALERTS
+@+15m
+ABAAA P O3@x3.test :STATS ALERTS

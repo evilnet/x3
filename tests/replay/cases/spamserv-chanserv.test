@@ -1,0 +1,62 @@
+# SpamServ following what ChanServ does to a channel: it leaves when
+# ChanServ suspends the channel and returns when the suspension is lifted
+# or expires; it moves with MOVE and MERGE; it drops its registration when
+# ChanServ's is unregistered, loses its last user, or expires.  Opers get a
+# notice from Global for each.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+ABAAA P O3@x3.test :GOD ON
+
+# CSUSPEND: SpamServ parts with ChanServ.  While suspended, SpamServ's
+# channel commands are refused, but the registration is kept.
+ABAAA P X3@x3.test :CSUSPEND #test 1h spam complaints
+ABAAA P SpamServ@x3.test :SET #test
+ABAAA P SpamServ@x3.test :ADDBADWORD #test
+ABAAA P SpamServ@x3.test :ADDEXCEPTION #test
+ABAAA P SpamServ@x3.test :ADDTRUST *bob #test
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+# CUNSUSPEND: both services come back.
+ABAAA P X3@x3.test :CUNSUSPEND #test
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT
+
+# A 10-minute suspension that runs out: both come back by themselves.
+ABAAA P X3@x3.test :CSUSPEND #test 10m again
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+@+11m
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 3
+
+# MOVE: SpamServ's registration and settings go to the new channel.
+ABAAA C #newhome 1798805600
+ABAAA P X3@x3.test :MOVE #test #newhome
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+ABAAA P SpamServ@x3.test :SET #newhome SPAMLIMIT
+
+# MERGE into a channel SpamServ is not in: it follows there too.
+ABAAA C #other 1798805600
+ABAAA P X3@x3.test :REGISTER #other
+ABAAA P X3@x3.test :MERGE #newhome #other
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+ABAAA P SpamServ@x3.test :SET #other SPAMLIMIT
+
+# ChanServ UNREGISTER: SpamServ unregisters and parts as well.
+ABAAA P X3@x3.test :UNREGISTER #other
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+
+# A channel that loses its last ChanServ user: #bobs is registered to bob,
+# who then deletes his account.
+ABAAB C #bobs 1798805700
+ABAAA P X3@x3.test :REGISTER #bobs *bob
+ABAAA P SpamServ@x3.test :REGISTER #bobs
+ABAAB P AuthServ@x3.test :UNREGISTER secretpw2
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+
+# A registration that expires: alice registers #idle and leaves it; 90 days
+# later ChanServ's daily expiry run has dropped it, and SpamServ with it.
+ABAAA C #idle 1798805800
+ABAAA P X3@x3.test :REGISTER #idle
+ABAAA P SpamServ@x3.test :REGISTER #idle
+ABAAA L #idle
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+@+90d
+ABAAA P SpamServ@x3.test :STATUS CHANNELS

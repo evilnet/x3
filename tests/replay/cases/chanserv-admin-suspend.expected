@@ -1,0 +1,161 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 200
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+-> ABAAA P X3@x3.test :CSUSPEND #test 1h spam
+<- AzAAD O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAB P X3@x3.test :CSUSPEND #test 1h spam
+<- AzAAD O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:01:20 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :CSUSPEND #test never spam
+<- AzAAD O ABAAA :Invalid time span 'never'.
+-> ABAAA P X3@x3.test :CSUSPEND #test 1h spamming the network
+<- AzAAD L #test :spamming the network
+<- AzAAD O ABAAA :X3 access to #test has been temporarily suspended.
+<- AzAAB O ABAAA :#test suspended by alice.
+log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CSUSPEND 1h spamming the network
+-> ABAAA P X3@x3.test :CSUSPEND #test 2h again
+<- AzAAD O ABAAA :#test is already suspended.
+<- AzAAD O ABAAA : 10s ago by alice; expires in 59m, 50s: spamming the network
+-> ABAAB P X3@x3.test :TOPIC #test hello
+<- AzAAD O ABAAB :X3 access to #test has been temporarily suspended (spamming the network).
+-> ABAAB P X3@x3.test :INFO #test
+<- AzAAD O ABAAB :X3 access to #test has been temporarily suspended (spamming the network).
+-> ABAAA P X3@x3.test :INFO #test
+<- AzAAD O ABAAA :Information About #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Mode Lock:           +tn
+<- AzAAD O ABAAA :Record Visitors:     4
+<- AzAAD O ABAAA :Owner:               alice
+<- AzAAD O ABAAA :Total User Count:    2
+<- AzAAD O ABAAA :Lamer Count:         0
+<- AzAAD O ABAAA :Visited:             1m, 5s ago.
+<- AzAAD O ABAAA :Registered:          1m, 5s ago.
+<- AzAAD O ABAAA :Registrar:           alice
+<- AzAAD O ABAAA :#test is suspended:
+<- AzAAD O ABAAA : 25s ago by alice; expires in 59m, 35s: spamming the network
+<- AzAAD O ABAAA :---------------End of Info--------------
+-> ABAAA P X3@x3.test :SEARCH PRINT FLAGS SUSPENDED
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#test
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P X3@x3.test :CSUSPEND #test !3h still spamming
+<- AzAAB O ABAAA :#test suspension modified by alice.
+log [14:02:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CSUSPEND 3h still spamming
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+-> ABAAA P X3@x3.test :INFO #test
+<- AzAAD O ABAAA :X3 access to #test has been temporarily suspended (still spamming).
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD J #test 1798804830
+<- Az M #test +o AzAAD 1798804830
+<- AzAAD M #test +tn 1798804830
+-> ABAAA P X3@x3.test :INFO #test
+<- AzAAD O ABAAA :Information About #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Mode Lock:           +tn
+<- AzAAD O ABAAA :Record Visitors:     4
+<- AzAAD O ABAAA :Owner:               alice
+<- AzAAD O ABAAA :Total User Count:    2
+<- AzAAD O ABAAA :Lamer Count:         0
+<- AzAAD O ABAAA :Visited:             4h, 1m ago.
+<- AzAAD O ABAAA :Registered:          4h, 1m ago.
+<- AzAAD O ABAAA :Registrar:           alice
+<- AzAAD O ABAAA :Suspension history for #test:
+<- AzAAD O ABAAA : 4h, 15s ago by alice; expired 1h, 15s ago: still spamming
+<- AzAAD O ABAAA : 4h, 45s ago by alice; revoked 4h, 15s ago: spamming the network
+<- AzAAD O ABAAA :---------------End of Info--------------
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [16:02:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :CSUSPEND #test 0 owner request
+<- AzAAD L #test :owner request
+<- AzAAD O ABAAA :X3 access to #test has been temporarily suspended.
+<- AzAAB O ABAAA :#test suspended by alice.
+log [16:02:20 01/04/2027] (X3:#test) [alice!alice@host.example.com:alice]: CSUSPEND 0 owner request
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1799164940
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [16:02:25 01/04/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :INFO #test
+<- AzAAD O ABAAA :Information About #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Mode Lock:           +tn
+<- AzAAD O ABAAA :Record Visitors:     4
+<- AzAAD O ABAAA :Owner:               alice
+<- AzAAD O ABAAA :Total User Count:    2
+<- AzAAD O ABAAA :Lamer Count:         0
+<- AzAAD O ABAAA :Visited:             3d, 4h ago.
+<- AzAAD O ABAAA :Registered:          3d, 4h ago.
+<- AzAAD O ABAAA :Registrar:           alice
+<- AzAAD O ABAAA :#test is suspended:
+<- AzAAD O ABAAA : 3d, 15s ago by alice: owner request
+<- AzAAD O ABAAA : 3d, 4h ago by alice; expired 3d, 1h ago: still spamming
+<- AzAAD O ABAAA : 3d, 4h ago by alice; revoked 3d, 4h ago: spamming the network
+<- AzAAD O ABAAA :---------------End of Info--------------
+-> ABAAA P X3@x3.test :CUNSUSPEND #test
+<- AzAAD J #test 1798804830
+<- Az M #test +o AzAAD 1798804830
+<- AzAAD M #test +tn 1798804830
+<- AzAAD O ABAAA :X3 access to #test has been restored.
+<- AzAAB O ABAAA :#test unsuspended by alice.
+log [16:02:35 01/04/2027] (X3:#test) [alice!alice@host.example.com:alice]: CUNSUSPEND
+-> ABAAA P X3@x3.test :CUNSUSPEND #test
+<- AzAAD O ABAAA :#test is not suspended.
+-> ABAAA P X3@x3.test :SEARCH COUNT FLAGS SUSPENDED
+<- AzAAD O ABAAA :Nothing matched the criteria of your search.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

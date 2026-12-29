@@ -1,0 +1,66 @@
+# ChanServ SET Modes, EnfModes, EnfOps, EnfHalfOps and DynLimit: the mode
+# lock, who may change modes against it, who may op and halfop users that are
+# not on the userlist, and the automatic channel limit.
+#
+# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
+# recorded in chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+# bob is an op (200) and is opped; carol has no access.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA M #test +o ABAAB
+
+# Setting a mode lock also sets the modes on the channel.
+ABAAA P X3@x3.test :SET #test Modes +nts-i
+ABAAA P X3@x3.test :SET #test Modes
+
+# EnfModes is 200: a change against the lock by carol is put back, one by bob
+# is accepted.  MODE with no arguments puts the locked modes back.
+ABAAC M #test -s
+ABAAB M #test -s
+ABAAA P X3@x3.test :MODE #test
+
+# With EnfModes 300 bob's change is put back too.
+ABAAA P X3@x3.test :SET #test EnfModes 300
+ABAAB M #test +i
+
+# "*" removes the mode lock; the channel keeps its modes, and carol's change
+# then stands.
+ABAAA P #test :!set modes *
+ABAAC M #test -s
+ABAAA P X3@x3.test :SET #test EnfModes 200
+
+# EnfOps is 300: bob may not op carol, by the ircd or through ChanServ.
+ABAAB M #test +o ABAAC
+ABAAB P X3@x3.test :OP #test carol
+# With EnfOps 200 he may.
+ABAAA P X3@x3.test :SET #test EnfOps 200
+ABAAB P X3@x3.test :OP #test carol
+ABAAA M #test -o ABAAC
+ABAAB M #test +o ABAAC
+ABAAA M #test -o ABAAC
+
+# EnfHalfOps is 300: bob may not halfop carol.  With EnfHalfOps 200 he may.
+ABAAB P X3@x3.test :HOP #test carol
+ABAAA P X3@x3.test :SET #test EnfHalfOps 200
+ABAAB P X3@x3.test :HOP #test carol
+
+# DynLimit: when a user joins and the channel has fewer than adjust_threshold
+# (5) free places, ChanServ sets the limit to the number of members plus 10,
+# adjust_delay (30 seconds) later.  ChanServ itself is one of the five members
+# after dave joins.
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAA P X3@x3.test :SET #test DynLimit on
+ABAAD J #test 1798804830
+ABAAA P X3@x3.test :SET #test DynLimit
+@+1m
+# When users leave and there are more than 10 free places, the limit comes
+# down again.
+ABAAD L #test
+ABAAA P X3@x3.test :SET #test DynLimit
+@+1m
+# Turning DynLimit off removes the limit.
+ABAAA P X3@x3.test :SET #test DynLimit off

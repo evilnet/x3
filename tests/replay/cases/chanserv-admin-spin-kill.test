@@ -1,0 +1,11 @@
+# ChanServ SPIN landing on "kill": the spinner is killed by ChanServ.
+
+%conf "wheel" ( => "wheel" ("kill"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin
+# bob is gone from the channel: three users are left.
+ABAAA P X3@x3.test :PEEK #test

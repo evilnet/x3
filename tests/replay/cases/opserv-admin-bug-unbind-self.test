@@ -1,0 +1,8 @@
+# UNBIND of the binding it is run through: "UNBIND O3 unbind" sent to O3.
+# The command replies "Unbound command unbind from O3." and X3 then reads
+# the freed binding to write the audit log entry.
+%xfail use after free of the command binding when UNBIND unbinds the binding it was run through (svccmd_invoke_argv, modcmd.c:830)
+
+%include include/users.inc
+ABAAA P O3@x3.test :UNBIND O3 unbind
+ABAAA P O3@x3.test :STATS UPLINK

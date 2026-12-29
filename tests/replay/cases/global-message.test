@@ -1,0 +1,74 @@
+# Global MESSAGE, LIST, MESSAGES and REMOVE: an oper stores messages for
+# each target class with the from, duration and sourceless options, lists
+# them, users of each class read theirs with MESSAGES, a timed message
+# expires, and messages are removed by ID.
+# Message IDs count every global notice X3 has sent (such as the one for the
+# channel registration in the setup), so the first one stored here is 8.
+
+%include include/users.inc
+%include include/channel.inc
+
+# bob becomes a support helper (needs security override).
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS +h
+ABAAA P O3@x3.test :GOD OFF
+
+# Nothing stored yet.
+ABAAA P Global@x3.test :LIST
+ABAAC P Global@x3.test :MESSAGES
+
+# One message per target class.  With no target the class is users.
+ABAAA P Global@x3.test :MESSAGE text Welcome to the test network
+ABAAA P Global@x3.test :MESSAGE target opers duration 1h text Oper meeting in one hour
+ABAAA P Global@x3.test :MESSAGE target helpers from Boss text Helpers, read the new guide
+ABAAA P Global@x3.test :MESSAGE target staff text Staff rota has changed
+ABAAA P Global@x3.test :MESSAGE target privileged text Privileged is another name for staff
+ABAAA P Global@x3.test :MESSAGE target all text For users and channels
+ABAAA P Global@x3.test :MESSAGE target authed text Thanks for registering
+ABAAA P Global@x3.test :MESSAGE target announcement text Community quiz on Friday
+ABAAA P Global@x3.test :MESSAGE target announce text Announce is the same class
+ABAAA P Global@x3.test :MESSAGE target channels text For every channel
+ABAAA P Global@x3.test :MESSAGE target rchannels text For registered channels
+# Two target options add up: users + channels is the class "all".
+ABAAA P Global@x3.test :MESSAGE target users target channels duration 30m text Two targets
+# sourceless drops the "Notice to [...] from ..." header.  The option also
+# swallows the word after it, so a filler word (here "x") is needed.
+ABAAA P Global@x3.test :MESSAGE sourceless x target users text A line with no header
+ABAAA P Global@x3.test :MESSAGE sourceless target users text sourceless ate the word target
+
+# Refusals: unknown target, unknown option, no text, too few words, not an oper.
+ABAAA P Global@x3.test :MESSAGE target nobody text hello
+ABAAA P Global@x3.test :MESSAGE colour red text hello
+ABAAA P Global@x3.test :MESSAGE target users duration 1h
+ABAAA P Global@x3.test :MESSAGE text
+ABAAB P Global@x3.test :MESSAGE text I am bob
+ABAAB P Global@x3.test :LIST
+ABAAB P Global@x3.test :REMOVE 1
+
+# The oper's list: ID, target class, time left, sender, text.
+ABAAA P Global@x3.test :LIST
+
+# MESSAGES: alice (oper) gets the oper and staff ones, bob (helper) the
+# helper and staff ones, carol (not logged in) neither.  All three get the
+# users, all, authed, channels and rchannels ones; none gets the
+# announcement ones.
+ABAAA P Global@x3.test :MESSAGES
+ABAAB P Global@x3.test :MESSAGES
+ABAAC P Global@x3.test :MESSAGES
+
+# 45 minutes later the 30-minute message is gone; the 1-hour one has 15
+# minutes left.
+@+45m
+ABAAA P Global@x3.test :LIST
+# Another 20 minutes and the 1-hour message is gone too.
+@+20m
+ABAAA P Global@x3.test :LIST
+
+# REMOVE by ID; an ID that does not exist (or was just removed) is refused.
+ABAAA P Global@x3.test :REMOVE 13
+ABAAA P Global@x3.test :REMOVE 13
+ABAAA P Global@x3.test :REMOVE 20
+ABAAA P Global@x3.test :REMOVE 999
+ABAAA P Global@x3.test :REMOVE
+ABAAA P Global@x3.test :LIST
+ABAAC P Global@x3.test :MESSAGES

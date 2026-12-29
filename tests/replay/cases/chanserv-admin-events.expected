@@ -1,0 +1,166 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 300
+<- AzAAD O ABAAA :Added bob to the #test user list with access Manager (300).
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 300
+-> ABAAB P X3@x3.test :ADDLAMER #test *!*@bad.example.org spam
+<- AzAAD M #test +b *!*@bad.example.org 1798804830
+<- AzAAD O ABAAB :Added *!*@bad.example.org to #test LAMERs.
+log [12:01:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: ADDLAMER *!*@bad.example.org spam
+-> ABAAB P #test :!addlamer *!*@worse.example.org flood
+<- AzAAD M #test +b *!*@worse.example.org 1798804830
+<- AzAAD O ABAAB :Added *!*@worse.example.org to #test LAMERs.
+log [12:01:15 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: addlamer *!*@worse.example.org flood
+-> ABAAB P X3@x3.test :DELLAMER #test *!*@bad.example.org
+<- AzAAD M #test -b *!*@bad.example.org 1798804830
+<- AzAAD O ABAAB :Ban(s) and LAMER(s) matching *!*@bad.example.org were removed.
+log [12:01:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DELLAMER *!*@bad.example.org
+-> ABAAB P #test :!voice carol
+<- AzAAD M #test +v ABAAC 1798804830
+<- AzAAD O ABAAB :Voiced users in #test.
+log [12:01:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+-> ABAAB P #test :!devoice carol
+<- AzAAD M #test -v ABAAC 1798804830
+<- AzAAD O ABAAB :Devoiced users in #test.
+log [12:01:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: devoice carol
+-> ABAAB P #test :!voice carol
+<- AzAAD M #test +v ABAAC 1798804830
+<- AzAAD O ABAAB :Voiced users in #test.
+log [12:01:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+-> ABAAB P #test :!devoice carol
+<- AzAAD M #test -v ABAAC 1798804830
+<- AzAAD O ABAAB :Devoiced users in #test.
+log [12:01:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: devoice carol
+-> ABAAB P #test :!voice carol
+<- AzAAD M #test +v ABAAC 1798804830
+<- AzAAD O ABAAB :Voiced users in #test.
+log [12:01:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+-> ABAAB P #test :!devoice carol
+<- AzAAD M #test -v ABAAC 1798804830
+<- AzAAD O ABAAB :Devoiced users in #test.
+log [12:01:50 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: devoice carol
+-> ABAAB P #test :!voice carol
+<- AzAAD M #test +v ABAAC 1798804830
+<- AzAAD O ABAAB :Voiced users in #test.
+log [12:01:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+-> ABAAB P #test :!devoice carol
+<- AzAAD M #test -v ABAAC 1798804830
+<- AzAAD O ABAAB :Devoiced users in #test.
+log [12:02:00 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: devoice carol
+log debug: Checking for expired bans
+-> ABAAB P #test :!op carol
+<- AzAAD M #test +o ABAAC 1798804830
+<- AzAAD O ABAAB :Opped users in #test.
+log [12:02:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: op carol
+-> ABAAB P #test :!deop carol
+<- AzAAD M #test -o ABAAC 1798804830
+<- AzAAD O ABAAB :Deopped users in #test.
+log [12:02:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: deop carol
+-> ABAAB P X3@x3.test :TOPIC #test Welcome
+<- AzAAD T #test bob!bob@other.example.net 1798804830 1798804930 :Welcome
+log [12:02:15 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: TOPIC Welcome
+-> ABAAC P X3@x3.test :EVENTS #test
+<- AzAAD O ABAAC :You lack access to #test.
+-> ABAAB P X3@x3.test :EVENTS #test
+<- AzAAD O ABAAB :Channel Events for #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :[12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+<- AzAAD O ABAAB :[12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 300
+<- AzAAD O ABAAB :[12:01:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: ADDLAMER *!*@bad.example.org spam
+<- AzAAD O ABAAB :[12:01:15 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: addlamer *!*@worse.example.org flood
+<- AzAAD O ABAAB :[12:01:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DELLAMER *!*@bad.example.org
+<- AzAAD O ABAAB :[12:01:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+<- AzAAD O ABAAB :[12:01:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: devoice carol
+<- AzAAD O ABAAB :[12:01:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+<- AzAAD O ABAAB :[12:01:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: devoice carol
+<- AzAAD O ABAAB :[12:01:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: voice carol
+<- AzAAD O ABAAB :-----------Found  10 Matches------------
+-> ABAAB P X3@x3.test :EVENTS #test 2
+<- AzAAD O ABAAB :Channel Events for #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :[12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+<- AzAAD O ABAAB :[12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 300
+<- AzAAD O ABAAB :-----------Found   2 Matches------------
+-> ABAAB P X3@x3.test :EVENTS #test 20 *lamer*
+<- AzAAD O ABAAB :Channel Events for #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :[12:01:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: ADDLAMER *!*@bad.example.org spam
+<- AzAAD O ABAAB :[12:01:15 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: addlamer *!*@worse.example.org flood
+<- AzAAD O ABAAB :[12:01:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: DELLAMER *!*@bad.example.org
+<- AzAAD O ABAAB :-----------Found   3 Matches------------
+-> ABAAB P X3@x3.test :EVENTS #test 20 kick*
+<- AzAAD O ABAAB :Channel Events for #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :Nothing matched the criteria of your search.
+-> ABAAC P X3@x3.test :LAST #test
+<- AzAAD O ABAAC :You lack access to #test.
+-> ABAAB P X3@x3.test :LAST #test
+<- AzAAD O ABAAB :Channel Events for #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :[12:02:15 01/01/2027]  [bob:bob]: TOPIC Welcome
+<- AzAAD O ABAAB :[12:02:10 01/01/2027]  [bob:bob]: deop carol
+<- AzAAD O ABAAB :[12:02:05 01/01/2027]  [bob:bob]: op carol
+<- AzAAD O ABAAB :[12:02:00 01/01/2027]  [bob:bob]: devoice carol
+<- AzAAD O ABAAB :[12:01:55 01/01/2027]  [bob:bob]: voice carol
+<- AzAAD O ABAAB :[12:01:50 01/01/2027]  [bob:bob]: devoice carol
+<- AzAAD O ABAAB :[12:01:45 01/01/2027]  [bob:bob]: voice carol
+<- AzAAD O ABAAB :[12:01:40 01/01/2027]  [bob:bob]: devoice carol
+<- AzAAD O ABAAB :[12:01:35 01/01/2027]  [bob:bob]: voice carol
+<- AzAAD O ABAAB :[12:01:30 01/01/2027]  [bob:bob]: devoice carol
+<- AzAAD O ABAAB :--------- Stopping at 10 lines ---------
+-> ABAAB P X3@x3.test :LAST #test 2
+<- AzAAD O ABAAB :Channel Events for #test
+<- AzAAD O ABAAB :----------------------------------------
+<- AzAAD O ABAAB :[12:02:15 01/01/2027]  [bob:bob]: TOPIC Welcome
+<- AzAAD O ABAAB :[12:02:10 01/01/2027]  [bob:bob]: deop carol
+<- AzAAD O ABAAB :--------- Stopping at 2 lines ---------
+-> ABAAB P X3@x3.test :LAST #test 0
+<- AzAAD O ABAAB :Invalid argument.  must be 1-200
+-> ABAAB P X3@x3.test :LAST #test 500
+<- AzAAD O ABAAB :Invalid argument.  must be 1-200
+-> ABAAA P X3@x3.test :LAST #test 3
+<- AzAAD O ABAAA :Channel Events for #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :[12:02:15 01/01/2027]  [bob!bob@other.example.net:bob]: TOPIC Welcome
+<- AzAAD O ABAAA :[12:02:10 01/01/2027]  [bob!bob@other.example.net:bob]: deop carol
+<- AzAAD O ABAAA :[12:02:05 01/01/2027]  [bob!bob@other.example.net:bob]: op carol
+<- AzAAD O ABAAA :--------- Stopping at 3 lines ---------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

@@ -1,0 +1,88 @@
+# OpServ STATS subcommands that list what OpServ keeps: bad words, links,
+# max clients, network, reserved nicks, trusted hosts, uplink, uptime,
+# alerts, gags, timeq, glines and shuns; plus MAP and RESETMAX.  Each list
+# is shown empty, then again after alice (root) has put an entry in it.
+# OpServ's nick is O3.
+
+# STATS UPTIME: the uptime is the real clock minus the replay clock, and the
+# CPU time is the real CPU time of this run.
+%mask (?<=Uptime: )[^(]*(?=\()
+%mask (?<=CPU time )[0-9.]+u/[0-9.]+s
+
+%include include/users.inc
+# A second server behind the uplink, with one user, so that the server
+# lists have more than one level.
+AB S leaf.test 2 0 1798804800 J10 ACAAB +h6 :A leaf
+AC N dave 2 1798804800 dave leaf.example.com +i B]AAAE ACAAA :Dave
+AC EB
+
+# STATS alone lists its subcommands.
+ABAAA P O3@x3.test :STATS
+
+# Everything empty.
+ABAAA P O3@x3.test :STATS BAD
+ABAAA P O3@x3.test :STATS RESERVED
+ABAAA P O3@x3.test :STATS TRUSTED
+ABAAA P O3@x3.test :STATS ALERTS
+ABAAA P O3@x3.test :STATS GAGS
+ABAAA P O3@x3.test :STATS GLINES
+ABAAA P O3@x3.test :STATS SHUNS
+
+# The network: server tree (MAP is the same command), per-server counts,
+# numerics and link times, the uplink from the config, uptime, timer queue.
+ABAAA P O3@x3.test :STATS LINKS
+ABAAA P O3@x3.test :MAP
+ABAAA P O3@x3.test :STATS NETWORK
+ABAAA P O3@x3.test :STATS NETWORK2
+ABAAA P O3@x3.test :STATS UPLINK
+ABAAA P O3@x3.test :STATS UPTIME
+ABAAA P O3@x3.test :STATS TIMEQ
+
+# Max clients: 9 with dave.  dave quits, the maximum stays; RESETMAX sets it
+# to the current 8.
+ABAAA P O3@x3.test :STATS MAX
+ACAAA Q :Quit
+ABAAA P O3@x3.test :STATS MAX
+ABAAA P O3@x3.test :RESETMAX
+ABAAA P O3@x3.test :STATS MAX
+
+# Put one or two entries in each list (these commands have their own tests).
+ABAAA P O3@x3.test :ADDBAD warez
+ABAAA P O3@x3.test :ADDBAD xdcc
+ABAAA P O3@x3.test :ADDEXEMPT #warezwatch
+ABAAA P O3@x3.test :RESERVE Admin admin reserved.example.com Reserved for staff
+ABAAA P O3@x3.test :ADDTRUST 192.0.2.7 20 1h Shell provider
+ABAAA P O3@x3.test :ADDTRUST 198.51.100.9 0 0 Web gateway
+ABAAA P O3@x3.test :ADDALERT spambot notice nick spam*
+ABAAA P O3@x3.test :ADDALERT oldident kill expire 1h ident old
+ABAAA P O3@x3.test :GAG *!*@gagged.example.org 1h Flooding services
+ABAAA P O3@x3.test :GAG *!*@forever.example.org 0 Never listen
+ABAAA P O3@x3.test :GLINE *@banned.example.org 1h Go away
+ABAAA P O3@x3.test :SHUN *@shunned.example.org 1h Be quiet
+
+# The same lists with entries.
+ABAAA P O3@x3.test :STATS BAD
+ABAAA P O3@x3.test :STATS RESERVED
+ABAAA P O3@x3.test :STATS TRUSTED
+ABAAA P O3@x3.test :STATS ALERTS
+ABAAA P O3@x3.test :STATS GAGS
+ABAAA P O3@x3.test :STATS GLINES
+ABAAA P O3@x3.test :STATS SHUNS
+
+# With an argument: one trusted host (known and unknown), alerts by filter,
+# name and owner, one gline and one shun (known and unknown).
+ABAAA P O3@x3.test :STATS TRUSTED 192.0.2.7
+ABAAA P O3@x3.test :STATS TRUSTED 203.0.113.1
+ABAAA P O3@x3.test :STATS ALERTS *spam*
+ABAAA P O3@x3.test :STATS ALERTS oldident
+ABAAA P O3@x3.test :STATS ALERTS alice
+ABAAA P O3@x3.test :STATS ALERTS nobody
+ABAAA P O3@x3.test :STATS GLINES *@banned.example.org
+ABAAA P O3@x3.test :STATS GLINES *@other.example.org
+ABAAA P O3@x3.test :STATS SHUNS *@shunned.example.org
+ABAAA P O3@x3.test :STATS SHUNS *@other.example.org
+
+# Refused: bob has an account but is not an oper, so O3 ignores him with an
+# error; carol is not even logged in.
+ABAAB P O3@x3.test :STATS LINKS
+ABAAC P O3@x3.test :STATS UPTIME

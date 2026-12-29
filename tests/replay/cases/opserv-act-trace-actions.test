@@ -1,0 +1,96 @@
+# OpServ TRACE with the actions that do something to the matching users:
+# PRIVMSG, NOTICE, VERSION, MARK, SVSJOIN, SVSPART, GAG, GLINE, SHUN,
+# TEMPSHUN and KILL, with the criteria that belong to them (REASON, DURATION,
+# SILENT, ABUSE OPERS, MARK, CHANTARGET, CHECKRESTRICTIONS, VERSION, MARKED).
+# Every search is narrowed to the test's own users on leaf.test.
+
+%include include/users.inc
+%include include/opserv-act-cast.inc
+
+# PRIVMSG and NOTICE send the REASON text to each match; without a reason
+# nothing is sent.
+ABAAA P O3@x3.test :TRACE PRIVMSG server leaf.test reason Server maintenance in five minutes
+ABAAA P O3@x3.test :TRACE NOTICE channel @#lobby reason Please keep the channel tidy
+ABAAA P O3@x3.test :TRACE NOTICE nick grace
+
+# VERSION sends a CTCP VERSION to each match (the ^A characters around it
+# are in this file and in the transcript as raw bytes).  X3 learns a client's
+# version from the reply, a NOTICE to OpServ (dave), or from a CVERSION mark
+# sent by the user's server (erin).  The VERSION criterion searches it and
+# WHOIS shows it; the copy taken from the NOTICE keeps the closing ^A.
+ABAAA P O3@x3.test :TRACE VERSION mask *!*@*.fourth.example.com
+ACAAA O AzAAA :VERSION mIRC v7.72
+AC MK erin CVERSION :HexChat 2.16.1
+ABAAA P O3@x3.test :TRACE PRINT version *mirc*
+ABAAA P O3@x3.test :TRACE COUNT version *2*
+ABAAA P O3@x3.test :WHOIS dave
+ABAAA P O3@x3.test :WHOIS erin
+
+# MARK needs a MARK criterion naming the mark; MARKED searches for it.
+ABAAA P O3@x3.test :TRACE MARK ip 192.0.2.9 mark proxy
+ABAAA P O3@x3.test :TRACE PRINT marked proxy
+ABAAA P O3@x3.test :TRACE COUNT marked p*
+ABAAA P O3@x3.test :TRACE MARK ip 192.0.2.9
+ABAAA P O3@x3.test :TRACE MARK ip 192.0.2.9 mark not_valid!
+ABAAA P O3@x3.test :TRACE PRINT ip 192.0.2.9 mark proxy
+
+# SVSJOIN and SVSPART need a CHANTARGET.  With CHECKRESTRICTIONS the SVSJOIN
+# is not sent into a channel the user could not join (#closed is +i).
+ABAAA P O3@x3.test :TRACE SVSJOIN ip 192.0.2.9 chantarget #quarantine
+ACAAC C #quarantine 1798805000
+ACAAD J #quarantine 1798805000
+ABAAA P O3@x3.test :TRACE SVSJOIN ip 192.0.2.9 chantarget #quarantine
+ABAAA P O3@x3.test :TRACE SVSPART ip 192.0.2.9 chantarget #quarantine
+ACAAD L #quarantine
+ABAAA P O3@x3.test :TRACE SVSPART nick grace chantarget #quarantine
+ABAAA P O3@x3.test :TRACE SVSJOIN nick grace
+ABAAA P O3@x3.test :TRACE SVSPART nick grace
+ABAAA P O3@x3.test :TRACE SVSJOIN nick grace chantarget quarantine
+ABAAB C #closed 1798805000
+ABAAB M #closed +i
+ABAAA P O3@x3.test :TRACE SVSJOIN nick grace chantarget #closed checkrestrictions yes
+ABAAA P O3@x3.test :TRACE SVSJOIN nick grace chantarget #closed checkrestrictions no
+
+# GAG gags *!*@host of each match, for DURATION if given.
+ABAAA P O3@x3.test :TRACE GAG nick dave duration 10m reason Cooling off
+ABAAA P O3@x3.test :TRACE GAG nick erin
+ABAAA P O3@x3.test :STATS GAGS
+ABAAA P O3@x3.test :UNGAG *!*@dsl-8.fourth.example.com
+
+# GLINE bans *@ip of each match for DURATION, or block_gline_duration (12h).
+# SILENT yes marks it AUTO for the ircd.
+ABAAA P O3@x3.test :TRACE GLINE nick dave duration 1h reason Drones
+ABAAA P O3@x3.test :TRACE GLINE nick erin silent yes
+ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+
+# SHUN shuns *@host of each match; TEMPSHUN asks the ircd to shun just the
+# connection.
+ABAAA P O3@x3.test :TRACE SHUN nick dave duration 2h reason Too loud
+ABAAA P O3@x3.test :TRACE SHUN nick erin
+ABAAA P O3@x3.test :STRACE PRINT mask *@*
+ABAAA P O3@x3.test :TRACE TEMPSHUN nick dave reason Quiet for now
+
+# Opers are spared by the adverse actions unless ABUSE OPERS is given: bob is
+# made an oper here.  The count still includes him either way.
+ABAAB M bob +o
+ABAAA P O3@x3.test :TRACE GLINE nick bob reason Not this time
+ABAAA P O3@x3.test :TRACE GLINE nick bob abuse opers reason Even opers
+ABAAA P O3@x3.test :TRACE KILL nick bob
+ABAAA P O3@x3.test :TRACE KILL nick O3 abuse opers
+
+# KILL disconnects each match, with the REASON or a default one.
+ABAAA P O3@x3.test :TRACE KILL nick grace reason Clone of frank
+ABAAA P O3@x3.test :TRACE KILL mask *!*@*.fourth.example.com
+ABAAA P O3@x3.test :TRACE COUNT server leaf.test
+
+# bob (oper, access 300) may search but not act: PRINT needs 0, KILL 600.
+ABAAA P O3@x3.test :ACCESS bob 300
+ABAAB P O3@x3.test :TRACE PRINT nick frank
+ABAAB P O3@x3.test :TRACE KILL nick frank
+
+# With access 650 he may GLINE, but not with SILENT (silent_level is 700),
+# and not MARK (999).
+ABAAA P O3@x3.test :ACCESS bob 650
+ABAAB P O3@x3.test :TRACE GLINE nick frank silent yes
+ABAAB P O3@x3.test :TRACE MARK nick frank mark evil
+ABAAB P O3@x3.test :TRACE GLINE nick frank duration 5m reason Allowed at 650

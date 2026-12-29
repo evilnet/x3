@@ -1,0 +1,93 @@
+# OpServ TRACE with the actions that only report (PRINT, COUNT, DOMAINS) and
+# every search criterion.  The actions that do something to the matching
+# users are in opserv-act-trace-actions.
+
+%include include/users.inc
+%include include/opserv-act-cast.inc
+
+# No criteria but a server: everyone on it.  X3's own users are found too.
+ABAAA P O3@x3.test :TRACE PRINT server leaf.test
+ABAAA P O3@x3.test :TRACE PRINT server x3.test
+ABAAA P O3@x3.test :TRACE COUNT server *.test
+
+# By hostmask and by its parts.
+ABAAA P O3@x3.test :TRACE PRINT mask *!*@*.fourth.example.com
+ABAAA P O3@x3.test :TRACE PRINT nick *a*
+ABAAA P O3@x3.test :TRACE PRINT ident ~*
+ABAAA P O3@x3.test :TRACE PRINT host *.example.??? limit 2
+ABAAA P O3@x3.test :TRACE PRINT info *e*
+ABAAA P O3@x3.test :TRACE PRINT ip 192.0.2.9
+ABAAA P O3@x3.test :TRACE PRINT ip 192.0.2.0/24
+
+# By account, login state and OpServ access (alice 1000, bob 300).  A "less
+# than" comparison never matches users with no access at all.
+ABAAA P O3@x3.test :ACCESS bob 300
+ABAAA P O3@x3.test :TRACE PRINT account b*
+ABAAA P O3@x3.test :TRACE PRINT authed yes
+ABAAA P O3@x3.test :TRACE COUNT authed no server *.test
+ABAAA P O3@x3.test :TRACE PRINT access >500
+ABAAA P O3@x3.test :TRACE PRINT access >=300
+ABAAA P O3@x3.test :TRACE PRINT access =1000
+ABAAA P O3@x3.test :TRACE PRINT access <=999
+ABAAA P O3@x3.test :TRACE PRINT access <300
+ABAAA P O3@x3.test :TRACE PRINT access 301
+
+# By channel: everyone, ops (@), voiced (+), neither (-), and two channels.
+ABAAA P O3@x3.test :TRACE PRINT channel #lobby
+ABAAA P O3@x3.test :TRACE PRINT channel @#lobby
+ABAAA P O3@x3.test :TRACE PRINT channel +#lobby
+ABAAA P O3@x3.test :TRACE PRINT channel -#lobby
+ABAAA P O3@x3.test :TRACE PRINT channel #TheOps channel #OperServ nick ?3
+ABAAA P O3@x3.test :TRACE PRINT numchannels 0 server leaf.test
+ABAAA P O3@x3.test :TRACE PRINT channel #nosuchchannel
+
+# By user modes, by time on the network, by a leading space in the real name,
+# and by how many connections share the address.
+ABAAA P O3@x3.test :TRACE PRINT modes +w
+ABAAA P O3@x3.test :TRACE PRINT modes +o-k
+ABAAA P O3@x3.test :TRACE COUNT nickage <10s
+ABAAA P O3@x3.test :TRACE COUNT nickage <=1h server leaf.test
+ABAAA P O3@x3.test :TRACE COUNT nickage >10m
+ABAAA P O3@x3.test :TRACE COUNT linked >=1m server leaf.test
+ABAAA P O3@x3.test :TRACE COUNT linked 1h server leaf.test
+ABAAA P O3@x3.test :TRACE COUNT last 1h server leaf.test
+ABAAA P O3@x3.test :TRACE PRINT info_space yes
+ABAAA P O3@x3.test :TRACE COUNT info_space no server leaf.test
+ABAAA P O3@x3.test :TRACE PRINT clones 2
+
+# One field compared with another of the same user, and regular expressions.
+ABAAA P O3@x3.test :TRACE PRINT info &nick
+ABAAA P O3@x3.test :TRACE COUNT nick &ident
+ABAAA P O3@x3.test :TRACE PRINT regex yes nick ^[d-f] host example
+ABAAA P O3@x3.test :TRACE PRINT regex yes nick ^[d-f
+ABAAA P O3@x3.test :TRACE PRINT regex no nick ^[d-f]
+
+# By SSL client certificate fingerprint, once the ircd has reported one for
+# frank; colons in the search are ignored and * matches any certificate.
+AC MK frank SSLCLIFP :0123456789ABCDEF0123456789ABCDEF01234567
+ABAAA P O3@x3.test :TRACE PRINT certfp 01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67
+ABAAA P O3@x3.test :TRACE COUNT certfp *
+ABAAA P O3@x3.test :WHOIS frank
+
+# LOG writes the matches to X3's log as well.
+ABAAA P O3@x3.test :TRACE COUNT log ident ~grace
+
+# DOMAINS counts users per domain: two name parts by default, DEPTH to change
+# it.  Hosts that are addresses are grouped by their leading octets.
+ABAAA P O3@x3.test :TRACE DOMAINS server *.test
+ABAAA P O3@x3.test :TRACE DOMAINS server leaf.test depth 3
+ABAAA P O3@x3.test :TRACE DOMAINS server leaf.test depth 1 limit 1
+
+# Refused: an unknown action, an unknown criterion, a criterion with no
+# value, a bad mask, a bad address, authed no with an account.
+ABAAA P O3@x3.test :TRACE DANCE nick bob
+ABAAA P O3@x3.test :TRACE PRINT colour blue
+ABAAA P O3@x3.test :TRACE PRINT nick
+ABAAA P O3@x3.test :TRACE PRINT mask bob
+ABAAA P O3@x3.test :TRACE PRINT ip not.an.address
+ABAAA P O3@x3.test :TRACE PRINT authed no account bob
+ABAAA P O3@x3.test :TRACE PRINT authed maybe
+ABAAA P O3@x3.test :TRACE PRINT nick zebra
+
+# carol is not an oper.
+ABAAC P O3@x3.test :TRACE PRINT nick alice

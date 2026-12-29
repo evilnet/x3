@@ -1,0 +1,6 @@
+# Global MESSAGE with "duration" as its last word: an oper gives the option
+# no value, and X3 crashes instead of asking for one.
+%xfail MESSAGE ending in "duration" passes a NULL argument to ParseInterval (message_create, global.c:274)
+
+%include include/users.inc
+ABAAA P Global@x3.test :MESSAGE from x duration

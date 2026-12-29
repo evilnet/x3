@@ -1,0 +1,18 @@
+# ChanServ SPIN landing on "svsignore": the services ignore the spinner for
+# up to two minutes.  An oper cannot be ignored and is told so instead.
+
+%conf "wheel" ( => "wheel" ("svsignore"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin
+# bob gets no answer from ChanServ now; three minutes later bob does.
+ABAAB P X3@x3.test :PING
+ABAAA P X3@x3.test :PING
+@+3m
+ABAAB P X3@x3.test :PING
+
+# alice is an oper.
+ABAAA P #test :!spin

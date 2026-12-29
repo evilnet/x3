@@ -1,0 +1,16 @@
+# ChanServ refuses to set extended bans (masks that start with "~").  This
+# is in a file of its own because is_ircmask() leaks a copy of every such
+# mask, so this test needs "leak:is_ircmask" in lsan.supp.
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob manager
+
+ABAAB P X3@x3.test :BAN #test ~a:gina
+ABAAB P X3@x3.test :KICKBAN #test ~a:gina
+ABAAB P X3@x3.test :ADDLAMER #test ~a:gina no extended bans
+ABAAB P X3@x3.test :ADDTIMEDLAMER #test ~a:gina 1h no extended bans
+
+# One set by a user directly can be lifted with UNBAN.
+ABAAA M #test +b ~a:gina
+ABAAB P X3@x3.test :UNBAN #test ~a:gina

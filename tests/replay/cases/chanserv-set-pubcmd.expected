@@ -1,0 +1,112 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
+<- AzAAA O ABAAA :Option FLAGS for set has been set.
+<- AzAAA O ABAAA :set is a binding of: ChanServ.set
+<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
+<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
+<- AzAAA O ABAAA :set has been used 0 times.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
+-> ABAAA P X3@x3.test :ADDUSER #test *bob op
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob op
+-> ABAAC P #test :!ping
+<- AzAAD P #test :carol: Pong!
+-> ABAAA P X3@x3.test :SET #test PubCmd 200
+<- AzAAD O ABAAA :PubCmd       200 - and above can use public commands.
+-> ABAAC P #test :!ping
+<- AzAAD O ABAAC :Public commands in #test are restricted.
+-> ABAAB P #test :!ping
+<- AzAAD P #test :bob: Pong!
+-> ABAAC P X3@x3.test :PING
+<- AzAAD O ABAAC :Pong!
+-> ABAAA P #test :!set pubcmd 501
+<- AzAAD O ABAAA :PubCmd       501 - and above can use public commands.
+-> ABAAA P #test :!set pubcmd 0
+<- AzAAD O ABAAA :Public commands in #test are restricted.
+-> ABAAA P X3@x3.test :SET #test PubCmd 0
+<- AzAAD O ABAAA :PubCmd       0 - and above can use public commands.
+-> ABAAA P X3@x3.test :SET #test Toys 1
+<- AzAAD O ABAAA :Toys         1 - Toys will only reply privately.
+-> ABAAC P #test :!ping
+<- AzAAD O ABAAC :Pong!
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :SET #test Toys 0
+<- AzAAD O ABAAA :Toys         0 - Toys are completely disabled.
+-> ABAAC P #test :!ping
+<- AzAAD O ABAAC :Toys are disabled in #test.
+-> ABAAA P X3@x3.test :SET #test Toys 2
+<- AzAAD O ABAAA :Toys         2 - Toys will reply publicly.
+-> ABAAA P X3@x3.test :SET #test Toys
+<- AzAAD O ABAAA :Toys         2 - Toys will reply publicly.
+-> ABAAB P X3@x3.test :SET #test Toys 1
+<- AzAAD O ABAAB :You lack sufficient access to use this command.
+-> ABAAA P X3@x3.test :SET #test Setters 200
+<- AzAAD O ABAAA :Setters      200 - and above can change these settings.
+-> ABAAB P X3@x3.test :SET #test Toys 1
+<- AzAAD O ABAAB :Toys         1 - Toys will only reply privately.
+-> ABAAB P X3@x3.test :SET #test Setters 300
+<- AzAAD O ABAAB :You cannot change any setting to above your level.
+-> ABAAB P X3@x3.test :SET #test Setters 100
+<- AzAAD O ABAAB :Setters      100 - and above can change these settings.
+-> ABAAA P X3@x3.test :SET #test Setters owner
+<- AzAAD O ABAAA :Setters      500 - and above can change these settings.
+-> ABAAB P X3@x3.test :SET #test Toys 2
+<- AzAAD O ABAAB :You lack sufficient access to use this command.
+-> ABAAB L #test
+-> ABAAB P X3@x3.test :INVITEME #test
+<- AzAAD I bob #test
+log [12:03:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: INVITEME
+-> ABAAA P X3@x3.test :SET #test InviteMe 300
+<- AzAAD O ABAAA :InviteMe     300 - Userlevel required to invite self.
+-> ABAAB P X3@x3.test :INVITEME #test
+<- AzAAD O ABAAB :You lack sufficient access in #test for X3 to invite you.
+-> ABAAB P X3@x3.test :USET #test AutoInvite on
+<- AzAAD O ABAAB :You lack sufficient access in #test for X3 to invite you.
+<- AzAAD O ABAAB :AutoInvite   On
+log [12:03:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET AutoInvite on
+-> ABAAA P X3@x3.test :SET #test InviteMe op
+<- AzAAD O ABAAA :InviteMe     200 - Userlevel required to invite self.
+-> ABAAB P X3@x3.test :INVITEME #test
+<- AzAAD I bob #test
+log [12:03:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: INVITEME
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

@@ -1,0 +1,8 @@
+# TELL with a single word of 450 characters (it fits in one IRC line).
+# X3 writes one byte past the end of the buffer it builds the notice in.
+# A word of 449 characters does not do it.
+%xfail stack buffer overflow by one byte when a notice holds a word of 450 characters or more (vsend_message, helpfile.c:742, called from cmd_tell, modcmd.c:2092)
+
+%include include/users.inc
+ABAAA P O3@x3.test :TELL bob xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ABAAA P O3@x3.test :STATS UPLINK

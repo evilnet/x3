@@ -1,0 +1,60 @@
+# SpamServ REGISTER, UNREGISTER and STATUS: staff with security override
+# put SpamServ in a channel that ChanServ has registered; the channel's
+# owner removes it again with UNREGISTER ... CONFIRM; STATUS shows counts
+# to anyone and memory use or the channel list to opers.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+# STATUS MEMORY prints sizes of C structures, which depend on the build.
+%mask [ ]+[0-9.e+-]+ (Byte|KiloByte|MegaByte)
+
+%include include/spamserv-on.inc
+%include include/users.inc
+%include include/channel.inc
+# A channel that ChanServ has not registered.
+ABAAB C #plain 1798804900
+
+# Nothing registered yet.
+ABAAC P SpamServ@x3.test :STATUS
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+
+# REGISTER is refused without an account, and without security override
+# even for alice (root, oper, owner of #test).
+ABAAC P SpamServ@x3.test :REGISTER #test
+ABAAB P SpamServ@x3.test :REGISTER #test
+ABAAA P SpamServ@x3.test :REGISTER #test
+ABAAA P O3@x3.test :GOD ON
+# Refused: a channel ChanServ does not know, and no channel at all.
+ABAAA P SpamServ@x3.test :REGISTER #plain
+ABAAA P SpamServ@x3.test :REGISTER
+# Registered: SpamServ joins and is opped, opers get a notice from Global.
+ABAAA P SpamServ@x3.test :REGISTER #test
+ABAAA P SpamServ@x3.test :REGISTER #test
+# The debug channel (#OperServ in the config) cannot be registered, even
+# once ChanServ has it.
+ABAAA P X3@x3.test :REGISTER #OperServ *alice
+ABAAA P SpamServ@x3.test :REGISTER #OperServ
+ABAAA P O3@x3.test :GOD OFF
+
+# STATUS: counts for anyone (carol by message, bob in the channel with
+# SpamServ's trigger character %); MEMORY and CHANNELS only do something
+# for an oper.
+ABAAC P SpamServ@x3.test :STATUS
+ABAAB P #test :%status
+ABAAB P SpamServ@x3.test :STATUS CHANNELS
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+ABAAA P SpamServ@x3.test :STATUS MEMORY
+
+# UNREGISTER: only the channel's owner; without security override the word
+# CONFIRM is required.  SpamServ parts and opers get a notice.
+ABAAC P SpamServ@x3.test :UNREGISTER #test CONFIRM
+ABAAB P SpamServ@x3.test :UNREGISTER #test CONFIRM
+ABAAA P SpamServ@x3.test :UNREGISTER #test
+ABAAA P SpamServ@x3.test :UNREGISTER #test CONFIRM
+ABAAA P SpamServ@x3.test :UNREGISTER #test CONFIRM
+ABAAA P SpamServ@x3.test :UNREGISTER #plain CONFIRM
+ABAAA P SpamServ@x3.test :STATUS CHANNELS
+
+# With security override no CONFIRM is needed.
+ABAAA P O3@x3.test :GOD ON
+ABAAA P SpamServ@x3.test :REGISTER #test
+ABAAA P SpamServ@x3.test :UNREGISTER #test

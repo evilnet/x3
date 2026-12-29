@@ -1,0 +1,87 @@
+# AuthServ with nick registration on (disable_nicks 0): REGNICK, UNREGNICK,
+# OREGNICK, OUNREGNICK, NICKINFO, RECLAIM (reclaim_action kill), STATUS,
+# AUTH by nick, the warning to someone who takes a registered nick, the
+# per-account nick limit and nick expiry.
+
+%conf "disable_nicks" "1"; => "disable_nicks" "0";
+%conf "nicks_per_account" "4"; => "nicks_per_account" "2";
+%conf "warn_nick_owned" "0"; => "warn_nick_owned" "1";
+%conf "reclaim_action" "none"; => "reclaim_action" "kill";
+%conf "expire_nicks" "0"; => "expire_nicks" "1";
+
+# REGISTER also registers the nick the user has at that moment.
+%include include/users.inc
+
+# STATUS counts the caller's nicks, or says the caller is not logged in.
+ABAAB P AuthServ@x3.test :STATUS
+ABAAC P AuthServ@x3.test :STATUS
+
+# NICKINFO for a registered nick in use, and for one that is not registered.
+ABAAB P AuthServ@x3.test :NICKINFO alice
+ABAAB P AuthServ@x3.test :NICKINFO carol
+
+# REGNICK registers the current nick: already registered, then a second
+# nick, then a third, which is over the limit of 2.  A nick that does not
+# match valid_nick_regex cannot be registered.
+ABAAB P AuthServ@x3.test :REGNICK
+ABAAB N bobby 1798804900
+ABAAB P AuthServ@x3.test :REGNICK
+ABAAB N bob3 1798804910
+ABAAB P AuthServ@x3.test :REGNICK
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+ABAAC N car^ol 1798804920
+ABAAC P AuthServ@x3.test :REGNICK
+ABAAC N carol 1798804930
+ABAAB N bob 1798804940
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+
+# A user who takes a registered nick without being logged in to its account
+# is warned (warn_nick_owned).
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD N bobby 1798805010
+
+# RECLAIM: an unregistered nick, somebody else's nick, the caller's own
+# current nick, then dave on bobby, who is killed (reclaim_action kill).
+# Afterwards nobody is using the nick.
+ABAAB P AuthServ@x3.test :RECLAIM nosuchnick
+ABAAB P AuthServ@x3.test :RECLAIM alice
+ABAAB P AuthServ@x3.test :RECLAIM bob
+ABAAB P AuthServ@x3.test :RECLAIM bobby
+ABAAB P AuthServ@x3.test :RECLAIM bobby
+ABAAB P AuthServ@x3.test :NICKINFO bobby
+
+# AUTH with only a password picks the account that owns the caller's nick;
+# on an unregistered nick it is refused.
+AB N bobby 1 1798805100 bob fifth.example.org +i B]AAAF ABAAE :Bob again
+ABAAE P AuthServ@x3.test :AUTH secretpw2
+AB N erin 1 1798805110 erin sixth.example.com +i B]AAAG ABAAF :Erin
+ABAAF P AuthServ@x3.test :AUTH secretpw2
+ABAAE Q :Quit
+
+# UNREGNICK: somebody else's nick, an unregistered nick, a named nick, and
+# without an argument the current nick.
+ABAAC P AuthServ@x3.test :UNREGNICK bobby
+ABAAC P AuthServ@x3.test :UNREGNICK nosuchnick
+ABAAB P AuthServ@x3.test :UNREGNICK bobby
+ABAAC P AuthServ@x3.test :UNREGNICK
+ABAAC P AuthServ@x3.test :STATUS
+
+# OREGNICK and OUNREGNICK need security override.  OREGNICK gives a nick
+# to an account (by *account or by the nick of a logged-in user) and is not
+# held to the limit; a taken nick and an invalid one are refused.
+ABAAB P AuthServ@x3.test :OREGNICK *bob robert
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OREGNICK *bob robert
+ABAAA P AuthServ@x3.test :OREGNICK bob bobby
+ABAAA P AuthServ@x3.test :OREGNICK carol robert
+ABAAA P AuthServ@x3.test :OREGNICK *bob Bad^Nick
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAA P AuthServ@x3.test :SEARCH PRINT NICKMASK rob*
+ABAAA P AuthServ@x3.test :OUNREGNICK robert
+ABAAA P AuthServ@x3.test :OUNREGNICK robert
+
+# Nick expiry (expire_nicks on, nick_expire_delay 900d): bob stays online
+# as bob, so his account and that nick stay; the nick bobby, which nobody
+# from the account used in that time, is dropped.
+@+901d
+ABAAB P AuthServ@x3.test :ACCOUNTINFO

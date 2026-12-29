@@ -1,0 +1,10 @@
+# ChanServ SPIN landing on "abusewhois": a line is added to the spinner's
+# WHOIS (an SWHOIS to the ircd).
+
+%conf "wheel" ( => "wheel" ("abusewhois"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin

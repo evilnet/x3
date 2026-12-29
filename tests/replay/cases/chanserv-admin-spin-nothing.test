@@ -1,0 +1,16 @@
+# ChanServ SPIN (the wheel of misfortune) landing on "nothing", and who may
+# spin at all: SPIN needs an account and only works typed in a channel.
+
+%conf "wheel" ( => "wheel" ("nothing"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+# carol has no account.  A SPIN by message does nothing and says nothing.
+ABAAC P #test :!spin
+ABAAB P X3@x3.test :SPIN
+ABAAB P X3@x3.test :SPIN #test
+
+# bob spins in the channel: three lines of build-up, then the outcome.
+ABAAB P #test :!spin

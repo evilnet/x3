@@ -1,0 +1,16 @@
+# SERVICE RENAME does not check the new nick.  Renaming a service bot to
+# the nick of a connected user (bob) is accepted and X3 sends the nick
+# change to the network.  X3 then takes "bob" to be the bot: a TELL to bob
+# goes to the bot (nothing is sent), a command from the real bob is logged
+# as coming from the bot and its reply goes nowhere, and once the bot is
+# removed X3 knows no "bob" at all.
+# This records what X3 does today; it looks wrong.
+
+%include include/users.inc
+ABAAA P O3@x3.test :SERVICE ADD HelpBot help.example.net Network help bot
+ABAAA P O3@x3.test :SERVICE RENAME HelpBot bob
+ABAAA P O3@x3.test :STATS SERVICES
+ABAAA P O3@x3.test :TELL bob Who gets this?
+ABAAB P AuthServ@x3.test :VERSION
+ABAAA P O3@x3.test :SERVICE REMOVE bob
+ABAAA P O3@x3.test :TELL bob Who gets this?

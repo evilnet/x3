@@ -1,0 +1,187 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB N gina 1 1798804800 gina seventh.example.com +i B]AAAH ABAAG :Gina
+-> AB N hank 1 1798804800 hank bad.example.org +i B]AAAI ABAAH :Hank
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804885
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:30 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804890
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:35 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804895
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:40 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAG P AuthServ@x3.test :REGISTER gina secretpw7 gina@example.com
+<- Az AC ABAAG R gina 1798804900
+<- AzAAC O ABAAG :Account has been registered to you.
+log [12:01:45 01/01/2027] (AuthServ:) [gina!gina@seventh.example.com:gina]: REGISTER gina **** gina@example.com
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAG J #test 1798804830
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :ADDUSER #test bob op
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER bob op
+-> ABAAA P X3@x3.test :ADDUSER #test dave manager
+<- AzAAD O ABAAA :Added dave to the #test user list with access Manager (300).
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER dave manager
+-> ABAAA P X3@x3.test :ADDUSER #test erin peon
+<- AzAAD O ABAAA :Added erin to the #test user list with access Peon (1).
+log [12:02:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER erin peon
+-> ABAAH J #test 1798804830
+-> ABAAB P X3@x3.test :KICK #test hank that is enough
+<- AzAAD K #test ABAAH :(bob) that is enough
+<- AzAAD O ABAAB :Kicked hank from #test.
+log [12:02:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: KICK hank that is enough
+-> ABAAH L #test
+-> ABAAH J #test 1798804830
+-> ABAAB P #test :!kick hank
+<- AzAAD K #test ABAAH :(bob) Bye.
+<- AzAAD O ABAAB :Kicked hank from #test.
+log [12:02:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: kick hank
+-> ABAAH L #test
+-> ABAAH J #test 1798804830
+-> ABAAB P X3@x3.test :KICK #test *!*@*.example.org take a break
+<- AzAAD K #test ABAAC :(bob) take a break
+<- AzAAD K #test ABAAF :(bob) take a break
+<- AzAAD K #test ABAAH :(bob) take a break
+<- AzAAD O ABAAB :Kicked *!*@*.example.org from #test.
+log [12:03:00 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: KICK *!*@*.example.org take a break
+-> ABAAC L #test
+-> ABAAF L #test
+-> ABAAH L #test
+-> ABAAC J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAB P X3@x3.test :KICK #test *gina
+<- AzAAD K #test ABAAG :(bob) Bye.
+<- AzAAD O ABAAB :Kicked *!*@gina.* from #test.
+log [12:03:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: KICK *gina
+-> ABAAG L #test
+-> ABAAG J #test 1798804830
+-> ABAAB P X3@x3.test :KICK #test X3
+<- AzAAD O ABAAB :X3 may not be kicked, killed, banned, or deopped.
+-> ABAAB P X3@x3.test :KICK #test alice
+<- AzAAD O ABAAB :Sorry, alice is protected.
+-> ABAAB P X3@x3.test :KICK #test *!*@host.example.com
+<- AzAAD O ABAAB :Sorry, ban for *!*@host.example.com conflicts with a protected user's hostmask.
+-> ABAAB P X3@x3.test :KICK #test hank
+<- AzAAD O ABAAB :hank isn't currently in #test.
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :KICK #test nobody
+<- AzAAD O ABAAB :User with nick nobody does not exist.
+-> ABAAB P X3@x3.test :KICK #test *!*@nowhere.example.org
+<- AzAAD O ABAAB :No one in #test has a hostmask matching *!*@nowhere.example.org.
+-> ABAAB P X3@x3.test :KICK #test *nobody
+<- AzAAD O ABAAB :Account nobody has not been registered.
+-> ABAAE P X3@x3.test :KICK #test carol
+<- AzAAD O ABAAE :You lack sufficient access in #test to use this command.
+-> ABAAH J #test 1798804830
+-> ABAAB P X3@x3.test :KICKBAN #test hank and stay out
+<- AzAAD M #test -ohv+b ABAAH ABAAH ABAAH *!*@bad.example.org 1798804830
+<- AzAAD K #test ABAAH :(bob) and stay out
+<- AzAAD O ABAAB :Kickbanned hank from #test.
+log [12:04:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: KICKBAN hank and stay out
+-> ABAAH L #test
+-> ABAAB P X3@x3.test :KICKBAN #test *!carol@* you too
+<- AzAAD M #test -ohv+b ABAAC ABAAC ABAAC *!carol@* 1798804830
+<- AzAAD K #test ABAAC :(bob) you too
+<- AzAAD O ABAAB :Kickbanned *!carol@* from #test.
+log [12:04:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: KICKBAN *!carol@* you too
+-> ABAAC L #test
+-> ABAAB P X3@x3.test :BAN #test gina
+<- AzAAD M #test -ohv+b ABAAG ABAAG ABAAG *!*@seventh.example.com 1798804830
+<- AzAAD O ABAAB :Banned gina from #test.
+log [12:04:50 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: BAN gina
+-> ABAAB P X3@x3.test :BAN #test *!*@*.example.invalid
+<- AzAAD M #test +b *!*@*.example.invalid 1798804830
+<- AzAAD O ABAAB :Banned *!*@*.example.invalid from #test.
+log [12:04:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: BAN *!*@*.example.invalid
+-> ABAAB P X3@x3.test :BAN #test *frank
+<- AzAAD M #test -ohv+b ABAAF ABAAF ABAAF *!*@frank.* 1798804830
+<- AzAAD O ABAAB :Banned *!*@frank.* from #test.
+log [12:05:00 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: BAN *frank
+-> ABAAB P X3@x3.test :BAN #test *!*@*.example.invalid
+<- AzAAD O ABAAB :*!*@*.example.invalid is already banned in #test.
+-> ABAAB P X3@x3.test :BAN #test *!alice@*
+<- AzAAD O ABAAB :Sorry, ban for *!alice@* conflicts with a protected user's hostmask.
+-> ABAAA P X3@x3.test :BAN #test *!*@*
+<- AzAAD O ABAAA :*!*@* is a little too general. Try making it more specific.
+-> ABAAB P X3@x3.test :UNBAN #test *!*@*.example.invalid
+<- AzAAD M #test -b *!*@*.example.invalid 1798804830
+<- AzAAD O ABAAB :Ban(s) and LAMER(s) matching *!*@*.example.invalid were removed.
+log [12:05:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UNBAN *!*@*.example.invalid
+-> ABAAB P X3@x3.test :UNBAN #test gina
+<- AzAAD M #test -b *!*@seventh.example.com 1798804830
+<- AzAAD O ABAAB :Ban(s) and LAMER(s) matching gina were removed.
+log [12:05:25 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UNBAN gina
+-> ABAAB P X3@x3.test :UNBAN #test *frank
+<- AzAAD M #test -b *!*@frank.* 1798804830
+<- AzAAD O ABAAB :Ban(s) and LAMER(s) matching *!*@frank.* were removed.
+log [12:05:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UNBAN *frank
+-> ABAAB P X3@x3.test :UNBAN #test *!*@never.example.org
+<- AzAAD O ABAAB :Sorry, no ban or LAMER found: *!*@never.example.org.
+log [12:05:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UNBAN *!*@never.example.org
+-> ABAAB P X3@x3.test :UNBAN #test nobody
+<- AzAAD O ABAAB :User with nick nobody does not exist.
+-> ABAAA M #test +b *!bob@*
+-> ABAAA M #test +b *!*@other.example.net
+-> ABAAB P X3@x3.test :UNBANME #test
+<- AzAAD M #test -bb *!bob@* *!*@other.example.net 1798804830
+<- AzAAD O ABAAB :Ban(s) and LAMER(s) matching bob were removed.
+log [12:05:55 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UNBANME
+-> ABAAG P X3@x3.test :UNBANME #test
+<- AzAAD O ABAAG :You lack access to #test.
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :UNBANALL #test
+<- AzAAD M #test -bb *!*@bad.example.org *!carol@* 1798804830
+<- AzAAD O ABAAB :Removed all channel bans from #test.
+log [12:06:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UNBANALL
+-> ABAAB P X3@x3.test :UNBANALL #test
+<- AzAAD O ABAAB :No bans found on #test.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

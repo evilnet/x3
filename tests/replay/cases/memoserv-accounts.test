@@ -1,0 +1,47 @@
+# MemoServ and things that happen to accounts or the network around it: the
+# recipient's AuthServ ignore list blocks a sender, memos follow an account
+# that is renamed, memos to and from an account go when it is unregistered,
+# and DEFCON can stop new memos from everyone but opers.
+
+# DEFCON level 4 is made to mean only "no new memos" (512).
+%conf "DefCon4" "23"; => "DefCon4" "512";
+%include include/users.inc
+%include include/memoserv-setup.inc
+
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+ABAAA P MemoServ@x3.test :SEND bob from alice to bob
+ABAAB P MemoServ@x3.test :SEND alice from bob to alice
+ABAAB P MemoServ@x3.test :SEND carol from bob to carol
+ABAAC P MemoServ@x3.test :SEND alice from carol to alice
+
+# bob ignores carol's host with AuthServ: carol cannot send him a memo.
+ABAAB P AuthServ@x3.test :ADDIGNORE *!*@third.example.org
+ABAAC P MemoServ@x3.test :SEND bob from carol to bob
+ABAAA P MemoServ@x3.test :SEND bob alice is not ignored
+
+# alice renames bob's account to robert.  His inbox and history come along,
+# and the memos he sent are now shown as from robert.
+ABAAA P AuthServ@x3.test :RENAME *bob robert
+ABAAB P MemoServ@x3.test :LIST
+ABAAB P MemoServ@x3.test :HISTORY
+ABAAA P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :SEND *robert sent under the new name
+ABAAA P MemoServ@x3.test :STATUS
+
+# robert unregisters his account.  The memos he held and the ones he sent
+# (in alice's and carol's inboxes) are deleted, and their history entries
+# with them.  Only carol's memo to alice is left.
+ABAAB P AuthServ@x3.test :UNREGISTER secretpw2
+ABAAA P MemoServ@x3.test :STATUS
+ABAAA P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :HISTORY
+ABAAC P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :SEND *robert is anyone there
+
+# DEFCON 4: carol cannot send, alice (an oper) still can.  Back at level 5
+# carol can send again.
+ABAAA P O3@x3.test :DEFCON 4
+ABAAC P MemoServ@x3.test :SEND alice during defcon
+ABAAA P MemoServ@x3.test :SEND carol opers can still send
+ABAAA P O3@x3.test :DEFCON 5
+ABAAC P MemoServ@x3.test :SEND alice after defcon

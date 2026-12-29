@@ -1,0 +1,16 @@
+# MERGEDB of a file that contains an account which still exists replaces
+# the account's record and frees the old one, name included.  MemoServ
+# keeps its per-account data under that name without a copy of its own, so
+# its next lookup reads freed memory.
+%xfail heap-use-after-free in MemoServ's account lookup after MERGEDB replaced an existing account (nickserv_db_read_handle, nickserv.c:5328; read in memoserv_get_account, mod-memoserv.c:201)
+%conf "NickServ" { "mondo_section" "NickServ"; }; => "NickServ" { "filename" "authserv-accounts.db"; "frequency" "30m"; };
+
+%include include/users.inc
+
+# The periodic save writes alice and bob to the file; both still exist when
+# it is merged back.  carol's login to bob's account then looks bob up in
+# MemoServ.
+@+31m
+ABAAA P AuthServ@x3.test :STATUS
+ABAAA P AuthServ@x3.test :MERGEDB authserv-accounts.db
+ABAAC P AuthServ@x3.test :AUTH bob secretpw2

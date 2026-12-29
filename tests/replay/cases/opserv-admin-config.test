@@ -1,0 +1,68 @@
+# OpServ commands that read and change the running configuration and the
+# logs: QUERY, SET, REHASH, REOPEN and LOG.  Sent to OpServ (O3) by alice
+# (root).
+
+%include include/users.inc
+# erin is an IRC operator with an account but no OpServ access.
+AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+
+# QUERY: the top-level keys, the keys of a section, a string value, a
+# string list, an empty list, and an unknown key.
+ABAAA P O3@x3.test :QUERY
+ABAAA P O3@x3.test :QUERY uplinks
+ABAAA P O3@x3.test :QUERY uplinks/Hub
+ABAAA P O3@x3.test :QUERY uplinks/Hub/port
+ABAAA P O3@x3.test :QUERY mail/body_suffix_first
+ABAAA P O3@x3.test :QUERY logs/ProxyCheck.*
+ABAAA P O3@x3.test :QUERY nosuch/key
+
+# SET changes a string value in the running config and the services re-read
+# it at once: with the minimum password length raised from 4 to 12, bob
+# cannot change his password to a 9-character one.
+ABAAA P O3@x3.test :QUERY services/nickserv/password_min_length
+ABAAA P O3@x3.test :SET services/nickserv/password_min_length 12
+ABAAA P O3@x3.test :QUERY services/nickserv/password_min_length
+ABAAB P AuthServ@x3.test :PASS secretpw2 newpass99
+
+# SET refusals: a key that is not in the config, and a section.
+ABAAA P O3@x3.test :SET services/nickserv/nosuch 1
+ABAAA P O3@x3.test :SET uplinks 1
+
+# REHASH re-reads the config file, which still says 4: the value is back
+# and bob's password change goes through.
+ABAAA P O3@x3.test :REHASH
+ABAAA P O3@x3.test :QUERY services/nickserv/password_min_length
+ABAAB P AuthServ@x3.test :PASS secretpw2 newpass99
+
+# REOPEN closes and reopens the log files (the per-service default logs,
+# which are in the test's temporary directory).
+ABAAA P O3@x3.test :REOPEN
+
+# LOG searches the audit log of commands.  By nick, by account with a
+# limit, by service bot, by command, by age, by level and by log type.
+# (LIMIT 2 returns three entries; this records what X3 does today.)
+ABAAA P O3@x3.test :LOG NICK bob
+ABAAA P O3@x3.test :LOG ACCOUNT alice LIMIT 2
+ABAAA P O3@x3.test :LOG BOT AuthServ
+ABAAA P O3@x3.test :LOG COMMAND REHASH
+ABAAA P O3@x3.test :LOG AGE <20s
+ABAAA P O3@x3.test :LOG HOSTMASK *@other.example.net LEVEL command TYPE NickServ
+ABAAA P O3@x3.test :LOG NICK carol
+# LOG refusals: a criterion without a value, a nick that is not on the
+# network, a user that is not a service, unknown level, unknown type.
+ABAAA P O3@x3.test :LOG NICK
+ABAAA P O3@x3.test :LOG BOT nosuchbot
+ABAAA P O3@x3.test :LOG BOT bob
+ABAAA P O3@x3.test :LOG LEVEL nosuch
+ABAAA P O3@x3.test :LOG TYPE nosuch
+
+# Refused: SET, REHASH, REOPEN and LOG need OpServ access 900; erin has 0.
+ABAAD P O3@x3.test :SET services/nickserv/password_min_length 1
+ABAAD P O3@x3.test :REHASH
+ABAAD P O3@x3.test :REOPEN
+ABAAD P O3@x3.test :LOG NICK bob
+
+# QUERY needs only an oper with an account, and shows any value in the
+# config: erin, with no OpServ access, can read the uplink password.
+ABAAD P O3@x3.test :QUERY uplinks/Hub/password

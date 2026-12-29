@@ -1,0 +1,74 @@
+# AuthServ ignore list (ADDIGNORE, DELIGNORE, OADDIGNORE, ODELIGNORE: sent
+# to the ircd as SILENCE for each client on the account) and client
+# certificate fingerprints (ADDCERTFP, DELCERTFP, OADDCERTFP, ODELCERTFP),
+# including the automatic login of a client whose certificate is on an
+# account.  The ircd reports a client's fingerprint with MK <nick> SSLCLIFP.
+
+%include include/users.inc
+
+# ADDIGNORE: a mask (completed to nick!user@host form), a duplicate, and
+# the list in ACCOUNTINFO.  A client that logs in later gets the list too.
+ABAAB P AuthServ@x3.test :ADDIGNORE *@spam.example
+ABAAB P AuthServ@x3.test :ADDIGNORE pest!*@*
+ABAAB P AuthServ@x3.test :ADDIGNORE *@spam.example
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+
+# DELIGNORE: an unknown mask, then one that is there (removed for both
+# clients).
+ABAAB P AuthServ@x3.test :DELIGNORE *@nowhere.example
+ABAAB P AuthServ@x3.test :DELIGNORE pest!*@*
+ABAAC Q :Quit
+
+# OADDIGNORE and ODELIGNORE need security override.
+ABAAB P AuthServ@x3.test :OADDIGNORE *alice *@spam.example
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OADDIGNORE *bob *!*@troll.example
+ABAAA P AuthServ@x3.test :OADDIGNORE bob *!*@troll.example
+ABAAA P AuthServ@x3.test :ODELIGNORE *bob *!*@nowhere.example
+ABAAA P AuthServ@x3.test :ODELIGNORE *bob *!*@troll.example
+ABAAA P AuthServ@x3.test :ODELIGNORE bob *!*@spam.example
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# ADDCERTFP: bob's connection has no certificate, so he must name the
+# fingerprint; a duplicate (in other letter case) is refused.
+ABAAB P AuthServ@x3.test :ADDCERTFP
+ABAAB P AuthServ@x3.test :ADDCERTFP 1111111111111111111111111111111111111111
+ABAAB P AuthServ@x3.test :ADDCERTFP aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ABAAB P AuthServ@x3.test :ADDCERTFP AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+
+# A client whose certificate fingerprint is on an account is logged in to
+# it as soon as the ircd reports the fingerprint.
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB MK dave SSLCLIFP :aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ABAAD P AuthServ@x3.test :ACCOUNTINFO
+
+# With a certificate on the connection, DELCERTFP and ADDCERTFP without an
+# argument act on that certificate.
+ABAAD P AuthServ@x3.test :DELCERTFP
+ABAAD P AuthServ@x3.test :DELCERTFP
+ABAAD P AuthServ@x3.test :ADDCERTFP
+ABAAD P AuthServ@x3.test :DELCERTFP 1111111111111111111111111111111111111111
+ABAAD Q :Quit
+
+# OADDCERTFP and ODELCERTFP (staff).  erin's certificate is reported
+# before any account has it, so she is not logged in then; once staff add
+# it to bob's account, AUTH accepts her without the right password.
+AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+AB MK erin SSLCLIFP :bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ABAAE P AuthServ@x3.test :AUTH bob wrongpass
+ABAAA P AuthServ@x3.test :OADDCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ABAAA P AuthServ@x3.test :OADDCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ABAAE P AuthServ@x3.test :AUTH bob wrongpass
+ABAAA P AuthServ@x3.test :ODELCERTFP *bob cccccccccccccccccccccccccccccccccccccccc
+ABAAA P AuthServ@x3.test :ODELCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# The automatic login respects the account's hostmasks: with only
+# *@*.example.net allowed, frank's certificate does not log him in.
+ABAAB P AuthServ@x3.test :ADDMASK
+ABAAB P AuthServ@x3.test :DELMASK *@*
+AB N frank 1 1798805200 frank seventh.example.com +i B]AAAG ABAAF :Frank
+AB MK frank SSLCLIFP :aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ABAAA P AuthServ@x3.test :USERINFO frank

@@ -1,0 +1,15 @@
+# MERGE into an account that owns no nick loses the merged account's nicks:
+# they point at the target account but are not on its list.  Unregistering
+# such a nick then walks the target's empty nick list and dereferences NULL.
+%xfail NULL dereference unregistering a nick that MERGE moved to an account with no nicks (delete_nick, nickserv.c:532)
+%conf "disable_nicks" "1"; => "disable_nicks" "0";
+
+%include include/users.inc
+
+# dan's account is made by staff, so it owns no nick; bob's owns "bob".
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OREGISTER dan secretpw4
+ABAAA P AuthServ@x3.test :MERGE *bob *dan
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *dan
+ABAAA P AuthServ@x3.test :NICKINFO bob
+ABAAA P AuthServ@x3.test :OUNREGNICK bob

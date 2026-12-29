@@ -1,0 +1,86 @@
+# OpServ's illegal channel names: ADDBAD, DELBAD, ADDEXEMPT, DELEXEMPT, with
+# STATS BAD to list them.  Shows OpServ closing a channel whose name contains
+# a bad word (it joins, sets +si and a ban on everyone, kicks the members and
+# leaves after purge_lock_delay, 60 seconds), an exempt channel being left
+# alone, and a channel being released when the word is removed.
+
+# X3 keeps a kicked user in the channel until the user's server confirms the
+# kick with a PART, so the script sends that PART after each kick.
+
+%include include/users.inc
+
+# Nothing is listed at first.  ADDBAD closes channels that already exist.
+ABAAA P O3@x3.test :STATS BAD
+ABAAB C #warez-trade 1798804840
+ABAAC J #warez-trade 1798804840
+ABAAB C #chat 1798804840
+ABAAA P O3@x3.test :ADDBAD warez
+ABAAC L #warez-trade
+ABAAB L #warez-trade
+ABAAA P O3@x3.test :CHANINFO #warez-trade
+ABAAA P O3@x3.test :STATS BAD
+
+# A user who joins while OpServ holds the channel is told why and kicked.
+ABAAC J #warez-trade 1798804840
+ABAAC L #warez-trade
+
+# A new channel with the word in its name is closed when it is created.
+ABAAC C #FreeWarez 1798804880
+ABAAC L #FreeWarez
+
+# Two minutes later OpServ has left both channels.
+ABAAA P O3@x3.test :WHOIS O3
+@+2m
+ABAAA P O3@x3.test :WHOIS O3
+
+# A word that an existing one already covers is refused; a shorter word
+# replaces the longer ones it covers.
+ABAAA P O3@x3.test :ADDBAD warezone
+ABAAA P O3@x3.test :ADDBAD kiddie
+ABAAA P O3@x3.test :ADDBAD ware
+ABAAA P O3@x3.test :STATS BAD
+
+# ADDEXEMPT names one channel that may keep its name.
+ABAAA P O3@x3.test :ADDEXEMPT #software
+ABAAA P O3@x3.test :ADDEXEMPT software
+ABAAB C #software 1798805060
+ABAAB C #hardware 1798805060
+ABAAB L #hardware
+ABAAA P O3@x3.test :STATS BAD
+
+# Exempting a channel that OpServ is holding makes it leave at once.  The
+# +si modes and the ban on everyone stay behind.
+ABAAA P O3@x3.test :ADDEXEMPT #hardware
+ABAAA P O3@x3.test :CHANINFO #hardware
+
+# DELEXEMPT.  A name is only checked when its channel is created or a word
+# is added, so #software, which exists, stays open when carol joins it.
+ABAAA P O3@x3.test :DELEXEMPT #software
+ABAAA P O3@x3.test :DELEXEMPT #software
+ABAAA P O3@x3.test :DELEXEMPT software
+ABAAC J #software 1798805060
+
+# The old form "ADDBAD word EXCEPT #channel..." still adds exemptions.
+ABAAA P O3@x3.test :ADDBAD kiddie except #kiddiepool #kiddierides
+ABAAA P O3@x3.test :ADDBAD kiddie loudly
+ABAAA P O3@x3.test :STATS BAD
+
+# DELBAD releases the channels OpServ holds because of the word.
+ABAAC C #kiddieporn 1798805120
+ABAAC L #kiddieporn
+ABAAA P O3@x3.test :DELBAD kiddie
+ABAAA P O3@x3.test :DELBAD kiddie
+ABAAA P O3@x3.test :STATS BAD
+
+# A G-line on a channel name makes the channel illegal in the same way.
+ABAAA P O3@x3.test :GLINE #cardz 1h Carding channel
+ABAAC C #cardz 1798805150
+ABAAC L #cardz
+
+# bob is an oper with access 700, below the 800 these need.
+ABAAA P O3@x3.test :ACCESS bob 700
+ABAAB M bob +o
+ABAAB P O3@x3.test :ADDBAD mp3z
+ABAAB P O3@x3.test :DELBAD ware
+ABAAB P O3@x3.test :ADDEXEMPT #beware
+ABAAB P O3@x3.test :DELEXEMPT #hardware

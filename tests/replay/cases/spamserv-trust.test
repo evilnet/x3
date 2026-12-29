@@ -1,0 +1,77 @@
+# SpamServ trust lists: ADDTRUST and DELTRUST (channel managers and up)
+# keep a channel's list of accounts SpamServ does not scan; OADDTRUST and
+# ODELTRUST (staff with security override) do the same for any channel and
+# for the "global" list; LISTTRUST shows a list.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+# What trust does to the scans is in spamserv-exempt.test.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAD J #test 1798804830
+# dave is a manager (300) in #test; bob has no access.
+ABAAA P X3@x3.test :ADDUSER #test *dave 300
+
+# The list starts empty.  Anyone with an account may read it.
+ABAAB P SpamServ@x3.test :LISTTRUST #test
+
+# ADDTRUST by account (*bob) and by nick (dave, for his own account).
+ABAAD P SpamServ@x3.test :ADDTRUST *bob #test
+ABAAD P SpamServ@x3.test :ADDTRUST dave #test
+ABAAB P SpamServ@x3.test :LISTTRUST #test
+# Refused: already trusted there, an unknown account, a nick that is not
+# logged in, a channel without SpamServ, no access to the channel, no
+# account, too few words.
+ABAAD P SpamServ@x3.test :ADDTRUST bob #test
+ABAAD P SpamServ@x3.test :ADDTRUST *nobody #test
+ABAAD P SpamServ@x3.test :ADDTRUST carol #test
+ABAAD P SpamServ@x3.test :ADDTRUST *bob #OperServ
+ABAAD P SpamServ@x3.test :ADDTRUST *bob #nosuchchannel
+ABAAB P SpamServ@x3.test :ADDTRUST *bob #test
+ABAAC P SpamServ@x3.test :ADDTRUST *bob #test
+ABAAD P SpamServ@x3.test :ADDTRUST *bob
+
+# DELTRUST, and its refusals.
+@+1h
+ABAAD P SpamServ@x3.test :LISTTRUST #test
+ABAAB P SpamServ@x3.test :DELTRUST *bob #test
+ABAAD P SpamServ@x3.test :DELTRUST *bob #test
+ABAAD P SpamServ@x3.test :DELTRUST *bob #test
+ABAAD P SpamServ@x3.test :DELTRUST *alice #test
+ABAAD P SpamServ@x3.test :DELTRUST *bob #nosuchchannel
+ABAAD P SpamServ@x3.test :LISTTRUST #test
+
+# The global list and the O commands need security override: refused for
+# dave (not staff) and for alice until she turns it on.
+ABAAD P SpamServ@x3.test :OADDTRUST *bob global
+ABAAA P SpamServ@x3.test :OADDTRUST *bob global
+ABAAA P SpamServ@x3.test :LISTTRUST global
+ABAAA P O3@x3.test :GOD ON
+ABAAA P SpamServ@x3.test :OADDTRUST *bob global
+ABAAA P SpamServ@x3.test :OADDTRUST bob global
+ABAAA P SpamServ@x3.test :LISTTRUST global
+ABAAA P SpamServ@x3.test :ODELTRUST *bob global
+ABAAA P SpamServ@x3.test :ODELTRUST *bob global
+ABAAA P SpamServ@x3.test :LISTTRUST global
+
+# OADDTRUST and ODELTRUST for a channel, by someone with no access to it.
+ABAAA P X3@x3.test :DELUSER #test *alice
+ABAAA P SpamServ@x3.test :OADDTRUST *bob #test
+ABAAA P SpamServ@x3.test :LISTTRUST #test
+ABAAA P SpamServ@x3.test :ODELTRUST *bob #test
+ABAAA P SpamServ@x3.test :ODELTRUST *nobody #test
+ABAAA P SpamServ@x3.test :OADDTRUST *bob #nosuchchannel
+ABAAA P SpamServ@x3.test :ODELTRUST *bob #OperServ
+
+# An account trusted in one place and then added to another by account
+# name loses the first: bob is added to the global list, then to #test,
+# and is no longer on the global list.
+ABAAA P SpamServ@x3.test :OADDTRUST *bob global
+ABAAA P SpamServ@x3.test :OADDTRUST *bob #test
+ABAAA P SpamServ@x3.test :LISTTRUST global
+ABAAA P SpamServ@x3.test :LISTTRUST #test
+
+# LISTTRUST refusals.
+ABAAA P SpamServ@x3.test :LISTTRUST #nosuchchannel
+ABAAA P SpamServ@x3.test :LISTTRUST
+ABAAC P SpamServ@x3.test :LISTTRUST #test

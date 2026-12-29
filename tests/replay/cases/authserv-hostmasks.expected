@@ -1,0 +1,212 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P AuthServ@x3.test :ADDMASK
+<- AzAAC O ABAAB :Hostmask *@*.example.net added.
+log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDMASK
+-> ABAAB P AuthServ@x3.test :ADDMASK bob@other.example.net
+<- AzAAC O ABAAB :Hostmask bob@other.example.net added.
+log [12:00:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDMASK bob@other.example.net
+-> ABAAB P AuthServ@x3.test :ADDMASK *@*.example.net
+<- AzAAC O ABAAB :*@*.example.net is already a hostmask in your account.
+-> ABAAB P AuthServ@x3.test :ADDMASK not-a-mask
+<- AzAAC O ABAAB :not-a-mask is an invalid hostmask.
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@* *@*.example.net bob@other.example.net
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:01:05 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> ABAAB P AuthServ@x3.test :DELMASK *@nowhere.example
+<- AzAAC O ABAAB :Unable to find mask to be deleted.
+-> ABAAB P AuthServ@x3.test :DELMASK *@*
+<- AzAAC O ABAAB :Hostmask *@* deleted.
+log [12:01:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELMASK *@*
+-> ABAAB P AuthServ@x3.test :DELMASK bob@other.example.net
+<- AzAAC O ABAAB :Hostmask bob@other.example.net deleted.
+log [12:01:20 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELMASK bob@other.example.net
+-> ABAAB P AuthServ@x3.test :DELMASK *@*.example.net
+<- AzAAC O ABAAB :You may not delete your last hostmask.
+-> ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAC :Your hostmask is not valid for account bob.
+log [12:01:30 01/01/2027] (AuthServ:) [carol!carol@third.example.org]: AUTH bob BADMASK
+-> AB N bobby 1 1798804900 bob2 dialup.example.net +i B]AAAE ABAAD :Bob at home
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: bobby (bob2@dialup.example.net) authed to your account.
+<- Az AC ABAAD R bob 1798804835
+<- AzAAC O ABAAD :I recognize you.
+log [12:01:40 01/01/2027] (AuthServ:) [bobby!bob2@dialup.example.net:bob]: AUTH bob ****
+-> ABAAB P AuthServ@x3.test :OADDMASK *bob *@third.example.org
+<- AzAAC O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH carol bob
+<- AzAAC O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH carol bob
+<- AzAAC O ABAAA :User carol may now authenticate to account bob.
+<- AzAAC O ABAAC :You may now authenticate to account bob by typing /msg AuthServ@x3.test auth bob password (using your password).  If you will be using this computer regularly, please type /msg AuthServ addmask (AFTER you auth) to permanently add your hostmask.
+log [12:02:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ALLOWAUTH carol bob
+log debug: Checking for expired bans
+-> ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAD :Warning: carol (carol@third.example.org) authed to your account.
+<- AzAAC O ABAAB :Warning: carol (carol@third.example.org) authed to your account.
+<- Az AC ABAAC R bob 1798804835
+<- AzAAC O ABAAC :I recognize you.
+log [12:02:05 01/01/2027] (AuthServ:) [carol!carol@third.example.org:bob]: AUTH bob ****
+-> ABAAC P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAC :Account Information for bob
+<- AzAAC O ABAAC :----------------------------------------
+<- AzAAC O ABAAC :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAC :Last seen: Right now!
+<- AzAAC O ABAAC :Infoline: None
+<- AzAAC O ABAAC :Flags: +c
+<- AzAAC O ABAAC :Last quit hostmask: Unknown
+<- AzAAC O ABAAC :Hostmask(s): *@*.example.net
+<- AzAAC O ABAAC :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAC :Ignore(s): None
+<- AzAAC O ABAAC :Channel(s): None
+<- AzAAC O ABAAC :Current nickname(s): carol bobby bob
+<- AzAAC O ABAAC :----------End of Account Info-----------
+log [12:02:10 01/01/2027] (AuthServ:) [carol!carol@third.example.org:bob]: ACCOUNTINFO
+-> ABAAD Q :Quit
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAF ABAAE :Dave
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH carol bob
+<- AzAAC O ABAAA :carol is already authenticated.
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH nobody bob
+<- AzAAC O ABAAA :User with nick nobody does not exist.
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH dave nobody
+<- AzAAC O ABAAA :Account nobody has not been registered.
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH dave alice
+<- AzAAC O ABAAA :alice is a helper or oper; please use staff after the account name to allowauth.
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH dave alice STAFF
+<- AzAAC O ABAAA :User dave may now authenticate to account alice.
+<- AzAAC O ABAAE :You may now authenticate to account alice by typing /msg AuthServ@x3.test auth alice password (using your password).  If you will be using this computer regularly, please type /msg AuthServ addmask (AFTER you auth) to permanently add your hostmask.
+log [12:02:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ALLOWAUTH dave alice STAFF
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH dave
+<- AzAAC O ABAAA :User dave may now only authenticate to accounts with matching hostmasks.
+log [12:02:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ALLOWAUTH dave
+-> ABAAA P AuthServ@x3.test :ALLOWAUTH dave
+<- AzAAC O ABAAA :User dave did not have any special auth allowance.
+log [12:02:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ALLOWAUTH dave
+-> ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAE :Your hostmask is not valid for account bob.
+log [12:03:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org]: AUTH bob BADMASK
+-> ABAAA P AuthServ@x3.test :OADDMASK *bob *@fourth.example.org
+<- AzAAC O ABAAA :Hostmask *@fourth.example.org added.
+log [12:03:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OADDMASK *bob *@fourth.example.org
+-> ABAAA P AuthServ@x3.test :OADDMASK bob dave@*
+<- AzAAC O ABAAA :Hostmask dave@* added.
+log [12:03:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OADDMASK bob dave@*
+-> ABAAA P AuthServ@x3.test :OADDMASK *bob dave@*
+<- AzAAC O ABAAA :dave@* is already a hostmask in your account.
+-> ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAC :Warning: dave (dave@fourth.example.org) authed to your account.
+<- AzAAC O ABAAB :Warning: dave (dave@fourth.example.org) authed to your account.
+<- Az AC ABAAE R bob 1798804835
+<- AzAAC O ABAAE :I recognize you.
+log [12:03:20 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: AUTH bob ****
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: bob2@dialup.example.net
+<- AzAAC O ABAAA :Hostmask(s): *@*.example.net *@fourth.example.org dave@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): dave carol bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P AuthServ@x3.test :ODELMASK *bob *@nowhere.example
+<- AzAAC O ABAAA :Unable to find mask to be deleted.
+-> ABAAA P AuthServ@x3.test :ODELMASK *bob dave@*
+<- AzAAC O ABAAA :Hostmask dave@* deleted.
+log [12:03:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELMASK *bob dave@*
+-> ABAAA P AuthServ@x3.test :ODELMASK *bob *@fourth.example.org
+<- AzAAC O ABAAA :Hostmask *@fourth.example.org deleted.
+log [12:03:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELMASK *bob *@fourth.example.org
+-> ABAAA P AuthServ@x3.test :ODELMASK *bob *@*.example.net
+<- AzAAC O ABAAA :Hostmask *@*.example.net deleted.
+log [12:03:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELMASK *bob *@*.example.net
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: bob2@dialup.example.net
+<- AzAAC O ABAAA :Hostmask(s): None
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): dave carol bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAC Q :Quit
+-> ABAAE Q :Quit
+-> AB N erin 1 1798805100 erin sixth.example.com +i B]AAAG ABAAF :Erin
+log debug: Checking for expired bans
+-> ABAAF P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: erin (erin@sixth.example.com) authed to your account.
+<- Az AC ABAAF R bob 1798804835
+<- AzAAC O ABAAF :I recognize you.
+log [12:04:10 01/01/2027] (AuthServ:) [erin!erin@sixth.example.com:bob]: AUTH bob ****
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: dave@fourth.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*.example.com
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): erin bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:04:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

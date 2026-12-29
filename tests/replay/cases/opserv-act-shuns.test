@@ -1,0 +1,95 @@
+# OpServ's shuns: SHUN, UNSHUN, SBLOCK, STRACE (PRINT, COUNT, UNSHUN),
+# REFRESHS, SSYNC, and a shun expiring.  A second server, leaf.test, is
+# linked so that REFRESHS and SSYNC can be aimed at one server.
+# STATS SHUNS shows what is on the list.
+
+%include include/users.inc
+AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+AC N dave 2 1798804800 dave fourth.example.com +i DAAAIH ACAAA :Dave
+AC N erin 2 1798804800 erin fifth.example.com +i DAAAII ACAAB :Erin
+AC EB
+
+# SHUN mask duration reason.
+ABAAA P O3@x3.test :STATS SHUNS
+ABAAA P O3@x3.test :SHUN *@loud.example.org 1h Flooding
+ABAAA P O3@x3.test :SHUN *@*.noisy.example.net 3d Advertising
+ABAAA P O3@x3.test :STATS SHUNS
+ABAAA P O3@x3.test :STATS SHUNS *@loud.example.org
+ABAAA P O3@x3.test :STATS SHUNS *@nothere.example.org
+
+# A mask that is not user@host, one that covers everybody, a zero duration.
+ABAAA P O3@x3.test :SHUN notamask 1h No good
+ABAAA P O3@x3.test :SHUN *@* 1h Everybody
+ABAAA P O3@x3.test :SHUN *@short.example.org 0 Never
+
+# SBLOCK shuns *@host of a nick for block_shun_duration (12h), or for a
+# given time; the reason is optional.  Opers' addresses and services are spared.
+ABAAA P O3@x3.test :SBLOCK dave
+ABAAA P O3@x3.test :SBLOCK erin 30m Be quiet
+ABAAA P O3@x3.test :SBLOCK alice
+ABAAA P O3@x3.test :SBLOCK O3
+ABAAA P O3@x3.test :SBLOCK nosuchnick
+
+# STRACE PRINT and COUNT with each criterion.
+ABAAA P O3@x3.test :STRACE PRINT mask *@*
+ABAAA P O3@x3.test :STRACE PRINT mask subset *@*.example.org
+ABAAA P O3@x3.test :STRACE PRINT mask superset *@host.noisy.example.net
+ABAAA P O3@x3.test :STRACE PRINT mask exact *@loud.example.org
+ABAAA P O3@x3.test :STRACE PRINT reason *advert*
+ABAAA P O3@x3.test :STRACE PRINT issuer alice limit 2
+ABAAA P O3@x3.test :STRACE COUNT after 1d
+ABAAA P O3@x3.test :STRACE COUNT before 10s
+ABAAA P O3@x3.test :STRACE COUNT issuer nobody
+ABAAA P O3@x3.test :STRACE PRINT colour blue
+ABAAA P O3@x3.test :STRACE DANCE mask *@*
+
+# REFRESHS sends every shun again, to all servers or to those matching.  It
+# works but tells the oper nothing: its two reply messages are not defined,
+# which X3 logs as an error.
+ABAAA P O3@x3.test :REFRESHS
+ABAAA P O3@x3.test :REFRESHS leaf.*
+ABAAA P O3@x3.test :REFRESHS nosuch.*
+
+# UNSHUN removes one; for a mask that is not listed it still tells the ircd.
+ABAAA P O3@x3.test :UNSHUN *@loud.example.org
+ABAAA P O3@x3.test :UNSHUN *@loud.example.org
+ABAAA P O3@x3.test :STRACE UNSHUN mask *@fifth.example.com
+ABAAA P O3@x3.test :STATS SHUNS
+
+# SSYNC asks the uplink or a named server for its shuns.  The server answers
+# with 542 numerics, which X3 adds to its list; one marked inactive ("-") is
+# skipped.  The numerics are in the two layouts X3's parser reads
+# (cmd_num_shun in proto-p10.c): with and without the +/- field.
+ABAAA P O3@x3.test :SSYNC
+ABAAA P O3@x3.test :SSYNC leaf.test
+AC 542 AzAAA S *@sync1.example.org 1798812000 :Synced from the leaf
+AC 542 AzAAA S *@sync2.example.org 1798812000 + :Synced and active
+AC 542 AzAAA S *@sync3.example.org 1798812000 - :Synced but inactive
+AC 219 AzAAA S :End of /STATS report
+ABAAA P O3@x3.test :STRACE PRINT issuer leaf.test
+ABAAA P O3@x3.test :SSYNC nosuch.test
+
+# bob is an oper with access 100: enough for SBLOCK with the default
+# duration and for STRACE, but not for SHUN or an SBLOCK of another length.
+ABAAA P O3@x3.test :ACCESS bob 100
+ABAAB M bob +o
+ABAAB P O3@x3.test :SBLOCK erin
+ABAAB P O3@x3.test :SBLOCK erin 5m Shorter
+ABAAB P O3@x3.test :SHUN *@other.example.org 1h Not allowed
+ABAAB P O3@x3.test :STRACE COUNT mask *@*
+
+# UNSHUN needs access 600 and refuses bob, but STRACE UNSHUN lets him
+# remove the same shun with access 100.
+ABAAA P O3@x3.test :SHUN *@scratch.example.org 1h For bob to remove
+ABAAB P O3@x3.test :UNSHUN *@scratch.example.org
+ABAAB P O3@x3.test :STRACE UNSHUN mask *@scratch.example.org
+
+# The shuns expire.  Three hours later the two from SSYNC (until 14:00) are
+# gone; the 12h and 3d ones remain.  Four days later the list is empty.
+ABAAA P O3@x3.test :STATS SHUNS
+@+3h
+ABAAA P O3@x3.test :STRACE PRINT mask *@*
+ABAAA P O3@x3.test :STATS SHUNS
+@+4d
+ABAAA P O3@x3.test :STATS SHUNS
+ABAAA P O3@x3.test :STRACE COUNT mask *@*

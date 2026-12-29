@@ -1,0 +1,128 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAC C #carol 1798804830
+-> ABAAC P X3@x3.test :REGISTER #carol
+<- AzAAD O ABAAC :You must first authenticate with AuthServ.
+-> ABAAA C #test 1798804830
+-> ABAAB J #test 1798804830
+-> ABAAB P X3@x3.test :REGISTER #test
+<- AzAAD O ABAAB :You must be a channel operator (+o) in #test to register it.
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD O ABAAA :#test is registered to someone else.
+-> ABAAA P X3@x3.test :REGISTER #nobodyhere
+<- AzAAD O ABAAA :The channel name you specified does not exist.
+-> ABAAB C #1bad 1798804860
+-> ABAAB P X3@x3.test :REGISTER #1bad
+log info: regexec error: No match (1)
+<- AzAAD O ABAAB :#1bad is an illegal channel, and cannot be registered.
+-> ABAAB C #bob1 1798804860
+-> ABAAB C #bob2 1798804860
+-> ABAAB C #bob3 1798804860
+-> ABAAB P X3@x3.test :REGISTER #bob1
+<- AzAAD J #bob1 1798804860
+<- Az M #bob1 +tno AzAAD 1798804860
+<- AzAAD M #bob1 +R 1798804860
+<- AzAAB O ABAAA :#bob1 registered to bob by bob.
+log [12:01:50 01/01/2027] (X3:#bob1) [bob!bob@other.example.net:bob]: REGISTER
+-> ABAAB P #bob2 :!register
+<- AzAAD J #bob2 1798804860
+<- Az M #bob2 +tno AzAAD 1798804860
+<- AzAAD M #bob2 +R 1798804860
+<- AzAAB O ABAAA :#bob2 registered to bob by bob.
+log [12:01:55 01/01/2027] (X3:#bob2) [bob!bob@other.example.net:bob]: register
+-> ABAAB P X3@x3.test :REGISTER #bob3
+<- AzAAD O ABAAB :You already own more than the limit of 2 channels. Ask a staff member for help.
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :REGISTER #bob3 alice
+<- AzAAD O ABAAB :You may not register a channel for someone else.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:02:10 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :REGISTER #bob3 bob
+<- AzAAD O ABAAA :bob already owns more than the limit of 2 channels. Use FORCE to override.
+-> ABAAA P X3@x3.test :REGISTER #bob3 *bob FORCE
+<- AzAAD J #bob3 1798804860
+<- Az M #bob3 +tno AzAAD 1798804860
+<- AzAAD M #bob3 +R 1798804860
+<- AzAAD O ABAAA :bob now has ownership of #bob3.
+<- AzAAB O ABAAA :#bob3 registered to bob by alice.
+log [12:02:20 01/01/2027] (X3:#bob3) [alice!alice@host.example.com:alice]: REGISTER *bob FORCE
+-> ABAAA P X3@x3.test :GOD OFF
+<- AzAAD O ABAAA :Security override has been disabled.
+log [12:02:25 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAB P X3@x3.test :MYACCESS
+<- AzAAD O ABAAB :Showing all channel entries for account bob:
+<- AzAAD O ABAAB :[#bob3 (500,o)]
+<- AzAAD O ABAAB :[#bob2 (500,o)]
+<- AzAAD O ABAAB :[#bob1 (500,o)]
+log [12:02:30 01/01/2027] (X3:) [bob!bob@other.example.net:bob]: MYACCESS
+-> ABAAB P X3@x3.test :UNREGISTER #test
+<- AzAAD O ABAAB :You lack sufficient access to use this command.
+-> ABAAB P X3@x3.test :UNREGISTER #bob1
+<- AzAAD O ABAAB :To confirm this unregistration, you must use 'unregister #bob1 8dc61b6a'.
+-> ABAAB P X3@x3.test :UNREGISTER #bob1 wrong
+<- AzAAD O ABAAB :To confirm this unregistration, you must use 'unregister #bob1 8dc61b6a'.
+-> ABAAB P X3@x3.test :UNREGISTER #bob1 8dc61b6a
+<- AzAAD M #bob1 -Rz 1798804860
+<- AzAAD L #bob1 :#bob1 unregistered by bob.
+<- AzAAB O ABAAA :#bob1 unregistered by bob.
+<- AzAAD O ABAAB :#bob1 has been unregistered.
+log [12:02:50 01/01/2027] (X3:#bob1) [bob!bob@other.example.net:bob]: UNREGISTER 8dc61b6a
+-> ABAAB P X3@x3.test :INFO #bob1
+<- AzAAD O ABAAB :#bob1 has not been registered with X3.
+-> ABAAA P X3@x3.test :UNREGISTER #bob2
+<- AzAAD O ABAAA :You lack sufficient access to use this command.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:03:05 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :UNREGISTER #bob2
+<- AzAAD M #bob2 -Rz 1798804860
+<- AzAAD L #bob2 :#bob2 unregistered by alice.
+<- AzAAB O ABAAA :#bob2 unregistered by alice.
+<- AzAAD O ABAAA :#bob2 has been unregistered.
+log [12:03:10 01/01/2027] (X3:#bob2) [alice!alice@host.example.com:alice]: UNREGISTER
+-> ABAAA P X3@x3.test :SEARCH PRINT NAME *
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#bob3
+<- AzAAD O ABAAA :#test
+<- AzAAD O ABAAA :-----------Found   2 Matches------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #bob3 -Rz 1798804860
+<- AzAAD L #bob3 :#bob3 terminating.
+<- AzAAB O ABAAA :#bob3 terminating.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

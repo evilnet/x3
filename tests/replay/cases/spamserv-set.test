@@ -1,0 +1,77 @@
+# SpamServ SET: channel coowners and owners display all options, display
+# one, and change each of the 19 options to a value other than its default;
+# bad values and users without access are refused.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+# What the options do to the scans is in the spamserv-scan-*,
+# spamserv-joinflood, spamserv-kill-gline and spamserv-exempt tests.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAD J #test 1798804830
+# bob is an op (200), dave a coowner (400), alice the owner and an oper.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :ADDUSER #test *dave 400
+
+# The defaults, as dave sees them.
+ABAAD P SpamServ@x3.test :SET #test
+
+# The six except levels take a number or a ChanServ level name.
+ABAAD P SpamServ@x3.test :SET #test EXCEPTLEVEL 250
+ABAAD P SpamServ@x3.test :SET #test EXCEPTADVLEVEL 150
+ABAAD P SpamServ@x3.test :SET #test EXCEPTBADWORDLEVEL op
+ABAAD P SpamServ@x3.test :SET #test EXCEPTCAPSLEVEL 1
+ABAAD P SpamServ@x3.test :SET #test EXCEPTFLOODLEVEL 350
+ABAAD P SpamServ@x3.test :SET #test EXCEPTSPAMLEVEL manager
+# A level of 0, and for the owner one above owner, are accepted too.
+ABAAD P SpamServ@x3.test :SET #test EXCEPTFLOODLEVEL 0
+ABAAA P SpamServ@x3.test :SET #test EXCEPTLEVEL 501
+# Refused, with no reply at all (X3 only logs that the reply text is
+# missing): a level above the setter's own, a word that is no level, and
+# changing a level that is now above the setter's own.
+ABAAD P SpamServ@x3.test :SET #test EXCEPTSPAMLEVEL 500
+ABAAD P SpamServ@x3.test :SET #test EXCEPTSPAMLEVEL banana
+ABAAD P SpamServ@x3.test :SET #test EXCEPTLEVEL 300
+ABAAD P SpamServ@x3.test :SET #test EXCEPTLEVEL
+
+# SpamLimit and the four reactions take a number from 0 to 4; anything
+# else lists the choices.
+ABAAD P SpamServ@x3.test :SET #test SPAMLIMIT 4
+ABAAD P SpamServ@x3.test :SET #test SPAMLIMIT 5
+ABAAD P SpamServ@x3.test :SET #test BADREACTION 0
+ABAAD P SpamServ@x3.test :SET #test CAPSREACTION 1
+ABAAD P SpamServ@x3.test :SET #test ADVREACTION 2
+ABAAD P SpamServ@x3.test :SET #test WARNREACTION 3
+ABAAD P SpamServ@x3.test :SET #test WARNREACTION -1
+# Reaction 4 (kill) is for opers: refused for dave, accepted from alice.
+ABAAD P SpamServ@x3.test :SET #test ADVREACTION 4
+ABAAA P SpamServ@x3.test :SET #test ADVREACTION 4
+
+# The six scans are switched with on/off or 1/0.
+ABAAD P SpamServ@x3.test :SET #test ADVSCAN on
+ABAAD P SpamServ@x3.test :SET #test CAPSSCAN 1
+ABAAD P SpamServ@x3.test :SET #test BADWORDSCAN ON
+ABAAD P SpamServ@x3.test :SET #test SPAMSCAN off
+ABAAD P SpamServ@x3.test :SET #test CHANFLOODSCAN 0
+ABAAD P SpamServ@x3.test :SET #test JOINFLOODSCAN OFF
+ABAAD P SpamServ@x3.test :SET #test JOINFLOODSCAN maybe
+
+# CapsMin is a count, CapsPercent a percentage; a bad value is refused
+# with no reply, like a bad level.
+ABAAD P SpamServ@x3.test :SET #test CAPSMIN 5
+ABAAD P SpamServ@x3.test :SET #test CAPSPERCENT 60
+ABAAD P SpamServ@x3.test :SET #test CAPSMIN abc
+ABAAD P SpamServ@x3.test :SET #test CAPSPERCENT 101
+
+# Everything changed, shown by the channel trigger; one option by trigger.
+ABAAD P #test :%set
+ABAAD P #test :%set capsmin
+
+# Refused: an unknown option, an op (below coowner), no account, a channel
+# without SpamServ, no channel.
+ABAAD P SpamServ@x3.test :SET #test COLOUR red
+ABAAB P SpamServ@x3.test :SET #test
+ABAAB P SpamServ@x3.test :SET #test SPAMLIMIT 0
+ABAAC P SpamServ@x3.test :SET #test
+ABAAD P SpamServ@x3.test :SET #OperServ
+ABAAD P SpamServ@x3.test :SET

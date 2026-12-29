@@ -1,0 +1,201 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account and nick have been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account and nick have been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAB :There are 1 nicks registered to your account.
+<- AzAAC O ABAAB :There are 2 accounts and 2 nicks registered globally.
+log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: STATUS
+-> ABAAC P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAC :You are not authenticated against any account.
+<- AzAAC O ABAAC :There are 2 accounts and 2 nicks registered globally.
+log [12:00:50 01/01/2027] (AuthServ:) [carol!carol@third.example.org]: STATUS
+-> ABAAB P AuthServ@x3.test :NICKINFO alice
+<- AzAAC O ABAAB :Nick Information for alice
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Account: alice.
+<- AzAAC O ABAAB :----------End of Nick Info-----------
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: NICKINFO alice
+-> ABAAB P AuthServ@x3.test :NICKINFO carol
+<- AzAAC O ABAAB :User with nick carol does not exist.
+-> ABAAB P AuthServ@x3.test :REGNICK
+<- AzAAC O ABAAB :Nick bob already registered.
+-> ABAAB N bobby 1798804900
+-> ABAAB P AuthServ@x3.test :REGNICK
+<- AzAAC O ABAAB :Nick bobby has been registered to you.
+log [12:01:15 01/01/2027] (AuthServ:) [bobby!bob@other.example.net:bob]: REGNICK
+-> ABAAB N bob3 1798804910
+-> ABAAB P AuthServ@x3.test :REGNICK
+<- AzAAC O ABAAB :You have already registered the maximum permitted number of nicks.
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+<- Az AC ABAAC R carol 1798804885
+<- AzAAC O ABAAC :Account and nick have been registered to you.
+log [12:01:30 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol ****
+-> ABAAC N car^ol 1798804920
+-> ABAAC P AuthServ@x3.test :REGNICK
+log info: regexec error: No match (1)
+<- AzAAC O ABAAC :Nickname car^ol not registered because it is in use by a network service, is too long, or contains invalid characters.
+-> ABAAC N carol 1798804930
+-> ABAAB N bob 1798804940
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Nickname(s): bobby bob
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:01:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+log debug: Checking for expired bans
+-> ABAAD N bobby 1798805010
+<- AzAAC O ABAAD :bobby is a registered nick - you must auth to account bob or change your nick.
+<- AzAAC O ABAAD :To auth to account bob you must use /msg AuthServ@x3.test AUTH bob <password>
+-> ABAAB P AuthServ@x3.test :RECLAIM nosuchnick
+<- AzAAC O ABAAB :I know nothing about nick nosuchnick.
+-> ABAAB P AuthServ@x3.test :RECLAIM alice
+<- AzAAC O ABAAB :The nick alice is not registered to you.
+-> ABAAB P AuthServ@x3.test :RECLAIM bob
+<- AzAAC O ABAAB :I will not let you kill yourself.
+-> ABAAB P AuthServ@x3.test :RECLAIM bobby
+<- AzAAC D ABAAD :x3.test!AuthServ (Unauthenticated user of nick.)
+<- AzAAC O ABAAB :Disconnected bobby from the network.
+log [12:02:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: RECLAIM bobby
+-> ABAAB P AuthServ@x3.test :RECLAIM bobby
+<- AzAAC O ABAAB :User with nick bobby does not exist.
+-> ABAAB P AuthServ@x3.test :NICKINFO bobby
+<- AzAAC O ABAAB :Nick Information for bobby
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAB :Last seen: 1m, 25s
+<- AzAAC O ABAAB :Account: bob.
+<- AzAAC O ABAAB :----------End of Nick Info-----------
+log [12:02:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: NICKINFO bobby
+-> AB N bobby 1 1798805100 bob fifth.example.org +i B]AAAF ABAAE :Bob again
+<- AzAAC O ABAAE :bobby is a registered nick - you must auth to account bob or change your nick.
+<- AzAAC O ABAAE :To auth to account bob you must use /msg AuthServ@x3.test AUTH bob <password>
+-> ABAAE P AuthServ@x3.test :AUTH secretpw2
+<- AzAAC O ABAAB :Warning: bobby (bob@fifth.example.org) authed to your account.
+<- Az AC ABAAE R bob 1798804835
+<- AzAAC O ABAAE :I recognize you.
+log [12:02:45 01/01/2027] (AuthServ:) [bobby!bob@fifth.example.org:bob]: AUTH ****
+-> AB N erin 1 1798805110 erin sixth.example.com +i B]AAAG ABAAF :Erin
+<- AzAAB O ABAAA :New user count record: 10
+-> ABAAF P AuthServ@x3.test :AUTH secretpw2
+<- AzAAC O ABAAF :Nick erin has not been registered to any account.
+-> ABAAE Q :Quit
+-> ABAAC P AuthServ@x3.test :UNREGNICK bobby
+<- AzAAC O ABAAC :The nick bobby is not registered to you.
+-> ABAAC P AuthServ@x3.test :UNREGNICK nosuchnick
+<- AzAAC O ABAAC :I know nothing about nick nosuchnick.
+-> ABAAB P AuthServ@x3.test :UNREGNICK bobby
+<- AzAAC O ABAAB :Nick bobby has been unregistered.
+log [12:03:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: UNREGNICK bobby
+-> ABAAC P AuthServ@x3.test :UNREGNICK
+<- AzAAC O ABAAC :Nick carol has been unregistered.
+log [12:03:20 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: UNREGNICK
+-> ABAAC P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAC :There are 0 nicks registered to your account.
+<- AzAAC O ABAAC :There are 3 accounts and 2 nicks registered globally.
+log [12:03:25 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: STATUS
+-> ABAAB P AuthServ@x3.test :OREGNICK *bob robert
+<- AzAAC O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:03:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OREGNICK *bob robert
+<- AzAAC O ABAAA :Nick robert has been registered to account bob.
+log [12:03:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGNICK *bob robert
+-> ABAAA P AuthServ@x3.test :OREGNICK bob bobby
+<- AzAAC O ABAAA :Nick bobby has been registered to account bob.
+log [12:03:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGNICK bob bobby
+-> ABAAA P AuthServ@x3.test :OREGNICK carol robert
+<- AzAAC O ABAAA :Nick robert already registered.
+-> ABAAA P AuthServ@x3.test :OREGNICK *bob Bad^Nick
+log info: regexec error: No match (1)
+<- AzAAC O ABAAA :Nickname Bad^Nick not registered because it is in use by a network service, is too long, or contains invalid characters.
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: bob@fifth.example.org
+<- AzAAC O ABAAA :Nickname(s): bobby robert bob
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:04:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT NICKMASK rob*
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :OUNREGNICK robert
+<- AzAAC O ABAAA :Nick robert has been unregistered.
+log [12:04:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OUNREGNICK robert
+-> ABAAA P AuthServ@x3.test :OUNREGNICK robert
+<- AzAAC O ABAAA :Nick robert has not been registered to any account.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1876737855
+log info: Expiring nick bobby for inactivity.
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: bob@fifth.example.org
+<- AzAAC O ABAAB :Nickname(s): bob
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:04:15 06/20/2029] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

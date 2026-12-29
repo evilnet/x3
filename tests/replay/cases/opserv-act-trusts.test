@@ -1,0 +1,85 @@
+# OpServ's clone limit and trusted hosts: ADDTRUST, EDITTRUST, DELTRUST and
+# STATS TRUSTED.  The limit for an untrusted address (untrusted_max) is
+# lowered from 6 to 3 so that few users are needed: the third client from an
+# address gets every client there warned, the fourth gets the address
+# G-lined.  A trusted address has its own limit, or none.
+
+%conf "untrusted_max" "6"; => "untrusted_max" "3";
+%include include/users.inc
+
+# Four clients from 192.0.2.7.  The G-line is for clone_gline_duration (2h);
+# the ircd removes the clients, shown here by their QUITs.
+AB N kim1 1 1798804840 kim cafe.example.com +i DAAAIH ABAAD :Kim
+AB N kim2 1 1798804840 kim cafe.example.com +i DAAAIH ABAAE :Kim
+AB N kim3 1 1798804840 kim cafe.example.com +i DAAAIH ABAAF :Kim
+AB N kim4 1 1798804840 kim cafe.example.com +i DAAAIH ABAAG :Kim
+ABAAA P O3@x3.test :STATS GLINES
+ABAAD Q :G-lined
+ABAAE Q :G-lined
+ABAAF Q :G-lined
+ABAAG Q :G-lined
+
+# A trusted address with a limit of 5: four clients pass unnoticed, the
+# fifth brings the warning.
+ABAAA P O3@x3.test :ADDTRUST 192.0.2.8 5 0 Office NAT gateway
+ABAAA P O3@x3.test :STATS TRUSTED
+AB N lee1 1 1798804840 lee office.example.com +i DAAAII ABAAD :Lee
+AB N lee2 1 1798804840 lee office.example.com +i DAAAII ABAAE :Lee
+AB N lee3 1 1798804840 lee office.example.com +i DAAAII ABAAF :Lee
+AB N lee4 1 1798804840 lee office.example.com +i DAAAII ABAAG :Lee
+AB N lee5 1 1798804840 lee office.example.com +i DAAAII ABAAH :Lee
+
+# EDITTRUST replaces limit, duration and reason.  With the limit at 10 the
+# sixth client is fine.
+ABAAA P O3@x3.test :EDITTRUST 192.0.2.8 10 1d Office NAT gateway, raised for the conference
+AB N lee6 1 1798804840 lee office.example.com +i DAAAII ABAAI :Lee
+ABAAA P O3@x3.test :STATS TRUSTED 192.0.2.8
+ABAAA P O3@x3.test :STATS TRUSTED 192.0.2.99
+
+# A limit of 0 means no limit at all.
+ABAAA P O3@x3.test :ADDTRUST 192.0.2.9 0 1h Conference wifi
+AB N max1 1 1798804840 max wifi.example.com +i DAAAIJ ABAAJ :Max
+AB N max2 1 1798804840 max wifi.example.com +i DAAAIJ ABAAK :Max
+AB N max3 1 1798804840 max wifi.example.com +i DAAAIJ ABAAL :Max
+AB N max4 1 1798804840 max wifi.example.com +i DAAAIJ ABAAM :Max
+
+# BLOCK and SBLOCK refuse a user on a trusted address.  The TRACE actions
+# GLINE, SHUN, TEMPSHUN and GAG count such a user as a match but leave it
+# alone unless the search says ABUSE TRUSTED.  TRACE KILL has no such check.
+ABAAA P O3@x3.test :BLOCK lee6
+ABAAA P O3@x3.test :SBLOCK lee6
+ABAAA P O3@x3.test :TRACE TEMPSHUN nick lee6 reason Clone
+ABAAA P O3@x3.test :TRACE TEMPSHUN nick lee6 abuse trusted reason Clone
+ABAAA P O3@x3.test :TRACE KILL nick lee6
+
+# Refused: an address already trusted, something that is not an address, a
+# bad limit or duration, and editing an address that is not trusted.
+ABAAA P O3@x3.test :ADDTRUST 192.0.2.8 20 0 Again
+ABAAA P O3@x3.test :ADDTRUST office.example.com 20 0 A hostname
+ABAAA P O3@x3.test :ADDTRUST 192.0.2.20 many 0 Bad limit
+ABAAA P O3@x3.test :ADDTRUST 192.0.2.20 20 soon Bad duration
+ABAAA P O3@x3.test :EDITTRUST 192.0.2.20 20 0 Not trusted
+ABAAA P O3@x3.test :EDITTRUST 192.0.2.8 many 0 Bad limit
+ABAAA P O3@x3.test :EDITTRUST 192.0.2.8 20 soon Bad duration
+
+# bob is an oper with access 700, below the 800 these need.
+ABAAA P O3@x3.test :ACCESS bob 700
+ABAAB M bob +o
+ABAAB P O3@x3.test :ADDTRUST 192.0.2.30 20 0 Friends
+ABAAB P O3@x3.test :EDITTRUST 192.0.2.8 20 0 Friends
+ABAAB P O3@x3.test :DELTRUST 192.0.2.8
+
+# A trust with a duration expires: two hours later 192.0.2.9 is no longer
+# trusted, and the next client from there is the fifth of an untrusted
+# address.
+ABAAA P O3@x3.test :STATS TRUSTED
+ABAAA P O3@x3.test :ACCESS
+@+2h
+ABAAA P O3@x3.test :STATS TRUSTED
+AB N max5 1 1798812000 max wifi.example.com +i DAAAIJ ABAAN :Max
+
+# DELTRUST takes several addresses and does not say which were trusted.
+ABAAA P O3@x3.test :DELTRUST 192.0.2.8 192.0.2.99
+ABAAA P O3@x3.test :STATS TRUSTED
+AB N lee7 1 1798812000 lee office.example.com +i DAAAII ABAAO :Lee
+ABAAA P O3@x3.test :STATS GLINES
