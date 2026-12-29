@@ -680,8 +680,6 @@ enum note_visible_type
     NOTE_VIS_PRIVILEGED
 };
 
-extern struct io_fd *socket_io_fd;
-extern struct cManagerNode cManager;
 
 struct note_type
 {
@@ -818,27 +816,9 @@ unsigned int chanserv_read_version = 0; /* db version control */
 #define GetChannelAccess(channel, handle) _GetChannelUser(channel, handle, 0, 0)
 #define GetTrueChannelAccess(channel, handle) _GetChannelUser(channel, handle, 0, 1)
 
-void sputsock(const char *text, ...) PRINTF_LIKE(1, 2);
-
-void
-sputsock(const char *text, ...)
-{
-    va_list arg_list;
-    char buffer[MAXLEN];
-    int pos;
-
-    if (!cManager.uplink || cManager.uplink->state == DISCONNECTED) return;
-    buffer[0] = '\0';
-    va_start(arg_list, text);
-    pos = vsnprintf(buffer, MAXLEN - 2, text, arg_list);
-    va_end(arg_list);
-    if (pos < 0 || pos > (MAXLEN - 2)) pos = MAXLEN - 2;
-    buffer[pos] = 0;
-    log_replay(MAIN_LOG, true, buffer);
-    buffer[pos++] = '\n';
-    buffer[pos] = 0;
-    ioset_write(socket_io_fd, buffer, pos);
-}
+/* The uplink writer in proto-common.c.  ChanServ had a copy of it here that
+ * wrote to the uplink socket even in replay mode, where there is none. */
+void putsock(const char *text, ...) PRINTF_LIKE(1, 2);
 
 unsigned short
 user_level_from_name(const char *name, unsigned short clamp_level)
@@ -1461,6 +1441,7 @@ add_channel_user(struct chanData *channel, struct handle_info *handle, unsigned 
 }
 
 static void unregister_channel(struct chanData *channel, const char *reason);
+static void chanserv_expire_user_suspension(void *data);
 
 static void
 chanserv_expire_tempuser(void *data)
@@ -1576,6 +1557,8 @@ del_channel_user(struct userData *user, int do_gc)
 
     timeq_del(0, chanserv_expire_tempuser, user, TIMEQ_IGNORE_WHEN);
     timeq_del(0, chanserv_expire_tempclvl, user, TIMEQ_IGNORE_WHEN);
+    /* A timed suspension would otherwise end on the freed user. */
+    timeq_del(0, chanserv_expire_user_suspension, user, TIMEQ_IGNORE_WHEN);
 
     if(user->prev)
         user->prev->next = user->next;
@@ -3144,10 +3127,11 @@ static CHANSERV_FUNC(cmd_move)
         DelChannelUser(chanserv, channel, reason2, 0);
     }
 
-    UnlockChannel(channel);
     LockChannel(target);
     global_message_args(MESSAGE_RECIPIENT_OPERS | MESSAGE_RECIPIENT_HELPERS, "CSMSG_CHANNEL_MOVED",
                         channel->name, target->name, user->handle_info->handle);
+    /* Last: this frees the channel when ChanServ was the only one in it. */
+    UnlockChannel(channel);
 
     reply("CSMSG_MOVE_SUCCESS", target->name);
     return 1;
@@ -5250,17 +5234,19 @@ cmd_list_users(struct userNode *user, struct chanNode *channel, unsigned int arg
                 diff = uData->clvlexpiry - now;
                 intervalString(delay, diff, user->handle_info);
             }
-            ary[i++] = delay;
+            /* delay is gone by the time the table is sent. */
+            ary[i++] = strdup(delay);
         } 
         else
-            ary[i++] = "Never";
+            ary[i++] = strdup("Never");
     }
 
     send_list(&lData);
     for(matches = 1; matches < lData.table.length; ++matches)
     {
-        /* Free strdup above */
+        /* Free strdups above: last seen, and expiry two columns on */
         free((char*)lData.table.contents[matches][seen_index]);
+        free((char*)lData.table.contents[matches][seen_index + 2]);
         free(lData.table.contents[matches]);
     }
     free(lData.table.contents[0]);
@@ -6829,8 +6815,19 @@ static CHANSERV_FUNC(cmd_unvisited)
     return 1;
 }
 
+/* Who may change a setting.  SET makes this check before it calls an option;
+ * an option bound as a command of its own (BIND X3 setgreeting X3.set\
+ * greeting) is called without SET, so every option makes it too. */
+#define CHAN_OPT_SETTERS_ONLY() \
+    if((argc > 1) && !check_user_level(channel, user, lvlSetters, 1, 0)) \
+    { \
+        reply("CSMSG_NO_ACCESS"); \
+        return 0; \
+    }
+
 static MODCMD_FUNC(chan_opt_unreviewed)
 {
+    CHAN_OPT_SETTERS_ONLY();
     struct chanData *cData = channel->channel_info;
     int value = (cData->flags & CHANNEL_UNREVIEWED) ? 1 : 0;
 
@@ -6885,6 +6882,7 @@ static MODCMD_FUNC(chan_opt_unreviewed)
 
 static MODCMD_FUNC(chan_opt_defaulttopic)
 {
+    CHAN_OPT_SETTERS_ONLY();
     if(argc > 1)
     {
         char *topic;
@@ -6921,6 +6919,7 @@ static MODCMD_FUNC(chan_opt_defaulttopic)
 
 static MODCMD_FUNC(chan_opt_topicmask)
 {
+    CHAN_OPT_SETTERS_ONLY();
     if(argc > 1)
     {
         struct chanData *cData = channel->channel_info;
@@ -6990,16 +6989,19 @@ int opt_greeting_common(struct userNode *user, struct svccmd *cmd, int argc, cha
 
 static MODCMD_FUNC(chan_opt_greeting)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return opt_greeting_common(user, cmd, argc, argv, "CSMSG_SET_GREETING", &channel->channel_info->greeting);
 }
 
 static MODCMD_FUNC(chan_opt_usergreeting)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return opt_greeting_common(user, cmd, argc, argv, "CSMSG_SET_USERGREETING", &channel->channel_info->user_greeting);
 }
 
 static MODCMD_FUNC(chan_opt_maxsetinfo)
 {
+    CHAN_OPT_SETTERS_ONLY();
    unsigned int charmax;
 
    if(argc > 1) 
@@ -7015,6 +7017,7 @@ static MODCMD_FUNC(chan_opt_maxsetinfo)
 
 static MODCMD_FUNC(chan_opt_modes)
 {
+    CHAN_OPT_SETTERS_ONLY();
     struct mod_chanmode *new_modes;
     char modes[MAXLEN];
 
@@ -7102,6 +7105,7 @@ channel_binary_option(char *name, unsigned long mask, struct userNode *user, str
 
 static MODCMD_FUNC(chan_opt_nodelete)
 {
+    CHAN_OPT_SETTERS_ONLY();
     if((argc > 1) && (!IsOper(user) || !user->handle_info || (user->handle_info->opserv_level < chanserv_conf.nodelete_level)))
     {
         reply("MSG_SETTING_PRIVILEGED", argv[0]);
@@ -7113,6 +7117,7 @@ static MODCMD_FUNC(chan_opt_nodelete)
 
 static MODCMD_FUNC(chan_opt_dynlimit)
 {
+    CHAN_OPT_SETTERS_ONLY();
     struct mod_chanmode change;
 
     if (argc > 1) 
@@ -7130,6 +7135,7 @@ static MODCMD_FUNC(chan_opt_dynlimit)
 
 static MODCMD_FUNC(chan_opt_offchannel)
 {
+    CHAN_OPT_SETTERS_ONLY();
     struct chanData *cData = channel->channel_info;
     int value;
 
@@ -7171,6 +7177,7 @@ static MODCMD_FUNC(chan_opt_offchannel)
 
 static MODCMD_FUNC(chan_opt_defaults)
 {
+    CHAN_OPT_SETTERS_ONLY();
     struct userData *uData;
     struct chanData *cData;
     const char *confirm;
@@ -7251,45 +7258,54 @@ channel_level_option(enum levelOption option, struct userNode *user, struct chan
 
 static MODCMD_FUNC(chan_opt_enfops)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlEnfOps, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_enfhalfops)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlEnfHalfOps, CSFUNC_ARGS);
 }
 static MODCMD_FUNC(chan_opt_enfmodes)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlEnfModes, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_enftopic)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlEnfTopic, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_pubcmd)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlPubCmd, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_setters)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlSetters, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_userinfo)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlUserInfo, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_topicsnarf)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlTopicSnarf, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_inviteme)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_level_option(lvlInviteMe, CSFUNC_ARGS);
 }
 
@@ -7348,36 +7364,43 @@ channel_multiple_option(enum charOption option, struct userNode *user, struct ch
 
 static MODCMD_FUNC(chan_opt_automode)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_multiple_option(chAutomode, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_protect)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_multiple_option(chProtect, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_toys)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_multiple_option(chToys, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_ctcpreaction)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_multiple_option(chCTCPReaction, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_bantimeout)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_multiple_option(chBanTimeout, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_topicrefresh)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_multiple_option(chTopicRefresh, CSFUNC_ARGS);
 }
 
 static MODCMD_FUNC(chan_opt_resync)
 {
+    CHAN_OPT_SETTERS_ONLY();
     return channel_multiple_option(chResync, CSFUNC_ARGS);
 }
 
@@ -8100,7 +8123,7 @@ static CHANSERV_FUNC(cmd_spin)
          if (lamep)
              lamepart(user);
          else
-             sputsock("%s SJ %s 0 "FMT_TIME_T, self->numeric, user->numeric, now);
+             putsock("%s SJ %s 0 "FMT_TIME_T, self->numeric, user->numeric, now);
     }
     /* random time gline */
     else if (!strcasecmp(wheel, "gline")) 
@@ -8145,7 +8168,7 @@ static CHANSERV_FUNC(cmd_spin)
             if (rndchans != 15) 
             {
                 chango = 120 + rand() % 600;
-                sputsock("%s SJ %s #%d "FMT_TIME_T, self->numeric, user->numeric, chango, now);
+                putsock("%s SJ %s #%d "FMT_TIME_T, self->numeric, user->numeric, chango, now);
                 rndchans++;
             } 
             else 
@@ -8155,7 +8178,7 @@ static CHANSERV_FUNC(cmd_spin)
                      if (lamep)
                          lamepart(user);
                      else
-                         sputsock("%s SJ %s 0 "FMT_TIME_T, self->numeric, user->numeric, now);
+                         putsock("%s SJ %s 0 "FMT_TIME_T, self->numeric, user->numeric, now);
                      roundz0r = 1;
                      rndchans = 0;
                 } 
@@ -8164,7 +8187,7 @@ static CHANSERV_FUNC(cmd_spin)
                      if (lamep)
                          lamepart(user);
                      else
-                         sputsock("%s SJ %s 0 "FMT_TIME_T, self->numeric, user->numeric, now);
+                         putsock("%s SJ %s 0 "FMT_TIME_T, self->numeric, user->numeric, now);
                      complete = 1;
                 }
             }
@@ -10774,7 +10797,11 @@ chanserv_db_cleanup(UNUSED_ARG(void *extra)) {
 #elif defined(C99_VARMACROS)
 # define DEFINE_COMMAND(NAME, MIN_ARGC, FLAGS, ...) modcmd_register(chanserv_module, #NAME, cmd_##NAME, MIN_ARGC, FLAGS, __VA_ARGS__)
 #endif
-#define DEFINE_CHANNEL_OPTION(NAME) modcmd_register(chanserv_module, "set "#NAME, chan_opt_##NAME, 1, 0, NULL)
+/* The flag and the access are SET's own.  They matter when an option is
+ * bound as a command of its own: SET calls the options itself, after its
+ * own checks, and without a channel requirement here such a command was
+ * called with no channel at all. */
+#define DEFINE_CHANNEL_OPTION(NAME) modcmd_register(chanserv_module, "set "#NAME, chan_opt_##NAME, 1, MODCMD_REQUIRE_CHANUSER, "access", "op", NULL)
 #define DEFINE_USER_OPTION(NAME) modcmd_register(chanserv_module, "uset "#NAME, user_opt_##NAME, 1, MODCMD_REQUIRE_REGCHAN, NULL)
 
 void
