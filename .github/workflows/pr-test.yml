@@ -1,0 +1,39 @@
+name: Integration tests
+
+# Builds X3 from the pull request (as merged with master) and runs the
+# evilnet/testnet integration suite against it: a real nefarious ircd with this
+# X3 linked to it, once built normally and once under AddressSanitizer.  The
+# harness, the tests and the workflow itself live in evilnet/testnet.
+#
+# The result is advisory: nothing requires it before a merge.
+#
+# A pull request opened before this file existed has no run until it is pushed
+# to again; "Run workflow" with its number tests it without a push.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to test (empty = the branch this is run from)"
+        required: false
+      testnet_ref:
+        description: Branch of evilnet/testnet to take the harness and tests from
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testnet:
+    uses: evilnet/testnet/.github/workflows/integration.yml@main
+    with:
+      x3_repository: ${{ github.repository }}
+      x3_ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || (inputs.pr_number && format('refs/pull/{0}/merge', inputs.pr_number)) || github.sha }}
+      testnet_ref: ${{ inputs.testnet_ref || 'main' }}
