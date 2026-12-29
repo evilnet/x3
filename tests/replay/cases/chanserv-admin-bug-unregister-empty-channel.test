@@ -1,0 +1,13 @@
+# UNREGISTER, by private message, of a channel nobody is in but ChanServ.
+# ChanServ leaves, which is the end of the channel, and the owner is told
+# it is unregistered.  X3 used to read the freed channel here: it went on
+# to ask SpamServ about the channel it had just left.  (SpamServ is on and
+# has a channel of its own, #test: with no channel to compare with, it
+# does not look at the name.)
+
+%include include/spamserv-channel.inc
+ABAAA C #empty 1798804900
+ABAAA P X3@x3.test :REGISTER #empty
+ABAAA L #empty
+ABAAA P X3@x3.test :UNREGISTER #empty 4d09814a
+ABAAA P X3@x3.test :INFO #empty

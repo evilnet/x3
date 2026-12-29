@@ -2983,8 +2983,12 @@ static CHANSERV_FUNC(cmd_unregister)
 
     sprintf(reason, "unregistered by %s.", user->handle_info->handle);
     name = strdup(channel->name);
+    /* ChanServ leaving frees a channel nobody else is in, and SpamServ is
+     * still to be told about it. */
+    LockChannel(channel);
     unregister_channel(cData, reason);
     spamserv_cs_unregister(user, channel, manually, "unregistered");
+    UnlockChannel(channel);
     reply("CSMSG_UNREG_SUCCESS", name);
     free(name);
     return 1;
@@ -10995,7 +10999,7 @@ init_chanserv(const char *nick)
     modcmd_register(chanserv_module, "set defaults", chan_opt_defaults, 1, 0, "access", "owner", NULL);
 
     /* Alias set topic to set defaulttopic for compatibility. */
-    modcmd_register(chanserv_module, "set topic", chan_opt_defaulttopic, 1, 0, NULL);
+    modcmd_register(chanserv_module, "set topic", chan_opt_defaulttopic, 1, MODCMD_REQUIRE_CHANUSER, "access", "op", NULL);
 
     /* User options */
     DEFINE_USER_OPTION(autoinvite);
@@ -11004,7 +11008,7 @@ init_chanserv(const char *nick)
     DEFINE_USER_OPTION(autoop);
 
     /* Alias uset autovoice to uset autoop. */
-    modcmd_register(chanserv_module, "uset autovoice", user_opt_autoop, 1, 0, NULL);
+    modcmd_register(chanserv_module, "uset autovoice", user_opt_autoop, 1, MODCMD_REQUIRE_REGCHAN, NULL);
 
     note_types = dict_new();
     dict_set_free_data(note_types, chanserv_deref_note_type);

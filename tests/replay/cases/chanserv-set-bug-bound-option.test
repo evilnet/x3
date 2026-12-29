@@ -5,6 +5,10 @@
 # the owner, changes it.  X3 used to crash here: the option commands were
 # registered without the flag that makes ChanServ look for a channel, so
 # the handler was called with none.
+#
+# The same for the two options registered under a second name, SET TOPIC
+# and USET AUTOVOICE: bound as commands and used with no channel, they ask
+# for one.
 
 %include include/users.inc
 %include include/channel.inc
@@ -16,3 +20,8 @@ ABAAB P X3@x3.test :SETGREETING #test
 ABAAB P X3@x3.test :SETGREETING #test hello
 ABAAA P X3@x3.test :SETGREETING #test hello
 ABAAB P X3@x3.test :SETGREETING #test
+ABAAA P O3@x3.test :BIND X3 settopic X3.set\ topic
+ABAAA P O3@x3.test :BIND X3 av X3.uset\ autovoice
+ABAAB P X3@x3.test :SETTOPIC
+ABAAB P X3@x3.test :AV
+ABAAB P X3@x3.test :AV #test
