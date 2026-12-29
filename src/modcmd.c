@@ -1627,6 +1627,15 @@ timeout_god(void *data)
     send_message(user, chanserv, "MCMSG_GOD_EXPIRED");
 }
 
+/* The expiry timer holds the user: when the user leaves before it runs
+ * (quit, kill, a lost server), it goes too.  Left in the queue it would
+ * run on freed memory. */
+static void
+modcmd_del_user(struct userNode *user, UNUSED_ARG(struct userNode *killer), UNUSED_ARG(const char *why), UNUSED_ARG(void *extra))
+{
+    timeq_del(0, timeout_god, user, TIMEQ_IGNORE_WHEN);
+}
+
 static MODCMD_FUNC(cmd_god) {
     int helping;
 
@@ -2104,6 +2113,7 @@ modcmd_nick_change(struct userNode *user, const char *old_nick, UNUSED_ARG(void 
 
 void
 modcmd_cleanup(UNUSED_ARG(void* extra)) {
+    unreg_del_user_func(modcmd_del_user, NULL);
     dict_delete(services);
     dict_delete(modules);
     if (suf_list)
@@ -2321,6 +2331,7 @@ modcmd_init(void) {
     services = dict_new();
     dict_set_free_data(services, free_service);
     reg_nick_change_func(modcmd_nick_change, NULL);
+    reg_del_user_func(modcmd_del_user, NULL);
     reg_exit_func(modcmd_cleanup, NULL);
     conf_register_reload(modcmd_conf_read);
 
