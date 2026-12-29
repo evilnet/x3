@@ -82,7 +82,7 @@
 #define FLAGS_PERSISTENT	0x00000200 /* for reserved nicks, this isn't just one-shot */
 #define FLAGS_GAGGED		0x00000400 /* for gagged users */
 #define FLAGS_AWAY		0x00000800 /* for away users */
-#define FLAGS_STAMPED           0x00001000 /* for users who have been stamped */
+#define FLAGS_STAMPED           0x00001000 /* for users who have been stamped; the ircd's AC U clears it */
 #define FLAGS_HIDDEN_HOST       0x00002000 /* user's host is masked by their account +x */
 #define FLAGS_REGNICK           0x00004000 /* user owns their current nick */
 #define FLAGS_REGISTERING	0x00008000 /* user has issued account register command, is waiting for email cookie */
@@ -242,6 +242,7 @@ struct userNode {
     unsigned int loc;             /* Is user connecting via LOC? */
     unsigned int no_notice;       /* Does the users client not see notices? */
     unsigned int dead : 1;        /* Is user waiting to be recycled? */
+    unsigned int pinned_fakehost : 1; /* fakehost X3 set that the user's handle does not have as its own */
     irc_in_addr_t ip;             /* User's IP address */
     long modes;                   /* user flags +isw etc... */
 
@@ -353,6 +354,7 @@ struct server {
     unsigned int hops, clients, max_clients;
     unsigned int burst : 1, self_burst : 1;
     unsigned int service : 1; /* announced the services flag ('s') on its SERVER line */
+    unsigned int delinking : 1; /* DelServer is removing it: its users are split away, not quitting */
     struct server *uplink;
 #ifdef WITH_PROTOCOL_P10
     struct userNode **users; /* flat indexed by numeric */

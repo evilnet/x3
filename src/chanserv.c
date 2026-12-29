@@ -9446,6 +9446,20 @@ static CHANSERV_FUNC(cmd_reply)
     return 1;
 }
 
+/* opserv flags a channel join-flooded on a join that overruns the
+ * channel's join policer, and clears the flag only on a later join that
+ * does not.  A flood that fills the channel to its +l leaves no later join
+ * to clear it, so ask the policer itself, without charging it, whether the
+ * flood has drained. */
+static int
+dynlimit_join_flooded(struct chanNode *channel)
+{
+    if(channel->join_flooded && channel->join_policer.params
+       && policer_conforms(&channel->join_policer, now, 0.0))
+        channel->join_flooded = 0;
+    return channel->join_flooded;
+}
+
 static void
 chanserv_adjust_limit(void *data)
 {
@@ -9454,8 +9468,22 @@ chanserv_adjust_limit(void *data)
     struct chanNode *channel = cData->channel;
     unsigned int limit;
 
-    if(IsSuspended(cData))
+    /* DynLimit may have been switched off since this was queued (that
+     * removes the +l, which this would put straight back).  Unlinked, or
+     * while the uplink is still bursting, the member count is not the
+     * network's (X3's own clients alone, or half a burst): the uplink's
+     * end of burst queues a fresh adjustment if the channel needs one. */
+    if(IsSuspended(cData) || !(cData->flags & CHANNEL_DYNAMIC_LIMIT)
+       || !self->uplink || self->uplink->burst)
         return;
+
+    /* Not while a join flood is on: a higher limit would only let more of
+     * it in.  Look again once it has had time to drain. */
+    if(dynlimit_join_flooded(channel))
+    {
+        timeq_add(now + chanserv_conf.adjust_delay, chanserv_adjust_limit, cData);
+        return;
+    }
 
     cData->limitAdjusted = now;
     limit = channel->members.used + chanserv_conf.adjust_threshold + 5;
@@ -9471,6 +9499,22 @@ chanserv_adjust_limit(void *data)
     change.modes_set = MODE_LIMIT;
     change.new_limit = limit;
     mod_chanmode_announce(chanserv, channel, &change);
+}
+
+/* How many more members the channel's +l lets in.  The limit and the
+ * member count are both unsigned, and their plain difference wraps to a
+ * huge number once the channel holds more members than its limit, which
+ * read as plenty of room: such a channel stayed shut to everyone until
+ * somebody parted.  A channel gets past its limit by a netjoin (burst
+ * joins skip the DynLimit check), an invite or an override, or by a limit
+ * lowered while part of the network was split away.  A channel with no +l
+ * (an op removed it) counts as having no room, so DynLimit puts one back. */
+static long
+dynlimit_headroom(struct chanNode *channel)
+{
+    if(!(channel->modes & MODE_LIMIT))
+        return 0;
+    return (long)channel->limit - (long)channel->members.used;
 }
 
 static void
@@ -10028,13 +10072,15 @@ handle_join(struct modeNode *mNode, UNUSED_ARG(void *extra))
         }
     }
 
-    /* ChanServ will not modify the limits in join-flooded channels.
-       It will also skip DynLimit processing when the user (or srvx)
-       is bursting in, because there are likely more incoming. */
+    /* ChanServ skips DynLimit processing when the user (or srvx) is
+       bursting in, because there are likely more incoming; the end of
+       the burst checks the channel.  A join in a join flood still queues
+       the timer, which holds off until the flood has drained: skipping
+       it here left a flood that filled the channel with no timer, and
+       nothing to clear the flood flag while nobody could join. */
     if((cData->flags & CHANNEL_DYNAMIC_LIMIT)
        && !user->uplink->burst
-       && !channel->join_flooded
-       && (channel->limit - channel->members.used) < chanserv_conf.adjust_threshold)
+       && dynlimit_headroom(channel) < (long)chanserv_conf.adjust_threshold)
     {
         /* The user count has begun "bumping" into the channel limit,
            so set a timer to raise the limit a bit. Any previous
@@ -10158,12 +10204,67 @@ chanserv_autojoin_channels(struct userNode *user)
     }
 }
 
+/* The user is no longer logged in to old_handle but is still in its
+ * channels: the ircd removed or changed the account (AC U / AC M), or X3
+ * detached the session.  As far as old_handle is concerned the user has
+ * left them, so do for its records what handle_part() does when a user
+ * parts: a record stays present only while another user logged in to the
+ * handle is in the channel, and is seen now; and a support helper stops
+ * helping once no user logged in to the handle is left in a support
+ * channel.  The user's channel modes are left as they are, as the ircd's
+ * own deauth leaves them.  (On a quit the user is in no channel by the
+ * time this runs, and handle_part() has done it all already.) */
 static void
-handle_auth(struct userNode *user, UNUSED_ARG(struct handle_info *old_handle), UNUSED_ARG(void *extra))
+handle_left_handle(struct userNode *user, struct handle_info *old_handle)
+{
+    unsigned int ii, jj;
+    int in_support = 0;
+
+    for(ii = 0; ii < user->channels.used; ++ii)
+    {
+        struct chanNode *chan = user->channels.list[ii]->channel;
+        struct chanData *cData = chan->channel_info;
+        struct userData *uData;
+
+        for(jj = 0; jj < chanserv_conf.support_channels.used; ++jj)
+            if(chan == chanserv_conf.support_channels.list[jj])
+                in_support = 1;
+
+        if(!cData || IsSuspended(cData))
+            continue;
+        if((uData = GetTrueChannelAccess(cData, old_handle)))
+        {
+            /* user is already off old_handle: nobody to skip */
+            scan_user_presence(uData, NULL);
+            uData->seen = now;
+            if(uData->access >= UL_PRESENT)
+                cData->visited = now;
+        }
+    }
+
+    if(in_support && HANDLE_FLAGGED(old_handle, HELPING)
+       && HANDLE_FLAGGED(old_handle, SUPPORT_HELPER))
+    {
+        for(ii = 0; ii < chanserv_conf.support_channels.used; ++ii)
+            if(find_handle_in_channel(chanserv_conf.support_channels.list[ii], old_handle, NULL))
+                break;
+        if(ii == chanserv_conf.support_channels.used)
+            HANDLE_CLEAR_FLAG(old_handle, HELPING);
+    }
+}
+
+static void
+handle_auth(struct userNode *user, struct handle_info *old_handle, UNUSED_ARG(void *extra))
 {
     struct mod_chanmode change;
     struct userData *channel;
     unsigned int ii, jj, i;
+
+    /* The handle the user was on before (none for a first login; the
+     * current one when NickServ only replays the login of a user it bound
+     * before the user was known, send_func_list()). */
+    if(old_handle && old_handle != user->handle_info)
+        handle_left_handle(user, old_handle);
 
     if(!user->handle_info)
     return;
@@ -10285,11 +10386,19 @@ handle_part(struct modeNode *mn, UNUSED_ARG(const char *reason), UNUSED_ARG(void
     if(!cData || IsSuspended(cData) || IsLocal(mn->user))
         return;
 
-    if((cData->flags & CHANNEL_DYNAMIC_LIMIT) && !mn->channel->join_flooded)
+    /* A user leaving because their server split away has not left the
+       network's channel, only X3's view of it: lowering the limit to the
+       members left on this side would shut the channel to them when the
+       split heals (the ircd keeps the lower +l of the two sides). */
+    if((cData->flags & CHANNEL_DYNAMIC_LIMIT)
+       && !mn->user->uplink->delinking)
     {
-        /* Allow for a bit of padding so that the limit doesn't
-           track the user count exactly, which could get annoying. */
-        if((mn->channel->limit - mn->channel->members.used) > chanserv_conf.adjust_threshold + 5)
+        long room = dynlimit_headroom(mn->channel);
+
+        /* Lower a limit well above the user count, with a bit of padding
+           so that the limit doesn't track the user count exactly, which
+           could get annoying; raise one the channel is still at or over. */
+        if(room <= 0 || room > (long)chanserv_conf.adjust_threshold + 5)
         {
             timeq_del(0, chanserv_adjust_limit, cData, TIMEQ_IGNORE_WHEN);
             timeq_add(now + chanserv_conf.adjust_delay, chanserv_adjust_limit, cData);
@@ -10548,9 +10657,8 @@ handle_server_link(UNUSED_ARG(struct server *server), UNUSED_ARG(void *extra))
         if(!IsSuspended(cData))
             cData->may_opchan = 1;
         if((cData->flags & CHANNEL_DYNAMIC_LIMIT)
-           && !cData->channel->join_flooded
-           && ((cData->channel->limit - cData->channel->members.used)
-               < chanserv_conf.adjust_threshold))
+           && dynlimit_headroom(cData->channel)
+              < (long)chanserv_conf.adjust_threshold)
         {
             timeq_del(0, chanserv_adjust_limit, cData, TIMEQ_IGNORE_WHEN);
             timeq_add(now + chanserv_conf.adjust_delay, chanserv_adjust_limit, cData);
