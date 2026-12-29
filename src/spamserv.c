@@ -842,7 +842,7 @@ timeq_flood(UNUSED_ARG(void *data))
 {
 	dict_iterator_t		it;
 	struct userInfo		*uInfo;
-	struct floodNode	*fNode;
+	struct floodNode	*fNode, *nextnode;
 
 	for(it = dict_first(connected_users_dict); it; it = iter_next(it))
 	{
@@ -854,8 +854,10 @@ timeq_flood(UNUSED_ARG(void *data))
 		if(!(fNode = uInfo->flood))
 			continue;
 
-		for(; fNode; fNode = fNode->next)
+		for(; fNode; fNode = nextnode)
 		{
+			/* fNode may be freed below, as in timeq_joinflood(). */
+			nextnode = fNode->next;
 			if(now - fNode->time > FLOOD_EXPIRE)
 			{
 				if(!(--fNode->count))
@@ -2164,7 +2166,8 @@ static SPAMSERV_FUNC(cmd_addtrust)
             }
         }
 
-        string_list_append(ta->channel, argv[2]);
+        /* The list owns its strings; argv is gone when the command returns. */
+        string_list_append(ta->channel, strdup(argv[2]));
         ss_reply("SSMSG_ADDED_TRUSTED_CHANNEL", hi->handle, argv[2]);
         return 1;
     }
@@ -2219,7 +2222,8 @@ static SPAMSERV_FUNC(cmd_oaddtrust)
             }
         }
 
-        string_list_append(ta->channel, argv[2]);
+        /* The list owns its strings; argv is gone when the command returns. */
+        string_list_append(ta->channel, strdup(argv[2]));
 
         if (global == 1)
             ss_reply("SSMSG_ADDED_TRUSTED", argv[1]);
@@ -3243,6 +3247,12 @@ spamserv_db_cleanup(UNUSED_ARG(void* extra))
 	while((it = dict_first(registered_channels_dict)))
 	{
 		spamserv_unregister_channel(iter_data(it));
+	}
+
+	/* Nothing else frees these now that the users go later. */
+	while((it = dict_first(connected_users_dict)))
+	{
+		spamserv_delete_user(iter_data(it));
 	}
 
 /* now handled automatically
