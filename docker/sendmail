@@ -1,0 +1,44 @@
+#!/bin/sh
+# /usr/sbin/sendmail in the X3 image.
+#
+# X3 is built with its sendmail mail back-end: for every message it runs the
+# program named by "mailer" in x3.conf as `mailer [-f from] recipient`, with
+# the message on standard input.  The image runs no mail server of its own,
+# so this script hands the message to one over SMTP, using msmtp.
+#
+# Where the message goes:
+#   - /etc/msmtprc exists (mounted into the container): msmtp is run with
+#     that configuration and nothing is added to it.  Use this for a server
+#     that wants TLS or a login.
+#   - otherwise: plain SMTP, no TLS and no login, to X3_MAIL_SMTP_SERVER
+#     (default localhost), port X3_MAIL_SMTP_SERVICE (default smtp).  That
+#     suits a mail server on the same host or network that relays for X3.
+#
+# The exit status is msmtp's (sysexits.h); X3 logs a failed delivery.
+
+MSMTP=/usr/bin/msmtp
+
+if [ -r /etc/msmtprc ]; then
+    exec "$MSMTP" "$@"
+fi
+
+host=${X3_MAIL_SMTP_SERVER:-localhost}
+port=${X3_MAIL_SMTP_SERVICE:-smtp}
+case $port in
+    smtp)        port=25 ;;
+    submission)  port=587 ;;
+    ''|*[!0-9]*)
+        echo "sendmail: X3_MAIL_SMTP_SERVICE must be a port number, smtp or submission, not '$port'" >&2
+        exit 78 ;;
+esac
+
+# Without a -f from the caller, the envelope sender is the address in the
+# message's From header.  (msmtp refuses the two options together.)
+from=--read-envelope-from
+for arg in "$@"; do
+    case $arg in
+        -f*|--from|--from=*) from= ;;
+    esac
+done
+
+exec "$MSMTP" --host="$host" --port="$port" $from "$@"
