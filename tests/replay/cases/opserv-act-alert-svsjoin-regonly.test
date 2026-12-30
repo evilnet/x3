@@ -1,0 +1,14 @@
+# An SVSJOIN alert with CHECKRESTRICTIONS leaves out a user who could not
+# join the channel alone.  On a +r channel that is a user who is not logged
+# in: the logged-in user is joined, the other is skipped.
+
+%include include/users.inc
+
+AB B #members 1798804800 +r ABAAB:o
+ABAAA P O3@x3.test :ADDALERT regs SVSJOIN host *.join.example.net chantarget #members checkrestrictions yes
+
+# Logged in to bob's account when introduced: joined.
+AB N authed 1 1798805000 au one.join.example.net +ir bob DAAAIQ ABAAJ :Authed
+# Not logged in: skipped.
+AB N anon 1 1798805010 an two.join.example.net +i DAAAIR ABAAK :Anon
+ABAAA P O3@x3.test :STATS ALERTS
