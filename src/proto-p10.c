@@ -981,7 +981,7 @@ irc_burst(struct chanNode *chan)
             burst_line[pos++] = ',';
     }
 
-    if (len > 0 && (chan->banlist.used > 0 || chan->exemptlist.used > 0))
+    if (chan->banlist.used > 0 || chan->exemptlist.used > 0)
         burst_line[pos++] = ' ';
 
     if (chan->banlist.used) {
