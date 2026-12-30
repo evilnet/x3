@@ -2378,7 +2378,7 @@ static SPAMSERV_FUNC(cmd_listtrust) {
     dict_iterator_t it;
     struct trusted_account *ta;
     char issued[INTERVALLEN];
-    char *chan;
+    const char *chan;
     unsigned int i;
 
     if (argc > 0) {
@@ -2391,7 +2391,7 @@ static SPAMSERV_FUNC(cmd_listtrust) {
         } else {
             channel = GetChannel(argv[1]);
             if (channel)
-                chan = strdup(channel->name);
+                chan = channel->name;
             else {
                 ss_reply("SSMSG_NOT_REGISTERED", argv[1]);
                 return 0;

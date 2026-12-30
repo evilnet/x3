@@ -3729,10 +3729,12 @@ static CHANSERV_FUNC(cmd_mdelpal)
 
 static CHANSERV_FUNC(cmd_levels)
 {
+    static const int levels[] = { UL_OWNER, UL_COOWNER, UL_MANAGER, UL_OP, UL_HALFOP, UL_PEON };
+    char from[ArrayLength(levels)][12], to[ArrayLength(levels)][12];
     struct helpfile_table tbl;
-    int ii = 0;
+    unsigned int ii;
 
-    tbl.length = 6 + 1; // 6 levels
+    tbl.length = ArrayLength(levels) + 1;
     tbl.width = 4;
     tbl.flags = 0;
     tbl.contents = calloc(tbl.length,sizeof(tbl.contents[0]));
@@ -3742,41 +3744,22 @@ static CHANSERV_FUNC(cmd_levels)
     tbl.contents[0][2] = "-";
     tbl.contents[0][3] = "To";
 
-    tbl.contents[++ii] = calloc(tbl.width, sizeof(tbl.contents[0][0]));
-    tbl.contents[ii][0] = strdup(user_level_name_from_level(UL_OWNER));
-    tbl.contents[ii][1] = msnprintf(4, "%d", UL_OWNER);
-    tbl.contents[ii][2] = msnprintf(2, " ");
-    tbl.contents[ii][3] = msnprintf(1, "");
+    /* table_send() frees the rows, not the strings in them. */
+    for (ii = 0; ii < ArrayLength(levels); ii++) {
+        const char **row = tbl.contents[ii + 1] = calloc(tbl.width, sizeof(row[0]));
 
-    tbl.contents[++ii] = calloc(tbl.width, sizeof(tbl.contents[0][0]));
-    tbl.contents[ii][0] = strdup(user_level_name_from_level(UL_COOWNER));
-    tbl.contents[ii][1] = msnprintf(4, "%d", UL_COOWNER);
-    tbl.contents[ii][2] = msnprintf(2, "-");
-    tbl.contents[ii][3] = msnprintf(4, "%d", UL_OWNER-1);
-
-    tbl.contents[++ii] = calloc(tbl.width, sizeof(tbl.contents[0][0]));
-    tbl.contents[ii][0] = strdup(user_level_name_from_level(UL_MANAGER));
-    tbl.contents[ii][1] = msnprintf(4, "%d", UL_MANAGER);
-    tbl.contents[ii][2] = msnprintf(2, "-");
-    tbl.contents[ii][3] = msnprintf(4, "%d", UL_COOWNER-1);
-
-    tbl.contents[++ii] = calloc(tbl.width, sizeof(tbl.contents[0][0]));
-    tbl.contents[ii][0] = strdup(user_level_name_from_level(UL_OP));
-    tbl.contents[ii][1] = msnprintf(4, "%d", UL_OP);
-    tbl.contents[ii][2] = msnprintf(2, "-");
-    tbl.contents[ii][3] = msnprintf(4, "%d", UL_MANAGER-1);
-
-    tbl.contents[++ii] = calloc(tbl.width, sizeof(tbl.contents[0][0]));
-    tbl.contents[ii][0] = strdup(user_level_name_from_level(UL_HALFOP));
-    tbl.contents[ii][1] = msnprintf(4, "%d", UL_HALFOP);
-    tbl.contents[ii][2] = msnprintf(2, "-");
-    tbl.contents[ii][3] = msnprintf(4, "%d", UL_OP-1);
-
-    tbl.contents[++ii] = calloc(tbl.width, sizeof(tbl.contents[0][0]));
-    tbl.contents[ii][0] = strdup(user_level_name_from_level(UL_PEON));
-    tbl.contents[ii][1] = msnprintf(4, "%d", UL_PEON);
-    tbl.contents[ii][2] = msnprintf(2, "-");
-    tbl.contents[ii][3] = msnprintf(4, "%d", UL_HALFOP-1);
+        sprintf(from[ii], "%d", levels[ii]);
+        row[0] = user_level_name_from_level(levels[ii]);
+        row[1] = from[ii];
+        if (ii == 0) {
+            row[2] = " ";
+            row[3] = "";
+        } else {
+            sprintf(to[ii], "%d", levels[ii - 1] - 1);
+            row[2] = "-";
+            row[3] = to[ii];
+        }
+    }
 
     table_send(cmd->parent->bot, user->nick, 0, NULL, tbl);
     return 0;

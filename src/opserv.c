@@ -3032,14 +3032,11 @@ static void
 opserv_notice_handler(struct userNode *user, struct userNode *bot, const char *text, UNUSED_ARG(int server_qualified))
 {
     char *cmd; 
-    char *textb;
-
-    textb = strdup(text);
-
     /* if its a version reply, do an alert check (only alerts with version=something) */
     if(bot == opserv) {
         if(text[0] == '\001') {
-            textb++;
+            char *copy = strdup(text);
+            char *textb = copy + 1;
             cmd = mysep(&textb, " ");
             if(cmd && !irccasecmp(cmd, "VERSION")) {
                 char *version = mysep(&textb, "\n");
@@ -3049,6 +3046,7 @@ opserv_notice_handler(struct userNode *user, struct userNode *bot, const char *t
                 /* user->version_reply = strdup(version); done in parse-p10.c now */
                 dict_foreach(opserv_user_alerts, alert_check_user, user);
             }
+            free(copy);
         }
     }
 }
