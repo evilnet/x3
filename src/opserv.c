@@ -1473,7 +1473,7 @@ opserv_svsjoin(struct userNode *target, UNUSED_ARG(char *src_handle), UNUSED_ARG
             return; /* user is not admin and channel is admin only */
         }
 
-        if (target->handle_info && (channel->modes & MODE_REGONLY)) {
+        if (!target->handle_info && (channel->modes & MODE_REGONLY)) {
             return; /* user is not authed and channel is authed only users */
         }
 
