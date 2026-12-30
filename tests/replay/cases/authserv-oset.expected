@@ -63,10 +63,10 @@ log [12:01:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET
 log [12:01:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob MAXLOGINS 20
 -> ABAAA P AuthServ@x3.test :OSET *bob PASS firsttry
 <- AzAAC O ABAAA :PASSWORD:     ***
-log [12:01:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob PASS firsttry
+log [12:01:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob PASS ****
 -> ABAAA P AuthServ@x3.test :OSET *bob PASSWORD staffsetpw
 <- AzAAC O ABAAA :PASSWORD:     ***
-log [12:01:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob PASSWORD staffsetpw
+log [12:01:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob PASSWORD ****
 -> ABAAC P AuthServ@x3.test :AUTH bob secretpw2
 <- AzAAC O ABAAC :Incorrect password; please try again.
 log [12:01:35 01/01/2027] (AuthServ:) [carol!carol@third.example.org]: AUTH bob BADPASS
