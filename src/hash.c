@@ -934,16 +934,17 @@ DelChannelUser(struct userNode* user, struct chanNode* channel, const char *reas
     struct modeNode* mNode;
     unsigned int n;
 
-    if (IsLocal(user) && reason)
-        irc_part(user, channel, reason);
-
     mNode = GetUserMode(channel, user);
 
-    /* Sometimes we get a PART when the user has been KICKed.
+    /* Sometimes we get a PART when the user has been KICKed, and a service
+     * is asked to leave a channel it never joined (ChanServ, off_channel).
      * In this case, we get no usermode, and should not try to free it.
      */
     if (!mNode)
         return;
+
+    if (IsLocal(user) && reason)
+        irc_part(user, channel, reason);
 
     /* remove modeNode from channel and user */
     modeList_remove(&channel->members, mNode);
