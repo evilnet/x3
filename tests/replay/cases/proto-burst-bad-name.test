@@ -1,0 +1,5 @@
+# A BURST for a name that is not a channel name is refused as a parse error.
+
+%include include/users.inc
+AB B notachannel 1798804900 ABAAB
+ABAAA P O3@x3.test :CHANINFO #notachannel

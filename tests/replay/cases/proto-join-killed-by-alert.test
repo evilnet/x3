@@ -1,0 +1,10 @@
+# A JOIN that names two channels, where an OpServ alert kills the user in the
+# first: the user is not added to the second.  CHANINFO shows #lobby with its
+# one member and is the line that used to read the dead user's membership.
+
+%include include/users.inc
+ABAAB C #lobby 1798804840
+ABAAA P O3@x3.test :ADDALERT trap KILL channel #trap reason Stay out of the trap
+ABAAC J #trap,#lobby 1798804900
+ABAAA P O3@x3.test :CHANINFO #lobby
+ABAAA P O3@x3.test :CHANINFO #trap
