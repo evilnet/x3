@@ -41,7 +41,7 @@ enum log_severity {
 struct log_type;
 
 void log_init(void);
-void log_reopen(void);
+unsigned int log_reopen(void); /* how many log files could not be opened */
 void log_debug(void);
 
 /* bitmap values in flags parameter to log_audit */
