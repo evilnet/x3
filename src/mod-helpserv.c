@@ -3072,6 +3072,8 @@ static HELPSERV_FUNC(cmd_suspend) {
 static HELPSERV_FUNC(cmd_unsuspend) {
     struct helpserv_bot *hsb;
 
+    REQUIRE_PARMS(2);
+
     hsb = dict_find(helpserv_bots_dict, argv[1], NULL);
     if (!hsb) {
         helpserv_notice(user, "HSMSG_BOT_NON_EXIST", argv[1]);
@@ -3122,6 +3124,7 @@ static HELPSERV_FUNC(cmd_giveownership) {
         helpserv_notice(user, "HSMSG_NEED_GIVEOWNERSHIP_CONFIRM");
         return 0;
     }
+    REQUIRE_PARMS(2);
     hi = helpserv_get_handle_info(user, argv[1]);
     if (!hi)
         return 0;
