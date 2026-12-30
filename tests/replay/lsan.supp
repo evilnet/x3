@@ -6,9 +6,6 @@
 leak:chanserv_expire_tempuser
 leak:chanserv_expire_tempclvl
 
-# LEVELS never frees the table it builds.
-leak:cmd_levels
-
 # GIVEOWNERSHIP's transfer history is not freed at unregister or exit.
 leak:cmd_giveownership
 
@@ -21,9 +18,6 @@ leak:cmd_mode
 
 # AuthServ: SET INFO does not free the infoline it replaces.
 leak:opt_info
-
-# AuthServ: DELIGNORE of a mask that is not on the list leaks its copy.
-leak:nickserv_delignore
 
 # AuthServ: SEARCH SET without SETWHAT/SETVALUE leaks the search criteria.
 leak:nickserv_discrim_create
@@ -54,9 +48,6 @@ leak:opserv_add_user_alert
 # CSEARCH whose last criterion has no value leaks the criteria.
 leak:opserv_cdiscrim_create
 
-# Every NOTICE sent to OpServ leaks a copy of its text.
-leak:opserv_notice_handler
-
 # OpServ duplicates its four DefCon strings on every config read (SET,
 # REHASH) without freeing the old ones (pull request #130).
 leak:opserv_conf_read
@@ -69,13 +60,11 @@ leak:cmd_routing_set
 leak:routing_connect_server
 
 # SpamServ.  (These showed once SpamServ stopped crashing at shutdown.)
-# ADDTRUST and OADDTRUST leak their temporary list, the trusted-account
-# list and its strings are never freed, and LISTTRUST leaks a copy of the
-# channel name (pull request #114 for that one).
+# ADDTRUST and OADDTRUST leak their temporary list, and the trusted-account
+# list and its strings are never freed.
 leak:cmd_addtrust
 leak:cmd_oaddtrust
 leak:spamserv_add_trusted_account
-leak:cmd_listtrust
 # The caps scan leaks its copy of every line it checks.
 leak:check_caps
 # SET CAPSMIN and SET CAPSPERCENT leak their copy of the value.
