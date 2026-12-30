@@ -3881,6 +3881,9 @@ static OPTION_FUNC(opt_announcements)
 static OPTION_FUNC(opt_password)
 {
     char crypted[MD5_CRYPT_LENGTH+1];
+    const char *new_pass;
+    unsigned int ii;
+
     if(argc < 2) {
        return 0;
     }
@@ -3890,7 +3893,14 @@ static OPTION_FUNC(opt_password)
 	return 0;
     }
 
-    cryptpass(argv[1], crypted);
+    /* Wipe out the pass for the logs, any words after it included (emptied:
+     * the logged line must not grow, its buffer is sized for the input). */
+    new_pass = argv[1];
+    argv[1] = "****";
+    for (ii = 2; ii < argc; ii++)
+        argv[ii] = "";
+
+    cryptpass(new_pass, crypted);
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
         int rc;
