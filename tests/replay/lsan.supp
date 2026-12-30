@@ -4,9 +4,6 @@
 # irc_eob_ack() strdup()s the OpServ nick and never frees it (once per link).
 leak:irc_eob_ack
 
-# global_message_args() leaks its copy of the format (pull request #106).
-leak:global_message_args
-
 # user_matches_glob() leaks the strings it builds to match a ban against
 # (pull request #113).
 leak:user_matches_glob
