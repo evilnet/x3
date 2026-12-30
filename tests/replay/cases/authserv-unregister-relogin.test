@@ -1,0 +1,20 @@
+# After UNREGISTER the ircd holds no account for the connection (AC U), and
+# AuthServ accepts a login to another account on it.  It used to keep the
+# connection marked as logged in and refuse until the user reconnected.
+# REGISTER stays limited to once a session.
+%include include/users.inc
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.com +i B]AAAF ABAAE :Erin
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+ABAAD P AuthServ@x3.test :UNREGISTER secretpw4
+ABAAD P AuthServ@x3.test :REGISTER dave2 secretpw5 dave2@example.com
+ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+ABAAA P AuthServ@x3.test :USERINFO dave
+
+# The same for a login removed by staff with OUNREGISTER FORCE.
+ABAAE P AuthServ@x3.test :REGISTER erin secretpw6 erin@example.com
+ABAAA P X3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OUNREGISTER *erin FORCE
+ABAAA P X3@x3.test :GOD OFF
+ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+ABAAA P AuthServ@x3.test :USERINFO erin

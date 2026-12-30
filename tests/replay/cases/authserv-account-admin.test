@@ -60,9 +60,8 @@ ABAAE P AuthServ@x3.test :GHOST bob
 ABAAE P AuthServ@x3.test :ACCOUNTINFO
 
 # UNREGISTER needs the account's password.  It removes the account and
-# tells the ircd to drop the login (AC U), but AuthServ goes on treating the
-# connection as one that has logged in before and refuses a new REGISTER on
-# it.
+# tells the ircd to drop the login (AC U).  The connection logged in with
+# AUTH, so its one REGISTER a session is still unused and is accepted.
 ABAAD P AuthServ@x3.test :UNREGISTER wrongpass
 ABAAD P AuthServ@x3.test :UNREGISTER secretpw4
 ABAAD P AuthServ@x3.test :ACCOUNTINFO

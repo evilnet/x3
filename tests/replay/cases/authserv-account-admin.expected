@@ -178,9 +178,25 @@ log [12:03:40 01/01/2027] (AuthServ:) [dan!dan@fourth.example.org]: UNREGISTER *
 -> ABAAD P AuthServ@x3.test :ACCOUNTINFO
 <- AzAAC O ABAAD :You must be authenticated first.
 -> ABAAD P AuthServ@x3.test :REGISTER dan secretpw4
-<- AzAAC O ABAAD :You have already authenticated to an account once this session; you may not register a new account.
+<- Az AC ABAAD R dan 1798805025
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:03:50 01/01/2027] (AuthServ:) [dan!dan@fourth.example.org:dan]: REGISTER dan ****
 -> ABAAA P AuthServ@x3.test :ACCOUNTINFO *dan
-<- AzAAC O ABAAA :Account dan has not been registered.
+<- AzAAC O ABAAA :Account Information for dan
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:03:45 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): dan
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *dan
 -> ABAAA P AuthServ@x3.test :OUNREGISTER *nobody
 <- AzAAC O ABAAA :Account nobody has not been registered.
 log debug: Checking for expired bans
@@ -220,7 +236,7 @@ log [12:04:45 02/02/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
 <- AzAAC O ABAAA :Account robert has been unregistered.
 log [12:04:50 02/02/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OUNREGISTER *robert
 -> ABAAA P AuthServ@x3.test :STATUS
-<- AzAAC O ABAAA :There are 1 accounts registered.
+<- AzAAC O ABAAA :There are 2 accounts registered.
 log [12:04:50 02/02/2027] (AuthServ:) [alice!alice@host.example.com:alice]: STATUS
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
