@@ -38,33 +38,33 @@ log [12:00:50 01/01/2027] (AuthServ:) [longa!longa@fifth.example.org:longa]: REG
 log [12:01:00 01/01/2027] (AuthServ:) [longb!longb@sixth.example.org:longb]: REGISTER longb ****
 -> AB SASL Az AB!1.1 S PLAIN
 log debug: SASL: Created session for AB!1.1
-log debug: SASL: Got packet containing: PLAIN
+log debug: SASL: Got packet of 5 bytes for AB!1.1
 log debug: SASL: No mechanism stored yet, using PLAIN
 <- Az SASL AB AB!1.1 C +
 -> AB SASL Az AB!1.1 C AGFsaWNlAHNlY3JldHB3MQ==
 log debug: SASL: Found session for AB!1.1
-log debug: SASL: Got packet containing: AGFsaWNlAHNlY3JldHB3MQ==
+log debug: SASL: Got packet of 24 bytes for AB!1.1
 log debug: SASL: Checking supplied credentials
 log debug: SASL: Valid credentials supplied
 <- Az SASL AB AB!1.1 L alice 1798804830
 <- Az SASL AB AB!1.1 D S
 -> AB SASL Az AB!1.2 S PLAIN
 log debug: SASL: Created session for AB!1.2
-log debug: SASL: Got packet containing: PLAIN
+log debug: SASL: Got packet of 5 bytes for AB!1.2
 log debug: SASL: No mechanism stored yet, using PLAIN
 <- Az SASL AB AB!1.2 C +
 -> AB SASL Az AB!1.2 C AGxvbmdhAExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM
 log debug: SASL: Found session for AB!1.2
 -> AB SASL Az AB!1.2 C TExMTExMTA==
 log debug: SASL: Found session for AB!1.2
-log debug: SASL: Got packet containing: AGxvbmdhAExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTA==
+log debug: SASL: Got packet of 412 bytes for AB!1.2
 log debug: SASL: Checking supplied credentials
 log debug: SASL: Valid credentials supplied
 <- Az SASL AB AB!1.2 L longa 1798804845
 <- Az SASL AB AB!1.2 D S
 -> AB SASL Az AB!1.3 S PLAIN
 log debug: SASL: Created session for AB!1.3
-log debug: SASL: Got packet containing: PLAIN
+log debug: SASL: Got packet of 5 bytes for AB!1.3
 log debug: SASL: No mechanism stored yet, using PLAIN
 <- Az SASL AB AB!1.3 C +
 log debug: SASL: Checking for stale sessions
@@ -72,7 +72,7 @@ log debug: SASL: Checking for stale sessions
 log debug: SASL: Found session for AB!1.3
 -> AB SASL Az AB!1.3 C +
 log debug: SASL: Found session for AB!1.3
-log debug: SASL: Got packet containing: AGxvbmdiAE1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N
+log debug: SASL: Got packet of 400 bytes for AB!1.3
 log debug: SASL: Checking supplied credentials
 log debug: SASL: Valid credentials supplied
 <- Az SASL AB AB!1.3 L longb 1798804855
@@ -80,12 +80,12 @@ log debug: SASL: Valid credentials supplied
 log debug: SASL: Checking for stale sessions
 -> AB SASL Az AB!1.4 S PLAIN
 log debug: SASL: Created session for AB!1.4
-log debug: SASL: Got packet containing: PLAIN
+log debug: SASL: Got packet of 5 bytes for AB!1.4
 log debug: SASL: No mechanism stored yet, using PLAIN
 <- Az SASL AB AB!1.4 C +
 -> AB SASL Az AB!1.4 C AGFsaWNlAHdyb25ncGFzcw==
 log debug: SASL: Found session for AB!1.4
-log debug: SASL: Got packet containing: AGFsaWNlAHdyb25ncGFzcw==
+log debug: SASL: Got packet of 24 bytes for AB!1.4
 log debug: SASL: Checking supplied credentials
 log debug: SASL: Invalid credentials supplied
 <- Az SASL AB AB!1.4 D F
