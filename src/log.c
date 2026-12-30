@@ -20,7 +20,6 @@
 
 #include "conf.h"
 #include "log.h"
-#include "logmask.h"
 #include "helpfile.h" /* send_message, message_register, etc */
 #include "modcmd.h"
 #include "nickserv.h"
@@ -29,6 +28,7 @@
 #define MAXLOGSEARCHLENGTH 10000
 
 extern struct userNode *chanserv;
+extern FILE *replay_file;
 
 struct logDestination;
 
@@ -562,24 +562,73 @@ log_audit(struct log_type *type, enum log_severity sev, struct userNode *user, s
     }
 }
 
+static const char *
+next_word(const char *p)
+{
+    p += strcspn(p, " ");
+    return p + strspn(p, " ");
+}
+
+static int
+word_is(const char *p, const char *word)
+{
+    size_t len = strcspn(p, " ");
+
+    return len == strlen(word) && !strncasecmp(p, word, len);
+}
+
+/* Returns the protocol line, with what follows these replaced by "****":
+ *   [<source>] PASS
+ *   <source> SASL <target> <session> C|S
+ *   <source> ACCOUNT <target> C|H|S <cookie>
+ * A replay reads its lines from a file, so they stay as they are.
+ */
+const char *
+log_hide_secrets(const char *line)
+{
+    static char masked[MAXLEN];
+    const char *cmd = line + strspn(line, " "), *type, *secret = NULL;
+
+    if (replay_file)
+        return line;
+    if (*cmd == '@') /* message tags */
+        cmd = next_word(cmd);
+    if (!word_is(cmd, "PASS"))
+        cmd = next_word(cmd);
+
+    if (word_is(cmd, "PASS") || word_is(cmd, "PA")) {
+        secret = next_word(cmd);
+    } else if (word_is(cmd, "SASL")) {
+        type = next_word(next_word(next_word(cmd)));
+        if (word_is(type, "C") || word_is(type, "S"))
+            secret = next_word(type);
+    } else if (word_is(cmd, "ACCOUNT") || word_is(cmd, "AC")) {
+        type = next_word(next_word(cmd));
+        if (word_is(type, "C") || word_is(type, "H") || word_is(type, "S")) {
+            secret = next_word(type);
+            if (*secret != ':') /* the cookie, unless it is missing */
+                secret = next_word(secret);
+        }
+    }
+    if (!secret || !*secret)
+        return line;
+    snprintf(masked, sizeof(masked), "%.*s****", (int)(secret - line), line);
+    return masked;
+}
+
 void
 log_replay(struct log_type *type, int is_write, const char *line)
 {
     unsigned int ii;
-    char masked[MAXLEN];
 
-    if (!type->logs[LOG_REPLAY].used && !log_default->logs[LOG_REPLAY].used)
-        return;
-    /* These lines carry the passwords of users and of the uplink. */
-    logmask_line(line, is_write, masked, sizeof(masked));
-
+    line = log_hide_secrets(line);
     for (ii=0; ii<type->logs[LOG_REPLAY].used; ++ii) {
         struct logDestination *ld = type->logs[LOG_REPLAY].list[ii];
-        ld->vtbl->log_replay(ld, type, is_write, masked);
+        ld->vtbl->log_replay(ld, type, is_write, line);
     }
     for (ii=0; ii<log_default->logs[LOG_REPLAY].used; ++ii) {
         struct logDestination *ld = log_default->logs[LOG_REPLAY].list[ii];
-        ld->vtbl->log_replay(ld, type, is_write, masked);
+        ld->vtbl->log_replay(ld, type, is_write, line);
     }
 }
 

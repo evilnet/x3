@@ -53,6 +53,7 @@ void log_audit(struct log_type *type, enum log_severity sev, struct userNode *us
 /* constraint for log_module: sev < LOG_COMMAND */
 void log_module(struct log_type *type, enum log_severity sev, const char *format, ...) PRINTF_LIKE(3, 4);
 void log_replay(struct log_type *type, int is_write, const char *line);
+const char *log_hide_secrets(const char *line);
 
 /* Log searching functions - ONLY searches log_audit'ed data */
 
