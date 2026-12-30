@@ -1026,10 +1026,11 @@ ChannelUserKicked(struct userNode* kicker, struct userNode* victim, struct chanN
     for (n=0; n<kf_used; n++)
 	kf_list[n](kicker, victim, channel, kf_list_extra[n]);
 
-    DelChannelUser(victim, channel, 0, 0);
-
     if (IsLocal(victim))
 	irc_part(victim, channel, NULL);
+
+    /* The last member's leaving can free the channel. */
+    DelChannelUser(victim, channel, 0, 0);
 }
 
 int ChannelBanExists(struct chanNode *channel, const char *ban)
