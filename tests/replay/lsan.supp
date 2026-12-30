@@ -1,13 +1,6 @@
 # Leaks that X3 master is known to have, so that a leak a change adds is the
 # only thing the leak check reports.  Remove a line when its leak is fixed.
 
-# irc_eob_ack() strdup()s the OpServ nick and never frees it (once per link).
-leak:irc_eob_ack
-
-# user_matches_glob() leaks the strings it builds to match a ban against
-# (pull request #113).
-leak:user_matches_glob
-
 # chanserv_expire_tempuser() and chanserv_expire_tempclvl() never free their
 # copy of the account name when a timed ADDUSER or CLVL runs out.
 leak:chanserv_expire_tempuser
