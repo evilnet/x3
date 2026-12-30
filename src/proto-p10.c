@@ -683,8 +683,12 @@ irc_rename(struct userNode *user, const char *new_handle)
 void
 irc_delete(struct userNode *user)
 {
-    if(extended_accounts)
+    if (extended_accounts) {
         putsock("%s " P10_ACCOUNT " %s U", self->numeric, user->numeric);
+        /* The ircd holds no account for the user any more: as for an AC U
+         * from it (cmd_account), the next login may stamp again. */
+        user->modes &= ~FLAGS_STAMPED;
+    }
 }
 
 void
