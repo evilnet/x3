@@ -30,6 +30,7 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
@@ -39,6 +40,7 @@ log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGIS
 <- AzAAD J #second 1798804900
 <- Az M #second +tno AzAAD 1798804900
 <- AzAAD M #second +R 1798804900
+<- AzAAD O ABAAA :You now have ownership of #second.
 <- AzAAB O ABAAA :#second registered to alice by alice.
 log [12:01:10 01/01/2027] (X3:#second) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #second 1798804900

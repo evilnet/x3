@@ -31,6 +31,7 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
@@ -132,6 +133,7 @@ log [12:13:35 01/01/2027] (SpamServ:#newhome) [alice!alice@host.example.com:alic
 <- AzAAD J #other 1798805600
 <- Az M #other +tno AzAAD 1798805600
 <- AzAAD M #other +R 1798805600
+<- AzAAD O ABAAA :You now have ownership of #other.
 <- AzAAB O ABAAA :#other registered to alice by alice.
 log [12:13:45 01/01/2027] (X3:#other) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAA P X3@x3.test :MERGE #newhome #other
@@ -205,6 +207,7 @@ log [12:14:35 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: STAT
 <- AzAAD J #idle 1798805800
 <- Az M #idle +tno AzAAD 1798805800
 <- AzAAD M #idle +R 1798805800
+<- AzAAD O ABAAA :You now have ownership of #idle.
 <- AzAAB O ABAAA :#idle registered to alice by alice.
 log [12:14:45 01/01/2027] (X3:#idle) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAA P SpamServ@x3.test :REGISTER #idle

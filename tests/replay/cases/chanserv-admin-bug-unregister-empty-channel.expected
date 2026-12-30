@@ -31,6 +31,7 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
@@ -52,6 +53,7 @@ log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
 <- AzAAD J #empty 1798804900
 <- Az M #empty +tno AzAAD 1798804900
 <- AzAAD M #empty +R 1798804900
+<- AzAAD O ABAAA :You now have ownership of #empty.
 <- AzAAB O ABAAA :#empty registered to alice by alice.
 log [12:01:25 01/01/2027] (X3:#empty) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAA L #empty

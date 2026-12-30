@@ -30,6 +30,7 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
@@ -122,6 +123,7 @@ log [12:02:50 01/01/2027] (X3:#moved) [alice!alice@host.example.com:alice]: MOVE
 <- AzAAD J #dave 1798804900
 <- Az M #dave +tno AzAAD 1798804900
 <- AzAAD M #dave +R 1798804900
+<- AzAAD O ABAAD :You now have ownership of #dave.
 <- AzAAB O ABAAA :#dave registered to dave by dave.
 log [12:03:05 01/01/2027] (X3:#dave) [dave!dave@fourth.example.com:dave]: REGISTER
 -> ABAAA P X3@x3.test :MOVE #carols #dave
@@ -145,6 +147,7 @@ log [12:03:15 01/01/2027] (X3:#carols) [dave!dave@fourth.example.com:dave]: MOVE
 <- AzAAD J #target 1798804950
 <- Az M #target +tno AzAAD 1798804950
 <- AzAAD M #target +R 1798804950
+<- AzAAD O ABAAA :You now have ownership of #target.
 <- AzAAB O ABAAA :#target registered to alice by alice.
 log [12:03:35 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAA P X3@x3.test :ADDUSER #target *bob 300

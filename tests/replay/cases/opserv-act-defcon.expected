@@ -51,6 +51,7 @@ log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 4
 <- AzAAD J #staffroom 1798804840
 <- Az M #staffroom +tno AzAAD 1798804840
 <- AzAAD M #staffroom +R 1798804840
+<- AzAAD O ABAAA :You now have ownership of #staffroom.
 <- AzAAB O ABAAA :#staffroom registered to alice by alice.
 log [12:01:25 01/01/2027] (X3:#staffroom) [alice!alice@host.example.com:alice]: REGISTER
 -> AB N nat1 1 1798804840 nat cafe.example.com +i DAAAIH ABAAD :Nat
