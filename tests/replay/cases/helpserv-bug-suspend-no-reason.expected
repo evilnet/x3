@@ -58,9 +58,9 @@ log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 he
 <- AzAAA O ABAAA :SUSPEND requires more parameters.
 <- AzAAA O ABAAA :Help topic: SUSPEND
 <- AzAAA O ABAAA :=---------------------------------------=
-<- AzAAA O ABAAA :/msg O3 SUSPEND <HelpBot> <duration> <reason>
-<- AzAAA O ABAAA :This command will temporarily remove O3 from a channel and suspend its registration.
-<- AzAAA O ABAAA :The duration may be "0" to make it never expire; otherwise, O3 will automatically unsuspend the channel after duration.
+<- AzAAA O ABAAA :/msg O3 HELPSERV SUSPEND <HelpBot> <duration> <reason>
+<- AzAAA O ABAAA :This command will temporarily remove a HelpServ bot from its channel and suspend its registration.
+<- AzAAA O ABAAA :The duration may be "0" to make it never expire; otherwise, the bot will automatically be unsuspended after duration.
 <- AzAAA O ABAAA :See Also: unregister, unsuspend, durations
 <- AzAAA O ABAAA :=------------- End of Help -------------=
 -> ABAAA P O3@x3.test :HELPSERV BOTS

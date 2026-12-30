@@ -1,0 +1,7 @@
+# HelpServ UNSUSPEND and GIVEOWNERSHIP through OpServ without the bot or the
+# account they need.  Both read the parameter that was not there:
+# GIVEOWNERSHIP crashed X3, UNSUSPEND answered about a bot named "(null)".
+%mask (?<=help database in )[0-9]+\.[0-9]+(?= seconds)
+%include include/helpserv-setup.inc
+ABAAA P O3@x3.test :HELPSERV UNSUSPEND
+ABAAA P O3@x3.test :HELPSERV GIVEOWNERSHIP HelpBot
