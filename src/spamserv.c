@@ -997,11 +997,43 @@ timeq_kill(UNUSED_ARG(void *data))
 	timeq_add(now + KILL_TIMEQ_FREQ, timeq_kill, NULL);
 }
 
+/* The checks SET makes. The options make them too, because each can be
+ * bound as a command of its own. */
+static int
+may_change_settings(struct userNode *user, struct chanNode *channel)
+{
+	struct chanInfo *cInfo = get_chanInfo(channel->name);
+	struct userData *uData;
+
+	if(!cInfo)
+	{
+		ss_reply("SSMSG_NOT_REGISTERED", channel->name);
+		return 0;
+	}
+
+	if(CHECK_SUSPENDED(cInfo))
+	{
+		ss_reply("SSMSG_SUSPENDED", channel->name);
+		return 0;
+	}
+
+	if(!(uData = GetChannelUser(channel->channel_info, user->handle_info)) || (uData->access < 400))
+	{
+		ss_reply("SSMSG_NO_ACCESS");
+		return 0;
+	}
+
+	return 1;
+}
+
 static int
 binary_option(char *name, unsigned long mask, struct userNode *user, struct chanNode *channel, int argc, char *argv[])
 {
 	struct chanInfo *cInfo = get_chanInfo(channel->name);
 	int value;
+
+	if(!may_change_settings(user, channel))
+		return 0;
 
 	if(argc > 1)
 	{
@@ -1042,6 +1074,9 @@ multiple_option(char *name, char *description, enum channelinfo info, struct val
 {
 	struct chanInfo *cInfo = get_chanInfo(channel->name);
 	int index;
+
+	if(!may_change_settings(user, channel))
+		return 0;
 
 	if(argc > 1)
 	{
@@ -1607,30 +1642,13 @@ SPAMSERV_FUNC(cmd_delbadword)
 static 
 SPAMSERV_FUNC(cmd_set)
 {
-	struct chanInfo *cInfo = get_chanInfo(channel->name);
-	struct userData *uData;
 	struct svccmd	*subcmd;	
 	char cmd_name[MAXLEN];
 	unsigned int i;
 
-	if(!cInfo)
-	{
-		ss_reply("SSMSG_NOT_REGISTERED", channel->name);
+	if(!may_change_settings(user, channel))
 		return 0;
-	}
 
-	if(CHECK_SUSPENDED(cInfo))
-	{
-		ss_reply("SSMSG_SUSPENDED", channel->name);
-		return 0;
-	}
-
-	if(!(uData = GetChannelUser(channel->channel_info, user->handle_info)) || (uData->access < 400))
-	{
-		ss_reply("SSMSG_NO_ACCESS");
-		return 0;
-	}
-	
 	if(argc < 2)
 	{
 		ss_reply("SSMSG_CHANNEL_OPTIONS");
@@ -1683,6 +1701,9 @@ channel_except_level(struct userNode *user, struct chanNode *channel, int argc, 
     struct userData *uData;
     unsigned short value;
 
+    if(!may_change_settings(user, channel))
+        return 0;
+
     cInfo = get_chanInfo(channel->name);
 
     if(argc > 1)
@@ -1717,6 +1738,9 @@ channel_except_adv_level(struct userNode *user, struct chanNode *channel, int ar
     struct chanInfo *cInfo;
     struct userData *uData;
     unsigned short value;
+
+    if(!may_change_settings(user, channel))
+        return 0;
 
     cInfo = get_chanInfo(channel->name);
 
@@ -1753,6 +1777,9 @@ channel_except_badword_level(struct userNode *user, struct chanNode *channel, in
     struct userData *uData;
     unsigned short value;
 
+    if(!may_change_settings(user, channel))
+        return 0;
+
     cInfo = get_chanInfo(channel->name);
 
     if(argc > 1)
@@ -1787,6 +1814,9 @@ channel_except_caps_level(struct userNode *user, struct chanNode *channel, int a
     struct chanInfo *cInfo;
     struct userData *uData;
     unsigned short value;
+
+    if(!may_change_settings(user, channel))
+        return 0;
 
     cInfo = get_chanInfo(channel->name);
 
@@ -1823,6 +1853,9 @@ channel_except_flood_level(struct userNode *user, struct chanNode *channel, int 
     struct userData *uData;
     unsigned short value;
 
+    if(!may_change_settings(user, channel))
+        return 0;
+
     cInfo = get_chanInfo(channel->name);
 
     if(argc > 1)
@@ -1858,6 +1891,9 @@ channel_except_spam_level(struct userNode *user, struct chanNode *channel, int a
     struct userData *uData;
     unsigned short value;
 
+    if(!may_change_settings(user, channel))
+        return 0;
+
     cInfo = get_chanInfo(channel->name);
 
     if(argc > 1)
@@ -1890,6 +1926,9 @@ SPAMSERV_FUNC(opt_capsmin)
 {
     struct chanInfo *cInfo;
 
+    if(!may_change_settings(user, channel))
+        return 0;
+
     cInfo = get_chanInfo(channel->name);
 
     if(argc > 1)
@@ -1918,6 +1957,9 @@ static
 SPAMSERV_FUNC(opt_capspercent)
 {
     struct chanInfo *cInfo;
+
+    if(!may_change_settings(user, channel))
+        return 0;
 
     cInfo = get_chanInfo(channel->name);
 
