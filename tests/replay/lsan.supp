@@ -29,9 +29,6 @@ leak:is_ircmask
 # goes against the channel's mode lock.
 leak:cmd_mode
 
-# AuthServ: showing the TITLE option leaks the hidden-host label each time.
-leak:opt_title
-
 # AuthServ: SET INFO does not free the infoline it replaces.
 leak:opt_info
 

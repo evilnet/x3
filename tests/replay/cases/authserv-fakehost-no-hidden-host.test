@@ -1,0 +1,9 @@
+# AuthServ FAKEHOST and TITLE with no hidden_host configured: the default
+# shows as None, a custom host is set and cleared, and TITLE answers.
+%conf "hidden_host" "Users.AfterNET.Org"; => //"hidden_host" "";
+%include include/users.inc
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST my.custom.host
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST *
+ABAAA P AuthServ@x3.test :OSET *bob TITLE
