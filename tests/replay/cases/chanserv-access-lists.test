@@ -1,0 +1,76 @@
+# ChanServ user-list and access queries: USERS, WLIST, CLIST, MLIST, OLIST,
+# HLIST, PLIST (with and without an account-name mask), ACCESS, MYACCESS,
+# and WIPEINFO.  (LEVELS is in chanserv-access-levels: it leaks.)
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob coowner
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAA P X3@x3.test :ADDUSER #test erin op
+ABAAA P X3@x3.test :ADDUSER #test frank halfop
+ABAAA P X3@x3.test :ADDUSER #test gina peon
+
+# gina leaves, so her row shows how long ago she was seen instead of "Here".
+ABAAG L #test :bye
+@+1h
+ABAAA P X3@x3.test :USERS #test
+ABAAA P X3@x3.test :USERS #test *a*
+ABAAA P X3@x3.test :WLIST #test
+ABAAA P X3@x3.test :CLIST #test
+ABAAA P X3@x3.test :MLIST #test
+ABAAA P X3@x3.test :OLIST #test
+ABAAA P X3@x3.test :HLIST #test
+ABAAA P X3@x3.test :PLIST #test
+# A mask that matches nobody at that level.
+ABAAA P X3@x3.test :OLIST #test z*
+# The lists are open to anyone, including carol, who has no account.
+ABAAC P X3@x3.test :MLIST #test
+
+# The layout follows the caller's AuthServ STYLE setting.
+ABAAA P AuthServ@x3.test :SET STYLE Advanced
+ABAAA P X3@x3.test :USERS #test
+ABAAA P AuthServ@x3.test :SET STYLE Classic
+ABAAA P X3@x3.test :USERS #test
+ABAAA P AuthServ@x3.test :SET STYLE Clean
+ABAAA P X3@x3.test :USERS #test
+ABAAA P AuthServ@x3.test :SET STYLE Normal
+
+# ACCESS: yourself, another nick, an account, an oper, someone without
+# access, someone not logged in, ChanServ itself, an unknown nick.
+ABAAB P X3@x3.test :ACCESS #test
+ABAAB P X3@x3.test :ACCESS #test dave
+ABAAB P X3@x3.test :ACCESS #test *erin
+ABAAB P X3@x3.test :ACCESS #test alice
+ABAAC P X3@x3.test :ACCESS #test
+ABAAB P X3@x3.test :ACCESS #test carol
+ABAAB P X3@x3.test :ACCESS #test X3
+ABAAB P X3@x3.test :ACCESS #test nobody
+ABAAB P X3@x3.test :ACCESS #test *nobody
+# In the channel with the ! trigger.
+ABAAB P #test :!access frank
+
+# MYACCESS lists the caller's channels.  hank has no account.
+ABAAA C #second 1798808500
+ABAAA P X3@x3.test :REGISTER #second
+ABAAA P X3@x3.test :ADDUSER #second bob op
+ABAAB P X3@x3.test :MYACCESS
+ABAAH P X3@x3.test :MYACCESS
+# Only staff may ask about another account; alice is an oper.
+ABAAB P X3@x3.test :MYACCESS *dave
+ABAAA P X3@x3.test :MYACCESS *dave
+ABAAA P X3@x3.test :MYACCESS bob
+# An account with no channel access at all.
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+ABAAC P X3@x3.test :MYACCESS
+
+# An info line (USET INFO) shows in ACCESS and MYACCESS; WIPEINFO removes
+# someone else's.
+ABAAD P X3@x3.test :USET #test INFO I am dave
+ABAAB P X3@x3.test :ACCESS #test dave
+ABAAD P X3@x3.test :MYACCESS
+# Refused: erin (op) is below the manager level WIPEINFO needs, and bob
+# may not wipe the info of alice, who outranks him.
+ABAAE P X3@x3.test :WIPEINFO #test dave
+ABAAB P X3@x3.test :WIPEINFO #test alice
+ABAAB P X3@x3.test :WIPEINFO #test dave
+ABAAB P X3@x3.test :ACCESS #test dave

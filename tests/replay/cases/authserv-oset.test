@@ -1,0 +1,93 @@
+# AuthServ OSET: staff changing another account's settings.  Covers the
+# list, an ordinary option set through OSET, and the staff-only options
+# PASSWORD, FLAGS, LEVEL/ACCESS, EPITHET, TITLE, FAKEHOST, NOTE and KARMA,
+# with what each does to the account's clients.
+
+%include include/users.inc
+
+# OSET needs security override; bob has none and alice must turn it on.
+ABAAB P AuthServ@x3.test :OSET *alice INFO hacked
+ABAAA P AuthServ@x3.test :OSET *bob
+ABAAA P O3@x3.test :GOD ON
+
+# The list for bob, an unknown option, an unknown account, and an ordinary
+# option (INFO, MAXLOGINS above the hard limit of 10) set by staff.
+ABAAA P AuthServ@x3.test :OSET *bob
+ABAAA P AuthServ@x3.test :OSET *bob NOSUCH 1
+ABAAA P AuthServ@x3.test :OSET *nobody INFO x
+ABAAA P AuthServ@x3.test :OSET bob INFO Set by staff
+ABAAA P AuthServ@x3.test :OSET *bob MAXLOGINS 20
+
+# PASSWORD (also PASS): the old password stops working, the new one logs
+# in.
+ABAAA P AuthServ@x3.test :OSET *bob PASS firsttry
+ABAAA P AuthServ@x3.test :OSET *bob PASSWORD staffsetpw
+ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+ABAAC P AuthServ@x3.test :AUTH bob staffsetpw
+ABAAC Q :Quit
+
+# FLAGS: show, add n (no-delete) and b (bot), remove them, an unknown flag.
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS +nb
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS -nb
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS +Z
+
+# FLAGS +s suspends the account: bob's commands that need a login are
+# refused and nobody can log in to it.  -s lifts it.
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS +s
+ABAAB P AuthServ@x3.test :SET INFO
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :AUTH bob staffsetpw
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS -s
+ABAAB P AuthServ@x3.test :SET INFO
+
+# LEVEL (and its other name ACCESS): show, set, change, show; nobody may
+# change their own level.
+ABAAA P AuthServ@x3.test :OSET *bob LEVEL
+ABAAA P AuthServ@x3.test :OSET *bob LEVEL 200
+ABAAA P AuthServ@x3.test :OSET *bob ACCESS 300
+ABAAA P AuthServ@x3.test :OSET *bob ACCESS
+ABAAA P AuthServ@x3.test :OSET *alice LEVEL 900
+
+# EPITHET: set (sent to the ircd as SWHOIS for each client on the account),
+# show, clear with *.
+ABAAA P AuthServ@x3.test :OSET *bob EPITHET
+ABAAA P AuthServ@x3.test :OSET *bob EPITHET Bringer of Tests
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAA P AuthServ@x3.test :OSET *bob EPITHET *
+ABAAA P AuthServ@x3.test :OSET *bob LEVEL 0
+
+# TITLE: show the default, set one (the client gets the fake host
+# account.title.suffix), refuse one with a dot or other punctuation, clear.
+ABAAA P AuthServ@x3.test :OSET *bob TITLE
+ABAAA P AuthServ@x3.test :OSET *bob TITLE Tester
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST
+ABAAA P AuthServ@x3.test :OSET *bob TITLE bad.title
+ABAAA P AuthServ@x3.test :OSET *bob TITLE bad_title
+ABAAA P AuthServ@x3.test :OSET *bob TITLE *
+
+# FAKEHOST: show the default, set a free-form host, refusals (no dot, an @,
+# a denied word, a leading dot, a character the regex rejects), clear.
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST bob.is.testing.example
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST nodots
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST bob@example.org
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST sex.example.org
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST .example.org
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST b!b.example.org
+ABAAA P AuthServ@x3.test :OSET *bob FAKEHOST *
+
+# NOTE: show, set (visible to opers in ACCOUNTINFO, not to bob), clear.
+ABAAA P AuthServ@x3.test :OSET *bob NOTE
+ABAAA P AuthServ@x3.test :OSET *bob NOTE Watch this one
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+ABAAA P AuthServ@x3.test :OSET *bob NOTE *
+
+# KARMA: show, add, subtract, a value without a sign.
+ABAAA P AuthServ@x3.test :OSET *bob KARMA
+ABAAA P AuthServ@x3.test :OSET *bob KARMA +10
+ABAAA P AuthServ@x3.test :OSET *bob KARMA -3
+ABAAA P AuthServ@x3.test :OSET *bob KARMA 5
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob

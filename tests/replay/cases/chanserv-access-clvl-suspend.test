@@ -1,0 +1,51 @@
+# ChanServ CLVL (change a user's level), SUSPEND and UNSUSPEND (switch a
+# user's access off and on again, indefinitely or for a set time).
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob coowner
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAA P X3@x3.test :ADDUSER #test erin op
+ABAAA P X3@x3.test :ADDUSER #test gina peon
+
+# CLVL by nick with a level name, and by account with a number.
+ABAAA P X3@x3.test :CLVL #test erin manager
+ABAAA P X3@x3.test :CLVL #test *gina 100
+ABAAA P X3@x3.test :USERS #test
+
+# Refused: your own level, a level not below your own, someone who outranks
+# you, an unknown level, someone not on the list, and a caller (gina, 100)
+# below the manager level CLVL needs.
+ABAAA P X3@x3.test :CLVL #test alice coowner
+ABAAB P X3@x3.test :CLVL #test dave coowner
+ABAAD P X3@x3.test :CLVL #test bob op
+ABAAA P X3@x3.test :CLVL #test erin wizard
+ABAAA P X3@x3.test :CLVL #test frank op
+ABAAG P X3@x3.test :CLVL #test erin op
+
+# SUSPEND with 0 lasts until UNSUSPEND.  A suspended user has no access:
+# dave's ADDUSER is refused, and the lists and ACCESS say he is suspended.
+ABAAA P X3@x3.test :SUSPEND #test dave 0
+ABAAD P X3@x3.test :ADDUSER #test frank op
+ABAAA P X3@x3.test :ACCESS #test dave
+ABAAA P X3@x3.test :MLIST #test
+ABAAD P X3@x3.test :MYACCESS
+ABAAA P X3@x3.test :SUSPEND #test dave 0
+ABAAA P X3@x3.test :UNSUSPEND #test dave
+ABAAA P X3@x3.test :UNSUSPEND #test dave
+ABAAD P X3@x3.test :ADDUSER #test frank op
+
+# Refused: a duration that does not parse, someone who outranks you,
+# someone not on the list.
+ABAAA P X3@x3.test :SUSPEND #test erin soon
+ABAAD P X3@x3.test :SUSPEND #test bob 1h
+ABAAD P X3@x3.test :UNSUSPEND #test bob
+ABAAA P X3@x3.test :SUSPEND #test carol 1h
+ABAAA P X3@x3.test :UNSUSPEND #test *nobody
+
+# SUSPEND with a duration ends by itself.
+ABAAB P X3@x3.test :SUSPEND #test erin 1h
+ABAAA P X3@x3.test :ACCESS #test erin
+@+2h
+ABAAA P X3@x3.test :ACCESS #test erin
+ABAAA P X3@x3.test :MLIST #test

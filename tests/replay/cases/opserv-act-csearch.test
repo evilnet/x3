@@ -1,0 +1,56 @@
+# OpServ CSEARCH: searching channels.  The actions PRINT and COUNT with
+# each criterion: name, topic, users and timestamp (with and without a
+# comparison), and limit.  Channels without members are never listed.
+
+%include include/users.inc
+%include include/opserv-act-cast.inc
+
+# Two more channels, with topics; #cooking is an hour older than the rest.
+ABAAA C #cooking 1798801200
+ACAAA J #cooking 1798801200
+ABAAA T #cooking :Recipes and kitchen talk
+ACAAB C #cooks-corner 1798804900
+ABAAB T #lobby :Welcome to the lobby
+
+# Every channel with members, and how many there are.
+ABAAA P O3@x3.test :CSEARCH PRINT name *
+ABAAA P O3@x3.test :CSEARCH COUNT name *
+
+# By name and by topic.
+ABAAA P O3@x3.test :CSEARCH PRINT name #cook*
+ABAAA P O3@x3.test :CSEARCH PRINT topic *kitchen*
+ABAAA P O3@x3.test :CSEARCH COUNT name #cook* topic *
+
+# By number of members.  A bare number means "at least".
+ABAAA P O3@x3.test :CSEARCH PRINT users >2
+ABAAA P O3@x3.test :CSEARCH PRINT users >=2 name #*o*
+ABAAA P O3@x3.test :CSEARCH PRINT users <2
+ABAAA P O3@x3.test :CSEARCH COUNT users <=2
+ABAAA P O3@x3.test :CSEARCH PRINT users =2
+ABAAA P O3@x3.test :CSEARCH PRINT users 5
+
+# By creation time, as an age or as a Unix time.  A bare value means
+# "created at or after".
+ABAAA P O3@x3.test :CSEARCH PRINT timestamp <30m
+ABAAA P O3@x3.test :CSEARCH COUNT timestamp <=30m
+ABAAA P O3@x3.test :CSEARCH COUNT timestamp >30m
+ABAAA P O3@x3.test :CSEARCH PRINT timestamp >=1798804900
+ABAAA P O3@x3.test :CSEARCH PRINT timestamp =1798801200
+ABAAA P O3@x3.test :CSEARCH COUNT timestamp 1m
+
+# LIMIT stops after that many matches; the default is 25.
+ABAAA P O3@x3.test :CSEARCH PRINT name * limit 2
+
+# Nothing found; an unknown action; an unknown criterion; a criterion
+# without its value.
+ABAAA P O3@x3.test :CSEARCH PRINT name #nosuch*
+ABAAA P O3@x3.test :CSEARCH DELETE name *
+ABAAA P O3@x3.test :CSEARCH PRINT colour blue
+ABAAA P O3@x3.test :CSEARCH PRINT name #lobby topic
+ABAAA P O3@x3.test :CSEARCH PRINT
+
+# CSEARCH needs access 100: carol is no oper, and bob is an oper with 50.
+ABAAC P O3@x3.test :CSEARCH COUNT name *
+ABAAA P O3@x3.test :ACCESS bob 50
+ABAAB M bob +o
+ABAAB P O3@x3.test :CSEARCH COUNT name *

@@ -1,0 +1,46 @@
+# HelpServ SET HELPERPERSIST: how long a request stays assigned to its
+# helper: until the helper parts the help channel (default), quits, or until
+# the request is closed.  Status pages go to #staff to show the bot
+# reporting each unassignment.
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+ABAAA C #staff 1798804900
+ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET #staff
+ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE privmsg
+ABAAB P HelpBot@x3.test :SET HELPERPERSIST
+
+# HELPERPERSIST part: outside #helpdesk dave cannot take a request, and the
+# one he takes inside is unassigned when he leaves.
+ABAAE P HelpBot@x3.test :Request one.
+ABAAD L #helpdesk
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :PICKUP 1
+ABAAD J #helpdesk 1798804830
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD L #helpdesk
+ABAAB P HelpBot@x3.test :LIST
+
+# HELPERPERSIST quit: dave can take it from outside the channel and keeps
+# it when he joins and parts.  The help says it is unassigned when he
+# quits; it stays his, and the bot lists it for him when he reconnects and
+# logs in.
+ABAAB P HelpBot@x3.test :SET HELPERPERSIST quit
+ABAAB P HelpBot@x3.test :SET HELPERPERSIST never
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD J #helpdesk 1798804830
+ABAAD L #helpdesk
+ABAAB P HelpBot@x3.test :LIST assigned
+ABAAD Q :Quit: lunch
+ABAAB P HelpBot@x3.test :LIST all
+AB N dave 1 1798805200 dave fourth.example.com +i B]AAAE ABAAG :Dave
+ABAAG P AuthServ@x3.test :AUTH dave secretpw4
+
+# HELPERPERSIST close: the same again, this time as described.
+ABAAB P HelpBot@x3.test :SET HELPERPERSIST close
+ABAAG Q :Quit: dinner
+ABAAB P HelpBot@x3.test :LIST all
+AB N dave 1 1798805300 dave fourth.example.com +i B]AAAE ABAAH :Dave
+ABAAH P AuthServ@x3.test :AUTH dave secretpw4
+ABAAH P HelpBot@x3.test :CLOSE 1 Solved at last.
+ABAAB P HelpBot@x3.test :SET

@@ -1,0 +1,10 @@
+# EMOTE to a nick with no text after it.  cmd_emote joins zero words with
+# unsplit_string(), which then writes its terminating NUL at index -1
+# (4294967295) of its buffer.  SAY checks for the missing text; EMOTE does
+# not.
+%xfail SEGV writing dest[--pos] with pos 0 in unsplit_string (tools.c:1076) called with no words by cmd_emote (chanserv.c:6472)
+
+%include include/users.inc
+
+ABAAA P X3@x3.test :EMOTE carol
+ABAAA P X3@x3.test :EMOTE carol waves

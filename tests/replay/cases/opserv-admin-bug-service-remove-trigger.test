@@ -1,0 +1,11 @@
+# SERVICE REMOVE on a service bot that has an in-channel trigger frees the
+# bot but leaves the trigger registered.  The next channel message that
+# starts with the trigger character reads the freed bot.
+%xfail use after free of a removed service bot whose trigger is still registered (modcmd_chanmsg, modcmd.c:1052)
+
+%include include/users.inc
+%include include/channel.inc
+ABAAA P O3@x3.test :SERVICE ADD HelpBot help.example.net Network help bot
+ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot ~
+ABAAA P O3@x3.test :SERVICE REMOVE HelpBot
+ABAAC P #test :~hello

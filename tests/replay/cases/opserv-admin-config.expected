@@ -1,0 +1,172 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+<- AzAAB O ABAAA :New user count record: 9
+<- AzAAB O ABAAD :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+<- Az AC ABAAD R erin 1798804845
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAA P O3@x3.test :QUERY
+<- AzAAA O ABAAA :The following keys can be queried:
+<- AzAAA O ABAAA :dbs
+<- AzAAA O ABAAA :logs
+<- AzAAA O ABAAA :mail
+<- AzAAA O ABAAA :modules
+<- AzAAA O ABAAA :policers
+<- AzAAA O ABAAA :server
+<- AzAAA O ABAAA :services
+<- AzAAA O ABAAA :uplinks
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY
+-> ABAAA P O3@x3.test :QUERY uplinks
+<- AzAAA O ABAAA :uplinks contains the following keys:
+<- AzAAA O ABAAA :Hub
+<- AzAAA O ABAAA :Hub-west
+log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY uplinks
+-> ABAAA P O3@x3.test :QUERY uplinks/Hub
+<- AzAAA O ABAAA :uplinks/Hub contains the following keys:
+<- AzAAA O ABAAA :address
+<- AzAAA O ABAAA :bind_address
+<- AzAAA O ABAAA :enabled
+<- AzAAA O ABAAA :max_tries
+<- AzAAA O ABAAA :password
+<- AzAAA O ABAAA :port
+<- AzAAA O ABAAA :uplink_password
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY uplinks/Hub
+-> ABAAA P O3@x3.test :QUERY uplinks/Hub/port
+<- AzAAA O ABAAA :uplinks/Hub/port is set to 8888.
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY uplinks/Hub/port
+-> ABAAA P O3@x3.test :QUERY mail/body_suffix_first
+<- AzAAA O ABAAA :mail/body_suffix_first contains the following values:
+<- AzAAA O ABAAA :
+<- AzAAA O ABAAA :AfterNET IRC Network
+<- AzAAA O ABAAA :http://www.afternet.org
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY mail/body_suffix_first
+-> ABAAA P O3@x3.test :QUERY logs/ProxyCheck.*
+<- AzAAA O ABAAA :logs/ProxyCheck.* contains the following values:
+<- AzAAA O ABAAA :Empty list.
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY logs/ProxyCheck.*
+-> ABAAA P O3@x3.test :QUERY nosuch/key
+<- AzAAA O ABAAA :nosuch/key has not been set.
+-> ABAAA P O3@x3.test :QUERY services/nickserv/password_min_length
+<- AzAAA O ABAAA :services/nickserv/password_min_length is set to 4.
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY services/nickserv/password_min_length
+-> ABAAA P O3@x3.test :SET services/nickserv/password_min_length 12
+log error: Unable to open database file 'languages/strings.db' for reading: No such file or directory
+<- AzAAA O ABAAA :services/nickserv/password_min_length has been set to 12.
+log [12:01:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SET services/nickserv/password_min_length 12
+-> ABAAA P O3@x3.test :QUERY services/nickserv/password_min_length
+<- AzAAA O ABAAA :services/nickserv/password_min_length is set to 12.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY services/nickserv/password_min_length
+-> ABAAB P AuthServ@x3.test :PASS secretpw2 newpass99
+<- AzAAC O ABAAB :Your password must be at least 12 characters long.
+-> ABAAA P O3@x3.test :SET services/nickserv/nosuch 1
+<- AzAAA O ABAAA :services/nickserv/nosuch does not exist, and cannot be set.
+-> ABAAA P O3@x3.test :SET uplinks 1
+<- AzAAA O ABAAA :uplinks is not a string, and cannot be set.
+-> ABAAA P O3@x3.test :REHASH
+log error: Unable to open database file 'languages/strings.db' for reading: No such file or directory
+<- AzAAA O ABAAA :Completed rehash of configuration database.
+log [12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REHASH
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :QUERY services/nickserv/password_min_length
+<- AzAAA O ABAAA :services/nickserv/password_min_length is set to 4.
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY services/nickserv/password_min_length
+-> ABAAB P AuthServ@x3.test :PASS secretpw2 newpass99
+<- AzAAC O ABAAB :Password changed.
+log [12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
+-> ABAAA P O3@x3.test :REOPEN
+<- AzAAA O ABAAA :Closed and reopened all log files.
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REOPEN
+-> ABAAA P O3@x3.test :LOG NICK bob
+<- AzAAA O ABAAA :The following log entries were found:
+<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+<- AzAAA O ABAAA :[12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG NICK bob
+-> ABAAA P O3@x3.test :LOG ACCOUNT alice LIMIT 2
+<- AzAAA O ABAAA :The following log entries were found:
+<- AzAAA O ABAAA :[12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+<- AzAAA O ABAAA :[12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY
+<- AzAAA O ABAAA :[12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY uplinks
+<- AzAAA O ABAAA :-----------Found   3 Matches------------
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG ACCOUNT alice LIMIT 2
+-> ABAAA P O3@x3.test :LOG BOT AuthServ
+<- AzAAA O ABAAA :The following log entries were found:
+<- AzAAA O ABAAA :[12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+<- AzAAA O ABAAA :[12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+<- AzAAA O ABAAA :[12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG BOT AuthServ
+-> ABAAA P O3@x3.test :LOG COMMAND REHASH
+<- AzAAA O ABAAA :The following log entries were found:
+<- AzAAA O ABAAA :[12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REHASH
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG COMMAND REHASH
+-> ABAAA P O3@x3.test :LOG AGE <20s
+<- AzAAA O ABAAA :The following log entries were found:
+<- AzAAA O ABAAA :[12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG NICK bob
+<- AzAAA O ABAAA :[12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG ACCOUNT alice LIMIT 2
+<- AzAAA O ABAAA :[12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG BOT AuthServ
+<- AzAAA O ABAAA :[12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG COMMAND REHASH
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG AGE <20s
+-> ABAAA P O3@x3.test :LOG HOSTMASK *@other.example.net LEVEL command TYPE NickServ
+<- AzAAA O ABAAA :The following log entries were found:
+<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+<- AzAAA O ABAAA :[12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG HOSTMASK *@other.example.net LEVEL command TYPE NickServ
+-> ABAAA P O3@x3.test :LOG NICK carol
+<- AzAAA O ABAAA :The following log entries were found:
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG NICK carol
+-> ABAAA P O3@x3.test :LOG NICK
+<- AzAAA O ABAAA :LOG requires more parameters.
+-> ABAAA P O3@x3.test :LOG BOT nosuchbot
+<- AzAAA O ABAAA :User with nick nosuchbot does not exist.
+-> ABAAA P O3@x3.test :LOG BOT bob
+<- AzAAA O ABAAA :bob is not a service bot.
+-> ABAAA P O3@x3.test :LOG LEVEL nosuch
+<- AzAAA O ABAAA :nosuch is an invalid severity level.
+-> ABAAA P O3@x3.test :LOG TYPE nosuch
+<- AzAAA O ABAAA :nosuch is an invalid log facility.
+-> ABAAD P O3@x3.test :SET services/nickserv/password_min_length 1
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :REHASH
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :REOPEN
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :LOG NICK bob
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :QUERY uplinks/Hub/password
+<- AzAAA O ABAAD :uplinks/Hub/password is set to laoo,rpe.
+log [12:03:35 01/01/2027] (O3:) [erin!erin@oper.example.net:erin]: QUERY uplinks/Hub/password
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

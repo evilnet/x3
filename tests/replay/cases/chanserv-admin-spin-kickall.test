@@ -1,0 +1,15 @@
+# ChanServ SPIN landing on "kickall": the spinner is kicked from every
+# channel they are in.
+
+%conf "wheel" ( => "wheel" ("kickall"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin
+# X3 takes a kicked user out of a channel when the ircd answers the kick
+# with a PART.  The script sends none, so bob is still counted (4 and 3
+# users, as before the spin).
+ABAAA P X3@x3.test :PEEK #test
+ABAAA P X3@x3.test :PEEK #second

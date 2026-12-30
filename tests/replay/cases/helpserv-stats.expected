@@ -1,0 +1,313 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAB P HelpBot@x3.test :ADDTRIAL frank
+<- AzAAF O ABAAB :Added new Trial frank to the user list.
+log [12:01:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDTRIAL frank
+-> ABAAB P HelpBot@x3.test :WEEKSTART dave saturday
+<- AzAAF O ABAAB :dave's weeks start on Saturday.
+log [12:02:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: WEEKSTART dave saturday
+log debug: Checking for expired bans
+-> ABAAC P HelpBot@x3.test :Request one.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAE P HelpBot@x3.test :Request two.
+<- AzAAF O ABAAE :Your message has been recorded and assigned request ID#2. A helper should contact you shortly. The oldest unhandled request has been waiting for 5s. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:00 UTC (15s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Request one.
+<- AzAAF O ABAAC :Your helper for request ID#1 is dave (Current nick: dave)
+log [12:02:15 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#2:
+<- AzAAF O ABAAD : - Nick erin / Account erin
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:05 UTC (15s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Request two.
+<- AzAAF O ABAAE :Your helper for request ID#2 is dave (Current nick: dave)
+log [12:02:20 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAB P HelpBot@x3.test :REASSIGN 2 bob
+<- AzAAF O ABAAB :You have been assigned request ID#2 (reassigned from dave):
+<- AzAAF O ABAAB : - Nick erin / Account erin
+<- AzAAF O ABAAB : - Opened at Fri, 01 Jan 2027 12:02:05 UTC (20s ago)
+<- AzAAF O ABAAB : - Message:
+<- AzAAF O ABAAB :   Request two.
+<- AzAAF O ABAAE :Your helper for request ID#2 has been changed to bob (Current nick: bob)
+log [12:02:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: REASSIGN 2 bob
+-> ABAAD P HelpBot@x3.test :CLOSE 1
+<- AzAAF O ABAAD :Request 1 has been closed.
+log [12:02:30 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: CLOSE 1
+-> ABAAB P HelpBot@x3.test :CLOSE 2
+<- AzAAF O ABAAB :Request 2 has been closed.
+log [12:02:35 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE 2
+-> ABAAD P HelpBot@x3.test :STATS
+<- AzAAF O ABAAD :Stats for HelpBot user dave (week starts Saturday):
+<- AzAAF O ABAAD :Time spent helping in #helpdesk:
+<- AzAAF O ABAAD :-------------------------------
+<- AzAAF O ABAAD :            Recorded time 
+<- AzAAF O ABAAD :-------------------------------
+<- AzAAF O ABAAD :This week   0 hours, 0 minutes
+<- AzAAF O ABAAD :Last week   0 hours, 0 minutes
+<- AzAAF O ABAAD :2 weeks ago 0 hours, 0 minutes
+<- AzAAF O ABAAD :3 weeks ago 0 hours, 0 minutes
+<- AzAAF O ABAAD :Total       0 hours, 0 minutes
+<- AzAAF O ABAAD :--------End (5 rows)-----------
+<- AzAAF O ABAAD :Request activity statistics:
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :Category           This week Last week Total 
+<- AzAAF O ABAAD :---------------------------------------------
+<- AzAAF O ABAAD :Requests picked up         2         0     2
+<- AzAAF O ABAAD :Requests closed            1         0     1
+<- AzAAF O ABAAD :Reassigned from            1         0     1
+<- AzAAF O ABAAD :Reassigned to              0         0     0
+<- AzAAF O ABAAD :---------------End (4 rows)------------------
+log [12:02:40 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: STATS
+-> ABAAB P HelpBot@x3.test :STATS *dave
+<- AzAAF O ABAAB :Stats for HelpBot user dave (week starts Saturday):
+<- AzAAF O ABAAB :Time spent helping in #helpdesk:
+<- AzAAF O ABAAB :-------------------------------
+<- AzAAF O ABAAB :            Recorded time 
+<- AzAAF O ABAAB :-------------------------------
+<- AzAAF O ABAAB :This week   0 hours, 1 minute
+<- AzAAF O ABAAB :Last week   0 hours, 0 minutes
+<- AzAAF O ABAAB :2 weeks ago 0 hours, 0 minutes
+<- AzAAF O ABAAB :3 weeks ago 0 hours, 0 minutes
+<- AzAAF O ABAAB :Total       0 hours, 1 minute
+<- AzAAF O ABAAB :--------End (5 rows)-----------
+<- AzAAF O ABAAB :Request activity statistics:
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :Category           This week Last week Total 
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :Requests picked up         2         0     2
+<- AzAAF O ABAAB :Requests closed            1         0     1
+<- AzAAF O ABAAB :Reassigned from            1         0     1
+<- AzAAF O ABAAB :Reassigned to              0         0     0
+<- AzAAF O ABAAB :---------------End (4 rows)------------------
+log [12:02:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: STATS *dave
+-> ABAAD P HelpBot@x3.test :STATS bob
+<- AzAAF O ABAAD :Only managers or higher can do this.
+-> ABAAB P HelpBot@x3.test :STATS erin
+<- AzAAF O ABAAB :erin lacks access to HelpBot.
+-> ABAAB P HelpBot@x3.test :STATS nosuchnick
+<- AzAAF O ABAAB :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :HELPSERV STATS HelpBot
+<- AzAAA O ABAAA :To use this command via O3, you must supply a user to target.
+-> ABAAA P O3@x3.test :HELPSERV STATS HelpBot bob
+<- AzAAA O ABAAA :Stats for HelpBot user bob (week starts Sunday):
+<- AzAAA O ABAAA :Time spent helping in #helpdesk:
+<- AzAAA O ABAAA :-------------------------------
+<- AzAAA O ABAAA :            Recorded time 
+<- AzAAA O ABAAA :-------------------------------
+<- AzAAA O ABAAA :This week   0 hours, 1 minute
+<- AzAAA O ABAAA :Last week   0 hours, 0 minutes
+<- AzAAA O ABAAA :2 weeks ago 0 hours, 0 minutes
+<- AzAAA O ABAAA :3 weeks ago 0 hours, 0 minutes
+<- AzAAA O ABAAA :Total       0 hours, 1 minute
+<- AzAAA O ABAAA :--------End (5 rows)-----------
+<- AzAAA O ABAAA :Request activity statistics:
+<- AzAAA O ABAAA :---------------------------------------------
+<- AzAAA O ABAAA :Category           This week Last week Total 
+<- AzAAA O ABAAA :---------------------------------------------
+<- AzAAA O ABAAA :Requests picked up         0         0     0
+<- AzAAA O ABAAA :Requests closed            1         0     1
+<- AzAAA O ABAAA :Reassigned from            0         0     0
+<- AzAAA O ABAAA :Reassigned to              1         0     1
+<- AzAAA O ABAAA :---------------End (4 rows)------------------
+-> ABAAB P HelpBot@x3.test :STATSREPORT
+<- AzAAF P ABAAB :Stats report for three weeks ago
+<- AzAAF P ABAAB :------------------------------------
+<- AzAAF P ABAAB :Account Requests Time helping 
+<- AzAAF P ABAAB :------------------------------------
+<- AzAAF P ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF P ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF P ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF P ABAAB :-----------End (3 rows)-------------
+<- AzAAF P ABAAB :Stats report for two weeks ago
+<- AzAAF P ABAAB :------------------------------------
+<- AzAAF P ABAAB :Account Requests Time helping 
+<- AzAAF P ABAAB :------------------------------------
+<- AzAAF P ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF P ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF P ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF P ABAAB :-----------End (3 rows)-------------
+<- AzAAF P ABAAB :Stats report for one week ago
+<- AzAAF P ABAAB :------------------------------------
+<- AzAAF P ABAAB :Account Requests Time helping 
+<- AzAAF P ABAAB :------------------------------------
+<- AzAAF P ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF P ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF P ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF P ABAAB :-----------End (3 rows)-------------
+<- AzAAF P ABAAB :Stats report for current week
+<- AzAAF P ABAAB :-----------------------------------
+<- AzAAF P ABAAB :Account Requests Time helping 
+<- AzAAF P ABAAB :-----------------------------------
+<- AzAAF P ABAAB :bob            1 0 hours, 1 minute
+<- AzAAF P ABAAB :dave           2 0 hours, 1 minute
+<- AzAAF P ABAAB :frank          0 0 hours, 1 minute
+<- AzAAF P ABAAB :----------End (3 rows)-------------
+log [12:03:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: STATSREPORT
+-> ABAAD P HelpBot@x3.test :STATSREPORT
+<- AzAAF O ABAAD :You lack access to this command.
+-> ABAAB P HelpBot@x3.test :WEEKSTART dave
+<- AzAAF O ABAAB :dave's weeks start on Saturday.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAB P HelpBot@x3.test :STATSREPORT NOTICE
+<- AzAAF O ABAAB :Stats report for three weeks ago
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF O ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF O ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF O ABAAB :-----------End (3 rows)-------------
+<- AzAAF O ABAAB :Stats report for two weeks ago
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF O ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF O ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF O ABAAB :-----------End (3 rows)-------------
+<- AzAAF O ABAAB :Stats report for one week ago
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF O ABAAB :dave           2 12 hours, 1 minute
+<- AzAAF O ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF O ABAAB :-----------End (3 rows)-------------
+<- AzAAF O ABAAB :Stats report for current week
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :bob            1 12 hours, 1 minute
+<- AzAAF O ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF O ABAAB :frank          0 12 hours, 1 minute
+<- AzAAF O ABAAB :-----------End (3 rows)-------------
+log [00:03:30 01/02/2027] (HelpBot:#helpdesk) [bob:bob]: STATSREPORT NOTICE
+-> ABAAB P HelpBot@x3.test :WEEKSTART bob
+<- AzAAF O ABAAB :bob's weeks start on Sunday.
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1799021015
+-> ABAAB P HelpBot@x3.test :STATSREPORT NOTICE
+<- AzAAF O ABAAB :Stats report for three weeks ago
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF O ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF O ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF O ABAAB :-----------End (3 rows)-------------
+<- AzAAF O ABAAB :Stats report for two weeks ago
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF O ABAAB :dave           0 0 hours, 0 minutes
+<- AzAAF O ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF O ABAAB :-----------End (3 rows)-------------
+<- AzAAF O ABAAB :Stats report for one week ago
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :------------------------------------
+<- AzAAF O ABAAB :bob            1 36 hours, 1 minute
+<- AzAAF O ABAAB :dave           2 12 hours, 1 minute
+<- AzAAF O ABAAB :frank          0 36 hours, 1 minute
+<- AzAAF O ABAAB :-----------End (3 rows)-------------
+<- AzAAF O ABAAB :Stats report for current week
+<- AzAAF O ABAAB :-------------------------------------
+<- AzAAF O ABAAB :Account Requests Time helping 
+<- AzAAF O ABAAB :-------------------------------------
+<- AzAAF O ABAAB :bob            0 0 hours, 0 minutes
+<- AzAAF O ABAAB :dave           0 24 hours, 0 minutes
+<- AzAAF O ABAAB :frank          0 0 hours, 0 minutes
+<- AzAAF O ABAAB :-----------End (3 rows)--------------
+log [00:03:40 01/03/2027] (HelpBot:#helpdesk) [bob:bob]: STATSREPORT NOTICE
+-> ABAAB P HelpBot@x3.test :STATS
+<- AzAAF O ABAAB :Stats for HelpBot user bob (week starts Sunday):
+<- AzAAF O ABAAB :Time spent helping in #helpdesk:
+<- AzAAF O ABAAB :-------------------------------
+<- AzAAF O ABAAB :            Recorded time 
+<- AzAAF O ABAAB :-------------------------------
+<- AzAAF O ABAAB :This week   0 hours, 0 minutes
+<- AzAAF O ABAAB :Last week   36 hours, 1 minute
+<- AzAAF O ABAAB :2 weeks ago 0 hours, 0 minutes
+<- AzAAF O ABAAB :3 weeks ago 0 hours, 0 minutes
+<- AzAAF O ABAAB :Total       36 hours, 1 minute
+<- AzAAF O ABAAB :--------End (5 rows)-----------
+<- AzAAF O ABAAB :Request activity statistics:
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :Category           This week Last week Total 
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :Requests picked up         0         0     0
+<- AzAAF O ABAAB :Requests closed            0         1     1
+<- AzAAF O ABAAB :Reassigned from            0         0     0
+<- AzAAF O ABAAB :Reassigned to              0         1     1
+<- AzAAF O ABAAB :---------------End (4 rows)------------------
+log [00:03:40 01/03/2027] (HelpBot:#helpdesk) [bob:bob]: STATS
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

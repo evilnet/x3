@@ -1,0 +1,18 @@
+# OpServ DIE: X3 quits its service bots with the given reason, sends SQUIT
+# for itself and exits.  RESTART is not run, because it would start X3
+# again on this same script; only its refusals are shown.
+
+%include include/users.inc
+# erin is an IRC operator with an account but no OpServ access.
+AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+
+# Refused: DIE and RESTART need OpServ access 900 (erin has 0), and both
+# need a reason.
+ABAAD P O3@x3.test :DIE Not allowed
+ABAAD P O3@x3.test :RESTART Not allowed
+ABAAA P O3@x3.test :DIE
+ABAAA P O3@x3.test :RESTART
+
+# DIE with a reason ends X3: it writes its databases and stops.
+ABAAA P O3@x3.test :DIE Going down for maintenance

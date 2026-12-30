@@ -1,0 +1,96 @@
+# A HelpServ bot's user list, managed by messaging the bot: ADDTRIAL,
+# ADDHELPER, ADDMANAGER, HELPERS and the per-level lists (WLIST, MLIST,
+# HLIST, TLIST), CLVL, DELUSER, WEEKSTART, GIVEOWNERSHIP, UNREGISTER and
+# HELP, with what each level may not do.  bob is the owner.
+
+%include include/helpserv-setup.inc
+
+# Only the owner is listed at first; the other lists are empty.
+ABAAB P HelpBot@x3.test :HELPERS
+ABAAB P HelpBot@x3.test :MLIST
+
+# bob adds a manager, a helper and a trial.
+ABAAB P HelpBot@x3.test :ADDMANAGER frank
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+ABAAB P HelpBot@x3.test :ADDTRIAL *erin
+ABAAB P HelpBot@x3.test :HELPERS
+ABAAB P HelpBot@x3.test :WLIST
+ABAAB P HelpBot@x3.test :MLIST
+ABAAB P HelpBot@x3.test :HLIST
+ABAAB P HelpBot@x3.test :TLIST
+
+# Refused: someone already listed, no argument, a user who is not logged in,
+# a helper adding anyone, and a manager adding a manager.  A manager may add
+# helpers and trials.
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+ABAAB P HelpBot@x3.test :ADDHELPER
+ABAAB P HelpBot@x3.test :ADDHELPER carol
+ABAAD P HelpBot@x3.test :ADDTRIAL alice
+ABAAF P HelpBot@x3.test :ADDMANAGER alice
+ABAAF P HelpBot@x3.test :ADDHELPER alice
+
+# CLVL changes a level.  Refused: your own level, someone of your own level
+# or above, raising someone to your own level, a level that does not exist
+# (which X3 also logs as an error), "oper", a user who is not logged in,
+# and, for a helper, the command itself.
+ABAAB P HelpBot@x3.test :CLVL erin helper
+ABAAB P HelpBot@x3.test :CLVL dave manager
+ABAAB P HelpBot@x3.test :CLVL bob manager
+ABAAF P HelpBot@x3.test :CLVL dave helper
+ABAAF P HelpBot@x3.test :CLVL erin manager
+ABAAB P HelpBot@x3.test :CLVL erin wizard
+ABAAB P HelpBot@x3.test :CLVL erin oper
+ABAAB P HelpBot@x3.test :CLVL carol helper
+ABAAE P HelpBot@x3.test :CLVL alice trial
+ABAAB P HelpBot@x3.test :CLVL dave helper
+ABAAB P HelpBot@x3.test :HELPERS
+
+# WEEKSTART shows the day a user's statistics week starts and, for managers
+# and owners, sets it.  dave is a helper: his own day is shown, and the new
+# day he gives is ignored without a word.  frank cannot touch bob's.
+ABAAD P HelpBot@x3.test :WEEKSTART dave
+ABAAD P HelpBot@x3.test :WEEKSTART dave monday
+ABAAB P HelpBot@x3.test :WEEKSTART dave monday
+ABAAB P HelpBot@x3.test :WEEKSTART dave tuesday
+ABAAB P HelpBot@x3.test :WEEKSTART erin Wed
+ABAAB P HelpBot@x3.test :WEEKSTART frank thursday
+ABAAB P HelpBot@x3.test :WEEKSTART bob f
+ABAAF P HelpBot@x3.test :WEEKSTART frank saturday
+ABAAF P HelpBot@x3.test :WEEKSTART frank sunday
+ABAAB P HelpBot@x3.test :WEEKSTART dave someday
+ABAAF P HelpBot@x3.test :WEEKSTART bob monday
+ABAAB P HelpBot@x3.test :HELPERS
+
+# DELUSER.  Refused: someone of your own level or above, someone not on the
+# list, and for a helper the command itself.  CLVL and WEEKSTART also refuse
+# an account that is not on the list.
+ABAAF P HelpBot@x3.test :DELUSER alice
+ABAAF P HelpBot@x3.test :DELUSER bob
+ABAAF P HelpBot@x3.test :DELUSER alice
+ABAAD P HelpBot@x3.test :DELUSER erin
+ABAAB P HelpBot@x3.test :DELUSER *erin
+ABAAB P HelpBot@x3.test :CLVL erin trial
+ABAAB P HelpBot@x3.test :WEEKSTART erin monday
+ABAAB P HelpBot@x3.test :HELPERS
+
+# HELP from the bot: the index, a topic, and the command table.
+ABAAD P HelpBot@x3.test :HELP
+ABAAD P HelpBot@x3.test :HELP USER ACCESS
+ABAAD P HelpBot@x3.test :HELP COMMANDS
+ABAAD P HelpBot@x3.test :FROBNICATE
+
+# GIVEOWNERSHIP needs CONFIRM, cannot go to yourself, and goes only to
+# someone on the list.  bob hands the bot to frank and becomes a manager.
+ABAAB P HelpBot@x3.test :GIVEOWNERSHIP frank
+ABAAB P HelpBot@x3.test :GIVEOWNERSHIP bob CONFIRM
+ABAAB P HelpBot@x3.test :GIVEOWNERSHIP erin CONFIRM
+ABAAB P HelpBot@x3.test :GIVEOWNERSHIP frank CONFIRM
+ABAAB P HelpBot@x3.test :HELPERS
+
+# UNREGISTER is the owner's and needs CONFIRM in capitals.  bob is no longer
+# the owner.  The bot quits.
+ABAAB P HelpBot@x3.test :UNREGISTER CONFIRM
+ABAAF P HelpBot@x3.test :UNREGISTER
+ABAAF P HelpBot@x3.test :UNREGISTER confirm
+ABAAF P HelpBot@x3.test :UNREGISTER CONFIRM
+ABAAA P O3@x3.test :HELPSERV BOTS

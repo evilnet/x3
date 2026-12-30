@@ -1,0 +1,43 @@
+# ChanServ 8BALL.  A question that starts "what color", "where is" or "how
+# many" gets a made-up colour, place or number; any other gets one of the
+# answers in the "8ball" list of the configuration.
+#
+# The answer is picked from the question and the hour of the real clock, so
+# it differs from run to run.  Each mask below blanks only an answer of the
+# kind expected from one user: alice asks plain questions, bob about
+# colours, carol about places, dave about numbers.  An answer of the wrong
+# kind is not blanked and shows up as a difference.
+
+%mask (?<=\x02alice\x02: |O ABAAA :)(Are you out of your MIND\?|It won't happen, not a chance, definitely no\.|Outlook seems bleak\.|My sources say no\.|You bet!|It is decidedly so\.|It's hard to be sure\.|Most definitely\.|In your dreams\.\.\.|If the prophets wish it\.\.\.|Forecast hazy, try again later\.|I don't know!|Absolutely!|Never\.|Yes\.|No\.|Maybe\.)$
+%mask (?<=\x02bob\x02: )(Very bright |Sort of a light |Dark and dreary |Quite a pale shade of |A gross kind of mucky |Brilliant whiteish |Solid |Transparent )?(blue|red|green|yellow|white|black|grey|brown|pink|purple|orange|teal|burgundy|fuchsia|turquoise|magenta|cyan)( color)?(, I'd say)?\.$
+%mask (?<=\x02carol\x02: |O ABAAC :)(Near|Somewhere near|In|Hiding in|Under|Next to|Over|Crying in|Right beside|Nowhere near|North of|Trying to find) [A-Za-z' .>\[\]-]+\.$
+%mask (?<=\x02dave\x02: )(A hundred|A thousand|A few|42|About \d+|\d|Ten)( million| or so| thousand| or less| or more)?\.$
+
+%include include/users.inc
+%include include/channel.inc
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAD J #test 1798804830
+
+# Plain questions, in the channel and by message.
+ABAAA P #test :!8ball will it work
+ABAAA P #test :!8ball should I stay or should I go
+ABAAA P X3@x3.test :8BALL will it rain
+
+# Colours: "what color", "what colour", "what's the color", "whats the
+# colour".
+ABAAB P #test :!8ball what color is the sky
+ABAAB P #test :!8ball what colour is the sea
+ABAAB P #test :!8ball what's the color of money
+ABAAB P #test :!8ball whats the colour of magic
+
+# Places: "where is" and "where's", in the channel and by message.
+ABAAC P #test :!8ball where is my hat
+ABAAC P #test :!8ball where's the party
+ABAAC P X3@x3.test :8BALL where is everybody
+
+# Numbers: "how many".
+ABAAD P #test :!8ball how many roads
+ABAAD P #test :!8ball how many is too many
+
+# 8BALL needs a question.
+ABAAD P #test :!8ball

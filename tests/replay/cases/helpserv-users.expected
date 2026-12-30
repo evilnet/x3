@@ -1,0 +1,329 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Level Handle WeekStart 
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Owner bob    Sunday
+<- AzAAF O ABAAB :----End (1 rows)-------
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HELPERS
+-> ABAAB P HelpBot@x3.test :MLIST
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :None
+log [12:01:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: MLIST
+-> ABAAB P HelpBot@x3.test :ADDMANAGER frank
+<- AzAAF O ABAAB :Added new Manager frank to the user list.
+log [12:02:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDMANAGER frank
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:02:05 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAB P HelpBot@x3.test :ADDTRIAL *erin
+<- AzAAF O ABAAB :Added new Trial erin to the user list.
+log [12:02:10 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDTRIAL *erin
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Level   Handle WeekStart 
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Owner   bob    Sunday
+<- AzAAF O ABAAB :Manager frank  Sunday
+<- AzAAF O ABAAB :Helper  dave   Sunday
+<- AzAAF O ABAAB :Trial   erin   Sunday
+<- AzAAF O ABAAB :-----End (4 rows)--------
+log [12:02:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HELPERS
+-> ABAAB P HelpBot@x3.test :WLIST
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Level Handle WeekStart 
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Owner bob    Sunday
+<- AzAAF O ABAAB :----End (1 rows)-------
+log [12:02:20 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: WLIST
+-> ABAAB P HelpBot@x3.test :MLIST
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Level   Handle WeekStart 
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Manager frank  Sunday
+<- AzAAF O ABAAB :-----End (1 rows)--------
+log [12:02:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: MLIST
+-> ABAAB P HelpBot@x3.test :HLIST
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :------------------------
+<- AzAAF O ABAAB :Level  Handle WeekStart 
+<- AzAAF O ABAAB :------------------------
+<- AzAAF O ABAAB :Helper dave   Sunday
+<- AzAAF O ABAAB :-----End (1 rows)-------
+log [12:02:30 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HLIST
+-> ABAAB P HelpBot@x3.test :TLIST
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Level Handle WeekStart 
+<- AzAAF O ABAAB :-----------------------
+<- AzAAF O ABAAB :Trial erin   Sunday
+<- AzAAF O ABAAB :----End (1 rows)-------
+log [12:02:35 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: TLIST
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :dave is already on the user list.
+-> ABAAB P HelpBot@x3.test :ADDHELPER
+<- AzAAF O ABAAB :ADDHELPER requires more parameters.
+<- AzAAF O ABAAB :Help topic: ADDHELPER
+<- AzAAF O ABAAB :=---------------------------------------=
+<- AzAAF O ABAAB :/msg HelpBot ADDHELPER <nick|*account>
+<- AzAAF O ABAAB :Add the specified user to the bot as a helper.
+<- AzAAF O ABAAB :See also: helpers, addtrial, addmanager, clvl, deluser
+<- AzAAF O ABAAB :=------------- End of Help -------------=
+-> ABAAB P HelpBot@x3.test :ADDHELPER carol
+<- AzAAF O ABAAB :carol must first authenticate with AuthServ.
+-> ABAAD P HelpBot@x3.test :ADDTRIAL alice
+<- AzAAF O ABAAD :You lack access to this command.
+-> ABAAF P HelpBot@x3.test :ADDMANAGER alice
+<- AzAAF O ABAAF :You lack access to this command.
+-> ABAAF P HelpBot@x3.test :ADDHELPER alice
+<- AzAAF O ABAAF :Added new Helper alice to the user list.
+log [12:03:05 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: ADDHELPER alice
+-> ABAAB P HelpBot@x3.test :CLVL erin helper
+<- AzAAF O ABAAB :erin now has Helper access.
+log [12:03:10 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLVL erin helper
+-> ABAAB P HelpBot@x3.test :CLVL dave manager
+<- AzAAF O ABAAB :dave now has Manager access.
+log [12:03:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLVL dave manager
+-> ABAAB P HelpBot@x3.test :CLVL bob manager
+<- AzAAF O ABAAB :You cannot change your own access.
+-> ABAAF P HelpBot@x3.test :CLVL dave helper
+<- AzAAF O ABAAF :dave outranks you (command has no effect).
+-> ABAAF P HelpBot@x3.test :CLVL erin manager
+<- AzAAF O ABAAF :You cannot give users the same or more access than yourself.
+-> ABAAB P HelpBot@x3.test :CLVL erin wizard
+log error: helpserv_str2level received invalid level wizard.
+<- AzAAF O ABAAB :wizard is an invalid access level.
+-> ABAAB P HelpBot@x3.test :CLVL erin oper
+<- AzAAF O ABAAB :oper is an invalid access level.
+-> ABAAB P HelpBot@x3.test :CLVL carol helper
+<- AzAAF O ABAAB :carol must first authenticate with AuthServ.
+-> ABAAE P HelpBot@x3.test :CLVL alice trial
+<- AzAAF O ABAAE :You lack access to this command.
+-> ABAAB P HelpBot@x3.test :CLVL dave helper
+<- AzAAF O ABAAB :dave now has Helper access.
+log [12:03:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLVL dave helper
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Level   Handle WeekStart 
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Owner   bob    Sunday
+<- AzAAF O ABAAB :Manager frank  Sunday
+<- AzAAF O ABAAB :Helper  alice  Sunday
+<- AzAAF O ABAAB :Helper  dave   Sunday
+<- AzAAF O ABAAB :Helper  erin   Sunday
+<- AzAAF O ABAAB :-----End (5 rows)--------
+log [12:04:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HELPERS
+log debug: Checking for expired bans
+-> ABAAD P HelpBot@x3.test :WEEKSTART dave
+<- AzAAF O ABAAD :dave's weeks start on Sunday.
+-> ABAAD P HelpBot@x3.test :WEEKSTART dave monday
+<- AzAAF O ABAAD :dave's weeks start on Sunday.
+-> ABAAB P HelpBot@x3.test :WEEKSTART dave monday
+<- AzAAF O ABAAB :dave's weeks start on Monday.
+log [12:04:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: WEEKSTART dave monday
+-> ABAAB P HelpBot@x3.test :WEEKSTART dave tuesday
+<- AzAAF O ABAAB :dave's weeks start on Tuesday.
+log [12:04:20 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: WEEKSTART dave tuesday
+-> ABAAB P HelpBot@x3.test :WEEKSTART erin Wed
+<- AzAAF O ABAAB :erin's weeks start on Wednesday.
+log [12:04:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: WEEKSTART erin Wed
+-> ABAAB P HelpBot@x3.test :WEEKSTART frank thursday
+<- AzAAF O ABAAB :frank's weeks start on Thursday.
+log [12:04:30 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: WEEKSTART frank thursday
+-> ABAAB P HelpBot@x3.test :WEEKSTART bob f
+<- AzAAF O ABAAB :bob's weeks start on Friday.
+log [12:04:35 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: WEEKSTART bob f
+-> ABAAF P HelpBot@x3.test :WEEKSTART frank saturday
+<- AzAAF O ABAAF :frank's weeks start on Saturday.
+log [12:04:40 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: WEEKSTART frank saturday
+-> ABAAF P HelpBot@x3.test :WEEKSTART frank sunday
+<- AzAAF O ABAAF :frank's weeks start on Sunday.
+log [12:04:45 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: WEEKSTART frank sunday
+-> ABAAB P HelpBot@x3.test :WEEKSTART dave someday
+<- AzAAF O ABAAB :I do not know which day of the week someday is.
+-> ABAAF P HelpBot@x3.test :WEEKSTART bob monday
+<- AzAAF O ABAAF :bob outranks you (command has no effect).
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Level   Handle WeekStart 
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Owner   bob    Friday
+<- AzAAF O ABAAB :Manager frank  Sunday
+<- AzAAF O ABAAB :Helper  alice  Sunday
+<- AzAAF O ABAAB :Helper  dave   Tuesday
+<- AzAAF O ABAAB :Helper  erin   Wednesday
+<- AzAAF O ABAAB :-----End (5 rows)--------
+log [12:05:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HELPERS
+-> ABAAF P HelpBot@x3.test :DELUSER alice
+<- AzAAF O ABAAF :Deleted Helper alice from the user list.
+log [12:05:05 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: DELUSER alice
+-> ABAAF P HelpBot@x3.test :DELUSER bob
+<- AzAAF O ABAAF :bob outranks you (command has no effect).
+-> ABAAF P HelpBot@x3.test :DELUSER alice
+<- AzAAF O ABAAF :alice lacks access to HelpBot.
+-> ABAAD P HelpBot@x3.test :DELUSER erin
+<- AzAAF O ABAAD :You lack access to this command.
+-> ABAAB P HelpBot@x3.test :DELUSER *erin
+<- AzAAF O ABAAB :Deleted Helper erin from the user list.
+log [12:05:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: DELUSER *erin
+-> ABAAB P HelpBot@x3.test :CLVL erin trial
+<- AzAAF O ABAAB :erin lacks access to HelpBot.
+-> ABAAB P HelpBot@x3.test :WEEKSTART erin monday
+<- AzAAF O ABAAB :erin lacks access to HelpBot.
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Level   Handle WeekStart 
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Owner   bob    Friday
+<- AzAAF O ABAAB :Manager frank  Sunday
+<- AzAAF O ABAAB :Helper  dave   Tuesday
+<- AzAAF O ABAAB :-----End (3 rows)--------
+log [12:05:40 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HELPERS
+-> ABAAD P HelpBot@x3.test :HELP
+<- AzAAF O ABAAD :Help topic: <INDEX>
+<- AzAAF O ABAAD :=---------------------------------------=
+<- AzAAF O ABAAD : Hello there!
+<- AzAAF O ABAAD : I'm HelpBot, your helper service.
+<- AzAAF O ABAAD :
+<- AzAAF O ABAAD : With this service you can request help. Your
+<- AzAAF O ABAAD : request will be picked up by a helper and you
+<- AzAAF O ABAAD : will be assisted.
+<- AzAAF O ABAAD :=---------------------------------------=
+<- AzAAF O ABAAD :  QUEUE   - Managing the request queue.
+<- AzAAF O ABAAD :  USERS   - Managing HelpBot helpers
+<- AzAAF O ABAAD :  OPER    - IRC operator administration commands
+<- AzAAF O ABAAD :
+<- AzAAF O ABAAD : See /msg HelpBot help <command> for syntax
+<- AzAAF O ABAAD : and usage for a command.
+<- AzAAF O ABAAD :=------------- End of Help -------------=
+log [12:05:45 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: HELP
+-> ABAAD P HelpBot@x3.test :HELP USER ACCESS
+<- AzAAF O ABAAD :Help topic: USER ACCESS
+<- AzAAF O ABAAD :=---------------------------------------=
+<- AzAAF O ABAAD :User access levels
+<- AzAAF O ABAAD :There are four levels of user access to HelpBot: trial helper, helper, manager, and owner.
+<- AzAAF O ABAAD :Helpers can use the normal help queue management functions.
+<- AzAAF O ABAAD :Trial helpers have the same access as helpers, but they do not stop the "empty alert" from occurring
+<- AzAAF O ABAAD :Managers also have the ability to use the reassign command, add and remove helpers, and see stats for any helper.
+<- AzAAF O ABAAD :Owners have those abilities, can add and remove managers, and change queue settings.
+<- AzAAF O ABAAD :=------------- End of Help -------------=
+log [12:05:50 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: HELP USER ACCESS
+-> ABAAD P HelpBot@x3.test :HELP COMMANDS
+<- AzAAF O ABAAD :Help topic: COMMANDS
+<- AzAAF O ABAAD :=---------------------------------------=
+<- AzAAF O ABAAD :----------------------------------------------------------------------
+<- AzAAF O ABAAD :Commands: 
+<- AzAAF O ABAAD :----------------------------------------------------------------------
+<- AzAAF O ABAAD :ADDHELPER     ADDMANAGER    ADDNOTE       ADDOWNER      ADDTRIAL
+<- AzAAF O ABAAD :BOTS          CLOSE         CLVL          DELOWNER      DELUSER
+<- AzAAF O ABAAD :EXPIRE        GIVEOWNERSHIP HELP          HELPERS       HLIST
+<- AzAAF O ABAAD :LIST          MLIST         MOVE          NEXT          PAGE
+<- AzAAF O ABAAD :PICKUP        READHELP      REASSIGN      REGISTER      SET
+<- AzAAF O ABAAD :SHOW          STATS         STATSREPORT   SUSPEND       TLIST
+<- AzAAF O ABAAD :UNREGISTER    UNSUSPEND     WEEKSTART     WLIST
+<- AzAAF O ABAAD :----------------------------End (34 rows)-----------------------------
+<- AzAAF O ABAAD :=------------- End of Help -------------=
+log [12:05:55 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: HELP COMMANDS
+-> ABAAD P HelpBot@x3.test :FROBNICATE
+<- AzAAF O ABAAD :FROBNICATE is an unknown command.
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :GIVEOWNERSHIP frank
+<- AzAAF O ABAAB :To transfer ownership of this bot, you must /msg HelpBot giveownership newowner CONFIRM
+-> ABAAB P HelpBot@x3.test :GIVEOWNERSHIP bob CONFIRM
+<- AzAAF O ABAAB :You cannot give ownership to your own account.
+-> ABAAB P HelpBot@x3.test :GIVEOWNERSHIP erin CONFIRM
+<- AzAAF O ABAAB :erin lacks access to HelpBot.
+-> ABAAB P HelpBot@x3.test :GIVEOWNERSHIP frank CONFIRM
+<- AzAAF O ABAAB :Ownership of HelpBot has been transferred to account frank.
+log [12:06:20 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: GIVEOWNERSHIP frank CONFIRM
+-> ABAAB P HelpBot@x3.test :HELPERS
+<- AzAAF O ABAAB :HelpBot users:
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Level   Handle WeekStart 
+<- AzAAF O ABAAB :-------------------------
+<- AzAAF O ABAAB :Owner   frank  Sunday
+<- AzAAF O ABAAB :Manager bob    Friday
+<- AzAAF O ABAAB :Helper  dave   Tuesday
+<- AzAAF O ABAAB :-----End (3 rows)--------
+log [12:06:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: HELPERS
+-> ABAAB P HelpBot@x3.test :UNREGISTER CONFIRM
+<- AzAAF O ABAAB :You lack access to this command.
+-> ABAAF P HelpBot@x3.test :UNREGISTER
+<- AzAAF O ABAAF :To unregister this bot, you must /msg HelpBot unregister CONFIRM
+-> ABAAF P HelpBot@x3.test :UNREGISTER confirm
+<- AzAAF O ABAAF :To unregister this bot, you must /msg HelpBot unregister CONFIRM
+-> ABAAF P HelpBot@x3.test :UNREGISTER CONFIRM
+log [12:06:40 01/01/2027] (HelpBot:#helpdesk) [frank:frank]: unregister CONFIRM
+<- AzAAF Q :Unregistered by frank
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) unregistered by frank.
+-> ABAAA P O3@x3.test :HELPSERV BOTS
+<- AzAAA O ABAAA :Current HelpServ bots:
+<- AzAAA O ABAAA :-----------------------------
+<- AzAAA O ABAAA :Bot Channel Owner Inactivity 
+<- AzAAA O ABAAA :-----------------------------
+<- AzAAA O ABAAA :-------End (0 rows)----------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

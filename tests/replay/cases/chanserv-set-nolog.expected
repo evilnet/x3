@@ -1,0 +1,174 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD M #test +tn 1798804830
+<- AzAAD M #test +Rz 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
+<- AzAAA O ABAAA :Option FLAGS for set has been set.
+<- AzAAA O ABAAA :set is a binding of: ChanServ.set
+<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
+<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
+<- AzAAA O ABAAA :set has been used 0 times.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
+-> ABAAA P X3@x3.test :SET #test DefaultTopic Welcome
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804865 :Welcome
+<- AzAAD O ABAAA :DefaultTopic Welcome
+-> ABAAA P X3@x3.test :SET #test Topic Welcome to the test channel
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804870 :Welcome to the test channel
+<- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+-> ABAAA P X3@x3.test :SET #test TopicMask Welcome*
+<- AzAAD O ABAAA :TopicMask    Welcome*
+-> ABAAA P X3@x3.test :SET #test Greeting Hello
+<- AzAAD O ABAAA :Greeting     Hello
+-> ABAAA P X3@x3.test :SET #test UserGreeting Hello again
+<- AzAAD O ABAAA :UserGreeting Hello again
+-> ABAAA P X3@x3.test :SET #test Modes +s
+<- AzAAD M #test -p+s 1798804830
+<- AzAAD O ABAAA :Modes        -p+s
+-> ABAAA P X3@x3.test :SET #test MaxSetInfo 100
+<- AzAAD O ABAAA :MaxSetInfo   100 - maximum characters in a setinfo line.
+-> ABAAA P X3@x3.test :SET #test PubCmd 1
+<- AzAAD O ABAAA :PubCmd       1 - and above can use public commands.
+-> ABAAA P X3@x3.test :SET #test InviteMe 100
+<- AzAAD O ABAAA :InviteMe     100 - Userlevel required to invite self.
+-> ABAAA P X3@x3.test :SET #test UserInfo op
+<- AzAAD O ABAAA :UserInfo     200 - and above userinfos are shown.
+-> ABAAA P X3@x3.test :SET #test EnfOps coowner
+<- AzAAD O ABAAA :EnfOps       400 - level and above can op unknown users.
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :SET #test EnfHalfOps 250
+<- AzAAD O ABAAA :EnfHalfOps   250 - level and above can hop unknown users.
+-> ABAAA P X3@x3.test :SET #test EnfModes manager
+<- AzAAD O ABAAA :EnfModes     300 - and above can change channel modes.
+-> ABAAA P X3@x3.test :SET #test EnfTopic 150
+<- AzAAD O ABAAA :EnfTopic     150 - and above can set the topic.
+-> ABAAA P X3@x3.test :SET #test TopicSnarf 450
+<- AzAAD O ABAAA :TopicSnarf   450
+-> ABAAA P X3@x3.test :SET #test Setters owner
+<- AzAAD O ABAAA :Setters      500 - and above can change these settings.
+-> ABAAA P X3@x3.test :SET #test CTCPReaction 2
+<- AzAAD O ABAAA :CTCPReaction 2 - Kickban on disallowed CTCPs
+-> ABAAA P X3@x3.test :SET #test BanTimeout 3
+<- AzAAD O ABAAA :BanTimeout   3 - Bans will be removed after 4 hours.
+-> ABAAA P X3@x3.test :SET #test Protect 1
+<- AzAAD O ABAAA :Protect      1 - Users will be protected from those of equal or lower access.
+-> ABAAA P X3@x3.test :SET #test Toys 0
+<- AzAAD O ABAAA :Toys         0 - Toys are completely disabled.
+-> ABAAA P X3@x3.test :SET #test AutoMode 5
+<- AzAAD O ABAAA :AutoMode     5 - Give half-op to halfops, and op to ops only.
+-> ABAAA P X3@x3.test :SET #test TopicRefresh 2
+<- AzAAD O ABAAA :TopicRefresh 2 - Refresh every 6 hours.
+-> ABAAA P X3@x3.test :SET #test Resync 3
+<- AzAAD O ABAAA :Resync       3 - Resync userlist every 12 hours.
+-> ABAAA P X3@x3.test :SET #test DynLimit on
+<- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
+-> ABAAA P X3@x3.test :SET #test NoDelete 1
+<- AzAAD O ABAAA :NoDelete     On
+-> ABAAA P X3@x3.test :SET #test Unreviewed off
+<- AzAAD O ABAAA :Unreviewed   Off
+-> ABAAA P X3@x3.test :SET #test OffChannel off
+<- AzAAD J #test 1798804830
+<- AzAAD M #test +o AzAAD 1798804830
+<- AzAAD O ABAAA :OffChannel   Off
+-> ABAAA P #test :!set greeting Hello there
+<- AzAAD O ABAAA :Greeting     Hello there
+-> ABAAA P #test :!set greeting
+<- AzAAD O ABAAA :Greeting     Hello there
+-> ABAAA P X3@x3.test :SET #test
+<- AzAAD O ABAAA :Channel Options for #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+<- AzAAD O ABAAA :TopicMask    Welcome*
+<- AzAAD O ABAAA :Greeting     Hello there
+<- AzAAD O ABAAA :UserGreeting Hello again
+<- AzAAD O ABAAA :Modes        -p+s
+<- AzAAD O ABAAA :PubCmd       1 - and above can use public commands.
+<- AzAAD O ABAAA :InviteMe     100 - Userlevel required to invite self.
+<- AzAAD O ABAAA :UserInfo     200 - and above userinfos are shown.
+<- AzAAD O ABAAA :EnfOps       400 - level and above can op unknown users.
+<- AzAAD O ABAAA :EnfModes     300 - and above can change channel modes.
+<- AzAAD O ABAAA :EnfTopic     150 - and above can set the topic.
+<- AzAAD O ABAAA :TopicSnarf   450
+<- AzAAD O ABAAA :Setters      500 - and above can change these settings.
+<- AzAAD O ABAAA :CTCPReaction 2 - Kickban on disallowed CTCPs
+<- AzAAD O ABAAA :BanTimeout   3 - Bans will be removed after 4 hours.
+<- AzAAD O ABAAA :Protect      1 - Users will be protected from those of equal or lower access.
+<- AzAAD O ABAAA :Toys         0 - Toys are completely disabled.
+<- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
+<- AzAAD O ABAAA :NoDelete     On
+<- AzAAD O ABAAA :EnfHalfOps   250 - level and above can hop unknown users.
+<- AzAAD O ABAAA :AutoMode     5 - Give half-op to halfops, and op to ops only.
+<- AzAAD O ABAAA :TopicRefresh 2 - Refresh every 6 hours.
+<- AzAAD O ABAAA :Resync       3 - Resync userlist every 12 hours.
+<- AzAAD O ABAAA :MaxSetInfo   100 - maximum characters in a setinfo line.
+<- AzAAD O ABAAA :Unreviewed   Off
+<- AzAAD O ABAAA :OffChannel   Off
+<- AzAAD O ABAAA :-------------End of Options-------------
+-> ABAAA P X3@x3.test :SET #test Defaults fa40d0d5
+<- AzAAD O ABAAA :All settings for #test have been reset to default values.
+-> ABAAA P X3@x3.test :SET #test
+<- AzAAD O ABAAA :Channel Options for #test
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+<- AzAAD O ABAAA :TopicMask    Welcome*
+<- AzAAD O ABAAA :Greeting     Hello there
+<- AzAAD O ABAAA :UserGreeting Hello again
+<- AzAAD O ABAAA :Modes        +tn
+<- AzAAD O ABAAA :PubCmd       0 - and above can use public commands.
+<- AzAAD O ABAAA :InviteMe     1 - Userlevel required to invite self.
+<- AzAAD O ABAAA :UserInfo     1 - and above userinfos are shown.
+<- AzAAD O ABAAA :EnfOps       300 - level and above can op unknown users.
+<- AzAAD O ABAAA :EnfModes     200 - and above can change channel modes.
+<- AzAAD O ABAAA :EnfTopic     200 - and above can set the topic.
+<- AzAAD O ABAAA :TopicSnarf   501
+<- AzAAD O ABAAA :Setters      400 - and above can change these settings.
+<- AzAAD O ABAAA :CTCPReaction 0 - CTCPs are allowed
+<- AzAAD O ABAAA :BanTimeout   0 - Bans will not be removed automatically.
+<- AzAAD O ABAAA :Protect      2 - Users will be protected from those of lower access.
+<- AzAAD O ABAAA :Toys         2 - Toys will reply publicly.
+<- AzAAD O ABAAA :DynLimit     Off - +l joinflood protection.
+<- AzAAD O ABAAA :NoDelete     Off
+<- AzAAD O ABAAA :EnfHalfOps   300 - level and above can hop unknown users.
+<- AzAAD O ABAAA :AutoMode     1 - Give voice to pals, half-op to halfops, and op to ops.
+<- AzAAD O ABAAA :TopicRefresh 0 - Never refresh topic.
+<- AzAAD O ABAAA :Resync       0 - Never automaticly resync userlist.
+<- AzAAD O ABAAA :MaxSetInfo   100 - maximum characters in a setinfo line.
+<- AzAAD O ABAAA :Unreviewed   Off
+<- AzAAD O ABAAA :OffChannel   On
+<- AzAAD O ABAAA :-------------End of Options-------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

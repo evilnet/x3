@@ -1,0 +1,7 @@
+# SERVICE REMOVE naming the service the command was sent to frees that
+# service while its command is still running; the command dispatcher then
+# reads the freed service.
+%xfail use after free of the service when SERVICE REMOVE removes the service it was sent to (svccmd_invoke_argv, modcmd.c:830)
+
+%include include/users.inc
+ABAAA P O3@x3.test :SERVICE REMOVE O3

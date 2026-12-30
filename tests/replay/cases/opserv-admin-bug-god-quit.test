@@ -1,0 +1,10 @@
+# GOD (security override) starts a timer that holds a pointer to the user.
+# The user quits before the timer runs; 30 minutes later (god_timeout) the
+# timer reads the freed user.
+%xfail use after free of the user when the GOD timer fires after the user quit (timeout_god, modcmd.c:1624)
+
+%include include/users.inc
+ABAAA P O3@x3.test :GOD on
+ABAAA Q :Quit
+@+31m
+ABAAB P AuthServ@x3.test :ACCOUNTINFO

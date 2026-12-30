@@ -1,0 +1,215 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P AuthServ@x3.test :ADDIGNORE *@spam.example
+<- AzAAC O ABAAB :Hostmask *!*@spam.example added.
+<- Az U ABAAB +*!*@spam.example
+log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDIGNORE *
+-> ABAAB P AuthServ@x3.test :ADDIGNORE pest!*@*
+<- AzAAC O ABAAB :Hostmask pest!*@* added.
+<- Az U ABAAB +pest!*@*
+log [12:00:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDIGNORE pest
+-> ABAAB P AuthServ@x3.test :ADDIGNORE *@spam.example
+<- AzAAC O ABAAB :*!*@spam.example is already an ignored hostmask in your account.
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): *!*@spam.example pest!*@*
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:01:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: carol (carol@third.example.org) authed to your account.
+<- Az AC ABAAC R bob 1798804835
+<- Az U ABAAC +*!*@spam.example
+<- Az U ABAAC +pest!*@*
+<- AzAAC O ABAAC :I recognize you.
+log [12:01:05 01/01/2027] (AuthServ:) [carol!carol@third.example.org:bob]: AUTH bob ****
+-> ABAAB P AuthServ@x3.test :DELIGNORE *@nowhere.example
+<- AzAAC O ABAAB :Unable to find mask to be deleted.
+-> ABAAB P AuthServ@x3.test :DELIGNORE pest!*@*
+<- AzAAC O ABAAB :Hostmask pest!*@* deleted.
+<- Az U ABAAC -pest!*@*
+<- Az U ABAAB -pest!*@*
+log [12:01:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELIGNORE pest
+-> ABAAC Q :Quit
+-> ABAAB P AuthServ@x3.test :OADDIGNORE *alice *@spam.example
+<- AzAAC O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OADDIGNORE *bob *!*@troll.example
+<- AzAAC O ABAAA :Hostmask *!*@troll.example added.
+<- Az U ABAAB +*!*@troll.example
+log [12:01:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OADDIGNORE *bob *
+-> ABAAA P AuthServ@x3.test :OADDIGNORE bob *!*@troll.example
+<- AzAAC O ABAAA :*!*@troll.example is already an ignored hostmask in your account.
+-> ABAAA P AuthServ@x3.test :ODELIGNORE *bob *!*@nowhere.example
+<- AzAAC O ABAAA :Unable to find mask to be deleted.
+-> ABAAA P AuthServ@x3.test :ODELIGNORE *bob *!*@troll.example
+<- AzAAC O ABAAA :Hostmask *!*@troll.example deleted.
+<- Az U ABAAB -*!*@troll.example
+log [12:01:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELIGNORE *bob *
+-> ABAAA P AuthServ@x3.test :ODELIGNORE bob *!*@spam.example
+<- AzAAC O ABAAA :Hostmask *!*@spam.example deleted.
+<- Az U ABAAB -*!*@spam.example
+log [12:01:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELIGNORE bob *
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:02:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log debug: Checking for expired bans
+-> ABAAB P AuthServ@x3.test :ADDCERTFP
+<- AzAAC O ABAAB :ADDCERTFP requires more parameters.
+<- AzAAC O ABAAB :/msg AuthServ ADDCERTFP [fingerprint]
+-> ABAAB P AuthServ@x3.test :ADDCERTFP 1111111111111111111111111111111111111111
+<- AzAAC O ABAAB :Client certificate fingerprint 1111111111111111111111111111111111111111 added.
+log [12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDCERTFP 1111111111111111111111111111111111111111
+-> ABAAB P AuthServ@x3.test :ADDCERTFP aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+<- AzAAC O ABAAB :Client certificate fingerprint aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa added.
+log [12:02:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDCERTFP aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+-> ABAAB P AuthServ@x3.test :ADDCERTFP AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+<- AzAAC O ABAAB :AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA is already a client certificate fingerprint in your account.
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): 1111111111111111111111111111111111111111 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:02:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+-> AB MK dave SSLCLIFP :aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+<- AzAAC O ABAAB :Warning: dave (dave@fourth.example.org) authed to your account.
+<- Az AC ABAAD R bob 1798804835
+<- AzAAC O ABAAD :I recognize you.
+-> ABAAD P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAD :Account Information for bob
+<- AzAAC O ABAAD :----------------------------------------
+<- AzAAC O ABAAD :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAD :Last seen: Right now!
+<- AzAAC O ABAAD :Infoline: None
+<- AzAAC O ABAAD :Flags: +c
+<- AzAAC O ABAAD :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAD :Hostmask(s): *@*
+<- AzAAC O ABAAD :Client Certificate Fingerprints(s): 1111111111111111111111111111111111111111 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+<- AzAAC O ABAAD :Ignore(s): None
+<- AzAAC O ABAAD :Channel(s): None
+<- AzAAC O ABAAD :Current nickname(s): dave bob
+<- AzAAC O ABAAD :----------End of Account Info-----------
+log [12:02:40 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: ACCOUNTINFO
+-> ABAAD P AuthServ@x3.test :DELCERTFP
+<- AzAAC O ABAAD :Client certificate fingerprint aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa deleted.
+log [12:02:45 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: DELCERTFP
+-> ABAAD P AuthServ@x3.test :DELCERTFP
+<- AzAAC O ABAAD :Unable to find client certificate fingerprint to be deleted.
+-> ABAAD P AuthServ@x3.test :ADDCERTFP
+<- AzAAC O ABAAD :Client certificate fingerprint aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa added.
+log [12:02:55 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: ADDCERTFP
+-> ABAAD P AuthServ@x3.test :DELCERTFP 1111111111111111111111111111111111111111
+<- AzAAC O ABAAD :Client certificate fingerprint 1111111111111111111111111111111111111111 deleted.
+log [12:03:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: DELCERTFP 1111111111111111111111111111111111111111
+-> ABAAD Q :Quit
+-> AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+-> AB MK erin SSLCLIFP :bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-> ABAAE P AuthServ@x3.test :AUTH bob wrongpass
+<- AzAAC O ABAAE :Incorrect password; please try again.
+log [12:03:20 01/01/2027] (AuthServ:) [erin!erin@sixth.example.com]: AUTH bob BADPASS
+-> ABAAA P AuthServ@x3.test :OADDCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+<- AzAAC O ABAAA :Client certificate fingerprint bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb added.
+log [12:03:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OADDCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-> ABAAA P AuthServ@x3.test :OADDCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+<- AzAAC O ABAAA :bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is already a client certificate fingerprint in your account.
+-> ABAAE P AuthServ@x3.test :AUTH bob wrongpass
+<- AzAAC O ABAAB :Warning: erin (erin@sixth.example.com) authed to your account.
+<- Az AC ABAAE R bob 1798804835
+<- AzAAC O ABAAE :I recognize you.
+log [12:03:35 01/01/2027] (AuthServ:) [erin!erin@sixth.example.com:bob]: AUTH bob ****
+-> ABAAA P AuthServ@x3.test :ODELCERTFP *bob cccccccccccccccccccccccccccccccccccccccc
+<- AzAAC O ABAAA :Unable to find client certificate fingerprint to be deleted.
+-> ABAAA P AuthServ@x3.test :ODELCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+<- AzAAC O ABAAA :Client certificate fingerprint bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb deleted.
+log [12:03:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELCERTFP *bob bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: dave@fourth.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): erin bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAB P AuthServ@x3.test :ADDMASK
+<- AzAAC O ABAAB :Hostmask *@*.example.net added.
+log [12:03:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDMASK
+-> ABAAB P AuthServ@x3.test :DELMASK *@*
+<- AzAAC O ABAAB :Hostmask *@* deleted.
+log [12:04:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELMASK *@*
+log debug: Checking for expired bans
+-> AB N frank 1 1798805200 frank seventh.example.com +i B]AAAG ABAAF :Frank
+<- AzAAB O ABAAA :New user count record: 9
+-> AB MK frank SSLCLIFP :aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+<- AzAAC O ABAAF :Your hostmask is not valid for account bob.
+-> ABAAA P AuthServ@x3.test :USERINFO frank
+<- AzAAC O ABAAA :frank is not authenticated to any account.
+log [12:04:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO frank
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

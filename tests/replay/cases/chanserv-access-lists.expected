@@ -1,0 +1,285 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB N gina 1 1798804800 gina seventh.example.com +i B]AAAH ABAAG :Gina
+-> AB N hank 1 1798804800 hank bad.example.org +i B]AAAI ABAAH :Hank
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804885
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:30 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804890
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:35 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804895
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:40 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAG P AuthServ@x3.test :REGISTER gina secretpw7 gina@example.com
+<- Az AC ABAAG R gina 1798804900
+<- AzAAC O ABAAG :Account has been registered to you.
+log [12:01:45 01/01/2027] (AuthServ:) [gina!gina@seventh.example.com:gina]: REGISTER gina **** gina@example.com
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAG J #test 1798804830
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :ADDUSER #test bob coowner
+<- AzAAD O ABAAA :Added bob to the #test user list with access Coowner (400).
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER bob coowner
+-> ABAAA P X3@x3.test :ADDUSER #test dave manager
+<- AzAAD O ABAAA :Added dave to the #test user list with access Manager (300).
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER dave manager
+-> ABAAA P X3@x3.test :ADDUSER #test erin op
+<- AzAAD O ABAAA :Added erin to the #test user list with access Op (200).
+log [12:02:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER erin op
+-> ABAAA P X3@x3.test :ADDUSER #test frank halfop
+<- AzAAD O ABAAA :Added frank to the #test user list with access HalfOp (150).
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER frank halfop
+-> ABAAA P X3@x3.test :ADDUSER #test gina peon
+<- AzAAD O ABAAA :Added gina to the #test user list with access Peon (1).
+log [12:02:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER gina peon
+-> ABAAG L #test :bye
+-> ABAAA P X3@x3.test :USERS #test
+<- AzAAD O ABAAA :#test Users From Level Peon To Owner
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Owner   alice   Here      Normal Never
+<- AzAAD O ABAAA :Coowner bob     Here      Normal Never
+<- AzAAD O ABAAA :Manager dave    Here      Normal Never
+<- AzAAD O ABAAA :Op      erin    Here      Normal Never
+<- AzAAD O ABAAA :HalfOp  frank   Here      Normal Never
+<- AzAAD O ABAAA :Peon    gina    1h, 5s    Normal Never
+<- AzAAD O ABAAA :-------------End (6 rows)---------------
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAA P X3@x3.test :USERS #test *a*
+<- AzAAD O ABAAA :#test Users From Level Peon To Owner Matching *a*
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Owner   alice   Here      Normal Never
+<- AzAAD O ABAAA :Manager dave    Here      Normal Never
+<- AzAAD O ABAAA :HalfOp  frank   Here      Normal Never
+<- AzAAD O ABAAA :Peon    gina    1h, 10s   Normal Never
+<- AzAAD O ABAAA :-------------End (4 rows)---------------
+-> ABAAA P X3@x3.test :WLIST #test
+<- AzAAD O ABAAA :#test Users From Level Owner To Owner
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :Access Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :Owner  alice   Here      Normal Never
+<- AzAAD O ABAAA :------------End (1 rows)---------------
+-> ABAAA P X3@x3.test :CLIST #test
+<- AzAAD O ABAAA :#test Users From Level Coowner To Coowner
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Coowner bob     Here      Normal Never
+<- AzAAD O ABAAA :-------------End (1 rows)---------------
+-> ABAAA P X3@x3.test :MLIST #test
+<- AzAAD O ABAAA :#test Users From Level Manager To Manager
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Manager dave    Here      Normal Never
+<- AzAAD O ABAAA :-------------End (1 rows)---------------
+-> ABAAA P X3@x3.test :OLIST #test
+<- AzAAD O ABAAA :#test Users From Level Op To Op
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :Access Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :Op     erin    Here      Normal Never
+<- AzAAD O ABAAA :------------End (1 rows)---------------
+-> ABAAA P X3@x3.test :HLIST #test
+<- AzAAD O ABAAA :#test Users From Level HalfOp To HalfOp
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :Access Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :HalfOp frank   Here      Normal Never
+<- AzAAD O ABAAA :------------End (1 rows)---------------
+-> ABAAA P X3@x3.test :PLIST #test
+<- AzAAD O ABAAA :#test Users From Level Peon To Peon
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :Access Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :---------------------------------------
+<- AzAAD O ABAAA :Peon   gina    1h, 40s   Normal Never
+<- AzAAD O ABAAA :------------End (1 rows)---------------
+-> ABAAA P X3@x3.test :OLIST #test z*
+<- AzAAD O ABAAA :#test Users From Level Op To Op Matching z*
+<- AzAAD O ABAAA :  None
+-> ABAAC P X3@x3.test :MLIST #test
+<- AzAAD O ABAAC :#test Users From Level Manager To Manager
+<- AzAAD O ABAAC :----------------------------------------
+<- AzAAD O ABAAC :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAC :----------------------------------------
+<- AzAAD O ABAAC :Manager dave    Here      Normal Never
+<- AzAAD O ABAAC :-------------End (1 rows)---------------
+-> ABAAA P AuthServ@x3.test :SET STYLE Advanced
+<- AzAAC O ABAAA :STYLE:        Advanced
+log [13:03:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: SET STYLE Advanced
+-> ABAAA P X3@x3.test :USERS #test
+<- AzAAD O ABAAA :#test Users From Level Peon To Owner
+<- AzAAD O ABAAA :----------------------------------------------
+<- AzAAD O ABAAA :Access  Level Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :----------------------------------------------
+<- AzAAD O ABAAA :Owner     500 alice   Here      Normal Never
+<- AzAAD O ABAAA :Coowner   400 bob     Here      Normal Never
+<- AzAAD O ABAAA :Manager   300 dave    Here      Normal Never
+<- AzAAD O ABAAA :Op        200 erin    Here      Normal Never
+<- AzAAD O ABAAA :HalfOp    150 frank   Here      Normal Never
+<- AzAAD O ABAAA :Peon        1 gina    1h, 1m    Normal Never
+<- AzAAD O ABAAA :----------------End (6 rows)------------------
+-> ABAAA P AuthServ@x3.test :SET STYLE Classic
+<- AzAAC O ABAAA :STYLE:        Classic
+log [13:03:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: SET STYLE Classic
+-> ABAAA P X3@x3.test :USERS #test
+<- AzAAD O ABAAA :#test Users From Level Peon To Owner
+<- AzAAD O ABAAA :--------------------------------------
+<- AzAAD O ABAAA :Level Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :--------------------------------------
+<- AzAAD O ABAAA :  500 alice   Here      Normal Never
+<- AzAAD O ABAAA :  400 bob     Here      Normal Never
+<- AzAAD O ABAAA :  300 dave    Here      Normal Never
+<- AzAAD O ABAAA :  200 erin    Here      Normal Never
+<- AzAAD O ABAAA :  150 frank   Here      Normal Never
+<- AzAAD O ABAAA :    1 gina    1h, 1m    Normal Never
+<- AzAAD O ABAAA :------------End (6 rows)--------------
+-> ABAAA P AuthServ@x3.test :SET STYLE Clean
+<- AzAAC O ABAAA :STYLE:        Clean
+log [13:03:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: SET STYLE Clean
+-> ABAAA P X3@x3.test :USERS #test
+<- AzAAD O ABAAA :#test Users From Level Peon To Owner
+<- AzAAD O ABAAA :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :Owner   alice   Here      Normal Never
+<- AzAAD O ABAAA :Coowner bob     Here      Normal Never
+<- AzAAD O ABAAA :Manager dave    Here      Normal Never
+<- AzAAD O ABAAA :Op      erin    Here      Normal Never
+<- AzAAD O ABAAA :HalfOp  frank   Here      Normal Never
+<- AzAAD O ABAAA :Peon    gina    1h, 1m    Normal Never
+-> ABAAA P AuthServ@x3.test :SET STYLE Normal
+<- AzAAC O ABAAA :STYLE:        Normal
+log [13:04:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: SET STYLE Normal
+-> ABAAB P X3@x3.test :ACCESS #test
+<- AzAAD O ABAAB :bob (bob) has Coowner access (400) in #test.
+-> ABAAB P X3@x3.test :ACCESS #test dave
+<- AzAAD O ABAAB :dave (dave) has Manager access (300) in #test.
+-> ABAAB P X3@x3.test :ACCESS #test *erin
+<- AzAAD O ABAAB :erin has Op access (200) in #test.
+-> ABAAB P X3@x3.test :ACCESS #test alice
+<- AzAAD O ABAAB :alice AfterNET IRC Operator (IRC operator).
+<- AzAAD O ABAAB :alice (alice) has Owner access (500) in #test.
+-> ABAAC P X3@x3.test :ACCESS #test
+<- AzAAD O ABAAC :You must first authenticate with AuthServ.
+-> ABAAB P X3@x3.test :ACCESS #test carol
+<- AzAAD O ABAAB :carol must first authenticate with AuthServ.
+-> ABAAB P X3@x3.test :ACCESS #test X3
+<- AzAAD O ABAAB :X3 is the channel service bot.
+-> ABAAB P X3@x3.test :ACCESS #test nobody
+<- AzAAD O ABAAB :User with nick nobody does not exist.
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :ACCESS #test *nobody
+<- AzAAD O ABAAB :Account nobody has not been registered.
+-> ABAAB P #test :!access frank
+<- AzAAD O ABAAB :frank (frank) has HalfOp access (150) in #test.
+-> ABAAA C #second 1798808500
+-> ABAAA P X3@x3.test :REGISTER #second
+<- AzAAD J #second 1798808500
+<- Az M #second +tno AzAAD 1798808500
+<- AzAAD M #second +R 1798808500
+<- AzAAB O ABAAA :#second registered to alice by alice.
+log [13:05:00 01/01/2027] (X3:#second) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :ADDUSER #second bob op
+<- AzAAD O ABAAA :Added bob to the #second user list with access Op (200).
+log [13:05:05 01/01/2027] (X3:#second) [alice!alice@host.example.com:alice]: ADDUSER bob op
+-> ABAAB P X3@x3.test :MYACCESS
+<- AzAAD O ABAAB :Showing all channel entries for account bob:
+<- AzAAD O ABAAB :[#second (200,o)]
+<- AzAAD O ABAAB :[#test (400,o)]
+log [13:05:10 01/01/2027] (X3:) [bob!bob@other.example.net:bob]: MYACCESS
+-> ABAAH P X3@x3.test :MYACCESS
+<- AzAAD O ABAAH :You must first authenticate with AuthServ.
+-> ABAAB P X3@x3.test :MYACCESS *dave
+<- AzAAD O ABAAB :You may only see the list of infolines for yourself (by using MYACCESS with no arguments).
+-> ABAAA P X3@x3.test :MYACCESS *dave
+<- AzAAD O ABAAA :Showing all channel entries for account dave:
+<- AzAAD O ABAAA :[#test (300,o)]
+log [13:05:25 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: MYACCESS *dave
+-> ABAAA P X3@x3.test :MYACCESS bob
+<- AzAAD O ABAAA :Showing all channel entries for account bob:
+<- AzAAD O ABAAA :[#second (200,o)]
+<- AzAAD O ABAAA :[#test (400,o)]
+log [13:05:30 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: MYACCESS bob
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+<- Az AC ABAAC R carol 1798808730
+<- AzAAC O ABAAC :Account has been registered to you.
+log [13:05:35 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol **** carol@example.org
+-> ABAAC P X3@x3.test :MYACCESS
+<- AzAAD O ABAAC :carol does not have access to any channels.
+log [13:05:40 01/01/2027] (X3:) [carol!carol@third.example.org:carol]: MYACCESS
+-> ABAAD P X3@x3.test :USET #test INFO I am dave
+<- AzAAD O ABAAD :Info         I am dave
+log [13:05:45 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: USET INFO I am dave
+-> ABAAB P X3@x3.test :ACCESS #test dave
+<- AzAAD O ABAAB :dave (dave) has Manager access (300) in #test.
+<- AzAAD O ABAAB :[dave] I am dave
+-> ABAAD P X3@x3.test :MYACCESS
+<- AzAAD O ABAAD :Showing all channel entries for account dave:
+<- AzAAD O ABAAD :[#test (300,o)] I am dave
+log [13:05:55 01/01/2027] (X3:) [dave!dave@fourth.example.com:dave]: MYACCESS
+-> ABAAE P X3@x3.test :WIPEINFO #test dave
+<- AzAAD O ABAAE :You lack sufficient access in #test to use this command.
+-> ABAAB P X3@x3.test :WIPEINFO #test alice
+<- AzAAD O ABAAB :alice outranks you (command has no effect).
+-> ABAAB P X3@x3.test :WIPEINFO #test dave
+<- AzAAD O ABAAB :Removed dave's infoline in #test.
+log [13:06:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: WIPEINFO dave
+-> ABAAB P X3@x3.test :ACCESS #test dave
+<- AzAAD O ABAAB :dave (dave) has Manager access (300) in #test.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #second -Rz 1798808500
+<- AzAAD L #second :#second terminating.
+<- AzAAB O ABAAA :#second terminating.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

@@ -1,0 +1,186 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB N gina 1 1798804800 gina seventh.example.com +i B]AAAH ABAAG :Gina
+-> AB N hank 1 1798804800 hank bad.example.org +i B]AAAI ABAAH :Hank
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804885
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:30 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804890
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:35 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804895
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:40 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAG P AuthServ@x3.test :REGISTER gina secretpw7 gina@example.com
+<- Az AC ABAAG R gina 1798804900
+<- AzAAC O ABAAG :Account has been registered to you.
+log [12:01:45 01/01/2027] (AuthServ:) [gina!gina@seventh.example.com:gina]: REGISTER gina **** gina@example.com
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAG J #test 1798804830
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :ADDUSER #test bob op
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER bob op
+-> ABAAA P X3@x3.test :ADDUSER #test dave manager
+<- AzAAD O ABAAA :Added dave to the #test user list with access Manager (300).
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER dave manager
+-> ABAAA P X3@x3.test :ADDUSER #test erin peon
+<- AzAAD O ABAAA :Added erin to the #test user list with access Peon (1).
+log [12:02:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER erin peon
+-> ABAAA P X3@x3.test :ADDUSER #test frank halfop
+<- AzAAD O ABAAA :Added frank to the #test user list with access HalfOp (150).
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER frank halfop
+-> ABAAB P X3@x3.test :MODE #test +ml 10
+<- AzAAD M #test +ml 10 1798804830
+<- AzAAD O ABAAB :Channel modes are now +ml 10.
+log [12:02:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: MODE +ml 10
+-> ABAAB P X3@x3.test :MODE #test +k-m sesame
+<- AzAAD M #test -m+k sesame 1798804830
+<- AzAAD O ABAAB :Channel modes are now +k-m sesame.
+log [12:02:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: MODE +k-m sesame
+-> ABAAB P X3@x3.test :MODE #test -lk sesame
+<- AzAAD M #test -lk sesame 1798804830
+<- AzAAD O ABAAB :Channel modes are now -lk sesame.
+log [12:02:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: MODE -lk sesame
+-> ABAAA M #test -n
+-> ABAAB P X3@x3.test :MODE #test
+<- AzAAD M #test +tn 1798804830
+<- AzAAD O ABAAB :Channel modes for #test are set to their defaults.
+log [12:02:50 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: MODE
+-> ABAAB P X3@x3.test :MODE #test +Y
+<- AzAAD O ABAAB :+Y is an invalid set of channel modes.
+-> ABAAE P X3@x3.test :MODE #test +m
+<- AzAAD O ABAAE :You lack sufficient access in #test to use this command.
+-> ABAAB P X3@x3.test :TOPIC #test Welcome to the test channel
+<- AzAAD T #test bob!bob@other.example.net 1798804830 1798804980 :Welcome to the test channel
+log [12:03:05 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: TOPIC Welcome to the test channel
+-> ABAAB P #test :!topic Second topic
+<- AzAAD T #test bob!bob@other.example.net 1798804830 1798804985 :Second topic
+log [12:03:10 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: topic Second topic
+-> ABAAB P X3@x3.test :TOPIC #test *
+<- AzAAD T #test bob!bob@other.example.net 1798804830 1798804990 :
+log [12:03:15 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: TOPIC *
+-> ABAAB P X3@x3.test :TOPIC #test
+<- AzAAD O ABAAB :#test does not have a default topic.
+-> ABAAA P X3@x3.test :GOD on
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:03:25 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD on
+-> ABAAA P X3@x3.test :TOPIC #test The default topic
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798805005 :The default topic
+log [12:03:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: TOPIC The default topic
+-> ABAAA P X3@x3.test :GOD off
+<- AzAAD O ABAAA :Security override has been disabled.
+log [12:03:35 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
+-> ABAAB P X3@x3.test :TOPIC #test Something else
+<- AzAAD T #test bob!bob@other.example.net 1798804830 1798805015 :Something else
+log [12:03:40 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: TOPIC Something else
+-> ABAAB P X3@x3.test :TOPIC #test
+<- AzAAD T #test bob!bob@other.example.net 1798804830 1798805020 :The default topic
+<- AzAAD O ABAAB :Topic is now 'The default topic'.
+log [12:03:45 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: TOPIC
+-> ABAAF P X3@x3.test :TOPIC #test Frank was here
+<- AzAAD O ABAAF :You lack sufficient access in #test to use this command.
+-> ABAAG P X3@x3.test :TOPIC #test Mine now
+<- AzAAD O ABAAG :You lack access to #test.
+-> ABAAD P X3@x3.test :INVITE #test hank
+<- AzAAD O ABAAH :dave invites you to join #test.
+<- AzAAD I hank #test
+<- AzAAD O ABAAD :Invited hank to join #test.
+log [12:04:00 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: INVITE hank
+log debug: Checking for expired bans
+-> ABAAD P X3@x3.test :INVITE #test hank come and see
+<- AzAAD O ABAAH :dave invites you to join #test: come and see
+<- AzAAD I hank #test
+<- AzAAD O ABAAD :Invited hank to join #test.
+log [12:04:05 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: INVITE hank come and see
+-> ABAAD L #test :stepping out
+-> ABAAD P X3@x3.test :INVITE #test
+<- AzAAD I dave #test
+log [12:04:15 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: INVITE
+-> ABAAD J #test 1798804830
+<- AzAAD M #test +o ABAAD 1798804830
+-> ABAAD P X3@x3.test :INVITE #test bob
+<- AzAAD O ABAAD :bob is already in #test.
+-> ABAAD P X3@x3.test :INVITE #test nobody
+<- AzAAD O ABAAD :User with nick nobody does not exist.
+-> ABAAB P X3@x3.test :INVITE #test hank
+<- AzAAD O ABAAB :You lack sufficient access in #test to use this command.
+-> ABAAE P X3@x3.test :INVITEME #test
+<- AzAAD O ABAAE :You are already in #test.
+-> ABAAE L #test :stepping out
+-> ABAAE P X3@x3.test :INVITEME #test
+<- AzAAD I erin #test
+log [12:04:50 01/01/2027] (X3:#test) [erin!erin@fifth.example.net:erin]: INVITEME
+-> ABAAH P X3@x3.test :INVITEME #test
+<- AzAAD O ABAAH :You lack access to #test.
+-> ABAAB L #test :stepping out
+-> ABAAA M #test +ilk 5 sesame
+-> ABAAA M #test +b *!*@other.example.net
+-> ABAAA M #test +b *!*@unrelated.example.org
+-> ABAAB P X3@x3.test :OPEN #test
+<- AzAAD M #test -ilkb sesame *!*@other.example.net 1798804830
+<- AzAAD O ABAAB :#test has been opened.
+log [12:05:20 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: OPEN
+-> ABAAG P X3@x3.test :OPEN #test
+<- AzAAD O ABAAG :You lack access to #test.
+-> ABAAA M #test -o AzAAD
+-> ABAAA P X3@x3.test :OPCHAN #test
+<- AzAAD O ABAAA :There has been no net.join since the last opchan in #test.
+-> ABAAA P X3@x3.test :GOD on
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:05:40 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD on
+-> ABAAA P X3@x3.test :OPCHAN #test
+<- Az M #test +o AzAAD 1798804830
+<- AzAAD O ABAAA :I have (re-)opped myself in #test.
+log [12:05:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: OPCHAN
+-> ABAAA P X3@x3.test :GOD off
+<- AzAAD O ABAAA :Security override has been disabled.
+log [12:05:45 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

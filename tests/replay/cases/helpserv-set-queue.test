@@ -1,0 +1,73 @@
+# HelpServ SET, the options about how requests are made and numbered:
+# REQONJOIN (joining the help channel opens a request), AUTOVOICE and
+# AUTODEVOICE (voice the user while a helper has the request), REQMAXLEN
+# (lines a request may hold) and IDWRAP (where request IDs start over).
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+
+# AUTOVOICE: carol is voiced in #helpdesk when dave takes her request.
+# AUTODEVOICE: she is devoiced when it is closed.
+ABAAB P HelpBot@x3.test :SET AUTOVOICE
+ABAAB P HelpBot@x3.test :SET AUTOVOICE on
+ABAAB P HelpBot@x3.test :SET AUTODEVOICE
+ABAAB P HelpBot@x3.test :SET AUTODEVOICE on
+ABAAC P HelpBot@x3.test :Please help.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :CLOSE 1
+# The same when the user closes the request herself, and she is devoiced
+# when the helper drops the request by leaving the channel.
+ABAAE P HelpBot@x3.test :Please help me too.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAE P HelpBot@x3.test :@closereq All good.
+ABAAC P HelpBot@x3.test :One more thing.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD L #helpdesk
+ABAAD J #helpdesk 1798804830
+ABAAB P HelpBot@x3.test :CLOSE 3
+ABAAB P HelpBot@x3.test :SET AUTOVOICE off
+ABAAB P HelpBot@x3.test :SET AUTODEVOICE off
+
+# REQMAXLEN 2: the third line of a request is refused.
+ABAAB P HelpBot@x3.test :SET REQMAXLEN
+ABAAB P HelpBot@x3.test :SET REQMAXLEN 2
+ABAAC P HelpBot@x3.test :Line one.
+ABAAC P HelpBot@x3.test :Line two.
+ABAAC P HelpBot@x3.test :Line three.
+ABAAB P HelpBot@x3.test :SHOW carol
+ABAAB P HelpBot@x3.test :CLOSE carol
+ABAAB P HelpBot@x3.test :SET REQMAXLEN 0
+
+# IDWRAP 7: the next requests get IDs 5, 6 and 7; after 7 the numbering
+# starts over at the lowest free ID, 1.
+ABAAB P HelpBot@x3.test :SET IDWRAP
+ABAAB P HelpBot@x3.test :SET IDWRAP 7
+ABAAC P HelpBot@x3.test :Request five.
+ABAAB P HelpBot@x3.test :CLOSE carol
+ABAAC P HelpBot@x3.test :Request six.
+ABAAB P HelpBot@x3.test :CLOSE carol
+ABAAC P HelpBot@x3.test :Request seven.
+ABAAE P HelpBot@x3.test :After the wrap.
+ABAAB P HelpBot@x3.test :LIST
+ABAAB P HelpBot@x3.test :CLOSE 7
+ABAAB P HelpBot@x3.test :CLOSE 1
+ABAAB P HelpBot@x3.test :SET IDWRAP 0
+
+# REQONJOIN: a user who joins the help channel gets a request at once, with
+# no text; what they then say goes into it.  A helper who joins does not.
+ABAAB P HelpBot@x3.test :SET REQONJOIN
+ABAAB P HelpBot@x3.test :SET REQONJOIN on
+ABAAC L #helpdesk
+ABAAC J #helpdesk 1798804830
+ABAAD L #helpdesk
+ABAAD J #helpdesk 1798804830
+ABAAC P HelpBot@x3.test :I was sent here by a friend.
+ABAAB P HelpBot@x3.test :SHOW carol
+# Parting drops the request (REQPERSIST is "part").  It had text, so carol
+# is told; a request that never got any text goes silently.
+ABAAC L #helpdesk
+ABAAE L #helpdesk
+ABAAE J #helpdesk 1798804830
+ABAAE L #helpdesk
+ABAAB P HelpBot@x3.test :LIST all
+ABAAB P HelpBot@x3.test :SET

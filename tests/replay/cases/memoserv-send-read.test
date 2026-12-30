@@ -1,0 +1,67 @@
+# MemoServ SEND, LIST, READ and HISTORY: a memo to an account that is online,
+# one to an account that is offline, the notice on AUTH about unread memos,
+# and read receipts (requested with -r, sent on READ, ignored with READ -i).
+# STATUS and EXPIRY report on the service itself.
+
+%include include/users.inc
+%include include/memoserv-setup.inc
+
+# dave registers an account and disconnects: an account with nobody logged in.
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+ABAAD Q :Quit
+
+# An empty inbox and an empty history.
+ABAAB P MemoServ@x3.test :LIST
+ABAAB P MemoServ@x3.test :HISTORY
+ABAAB P MemoServ@x3.test :READ 0
+
+# alice sends to bob, who is online: bob is told at once.
+ABAAA P MemoServ@x3.test :SEND bob Lunch is at noon.
+# alice sends to dave's account, which is offline: nobody is told.
+ABAAA P MemoServ@x3.test :SEND *dave Welcome back, dave.
+# An unknown account, and an unknown flag: nothing is sent.
+ABAAA P MemoServ@x3.test :SEND *nobody hello there
+ABAAA P MemoServ@x3.test :SEND bob -x hello there
+# carol is not logged in and cannot send.
+ABAAC P MemoServ@x3.test :SEND bob hello from carol
+
+# bob lists and reads the memo; a wrong ID is refused.
+ABAAB P MemoServ@x3.test :LIST
+ABAAB P MemoServ@x3.test :READ 0
+ABAAB P MemoServ@x3.test :READ 5
+ABAAB P MemoServ@x3.test :READ first
+
+# A memo with a read receipt requested is marked (r) in LIST.  Reading it
+# sends alice a memo saying so, and the request is then cleared.
+ABAAA P MemoServ@x3.test :SEND bob -r Did you get this?
+ABAAB P MemoServ@x3.test :LIST
+ABAAB P MemoServ@x3.test :READ 1
+ABAAB P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :READ 0
+
+# READ with -i ignores the receipt request: alice gets nothing.
+ABAAA P MemoServ@x3.test :SEND bob -r And this one?
+ABAAB P MemoServ@x3.test :READ 2 -i
+ABAAA P MemoServ@x3.test :LIST
+
+# HISTORY lists what each account has sent.
+ABAAA P MemoServ@x3.test :HISTORY
+ABAAB P MemoServ@x3.test :HISTORY
+
+# dave connects again and logs in: MemoServ tells him about the unread memo.
+AB N dave 1 1798805100 dave fourth.example.com +i B]AAAE ABAAE :Dave
+ABAAE P AuthServ@x3.test :AUTH dave secretpw4
+ABAAE P MemoServ@x3.test :LIST
+ABAAE P MemoServ@x3.test :READ 0
+
+# STATUS and EXPIRY need no account.
+ABAAC P MemoServ@x3.test :STATUS
+ABAAC P MemoServ@x3.test :EXPIRY
+
+# HELP is not part of the MemoServ module; once it is bound too, MemoServ
+# shows its index and the help for a command.
+ABAAA P O3@x3.test :BIND MemoServ help *modcmd.help
+ABAAC P MemoServ@x3.test :HELP
+ABAAC P MemoServ@x3.test :HELP SEND

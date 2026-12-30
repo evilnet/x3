@@ -1,0 +1,44 @@
+# AuthServ nick protection with reclaim_action warn and an automatic
+# reclaim (auto_reclaim_action svsnick after auto_reclaim_delay 30s): a
+# user on a registered nick is renamed to Guest<number> unless they log in
+# to the owning account in time.  Also MERGE of accounts that own nicks.
+
+%conf "disable_nicks" "1"; => "disable_nicks" "0";
+%conf "reclaim_action" "none"; => "reclaim_action" "warn";
+%conf "auto_reclaim_action" "none"; => "auto_reclaim_action" "svsnick";
+%conf "auto_reclaim_delay" "0"; => "auto_reclaim_delay" "30";
+# The number in the Guest nick is random.
+%mask (?<=SN ABAAD Guest)\d+
+
+%include include/users.inc
+
+# bob moves to another nick; dave takes the registered nick bob and does
+# not log in.  More than 30 seconds later AuthServ asks the ircd to rename
+# him (SVSNICK), and the ircd does.
+ABAAB N robert 1798804900
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD N bob 1798805010
+@+40s
+ABAAB P AuthServ@x3.test :STATUS
+ABAAD N Guest1 1798805060
+
+# erin takes the nick too, but logs in to bob's account within the delay:
+# she is left alone.
+AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+ABAAE N bob 1798805110
+ABAAE P AuthServ@x3.test :AUTH secretpw2
+@+40s
+ABAAB P AuthServ@x3.test :STATUS
+ABAAE Q :Quit
+
+# RECLAIM with reclaim_action warn only tells the user on the nick whose it
+# is.
+ABAAD N bob 1798805200
+ABAAB P AuthServ@x3.test :RECLAIM bob
+ABAAD N Guest2 1798805210
+
+# MERGE moves the nicks of the merged account to the target account.
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+ABAAA P AuthServ@x3.test :MERGE *carol *bob
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAA P AuthServ@x3.test :NICKINFO carol

@@ -1,0 +1,93 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account and nick have been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account and nick have been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB N robert 1798804900
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD N bob 1798805010
+-> ABAAB P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAB :There are 1 nicks registered to your account.
+<- AzAAC O ABAAB :There are 2 accounts and 2 nicks registered globally.
+log [12:01:40 01/01/2027] (AuthServ:) [robert!bob@other.example.net:bob]: STATUS
+<- Az SN ABAAD Guest<masked> 1798804900
+-> ABAAD N Guest1 1798805060
+-> AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+<- AzAAB O ABAAA :New user count record: 10
+-> ABAAE N bob 1798805110
+-> ABAAE P AuthServ@x3.test :AUTH secretpw2
+<- AzAAC O ABAAB :Warning: bob (erin@sixth.example.com) authed to your account.
+<- Az AC ABAAE R bob 1798804835
+<- AzAAC O ABAAE :I recognize you.
+log [12:02:40 01/01/2027] (AuthServ:) [bob!erin@sixth.example.com:bob]: AUTH ****
+log debug: Checking for expired bans
+-> ABAAB P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAB :There are 1 nicks registered to your account.
+<- AzAAC O ABAAB :There are 2 accounts and 2 nicks registered globally.
+log [12:02:45 01/01/2027] (AuthServ:) [robert!bob@other.example.net:bob]: STATUS
+-> ABAAE Q :Quit
+-> ABAAD N bob 1798805200
+-> ABAAB P AuthServ@x3.test :RECLAIM bob
+<- AzAAC O ABAAD :bob is a registered nick - you must auth to account bob or change your nick.
+<- AzAAC O ABAAD :To auth to account bob you must use /msg AuthServ@x3.test AUTH bob <password>
+<- AzAAC O ABAAB :Sent a request for bob to change their nick.
+log [12:03:00 01/01/2027] (AuthServ:) [robert!bob@other.example.net:bob]: RECLAIM bob
+-> ABAAD N Guest2 1798805210
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+<- Az AC ABAAC R carol 1798804985
+<- AzAAC O ABAAC :Account and nick have been registered to you.
+log [12:03:10 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol ****
+-> ABAAA P AuthServ@x3.test :MERGE *carol *bob
+<- AzAAC O ABAAA :Merged account carol into bob.
+<- AzAAB O ABAAA :alice (alice) merged account carol into bob.
+log [12:03:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: MERGE *carol *bob
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: erin@sixth.example.com
+<- AzAAC O ABAAA :Nickname(s): bob carol
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): robert carol
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P AuthServ@x3.test :NICKINFO carol
+<- AzAAC O ABAAA :Nick Information for carol
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:03:10 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Account: bob.
+<- AzAAC O ABAAA :----------End of Nick Info-----------
+log [12:03:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: NICKINFO carol
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

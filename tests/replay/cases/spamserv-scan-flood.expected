@@ -1,0 +1,139 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N SpamServ 1 1798804800 SpamServ x3.test +oik AAAAAA AzAAE :Anti Spam Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAF :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +smtinO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P SpamServ@x3.test :REGISTER #test
+<- AzAAE J #test 1798804830
+<- Az M #test +o AzAAE 1798804830
+<- AzAAB O ABAAA :SpamServ (channel #test) registered by alice.
+<- AzAAE O ABAAA :Channel #test registered.
+log [12:01:10 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 10
+-> AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN
+<- AzAAE O ABAAA :ChanFloodScan Enabled.
+log [12:01:40 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET CHANFLOODSCAN
+-> ABAAC P #test :line 1
+-> ABAAC P #test :line 2
+-> ABAAC P #test :line 3
+-> ABAAC P #test :line 4
+-> ABAAC P #test :line 5
+-> ABAAC P #test :line 6
+-> ABAAC P #test :line 7
+<- AzAAE O ABAAC :Flooding the channel/network is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAC P #test :line 8
+-> ABAAC P #test :line 9
+<- AzAAE M #test +b *!*@third.example.org 1798804830
+<- AzAAE O #OperServ :Banned user carol from #test, reason: Flooding the channel/network is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAC :Flooding the channel/network is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAA P X3@x3.test :LAMERS #test
+<- AzAAD O ABAAA :Lamers in #test
+<- AzAAD O ABAAA :-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+<- AzAAD O ABAAA :Mask                  Set By   Triggered Expires  Reason 
+<- AzAAD O ABAAA :-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+<- AzAAD O ABAAA :*!*@third.example.org SpamServ 10s       14m, 50s Flooding the channel/network is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAD O ABAAA :--------------------------------------------------------------------------End (1 rows)-----------------------------------------------------------------------------
+-> ABAAD P #test :slow 1
+-> ABAAD P #test :slow 2
+-> ABAAD P #test :slow 3
+log debug: Checking for expired bans
+-> ABAAD P #test :slow 4
+-> ABAAD P #test :slow 5
+-> ABAAD P #test :slow 6
+-> ABAAD P #test :slow 7
+-> ABAAD P #test :slow 8
+-> ABAAD P #test :slow 9
+-> ABAAD P #test :slow 10
+-> ABAAD L #test
+-> ABAAA P SpamServ@x3.test :SET #test WARNREACTION 0
+<- AzAAE O ABAAA :WarnReaction  0 - Kick after warning.
+log [12:02:50 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET WARNREACTION 0
+-> ABAAE P #test :fast 1
+-> ABAAE P #test :fast 2
+-> ABAAE P #test :fast 3
+-> ABAAE P #test :fast 4
+-> ABAAE P #test :fast 5
+-> ABAAE P #test :fast 6
+-> ABAAE P #test :fast 7
+<- AzAAE O ABAAE :Flooding the channel/network is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAE P #test :fast 8
+-> ABAAE P #test :fast 9
+<- AzAAE O #OperServ :Kicked user erin from #test, reason: Flooding the channel/network is against the network rules. Read the network rules at http://www.afternet.org/aup
+<- AzAAE K #test ABAAE :Flooding the channel/network is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAB P #test :burst 1
+-> ABAAB P #test :burst 2
+-> ABAAB P #test :burst 3
+-> ABAAB P #test :burst 4
+-> ABAAB P #test :burst 5
+-> ABAAB P #test :burst 6
+-> ABAAA P #test :alice talks 1
+-> ABAAA P #test :alice talks 2
+-> ABAAA P #test :alice talks 3
+-> ABAAA P #test :alice talks 4
+-> ABAAB P #test :burst 7
+-> ABAAB P #test :burst 8
+-> ABAAB P #test :burst 9
+-> ABAAB L #test
+-> ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+<- AzAAE O ABAAA :ChanFloodScan Disabled.
+log [12:03:35 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET CHANFLOODSCAN OFF
+-> ABAAE J #test 1798804830
+-> ABAAE P #test :again 1
+-> ABAAE P #test :again 2
+-> ABAAE P #test :again 3
+-> ABAAE P #test :again 4
+-> ABAAE P #test :again 5
+-> ABAAE P #test :again 6
+-> ABAAE P #test :again 7
+-> ABAAE P #test :again 8
+-> ABAAE P #test :again 9
+-> ABAAE P #test :again 10
+-> ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN
+<- AzAAE O ABAAA :ChanFloodScan Disabled.
+log [12:03:45 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET CHANFLOODSCAN
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.

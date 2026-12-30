@@ -1,0 +1,233 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N dave 1 1798804900 dave fourth.example.org +io B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+<- AzAAB O ABAAD :New user count record: 9
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:00:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OREGISTER temp1 secretpw4 *@*.temp.example
+<- AzAAC O ABAAA :Account has been registered.
+log [12:00:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGISTER temp1 **** *@*.temp.example
+-> ABAAA P AuthServ@x3.test :OREGISTER temp2 secretpw5 joe@host.temp.example
+<- AzAAC O ABAAA :Account has been registered.
+log [12:01:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGISTER temp2 **** joe@host.temp.example
+-> ABAAA P AuthServ@x3.test :OREGISTER oper2 secretpw6 dave
+<- Az AC ABAAD R oper2 1798804860
+<- AzAAC O ABAAA :Account has been registered.
+<- AzAAC O ABAAD :alice has registered a new account for you (named oper2).
+log [12:01:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGISTER oper2 **** dave
+-> ABAAA P AuthServ@x3.test :OSET *oper2 LEVEL 200
+log info: Account alice setting oper level for account oper2 to 200 (from 0).
+<- AzAAC O ABAAA :LEVEL:        200
+log [12:01:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *oper2 LEVEL 200
+-> ABAAA P AuthServ@x3.test :OSET *temp1 KARMA +7
+<- AzAAC O ABAAA :KARMA:       7
+log [12:01:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *temp1 KARMA +7
+-> ABAAA P AuthServ@x3.test :OSET *temp2 TITLE Helper
+<- AzAAC O ABAAA :TITLE:        Helper
+log [12:01:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *temp2 TITLE Helper
+-> ABAAA P AuthServ@x3.test :OSET *temp2 FLAGS +n
+<- AzAAC O ABAAA :FLAGS:        cn
+log [12:01:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *temp2 FLAGS +n
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAB P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+<- AzAAC O ABAAB :SEARCH is a privileged command.
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: alice
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   5 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH COUNT ACCOUNTMASK temp*
+<- AzAAC O ABAAA :-----------Found   2 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT * LIMIT 2
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: alice
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :-----------Found   2 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT nomatch*
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Nothing matched the criteria of your search.
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT FLAGS +n
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT FLAGS -n ACCOUNT temp*
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCESS >100
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: alice
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :-----------Found   2 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCESS =200
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCESS <1000
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT KARMA >5
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT KARMA =0 ACCOUNT temp*
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT TITLE help*
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK joe@host.temp.example
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: alice
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   5 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK SUPERSET sue@box.temp.example
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: alice
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :-----------Found   4 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK EXACT *@*.temp.example
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK SUBSET *@*.temp.example
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   2 Matches------------
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+<- Az AC ABAAC R carol 1798812175
+<- AzAAC O ABAAC :Account has been registered to you.
+log [14:03:00 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol ****
+-> ABAAB Q :Quit
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT REGISTERED <1h
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: carol
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT REGISTERED >1h
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: alice
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   5 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT SEEN 1h
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: temp1
+<- AzAAC O ABAAA :Match: temp2
+<- AzAAC O ABAAA :-----------Found   2 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK LASTQUIT *@*.example.net
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :-----------Found   1 Matches------------
+-> ABAAD P AuthServ@x3.test :SEARCH PRINT EMAIL *@example.net
+<- AzAAC O ABAAD :You do not have enough access to search based on email.
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT EMAIL *@example.net
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Nothing matched the criteria of your search.
+-> ABAAA P AuthServ@x3.test :SEARCH EXPLODE ACCOUNT *
+<- AzAAC O ABAAA :EXPLODE is an invalid search action.
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT SHOESIZE 44
+<- AzAAC O ABAAA :SHOESIZE is an invalid search criteria.
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT
+<- AzAAC O ABAAA :ACCOUNT requires more parameters.
+-> ABAAA P AuthServ@x3.test :SEARCH SET ACCOUNT temp*
+<- AzAAC O ABAAA :SET requires more parameters.
+log [14:03:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: SEARCH SET ACCOUNT temp*
+-> ABAAA P AuthServ@x3.test :SEARCH SET ACCOUNT temp* SETWHAT SHOESIZE SETVALUE 44
+<- AzAAC O ABAAA :SHOESIZE is an invalid account setting.
+-> ABAAA P AuthServ@x3.test :SEARCH SET ACCOUNT temp* SETWHAT INFO SETVALUE Temporary
+<- AzAAC O ABAAA :-----------Found   2 Matches------------
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *temp1
+<- AzAAC O ABAAA :Account Information for temp1
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:50 2027
+<- AzAAC O ABAAA :Last seen: 2h, 3m
+<- AzAAC O ABAAA :Infoline: Temporary
+<- AzAAC O ABAAA :Karma: 7
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*.temp.example
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [14:04:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *temp1
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *temp2
+<- AzAAC O ABAAA :Account Information for temp2
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:55 2027
+<- AzAAC O ABAAA :Last seen: 2h, 3m
+<- AzAAC O ABAAA :Infoline: Temporary
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +cn
+<- AzAAC O ABAAA :Fake host: .Helper
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): joe@host.temp.example
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [14:04:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *temp2
+-> ABAAD P AuthServ@x3.test :SEARCH COUNT ACCOUNT temp*
+<- AzAAC O ABAAD :-----------Found   2 Matches------------
+-> ABAAD P AuthServ@x3.test :SEARCH UNREGISTER ACCOUNT temp*
+<- AzAAC O ABAAD :Access denied.
+-> ABAAA P AuthServ@x3.test :SEARCH UNREGISTER ACCOUNT temp*
+<- AzAAC O ABAAA :Account temp1 has been unregistered.
+<- AzAAC O ABAAA :Account temp2 has been unregistered.
+<- AzAAC O ABAAA :-----------Found   2 Matches------------
+-> ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+<- AzAAC O ABAAA :The following accounts were found:
+<- AzAAC O ABAAA :Match: alice
+<- AzAAC O ABAAA :Match: bob
+<- AzAAC O ABAAA :Match: carol
+<- AzAAC O ABAAA :Match: oper2
+<- AzAAC O ABAAA :-----------Found   4 Matches------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

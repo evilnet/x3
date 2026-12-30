@@ -852,12 +852,20 @@ AddChannelUser_impl(struct userNode *user, struct chanNode* channel, int run_hoo
             irc_join(user, channel);
         }
 
-        if (run_hooks)
+        if (run_hooks) {
             call_join_funcs(mNode);
+            /* A hook that killed the user (DelUser()) freed mNode, and the
+             * channel if nothing else kept it; the user node stays until
+             * the line is done. */
+            if (user->dead)
+                return NULL;
+        }
 
 	return mNode;
 }
 
+/* Returns the membership, or NULL when a join hook killed the user: then
+ * the channel may be gone as well, unless the caller holds a lock on it. */
 struct modeNode *
 AddChannelUser(struct userNode *user, struct chanNode* channel)
 {
@@ -926,16 +934,17 @@ DelChannelUser(struct userNode* user, struct chanNode* channel, const char *reas
     struct modeNode* mNode;
     unsigned int n;
 
-    if (IsLocal(user) && reason)
-        irc_part(user, channel, reason);
-
     mNode = GetUserMode(channel, user);
 
-    /* Sometimes we get a PART when the user has been KICKed.
+    /* Sometimes we get a PART when the user has been KICKed, and a service
+     * is asked to leave a channel it never joined (ChanServ, off_channel).
      * In this case, we get no usermode, and should not try to free it.
      */
     if (!mNode)
         return;
+
+    if (IsLocal(user) && reason)
+        irc_part(user, channel, reason);
 
     /* remove modeNode from channel and user */
     modeList_remove(&channel->members, mNode);

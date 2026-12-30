@@ -1,0 +1,183 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N kim1 1 1798804840 kim cafe.example.com +i DAAAIH ABAAD :Kim
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N kim2 1 1798804840 kim cafe.example.com +i DAAAIH ABAAE :Kim
+-> AB N kim3 1 1798804840 kim cafe.example.com +i DAAAIH ABAAF :Kim
+<- AzAAA O ABAAD :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAA O ABAAE :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAA O ABAAF :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+-> AB N kim4 1 1798804840 kim cafe.example.com +i DAAAIH ABAAG :Kim
+<- Az GL * +*@192.0.2.7 7200 1798804855 :AUTO <O3> Excessive connections from a single host.
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 1 glines active on the network.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> ABAAD Q :G-lined
+-> ABAAE Q :G-lined
+-> ABAAF Q :G-lined
+-> ABAAG Q :G-lined
+-> ABAAA P O3@x3.test :ADDTRUST 192.0.2.8 5 0 Office NAT gateway
+<- AzAAA O ABAAA :Added trusted hosts to the trusted-hosts list.
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDTRUST 192.0.2.8 5 0 Office NAT gateway
+-> ABAAA P O3@x3.test :STATS TRUSTED
+<- AzAAA O ABAAA :Trusted Hosts
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :IP Address      Limit By        Time
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :192.0.2.8       5     alice      set 10s ago, expires never
+<- AzAAA O ABAAA :  Reason: Office NAT gateway
+<- AzAAA O ABAAA :----------End of Trusted Hosts----------
+log [12:01:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats TRUSTED
+-> AB N lee1 1 1798804840 lee office.example.com +i DAAAII ABAAD :Lee
+-> AB N lee2 1 1798804840 lee office.example.com +i DAAAII ABAAE :Lee
+-> AB N lee3 1 1798804840 lee office.example.com +i DAAAII ABAAF :Lee
+-> AB N lee4 1 1798804840 lee office.example.com +i DAAAII ABAAG :Lee
+-> AB N lee5 1 1798804840 lee office.example.com +i DAAAII ABAAH :Lee
+<- AzAAA O ABAAD :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAA O ABAAE :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAA O ABAAF :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAA O ABAAG :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAA O ABAAH :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAB O ABAAA :New user count record: 13
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :EDITTRUST 192.0.2.8 10 1d Office NAT gateway, raised for the conference
+<- AzAAA O ABAAA :Updated trusted host 192.0.2.8.
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: EDITTRUST 192.0.2.8 10 1d Office NAT gateway, raised for the conference
+-> AB N lee6 1 1798804840 lee office.example.com +i DAAAII ABAAI :Lee
+-> ABAAA P O3@x3.test :STATS TRUSTED 192.0.2.8
+<- AzAAA O ABAAA :Trusted Hosts
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :IP Address      Limit By        Time
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :192.0.2.8       10    alice      set 15s ago, expires 23h, 59m
+<- AzAAA O ABAAA :  Reason: Office NAT gateway, raised for the conference
+<- AzAAA O ABAAA :----------End of Trusted Hosts----------
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats TRUSTED 192.0.2.8
+-> ABAAA P O3@x3.test :STATS TRUSTED 192.0.2.99
+<- AzAAA O ABAAA :Trusted Hosts
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :IP Address      Limit By        Time
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :192.0.2.99 does not have a special trust.
+<- AzAAA O ABAAA :----------End of Trusted Hosts----------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats TRUSTED 192.0.2.99
+-> ABAAA P O3@x3.test :ADDTRUST 192.0.2.9 0 1h Conference wifi
+<- AzAAA O ABAAA :Added trusted hosts to the trusted-hosts list.
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDTRUST 192.0.2.9 0 1h Conference wifi
+-> AB N max1 1 1798804840 max wifi.example.com +i DAAAIJ ABAAJ :Max
+-> AB N max2 1 1798804840 max wifi.example.com +i DAAAIJ ABAAK :Max
+-> AB N max3 1 1798804840 max wifi.example.com +i DAAAIJ ABAAL :Max
+<- AzAAB O ABAAA :New user count record: 17
+-> AB N max4 1 1798804840 max wifi.example.com +i DAAAIJ ABAAM :Max
+-> ABAAA P O3@x3.test :BLOCK lee6
+<- AzAAA O ABAAA :lee6 is on a trusted ip. If you really want to G-line him, use the GLINE command.
+-> ABAAA P O3@x3.test :SBLOCK lee6
+<- AzAAA O ABAAA :lee6 is on a trusted ip. If you really want to G-line him, use the GLINE command.
+-> ABAAA P O3@x3.test :TRACE TEMPSHUN nick lee6 reason Clone
+<- AzAAA O ABAAA :There were    1 matches
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE TEMPSHUN nick lee6 reason Clone
+-> ABAAA P O3@x3.test :TRACE TEMPSHUN nick lee6 abuse trusted reason Clone
+<- AzAAA TS + ABAAI :Clone
+<- AzAAA O ABAAA :There were    1 matches
+log [12:03:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE TEMPSHUN nick lee6 abuse trusted reason Clone
+-> ABAAA P O3@x3.test :TRACE KILL nick lee6
+<- AzAAA D ABAAI :x3.test!O3 (Kill requested by alice.)
+<- AzAAA O ABAAA :There were    1 matches
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE KILL nick lee6
+-> ABAAA P O3@x3.test :ADDTRUST 192.0.2.8 20 0 Again
+<- AzAAA O ABAAA :Host 192.0.2.8 is already trusted (use deltrust and then addtrust to adjust).
+-> ABAAA P O3@x3.test :ADDTRUST office.example.com 20 0 A hostname
+<- AzAAA O ABAAA :office.example.com is not a valid IP address
+-> ABAAA P O3@x3.test :ADDTRUST 192.0.2.20 many 0 Bad limit
+<- AzAAA O ABAAA :many is not a number
+-> ABAAA P O3@x3.test :ADDTRUST 192.0.2.20 20 soon Bad duration
+<- AzAAA O ABAAA :Invalid time span 'soon'.
+-> ABAAA P O3@x3.test :EDITTRUST 192.0.2.20 20 0 Not trusted
+<- AzAAA O ABAAA :Host 192.0.2.20 is not trusted.
+-> ABAAA P O3@x3.test :EDITTRUST 192.0.2.8 many 0 Bad limit
+<- AzAAA O ABAAA :many is not a number
+-> ABAAA P O3@x3.test :EDITTRUST 192.0.2.8 20 soon Bad duration
+<- AzAAA O ABAAA :Invalid time span 'soon'.
+-> ABAAA P O3@x3.test :ACCESS bob 700
+log info: Account alice setting oper level for account bob to 700 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 700 access.
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 700
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :ADDTRUST 192.0.2.30 20 0 Friends
+<- AzAAA O ABAAB :Access denied.
+log debug: Checking for expired bans
+-> ABAAB P O3@x3.test :EDITTRUST 192.0.2.8 20 0 Friends
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :DELTRUST 192.0.2.8
+<- AzAAA O ABAAB :Access denied.
+-> ABAAA P O3@x3.test :STATS TRUSTED
+<- AzAAA O ABAAA :Trusted Hosts
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :IP Address      Limit By        Time
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :192.0.2.8       10    alice      set 2m, 15s ago, expires 23h, 57m
+<- AzAAA O ABAAA :  Reason: Office NAT gateway, raised for the conference
+<- AzAAA O ABAAA :192.0.2.9       none  alice      set 1m, 55s ago, expires 58m, 5s
+<- AzAAA O ABAAA :  Reason: Conference wifi
+<- AzAAA O ABAAA :----------End of Trusted Hosts----------
+log [12:04:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats TRUSTED
+-> ABAAA P O3@x3.test :ACCESS
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAA P O3@x3.test :STATS TRUSTED
+<- AzAAA O ABAAA :Trusted Hosts
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :IP Address      Limit By        Time
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :192.0.2.8       10    alice      set 2h, 2m ago, expires 21h, 57m
+<- AzAAA O ABAAA :  Reason: Office NAT gateway, raised for the conference
+<- AzAAA O ABAAA :----------End of Trusted Hosts----------
+log [14:04:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats TRUSTED
+-> AB N max5 1 1798812000 max wifi.example.com +i DAAAIJ ABAAN :Max
+<- Az GL * +*@192.0.2.9 7200 1798812265 :AUTO <O3> Excessive connections from a single host.
+-> ABAAA P O3@x3.test :DELTRUST 192.0.2.8 192.0.2.99
+<- AzAAA O ABAAA :Removed trusted hosts from the trusted-hosts list.
+log [14:04:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DELTRUST 192.0.2.8 192.0.2.99
+-> ABAAA P O3@x3.test :STATS TRUSTED
+<- AzAAA O ABAAA :Trusted Hosts
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :IP Address      Limit By        Time
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :----------End of Trusted Hosts----------
+log [14:04:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats TRUSTED
+-> AB N lee7 1 1798812000 lee office.example.com +i DAAAII ABAAO :Lee
+<- Az GL * +*@192.0.2.8 7200 1798812280 :AUTO <O3> Excessive connections from a single host.
+<- AzAAB O ABAAA :New user count record: 19
+<- AzAAB O ABAAB :New user count record: 19
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 2 glines active on the network.
+log [14:04:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

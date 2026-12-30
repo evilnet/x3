@@ -1,0 +1,162 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N SpamServ 1 1798804800 SpamServ x3.test +oik AAAAAA AzAAE :Anti Spam Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAF :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +smtinO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P SpamServ@x3.test :REGISTER #test
+<- AzAAE J #test 1798804830
+<- Az M #test +o AzAAE 1798804830
+<- AzAAB O ABAAA :SpamServ (channel #test) registered by alice.
+<- AzAAE O ABAAA :Channel #test registered.
+log [12:01:10 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 10
+-> AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+<- Az AC ABAAD R dave 1798804890
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:35 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:dave]: REGISTER dave **** dave@example.org
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.org
+<- Az AC ABAAE R erin 1798804895
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:40 01/01/2027] (AuthServ:) [erin!erin@fifth.example.org:erin]: REGISTER erin **** erin@example.org
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804900
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:45 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 200
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:02:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :ADDUSER #test *dave 300
+<- AzAAD O ABAAA :Added dave to the #test user list with access Manager (300).
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave 300
+-> ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+<- AzAAE O ABAAA :ChanFloodScan Disabled.
+log [12:02:15 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET CHANFLOODSCAN OFF
+-> ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 0
+<- AzAAE O ABAAA :SpamLimit     0 - Users may send the same message 2 times.
+log [12:02:20 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET SPAMLIMIT 0
+-> ABAAC P #test :hello hello
+-> ABAAC P #test :hello hello
+<- AzAAE O ABAAC :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAA P #test :hello hello
+-> ABAAA P #test :hello hello
+-> ABAAA P #test :hello hello
+-> ABAAD P #test :hello hello
+-> ABAAD P #test :hello hello
+-> ABAAD P #test :hello hello
+-> ABAAB P #test :hello hello
+-> ABAAB P #test :hello hello
+-> ABAAB P #test :hello hello
+-> ABAAA P SpamServ@x3.test :SET #test EXCEPTSPAMLEVEL 300
+<- AzAAE O ABAAA :ExceptSpamLevel    300 - and above will be excepted from spam checks.
+-> ABAAB P #test :hello again
+-> ABAAB P #test :hello again
+<- AzAAE O ABAAB :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAA P SpamServ@x3.test :SET #test CAPSSCAN ON
+<- AzAAE O ABAAA :CapsScan      Enabled.
+log [12:03:35 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET CAPSSCAN ON
+-> ABAAB P #test :BOB IS SHOUTING AT EVERYONE
+-> ABAAA P SpamServ@x3.test :SET #test EXCEPTCAPSLEVEL 250
+<- AzAAE O ABAAA :ExceptCapsLevel    250 - and above will be excepted from caps checks.
+-> ABAAB P #test :BOB IS SHOUTING ONCE MORE
+<- AzAAE O ABAAB :Caps is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAA P SpamServ@x3.test :SET #test CAPSSCAN OFF
+<- AzAAE O ABAAA :CapsScan      Disabled.
+log [12:03:55 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET CAPSSCAN OFF
+-> ABAAA P SpamServ@x3.test :SET #test SPAMSCAN OFF
+<- AzAAE O ABAAA :SpamScan      Disabled.
+log [12:04:00 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET SPAMSCAN OFF
+-> ABAAA P SpamServ@x3.test :SET #test ADVSCAN ON
+<- AzAAE O ABAAA :AdvScan       Enabled.
+log [12:04:05 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET ADVSCAN ON
+log debug: Checking for expired bans
+-> ABAAA P SpamServ@x3.test :SET #test EXCEPTADVLEVEL
+<- AzAAE O ABAAA :ExceptAdvLevel     100 - and above will be excepted from advertising checks.
+-> ABAAB P #test :visit www.example.com
+<- AzAAE O ABAAB :Advertising is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAA P SpamServ@x3.test :SET #test EXCEPTADVLEVEL 500
+<- AzAAE O ABAAA :ExceptAdvLevel     500 - and above will be excepted from advertising checks.
+-> ABAAA P SpamServ@x3.test :SET #test EXCEPTSPAMLEVEL 100
+<- AzAAE O ABAAA :ExceptSpamLevel    100 - and above will be excepted from spam checks.
+-> ABAAB P #test :visit www.example.com today
+-> ABAAA P SpamServ@x3.test :SET #test ADVSCAN OFF
+<- AzAAE O ABAAA :AdvScan       Disabled.
+log [12:04:35 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET ADVSCAN OFF
+-> ABAAA P SpamServ@x3.test :SET #test SPAMSCAN ON
+<- AzAAE O ABAAA :SpamScan      Enabled.
+log [12:04:40 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: SET SPAMSCAN ON
+-> ABAAA P SpamServ@x3.test :ADDTRUST *erin #test
+<- AzAAE O ABAAA :Added erin to the trusted-accounts list for channel #test.
+log [12:04:45 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: ADDTRUST *erin #test
+-> ABAAE P #test :hello hello
+-> ABAAE P #test :hello hello
+-> ABAAE P #test :hello hello
+-> ABAAA P SpamServ@x3.test :DELTRUST *erin #test
+<- AzAAE O ABAAA :Removed erin from channel #test trusted-account list.
+log [12:05:05 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: DELTRUST *erin #test
+-> ABAAE P #test :hello again
+-> ABAAE P #test :hello again
+<- AzAAE O ABAAE :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:05:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P SpamServ@x3.test :OADDTRUST *frank global
+<- AzAAE O ABAAA :Added frank to the global trusted-accounts list
+log [12:05:25 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADDTRUST *frank global
+-> ABAAF P #test :hello hello
+-> ABAAF P #test :hello hello
+-> ABAAF P #test :hello hello
+-> ABAAA P SpamServ@x3.test :ODELTRUST *frank global
+<- AzAAE O ABAAA :Removed frank from channel global trusted-account list.
+log [12:05:45 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: ODELTRUST *frank global
+-> ABAAF P #test :hello again
+-> ABAAF P #test :hello again
+<- AzAAE O ABAAF :Spamming is against the network rules. Read the network rules at http://www.afternet.org/aup
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.

@@ -1,0 +1,59 @@
+# ChanServ SET Greeting, UserGreeting, UserInfo and MaxSetInfo: what a user is
+# told when joining, whether a user's infoline is shown to the channel, and
+# how long an infoline may be.
+#
+# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
+# recorded in chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+# bob is on the userlist; carol (not logged in) is not.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+
+# Greeting is sent to users who are not on the userlist, UserGreeting to those
+# who are; without a UserGreeting everyone gets the Greeting.
+ABAAA P X3@x3.test :SET #test Greeting Welcome to the test channel
+ABAAA P X3@x3.test :SET #test Greeting
+ABAAB L #test
+ABAAB J #test 1798804830
+ABAAA P X3@x3.test :SET #test UserGreeting Welcome back
+ABAAA P X3@x3.test :SET #test UserGreeting
+ABAAC L #test
+ABAAC J #test 1798804830
+ABAAB L #test
+ABAAB J #test 1798804830
+
+# "*" removes a greeting: carol gets nothing now, bob still gets his.
+ABAAA P #test :!set greeting *
+ABAAC L #test
+ABAAC J #test 1798804830
+ABAAB L #test
+ABAAB J #test 1798804830
+ABAAA P X3@x3.test :SET #test UserGreeting *
+
+# bob's infoline is shown to the channel when he joins after being away for
+# longer than info_delay (120 seconds), as long as his access is at least
+# UserInfo.
+ABAAB P X3@x3.test :USET #test Info Bob has entered the building
+ABAAB L #test
+@+3m
+ABAAB J #test 1798804830
+ABAAA P X3@x3.test :SET #test UserInfo 300
+ABAAB L #test
+@+3m
+ABAAB J #test 1798804830
+ABAAA P X3@x3.test :SET #test UserInfo pal
+ABAAB L #test
+@+3m
+ABAAB J #test 1798804830
+
+# MaxSetInfo limits the length of an infoline set from then on.  A value of 0
+# or above max_userinfo_length (400) is ignored without an error.
+ABAAA P X3@x3.test :SET #test MaxSetInfo 20
+ABAAA P X3@x3.test :SET #test MaxSetInfo
+ABAAB P X3@x3.test :USET #test Info This infoline has more than twenty characters
+ABAAB P X3@x3.test :USET #test Info Short and sweet
+ABAAA P X3@x3.test :SET #test MaxSetInfo 0
+ABAAA P X3@x3.test :SET #test MaxSetInfo 401

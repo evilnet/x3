@@ -1,0 +1,13 @@
+# ChanServ SPIN landing on "gline": a G-line on the spinner's host for 2 to
+# 12 minutes.  The length comes from rand(), which replay mode seeds with
+# the script's start time, so it is the same on every run.
+
+%conf "wheel" ( => "wheel" ("gline"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin
+# The G-line is in OpServ's list.
+ABAAA P O3@x3.test :GTRACE COUNT MASK *@other.example.net

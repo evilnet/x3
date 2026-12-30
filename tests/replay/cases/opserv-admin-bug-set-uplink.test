@@ -1,0 +1,9 @@
+# SET that changes the port of the uplink X3 is linked to.  The config is
+# read again, X3 frees its old list of uplinks, finds that the one in use
+# is gone and reads it to leave it.  (By the code, a REHASH after the same
+# change in the config file takes the same path.)
+%xfail use after free of the uplink in use when a config reload changes its address or port (irc_squit, proto-p10.c:728, called from uplink_compile, main-common.c:211)
+
+%include include/users.inc
+ABAAA P O3@x3.test :SET uplinks/Hub/port 8889
+ABAAA P O3@x3.test :STATS UPLINK

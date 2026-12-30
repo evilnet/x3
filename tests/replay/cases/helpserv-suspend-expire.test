@@ -1,0 +1,63 @@
+# HELPSERV SUSPEND, UNSUSPEND and EXPIRE through OpServ.  A suspended bot
+# leaves its help channel and answers only opers until it is unsuspended, by
+# command or when the duration runs out.  EXPIRE unregisters bots that have
+# assigned no request for the configured time (60 days).
+#
+# Every SUSPEND here has a reason, and #helpdesk has other users in it:
+# without either X3 crashes (helpserv-bug-suspend-no-reason,
+# helpserv-bug-suspend-empty-channel).
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+
+# Suspend for an hour.  carol gets the suspension notice instead of a
+# request, and so does bob, the owner, instead of his command.  alice is an
+# oper and gets past the suspension: her line is taken as a request, which
+# is refused only because she is not in #helpdesk.
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 1h Staff meeting.
+ABAAC P HelpBot@x3.test :Is anyone there?
+ABAAB P HelpBot@x3.test :HELPERS
+ABAAA P HelpBot@x3.test :Testing while suspended.
+
+# Two hours later the suspension has run out: the bot is back in #helpdesk
+# and takes carol's request.
+@+2h
+ABAAC P HelpBot@x3.test :Is anyone there now?
+
+# UNSUSPEND ends a suspension early; duration 0 means until then.
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 Until further notice.
+ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
+ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
+
+# Refused: no duration, a duration that is not one (the reply names the bot
+# instead of the bad duration), and a bot that does not exist.
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot soon
+ABAAA P O3@x3.test :HELPSERV SUSPEND NoSuchBot 1h Reason.
+ABAAA P O3@x3.test :HELPSERV UNSUSPEND NoSuchBot
+# Suspending through the bot itself is not possible, even for its owner.
+ABAAB P HelpBot@x3.test :SUSPEND HelpBot 1h Reason.
+
+# A bot that is already suspended is suspended again without complaint, and
+# sends a second PART for the channel it has already left.
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 First.
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 0 Second.
+ABAAA P O3@x3.test :HELPSERV UNSUSPEND HelpBot
+
+# EXPIRE.  dave picks up carol's request, which makes HelpBot active now.
+# IdleBot is registered here and has never assigned a request: BOTS shows
+# its inactivity as 57 years (counted from 1970), and EXPIRE unregisters it
+# although it is a minute old.  HelpBot stays.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAA P O3@x3.test :HELPSERV REGISTER IdleBot #helpdesk *bob
+ABAAA P O3@x3.test :HELPSERV BOTS
+ABAAA P O3@x3.test :HELPSERV EXPIRE
+ABAAA P O3@x3.test :HELPSERV BOTS
+# bob cannot run it through the bot.
+ABAAB P HelpBot@x3.test :EXPIRE
+
+# 61 days later HelpBot has been inactive long enough and goes too.
+@+61d
+ABAAA P O3@x3.test :HELPSERV BOTS
+ABAAA P O3@x3.test :HELPSERV EXPIRE
+ABAAA P O3@x3.test :HELPSERV BOTS

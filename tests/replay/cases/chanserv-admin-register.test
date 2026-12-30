@@ -1,0 +1,58 @@
+# ChanServ REGISTER and UNREGISTER: who may register a channel, registering
+# for someone else with security override (GOD), the owned-channel limit and
+# FORCE, illegal names, and the confirmation string UNREGISTER asks for.
+
+%include include/users.inc
+
+# carol has no account: REGISTER needs one.
+ABAAC C #carol 1798804830
+ABAAC P X3@x3.test :REGISTER #carol
+
+# bob is in #test but not opped there: refused.  alice, opped, registers it.
+ABAAA C #test 1798804830
+ABAAB J #test 1798804830
+ABAAB P X3@x3.test :REGISTER #test
+ABAAA P X3@x3.test :REGISTER #test
+# A second REGISTER of the same channel is refused.
+ABAAA P X3@x3.test :REGISTER #test
+
+# The channel must exist: a name nobody is in is not accepted.
+ABAAA P X3@x3.test :REGISTER #nobodyhere
+
+# A name the valid_channel_regex setting rejects (it starts with a digit).
+ABAAB C #1bad 1798804860
+ABAAB P X3@x3.test :REGISTER #1bad
+
+# bob registers two channels; the third is over max_owned (2).
+ABAAB C #bob1 1798804860
+ABAAB C #bob2 1798804860
+ABAAB C #bob3 1798804860
+ABAAB P X3@x3.test :REGISTER #bob1
+ABAAB P #bob2 :!register
+ABAAB P X3@x3.test :REGISTER #bob3
+
+# Registering for another account needs security override (GOD): bob,
+# opped in #bob3, may not register it for alice.  alice with override on is
+# held to bob's limit until FORCE is added; alice need not be in the channel.
+ABAAB P X3@x3.test :REGISTER #bob3 alice
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :REGISTER #bob3 bob
+ABAAA P X3@x3.test :REGISTER #bob3 *bob FORCE
+ABAAA P X3@x3.test :GOD OFF
+ABAAB P X3@x3.test :MYACCESS
+
+# UNREGISTER: bob is no owner of #test.  In #bob1 bob is, and is told the
+# confirmation string, a wrong one gets the same answer, the right one
+# unregisters the channel and ChanServ leaves it.
+ABAAB P X3@x3.test :UNREGISTER #test
+ABAAB P X3@x3.test :UNREGISTER #bob1
+ABAAB P X3@x3.test :UNREGISTER #bob1 wrong
+ABAAB P X3@x3.test :UNREGISTER #bob1 8dc61b6a
+ABAAB P X3@x3.test :INFO #bob1
+
+# alice has no access in #bob2: refused.  With security override on alice
+# counts as owner and needs no confirmation string.
+ABAAA P X3@x3.test :UNREGISTER #bob2
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :UNREGISTER #bob2
+ABAAA P X3@x3.test :SEARCH PRINT NAME *

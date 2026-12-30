@@ -1,0 +1,46 @@
+# ChanServ EVENTS and LAST: the two views of a channel's command history.
+# EVENTS searches the log entries X3 keeps in memory; LAST reads them back
+# from the log file everything.log, so this test turns that file on (the
+# test configuration otherwise logs to standard output only).
+
+%conf "*.*" "std:out"; => "*.*" ("std:out", "file:everything.log");
+
+%include include/users.inc
+%include include/channel.inc
+
+# Some history, 16 logged commands with the REGISTER: a manager added,
+# lamers added and removed, carol voiced and devoiced, the topic set.
+ABAAA P X3@x3.test :ADDUSER #test *bob 300
+ABAAB P X3@x3.test :ADDLAMER #test *!*@bad.example.org spam
+ABAAB P #test :!addlamer *!*@worse.example.org flood
+ABAAB P X3@x3.test :DELLAMER #test *!*@bad.example.org
+ABAAB P #test :!voice carol
+ABAAB P #test :!devoice carol
+ABAAB P #test :!voice carol
+ABAAB P #test :!devoice carol
+ABAAB P #test :!voice carol
+ABAAB P #test :!devoice carol
+ABAAB P #test :!voice carol
+ABAAB P #test :!devoice carol
+ABAAB P #test :!op carol
+ABAAB P #test :!deop carol
+ABAAB P X3@x3.test :TOPIC #test Welcome
+
+# EVENTS needs manager access: carol is refused.  bob gets ten entries,
+# the oldest ones, oldest first; then two; then those whose command matches
+# a pattern.  EVENTS and LAST are not logged themselves.
+ABAAC P X3@x3.test :EVENTS #test
+ABAAB P X3@x3.test :EVENTS #test
+ABAAB P X3@x3.test :EVENTS #test 2
+ABAAB P X3@x3.test :EVENTS #test 20 *lamer*
+ABAAB P X3@x3.test :EVENTS #test 20 kick*
+
+# LAST: the newest entries first, read from the log file; ten by default,
+# here also two.  A count outside 1-200 is refused, and so is carol.
+ABAAC P X3@x3.test :LAST #test
+ABAAB P X3@x3.test :LAST #test
+ABAAB P X3@x3.test :LAST #test 2
+ABAAB P X3@x3.test :LAST #test 0
+ABAAB P X3@x3.test :LAST #test 500
+# alice, an oper, is shown full hostmasks where bob saw nick and account.
+ABAAA P X3@x3.test :LAST #test 3

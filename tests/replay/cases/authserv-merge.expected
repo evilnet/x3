@@ -1,0 +1,155 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+<- Az AC ABAAC R carol 1798804860
+<- AzAAC O ABAAC :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol ****
+-> ABAAA C #two 1798804900
+-> ABAAA P X3@x3.test :REGISTER #two
+<- AzAAD J #two 1798804900
+<- Az M #two +tno AzAAD 1798804900
+<- AzAAD M #two +R 1798804900
+<- AzAAB O ABAAA :#two registered to alice by alice.
+log [12:01:15 01/01/2027] (X3:#two) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 200
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+-> ABAAA P X3@x3.test :ADDUSER #test *carol 300
+<- AzAAD O ABAAA :Added carol to the #test user list with access Manager (300).
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *carol 300
+-> ABAAA P X3@x3.test :ADDUSER #two *carol 400
+<- AzAAD O ABAAA :Added carol to the #two user list with access Coowner (400).
+log [12:01:30 01/01/2027] (X3:#two) [alice!alice@host.example.com:alice]: ADDUSER *carol 400
+-> ABAAB P AuthServ@x3.test :ADDMASK bob@other.example.net
+<- AzAAC O ABAAB :Hostmask bob@other.example.net added.
+log [12:01:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDMASK bob@other.example.net
+-> ABAAB P AuthServ@x3.test :DELMASK *@*
+<- AzAAC O ABAAB :Hostmask *@* deleted.
+log [12:01:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELMASK *@*
+-> ABAAC P AuthServ@x3.test :ADDMASK carol@third.example.org
+<- AzAAC O ABAAC :Hostmask carol@third.example.org added.
+log [12:01:45 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: ADDMASK carol@third.example.org
+-> ABAAC P AuthServ@x3.test :DELMASK *@*
+<- AzAAC O ABAAC :Hostmask *@* deleted.
+log [12:01:50 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: DELMASK *@*
+-> ABAAC P AuthServ@x3.test :ADDIGNORE *!*@spam.example
+<- AzAAC O ABAAC :Hostmask *!*@spam.example added.
+<- Az U ABAAC +*!*@spam.example
+log [12:01:55 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: ADDIGNORE *
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :OSET *carol KARMA +4
+<- AzAAC O ABAAA :KARMA:       4
+log [12:02:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *carol KARMA +4
+-> ABAAA P AuthServ@x3.test :OSET *bob KARMA +1
+<- AzAAC O ABAAA :KARMA:       1
+log [12:02:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob KARMA +1
+-> ABAAA P AuthServ@x3.test :OSET *carol FAKEHOST carol.example.org
+<- Az FA ABAAC carol.example.org
+<- AzAAC O ABAAA :FAKEHOST:     carol.example.org
+log [12:02:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *carol FAKEHOST carol.example.org
+-> ABAAA P AuthServ@x3.test :OSET *carol LEVEL 100
+log info: Account alice setting oper level for account carol to 100 (from 0).
+<- AzAAC O ABAAA :LEVEL:        100
+log [12:02:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *carol LEVEL 100
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAB P AuthServ@x3.test :MERGE *carol *bob
+<- AzAAC O ABAAB :MERGE is a privileged command.
+-> ABAAA P AuthServ@x3.test :MERGE *nobody *bob
+<- AzAAC O ABAAA :Account nobody has not been registered.
+-> ABAAA P AuthServ@x3.test :MERGE *carol *nobody
+<- AzAAC O ABAAA :Account nobody has not been registered.
+-> ABAAA P AuthServ@x3.test :MERGE *bob *bob
+<- AzAAC O ABAAA :You cannot merge account bob with itself.
+-> ABAAA P AuthServ@x3.test :MERGE *carol *bob
+log info: Merge: bob had no access in #two
+log info: Merge: bob had only 200 access in #test (versus 300 for carol)
+<- AzAAC O ABAAA :Merged account carol into bob.
+<- AzAAB O ABAAA :alice (alice) merged account carol into bob.
+log [12:02:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: MERGE *carol *bob
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 5
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Opserv level: 100 
+<- AzAAC O ABAAA :Epithet: None
+<- AzAAC O ABAAA :Fake host: carol.example.org
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): bob@other.example.net carol@third.example.org
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): *!*@spam.example
+<- AzAAC O ABAAA :Channel(s): Manager:#test Coowner:#two
+<- AzAAC O ABAAA :Current nickname(s): bob carol
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:02:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *carol
+<- AzAAC O ABAAA :Account carol has not been registered.
+-> ABAAA P AuthServ@x3.test :USERINFO carol
+<- AzAAC O ABAAA :carol is authenticated to account bob.
+log [12:03:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO carol
+-> ABAAA P X3@x3.test :USERS #test
+<- AzAAD O ABAAA :#test Users From Level Peon To Owner
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Owner   alice   Here      Normal Never
+<- AzAAD O ABAAA :Manager bob     Here      Normal Never
+<- AzAAD O ABAAA :-------------End (2 rows)---------------
+-> ABAAA P X3@x3.test :USERS #two
+<- AzAAD O ABAAA :#two Users From Level Peon To Owner
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Access  Account Last Seen Status Expiry 
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Owner   alice   Here      Normal Never
+<- AzAAD O ABAAA :Coowner bob     Never     Normal Never
+<- AzAAD O ABAAA :-------------End (2 rows)---------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #two -Rz 1798804900
+<- AzAAD L #two :#two terminating.
+<- AzAAB O ABAAA :#two terminating.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

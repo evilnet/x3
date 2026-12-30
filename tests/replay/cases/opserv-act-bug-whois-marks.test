@@ -1,0 +1,9 @@
+# OpServ WHOIS on a user who has a mark, asked by an oper who has none,
+# crashes: cmd_whois tests the target's mark list but then sorts and prints
+# the asking user's list, which is NULL here.
+%xfail WHOIS of a marked user by an unmarked oper dereferences NULL (cmd_whois, opserv.c:2226, in string_list_sort recdb.c:211)
+
+%include include/users.inc
+
+ABAAA P O3@x3.test :MARK carol sneaky
+ABAAA P O3@x3.test :WHOIS carol

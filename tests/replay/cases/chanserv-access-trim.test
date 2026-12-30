@@ -1,0 +1,49 @@
+# ChanServ TRIM: deleting users who have not been seen in the channel for a
+# given time, by level name, by level range, or everyone below the caller
+# (TRIM USERS), and deleting old lamer entries (TRIM LAMERS).  Accounts on
+# vacation are skipped unless TRIM is given "vacation".
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob coowner
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAA P X3@x3.test :ADDUSER #test erin op
+ABAAA P X3@x3.test :ADDUSER #test frank 250
+ABAAA P X3@x3.test :ADDUSER #test gina peon
+ABAAA P X3@x3.test :ADDLAMER #test *!*@old.example.org old news
+
+# dave, erin and frank leave now; gina leaves two hours later, after
+# putting her account on vacation; bob stays.
+ABAAD L #test :bye
+ABAAE L #test :bye
+ABAAF Q :Quit
+@+2h
+ABAAG P AuthServ@x3.test :VACATION
+ABAAG L #test :bye
+@+1h
+ABAAA P X3@x3.test :ADDLAMER #test *!*@new.example.org fresh
+ABAAA P X3@x3.test :USERS #test
+
+# Refused: a time under a minute, and something that is not a level.
+ABAAA P X3@x3.test :TRIM #test users 30s
+ABAAA P X3@x3.test :TRIM #test wizards 1h
+# Refused: bob (coowner) may not trim a range that reaches his own level.
+ABAAB P X3@x3.test :TRIM #test 300-400 1h
+
+# By level name: only erin has exactly level 200 (frank has 250).
+ABAAA P X3@x3.test :TRIM #test op 2h
+# By range: frank.
+ABAAA P X3@x3.test :TRIM #test 201-299 2h
+# gina was seen an hour ago, so two hours trims nobody at her level.
+ABAAA P X3@x3.test :TRIM #test peon 2h
+# TRIM USERS takes everyone below the caller unseen for that long.  bob is
+# in the channel and stays; gina is on vacation and stays; dave goes.
+ABAAA P X3@x3.test :TRIM #test users 30m
+ABAAA P X3@x3.test :USERS #test
+# With "vacation", gina goes too.
+ABAAA P X3@x3.test :TRIM #test users 30m vacation
+ABAAA P X3@x3.test :USERS #test
+
+# TRIM LAMERS removes the lamer entry set three hours ago and keeps the new one.
+ABAAA P X3@x3.test :TRIM #test lamers 1h
+ABAAA P X3@x3.test :LAMERS #test

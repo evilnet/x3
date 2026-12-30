@@ -1,0 +1,10 @@
+# ChanServ SPIN landing on "peer": the spinner is disconnected with
+# "Connection reset by peer" (an SVSQUIT, as the server type is 8).
+
+%conf "wheel" ( => "wheel" ("peer"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin

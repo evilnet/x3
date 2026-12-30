@@ -1,0 +1,118 @@
+# AuthServ SET: the option list and every option a user may change on their
+# own account (INFO, WIDTH, TABLEWIDTH, COLOR, PRIVMSG, STYLE, ANNOUNCEMENTS,
+# AUTOHIDE, MAXLOGINS, LANGUAGE, ADVANCED), with the visible effect where
+# there is one.  The staff-only options are refused here; authserv-oset
+# covers them.
+
+%include include/users.inc
+%include include/channel.inc
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+
+# The full list with defaults, then an unknown option.
+ABAAB P AuthServ@x3.test :SET
+ABAAB P AuthServ@x3.test :SET NOSUCH value
+
+# INFO: show, set (shows up in ACCOUNTINFO), replace, clear with *.
+ABAAB P AuthServ@x3.test :SET INFO
+ABAAB P AuthServ@x3.test :SET INFO Bob was here
+ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+ABAAC P AuthServ@x3.test :ACCOUNTINFO
+ABAAB P AuthServ@x3.test :SET INFO Bob was here twice
+ABAAB P AuthServ@x3.test :SET INFO *
+ABAAC Q :Quit
+
+# WIDTH: show, set, clamp to the minimum (a small value) and the maximum
+# (a large one); 0 means the default.  With a narrow width a long reply is
+# wrapped: HELP ADDMASK comes in more lines than before.
+ABAAB P AuthServ@x3.test :HELP ADDMASK
+ABAAB P AuthServ@x3.test :SET WIDTH
+ABAAB P AuthServ@x3.test :SET WIDTH 60
+ABAAB P AuthServ@x3.test :HELP ADDMASK
+ABAAB P AuthServ@x3.test :SET WIDTH 5
+ABAAB P AuthServ@x3.test :SET WIDTH 9999
+ABAAB P AuthServ@x3.test :SET WIDTH 0
+
+# TABLEWIDTH: show, set, clamp to the minimum, back to the default.  A
+# large value is not clamped to the maximum as WIDTH is.
+ABAAB P AuthServ@x3.test :SET TABLEWIDTH
+ABAAB P AuthServ@x3.test :SET TABLEWIDTH 70
+ABAAB P AuthServ@x3.test :SET TABLEWIDTH 5
+ABAAB P AuthServ@x3.test :SET TABLEWIDTH 9999
+ABAAB P AuthServ@x3.test :SET TABLEWIDTH 0
+
+# COLOR is on by default: help text carries bold/underline control codes.
+# With COLOR off they are stripped.  A value that is neither on nor off is
+# refused.
+ABAAB P AuthServ@x3.test :SET COLOR
+ABAAB P AuthServ@x3.test :SET COLOR off
+ABAAB P AuthServ@x3.test :HELP ADDMASK
+ABAAB P AuthServ@x3.test :SET COLOR maybe
+ABAAB P AuthServ@x3.test :SET COLOR on
+
+# PRIVMSG: with it on, AuthServ answers with PRIVMSG (P) instead of NOTICE (O).
+ABAAB P AuthServ@x3.test :SET PRIVMSG
+ABAAB P AuthServ@x3.test :SET PRIVMSG on
+ABAAB P AuthServ@x3.test :SET PRIVMSG off
+ABAAB P AuthServ@x3.test :SET PRIVMSG
+
+# STYLE: each of the four names, with ChanServ's user list in that style;
+# an unknown name falls back to Normal.
+ABAAB P AuthServ@x3.test :SET STYLE
+ABAAB P X3@x3.test :USERS #test
+ABAAB P AuthServ@x3.test :SET STYLE clean
+ABAAB P X3@x3.test :USERS #test
+ABAAB P AuthServ@x3.test :SET STYLE advanced
+ABAAB P X3@x3.test :USERS #test
+ABAAB P AuthServ@x3.test :SET STYLE classic
+ABAAB P X3@x3.test :USERS #test
+ABAAB P AuthServ@x3.test :SET STYLE bogus
+
+# ANNOUNCEMENTS: default, on, off, back to default, and an invalid value.
+ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS
+ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS on
+ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS off
+ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS default
+ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS sometimes
+
+# ADVANCED on and off.
+ABAAB P AuthServ@x3.test :SET ADVANCED
+ABAAB P AuthServ@x3.test :SET ADVANCED on
+ABAAB P AuthServ@x3.test :SET ADVANCED off
+
+# LANGUAGE: only the built-in language C exists in a test run, so asking
+# for another one reports the fallback.
+ABAAB P AuthServ@x3.test :SET LANGUAGE
+ABAAB P AuthServ@x3.test :SET LANGUAGE de
+ABAAB P AuthServ@x3.test :SET LANGUAGE C
+
+# MAXLOGINS: the default is 3 and the hard limit 10.  With 1, a second
+# client cannot log in.  0 restores the default.
+ABAAB P AuthServ@x3.test :SET MAXLOGINS
+ABAAB P AuthServ@x3.test :SET MAXLOGINS 11
+ABAAB P AuthServ@x3.test :SET MAXLOGINS 1
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+ABAAB P AuthServ@x3.test :SET MAXLOGINS 0
+
+# AUTOHIDE: with it on, a login is followed by user mode +x for the client.
+ABAAB P AuthServ@x3.test :SET AUTOHIDE
+ABAAB P AuthServ@x3.test :SET AUTOHIDE on
+ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+ABAAB P AuthServ@x3.test :SET AUTOHIDE off
+
+# Options only staff may change: SET PASSWORD points to PASS; the others
+# are privileged.  EPITHET, TITLE and FAKEHOST with a value fall through to
+# a display for a non-oper.
+ABAAB P AuthServ@x3.test :SET PASSWORD newsecret2
+ABAAB P AuthServ@x3.test :SET FLAGS +g
+ABAAB P AuthServ@x3.test :SET LEVEL 500
+ABAAB P AuthServ@x3.test :SET KARMA +5
+ABAAB P AuthServ@x3.test :SET NOTE hello
+ABAAB P AuthServ@x3.test :SET EPITHET King
+ABAAB P AuthServ@x3.test :SET TITLE King
+ABAAB P AuthServ@x3.test :SET FAKEHOST bob.example.org
+
+# The list again, with the values left set above.
+ABAAB P AuthServ@x3.test :SET STYLE clean
+ABAAB P AuthServ@x3.test :SET WIDTH 100
+ABAAB P AuthServ@x3.test :SET

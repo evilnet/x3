@@ -1,0 +1,77 @@
+# ChanServ SET without a new value: the listing that SET gives with no option
+# (by message and by the channel trigger), the level options shown one at a
+# time, values that are rejected, and users who may not change a setting.
+#
+# Naming any other option, or changing any value, runs into the bug recorded
+# in chanserv-set-bug-set-audit-uaf.test and is covered by the %xfail tests.
+
+%include include/users.inc
+%include include/channel.inc
+
+# The listing shows the options named in set_shows in the config, in that
+# order, with the values a newly registered channel has.
+ABAAA P X3@x3.test :SET #test
+ABAAA P #test :!set
+
+# The nine level options, one at a time.
+ABAAA P X3@x3.test :SET #test PubCmd
+ABAAA P X3@x3.test :SET #test InviteMe
+ABAAA P X3@x3.test :SET #test UserInfo
+ABAAA P X3@x3.test :SET #test EnfOps
+ABAAA P X3@x3.test :SET #test EnfHalfOps
+ABAAA P X3@x3.test :SET #test EnfModes
+ABAAA P X3@x3.test :SET #test EnfTopic
+ABAAA P X3@x3.test :SET #test TopicSnarf
+ABAAA P X3@x3.test :SET #test Setters
+
+# Not an option.
+ABAAA P X3@x3.test :SET #test Colour blue
+
+# A number that is not one of the choices of an enumerated option gets the
+# list of choices back.
+ABAAA P X3@x3.test :SET #test AutoMode 7
+ABAAA P X3@x3.test :SET #test Protect 4
+ABAAA P X3@x3.test :SET #test Toys 3
+ABAAA P X3@x3.test :SET #test CTCPReaction 5
+ABAAA P X3@x3.test :SET #test BanTimeout 6
+ABAAA P X3@x3.test :SET #test TopicRefresh 5
+ABAAA P X3@x3.test :SET #test Resync x
+
+# Other values that are rejected: not on/off, not an access level, a level
+# above the owner's own for Setters, a mode lock that names a user, and a
+# greeting longer than max_greetlen (120).
+ABAAA P X3@x3.test :SET #test DynLimit maybe
+ABAAA P X3@x3.test :SET #test NoDelete maybe
+ABAAA P X3@x3.test :SET #test Unreviewed maybe
+ABAAA P X3@x3.test :SET #test PubCmd everyone
+ABAAA P X3@x3.test :SET #test Setters 501
+ABAAA P X3@x3.test :SET #test Modes +o alice
+ABAAA P X3@x3.test :SET #test Greeting 123456789 123456789 123456789 123456789 123456789 123456789 123456789 123456789 123456789 123456789 123456789 123456789 1
+
+# SET DEFAULTS without the confirmation string, and with a wrong one, only
+# says what the string is.
+ABAAA P X3@x3.test :SET #test Defaults
+ABAAA P X3@x3.test :SET #test Defaults 00000000
+
+# carol is not logged in and bob has no access to #test: neither may use SET.
+ABAAC P X3@x3.test :SET #test
+ABAAB P X3@x3.test :SET #test
+
+# As an op (200) bob can see the settings, but Setters is 400.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAB P X3@x3.test :SET #test
+ABAAB P X3@x3.test :SET #test Greeting hello
+ABAAB P #test :!set dynlimit on
+
+# As a co-owner (400) bob may change settings, but not set a level above his
+# own, not change TopicSnarf (501, above his level), not set NoDelete or clear
+# Unreviewed (opers only), and not reset the channel to its defaults.
+ABAAA P X3@x3.test :CLVL #test *bob 400
+ABAAB P X3@x3.test :SET #test EnfOps 500
+ABAAB P X3@x3.test :SET #test TopicSnarf 100
+ABAAB P X3@x3.test :SET #test NoDelete on
+ABAAB P X3@x3.test :SET #test Unreviewed off
+ABAAB P X3@x3.test :SET #test Defaults
+
+# Nothing was changed by any of the above.
+ABAAA P X3@x3.test :SET #test

@@ -1,0 +1,314 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1
+<- AzAAC O ABAAA :REGISTER requires more parameters.
+<- AzAAC O ABAAA :/msg AuthServ@x3.test REGISTER <account> <password> <email>
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 not-an-address
+<- AzAAC O ABAAA :Please use a well-formed email address.
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+<- AzAAC O ABAAA :To activate your account, you must check your email for the "cookie" that has been mailed to it.  When you have it, use the cookie command to complete registration.
+log [12:00:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com]: REGISTER alice **** alice@example.com
+-> ABAAA P AuthServ@x3.test :AUTH alice secretpw1
+<- AzAAC O ABAAA :Incorrect password; please try again.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com]: AUTH alice BADPASS
+-> ABAAA P AuthServ@x3.test :COOKIE nobody G2ZYZOVobZ
+<- AzAAC O ABAAA :Account nobody has not been registered.
+-> ABAAA P AuthServ@x3.test :COOKIE alice wrongcookie
+<- AzAAC O ABAAA :That cookie is not the right one.  Please make sure you are copying it EXACTLY from the email; it is case-sensitive, so ABC is different from abc.
+-> ABAAA P AuthServ@x3.test :COOKIE alice G2ZYZOVobZ
+<- Az AC ABAAA R alice 1798804840
+<- AzAAA O #OperServ :alice [alice@host.example.com/127.0.0.1] authed to OPER account alice
+<- AzAAC O ABAAA :Your account is now activated (with the password you entered when you registered).  You are now authenticated to your account.
+log [12:01:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: COOKIE alice G2ZYZOVobZ
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAA :Account Information for alice
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:40 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Email address: alice@example.com
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Opserv level: 1000 
+<- AzAAC O ABAAA :Epithet: None
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): alice
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- AzAAC O ABAAB :Account has been registered to you.
+<- AzAAC O ABAAB :To activate your account, you must check your email for the "cookie" that has been mailed to it.  When you have it, use the cookie command to complete registration.
+log [12:01:15 01/01/2027] (AuthServ:) [bob!bob@other.example.net]: REGISTER bob **** bob@example.net
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 bob@example.net
+<- AzAAC O ABAAC :That email address already has an unused cookie outstanding.  Please use the cookie or wait for it to expire.
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAA :Last seen: 15s
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Email address: bob@example.net
+<- AzAAC O ABAAA :Cookie: There is currently an activation cookie issued for this account
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P AuthServ@x3.test :ODELCOOKIE *bob
+<- AzAAC O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :ODELCOOKIE *bob
+<- AzAAC O ABAAA :I ate the cookie for account bob.  It may now have another.
+log [12:01:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELCOOKIE *bob
+-> ABAAA P AuthServ@x3.test :ODELCOOKIE *bob
+<- AzAAC O ABAAA :The account bob does not have any cookie issued right now.
+-> ABAAB P AuthServ@x3.test :AUTH bob secretpw2
+<- Az AC ABAAB R bob 1798804870
+<- AzAAC O ABAAB :I recognize you.
+log [12:01:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: AUTH bob ****
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 bob@example.net
+<- AzAAC O ABAAC :That email address already has an account. Use RESETPASS if you forgot your password.
+-> ABAAB P AuthServ@x3.test :DELCOOKIE
+<- AzAAC O ABAAB :Your account does not have any cookie issued right now.
+log debug: Checking for expired bans
+-> ABAAB P AuthServ@x3.test :SET EMAIL
+<- AzAAC O ABAAB :EMAIL:        Set.
+log [12:02:05 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET EMAIL
+-> ABAAB P AuthServ@x3.test :SET EMAIL bob@example.net
+<- AzAAC O ABAAB :That is the email address already there; no need to change it.
+log [12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET EMAIL bob@example.net
+-> ABAAB P AuthServ@x3.test :SET EMAIL nonsense
+<- AzAAC O ABAAB :Please use a well-formed email address.
+-> ABAAB P AuthServ@x3.test :SET EMAIL robert@example.net
+<- AzAAC O ABAAB :A cookie has been mailed to the new address you requested.  To finish setting your email address, please check your email for the cookie and use the cookie command to verify.
+log [12:02:20 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET EMAIL robert@example.net
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Email address: Set.
+<- AzAAC O ABAAB :Cookie: There is currently an email change cookie issued for this account
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:02:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Email address: bob@example.net
+<- AzAAC O ABAAA :Cookie: There is currently an email change cookie issued for this account
+<- AzAAC O ABAAA :Cookie: New email address: robert@example.net
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:02:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAB P AuthServ@x3.test :DELCOOKIE
+<- AzAAC O ABAAB :You must wait for cookies of that type to time out.
+log [12:02:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELCOOKIE
+-> ABAAB P AuthServ@x3.test :SET EMAIL bobby@example.net
+<- AzAAC O ABAAB :Account bob already has a cookie active.  Please either finish using that cookie, wait for it to expire, or auth to the account and use the delcookie command.
+log [12:02:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET EMAIL bobby@example.net
+-> ABAAB P AuthServ@x3.test :COOKIE wrongcookie
+<- AzAAC O ABAAB :That cookie is not the right one.  Please make sure you are copying it EXACTLY from the email; it is case-sensitive, so ABC is different from abc.
+-> ABAAB P AuthServ@x3.test :COOKIE wAVlWIWG3S
+<- AzAAC O ABAAB :You have successfully changed your email address.
+log [12:02:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: COOKIE wAVlWIWG3S
+-> ABAAA P AuthServ@x3.test :OSET *bob EMAIL
+<- AzAAC O ABAAA :EMAIL:        robert@example.net
+log [12:02:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob EMAIL
+-> ABAAB P AuthServ@x3.test :SET EMAIL bobby@example.net
+<- AzAAC O ABAAB :A cookie has been mailed to the new address you requested.  To finish setting your email address, please check your email for the cookie and use the cookie command to verify.
+log [12:03:00 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET EMAIL bobby@example.net
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Email address: Set.
+<- AzAAC O ABAAB :Cookie: There is currently an email change cookie issued for this account
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:03:05 01/04/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1799150585
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Email address: Set.
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:03:10 01/04/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> ABAAB P AuthServ@x3.test :COOKIE bob rX2mJbigCd
+<- AzAAC O ABAAB :Your account does not have any cookie issued right now.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:03:20 01/04/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OSET *bob EMAIL bob@example.org
+<- AzAAC O ABAAA :EMAIL:        bob@example.org
+log [12:03:25 01/04/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob EMAIL bob@example.org
+-> ABAAA P AuthServ@x3.test :CHECKEMAIL *bob bob@example.org
+<- AzAAC O ABAAA :Yes.
+log [12:03:30 01/04/2027] (AuthServ:) [alice!alice@host.example.com:alice]: CHECKEMAIL *bob bob@example.org
+-> ABAAA P AuthServ@x3.test :CHECKEMAIL *bob robert@example.net
+<- AzAAC O ABAAA :No.
+log [12:03:35 01/04/2027] (AuthServ:) [alice!alice@host.example.com:alice]: CHECKEMAIL *bob robert@example.net
+-> ABAAB P AuthServ@x3.test :CHECKEMAIL *bob bob@example.org
+<- AzAAC O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAB P AuthServ@x3.test :RESETPASS bob stolenpw
+<- AzAAC O ABAAB :You are already authed to account bob; you must reconnect to auth to a different account.
+-> ABAAC P AuthServ@x3.test :RESETPASS nobody newsecret2
+<- AzAAC O ABAAC :Account nobody has not been registered.
+-> ABAAC P AuthServ@x3.test :RESETPASS bob stolenpw
+<- AzAAC O ABAAC :A cookie has been mailed to your account's email address.  You must check your email and use the cookie command to confirm the password change.
+log [12:03:55 01/04/2027] (AuthServ:) [carol!carol@third.example.org]: RESETPASS bob ****
+-> ABAAB P AuthServ@x3.test :DELCOOKIE
+<- AzAAC O ABAAB :I ate the cookie for your account.  You may now have another.
+log [12:04:00 01/04/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELCOOKIE
+-> ABAAC P AuthServ@x3.test :COOKIE bob 9snwBTT7TK
+<- AzAAC O ABAAC :Your account does not have any cookie issued right now.
+-> ABAAC P AuthServ@x3.test :RESETPASS bob newsecret2
+<- AzAAC O ABAAC :A cookie has been mailed to your account's email address.  You must check your email and use the cookie command to confirm the password change.
+log [12:04:10 01/04/2027] (AuthServ:) [carol!carol@third.example.org]: RESETPASS bob ****
+-> ABAAC P AuthServ@x3.test :COOKIE bob 4citfux3mU
+<- AzAAC O ABAAB :Warning: carol (carol@third.example.org) authed to your account.
+<- Az AC ABAAC R bob 1798804870
+<- AzAAC O ABAAC :You have successfully changed your password to what you requested with the resetpass command.
+log [12:04:15 01/04/2027] (AuthServ:) [carol!carol@third.example.org:bob]: COOKIE bob 4citfux3mU
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAD :Incorrect password; please try again.
+log [12:04:25 01/04/2027] (AuthServ:) [dave!dave@fourth.example.org]: AUTH bob BADPASS
+-> ABAAC Q :Quit
+-> ABAAB P AuthServ@x3.test :ADDMASK
+<- AzAAC O ABAAB :Hostmask *@*.example.net added.
+log [12:04:35 01/04/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDMASK
+-> ABAAB P AuthServ@x3.test :DELMASK *@*
+<- AzAAC O ABAAB :Hostmask *@* deleted.
+log [12:04:40 01/04/2027] (AuthServ:) [bob!bob@other.example.net:bob]: DELMASK *@*
+-> ABAAD P AuthServ@x3.test :AUTH bob newsecret2
+<- AzAAC O ABAAD :Your hostmask is not valid for account bob.  Please use the authcookie command to grant yourself access.  (/msg AuthServ authcookie bob)
+log [12:04:45 01/04/2027] (AuthServ:) [dave!dave@fourth.example.org]: AUTH bob BADMASK
+-> ABAAB P AuthServ@x3.test :AUTHCOOKIE bob
+<- AzAAC O ABAAB :You are already authed to account bob; you must reconnect to auth to a different account.
+-> ABAAD P AuthServ@x3.test :AUTHCOOKIE nobody
+<- AzAAC O ABAAD :Account nobody has not been registered.
+-> ABAAD P AuthServ@x3.test :AUTHCOOKIE bob
+<- AzAAC O ABAAD :A cookie has been generated and sent to your email address.  Once you have checked your email and received the cookie, auth using the cookie command.
+log [12:05:00 01/04/2027] (AuthServ:) [dave!dave@fourth.example.org]: AUTHCOOKIE bob
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Email address: bob@example.org
+<- AzAAC O ABAAA :Cookie: There is currently an allowauth cookie issued for this account
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*.example.net
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:05:05 01/04/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log debug: Checking for expired bans
+-> ABAAD P AuthServ@x3.test :COOKIE bob o5aApHXNk1
+<- AzAAC O ABAAB :Warning: dave (dave@fourth.example.org) authed to your account.
+<- Az AC ABAAD R bob 1798804870
+<- AzAAC O ABAAD :Hostmask *@*.example.org added.
+<- AzAAC O ABAAD :I recognize you.
+log [12:05:10 01/04/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: COOKIE bob o5aApHXNk1
+-> ABAAD P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAD :Account Information for bob
+<- AzAAC O ABAAD :----------------------------------------
+<- AzAAC O ABAAD :Registered on: Fri Jan  1 12:01:10 2027
+<- AzAAC O ABAAD :Last seen: Right now!
+<- AzAAC O ABAAD :Infoline: None
+<- AzAAC O ABAAD :Email address: Set.
+<- AzAAC O ABAAD :Flags: +c
+<- AzAAC O ABAAD :Last quit hostmask: carol@third.example.org
+<- AzAAC O ABAAD :Hostmask(s): *@*.example.net *@*.example.org
+<- AzAAC O ABAAD :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAD :Ignore(s): None
+<- AzAAC O ABAAD :Channel(s): None
+<- AzAAC O ABAAD :Current nickname(s): dave bob
+<- AzAAC O ABAAD :----------End of Account Info-----------
+log [12:05:15 01/04/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: ACCOUNTINFO
+-> AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+-> ABAAE P AuthServ@x3.test :RESETPASS alice takeover1
+<- AzAAC O ABAAE :A cookie has been mailed to your account's email address.  You must check your email and use the cookie command to confirm the password change.
+log [12:05:25 01/04/2027] (AuthServ:) [erin!erin@sixth.example.com]: RESETPASS alice ****
+-> ABAAA P AuthServ@x3.test :ODELCOOKIE *alice
+<- AzAAC O ABAAA :I ate the cookie for account alice.  It may now have another.
+log [12:05:30 01/04/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ODELCOOKIE *alice
+-> ABAAE P AuthServ@x3.test :COOKIE alice qHc18umIlF
+<- AzAAC O ABAAE :Your account does not have any cookie issued right now.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

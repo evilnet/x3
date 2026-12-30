@@ -1,0 +1,202 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #alpha 1798804830
+-> ABAAA P X3@x3.test :REGISTER #alpha
+<- AzAAD J #alpha 1798804830
+<- Az M #alpha +tno AzAAD 1798804830
+<- AzAAD M #alpha +R 1798804830
+<- AzAAB O ABAAA :#alpha registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#alpha) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB C #beta 1798804830
+-> ABAAB P X3@x3.test :REGISTER #beta
+<- AzAAD J #beta 1798804830
+<- Az M #beta +tno AzAAD 1798804830
+<- AzAAD M #beta +R 1798804830
+<- AzAAB O ABAAA :#beta registered to bob by bob.
+log [12:01:00 01/01/2027] (X3:#beta) [bob!bob@other.example.net:bob]: REGISTER
+-> ABAAB C #bravo 1798804830
+-> ABAAB P X3@x3.test :REGISTER #bravo
+<- AzAAD J #bravo 1798804830
+<- Az M #bravo +tno AzAAD 1798804830
+<- AzAAD M #bravo +R 1798804830
+<- AzAAB O ABAAA :#bravo registered to bob by bob.
+log [12:01:10 01/01/2027] (X3:#bravo) [bob!bob@other.example.net:bob]: REGISTER
+-> ABAAB P X3@x3.test :SEARCH PRINT NAME *
+<- AzAAD O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAB P X3@x3.test :UNVISITED
+<- AzAAD O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAB P X3@x3.test :PENDING
+<- AzAAD O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAB P X3@x3.test :EXPIRE
+<- AzAAD O ABAAB :expire is a privileged command.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:01:35 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :PENDING
+<- AzAAD O ABAAA :Users to add to channels pending logins:
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :--------- End of pending list ----------
+log [12:01:40 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: PENDING
+-> ABAAC J #alpha 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #alpha carol 200
+<- AzAAD O ABAAA :carol must first authenticate with AuthServ.
+<- AzAAD O ABAAA :I have sent carol a message letting them know, and if they auth or register soon, I will finish adding them automatically.
+<- AzAAD P ABAAC :Channel Services bot here: alice would like to add you to my userlist in channel #alpha, but you are not authenticated to AuthServ. Please authenticate now and you will be added. If you do not have an account, type /msg AuthServ help register
+-> ABAAA P X3@x3.test :PENDING
+<- AzAAD O ABAAA :Users to add to channels pending logins:
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Channel #alpha user carol
+<- AzAAD O ABAAA :--------- End of pending list ----------
+log [12:01:55 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: PENDING
+-> ABAAA P X3@x3.test :SEARCH PRINT NAME #b*
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#bravo
+<- AzAAD O ABAAA :#beta
+<- AzAAD O ABAAA :-----------Found   2 Matches------------
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :SEARCH PRINT REGISTRAR alice
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#alpha
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P X3@x3.test :SEARCH COUNT NAME *a REGISTRAR b*
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P X3@x3.test :SEARCH COUNT NAME #nomatch
+<- AzAAD O ABAAA :Nothing matched the criteria of your search.
+-> ABAAA P X3@x3.test :SEARCH PRINT NAME * LIMIT 2
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#bravo
+<- AzAAD O ABAAA :#beta
+<- AzAAD O ABAAA :-----------Found   2 Matches------------
+-> ABAAA P X3@x3.test :SEARCH DELETE NAME *
+<- AzAAD O ABAAA :DELETE is not a recognized search action.
+-> ABAAA P X3@x3.test :SEARCH PRINT OWNER bob
+<- AzAAD O ABAAA :OWNER is an invalid search criteria.
+-> ABAAA P X3@x3.test :SEARCH PRINT FLAGS shiny
+<- AzAAD O ABAAA :shiny is not a recognized channel flag.
+-> ABAAA P X3@x3.test :SEARCH PRINT NAME
+<- AzAAD O ABAAA :NAME requires more parameters.
+-> ABAAB L #beta :bye
+-> ABAAA P X3@x3.test :EXPIRE
+<- AzAAD O ABAAA :0 channels expired.
+log [14:02:50 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [14:02:55 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA C #gamma 1798812100
+-> ABAAA P X3@x3.test :REGISTER #gamma
+<- AzAAD J #gamma 1798812100
+<- Az M #gamma +tno AzAAD 1798812100
+<- AzAAD M #gamma +R 1798812100
+<- AzAAB O ABAAA :#gamma registered to alice by alice.
+log [14:03:05 01/01/2027] (X3:#gamma) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P X3@x3.test :SEARCH PRINT REGISTERED 1h
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#gamma
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P X3@x3.test :SEARCH PRINT UNVISITED 1h
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#bravo
+<- AzAAD O ABAAA :#beta
+<- AzAAD O ABAAA :#alpha
+<- AzAAD O ABAAA :-----------Found   3 Matches------------
+-> ABAAA P X3@x3.test :SEARCH PRINT FLAGS NODELETE
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Nothing matched the criteria of your search.
+-> ABAAA P X3@x3.test :UNVISITED
+<- AzAAD O ABAAA :Showing a maximum of 25 channels unvisited for 4w, 2d:
+-> ABAAA P X3@x3.test :UNVISITED 1h
+<- AzAAD O ABAAA :Showing a maximum of 25 channels unvisited for 1h:
+<- AzAAD O ABAAA :#bravo: 2h, 2m
+<- AzAAD O ABAAA :#beta: 2h, 50s
+<- AzAAD O ABAAA :#alpha: 2h, 2m
+-> ABAAA P X3@x3.test :UNVISITED 1h 1
+<- AzAAD O ABAAA :Showing a maximum of 1 channels unvisited for 1h:
+<- AzAAD O ABAAA :#bravo: 2h, 2m
+-> ABAAA P X3@x3.test :EXPIRE
+<- AzAAD O ABAAA :0 channels expired.
+log [11:03:40 01/31/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+<- AzAAD O ABAAA :Security override expired.
+log info: Wrote mondo database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1801479820
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [11:03:45 01/31/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :UNVISITED 29d
+<- AzAAD O ABAAA :Showing a maximum of 25 channels unvisited for 4w, 1d:
+<- AzAAD O ABAAA :#gamma: 4w, 1d
+<- AzAAD O ABAAA :#bravo: 4w, 1d
+<- AzAAD O ABAAA :#beta: 4w, 1d
+<- AzAAD O ABAAA :#alpha: 4w, 1d
+-> ABAAA P X3@x3.test :EXPIRE
+<- AzAAD O ABAAA :0 channels expired.
+log [13:03:55 01/31/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+log info: Wrote MemoServ database to disk.
+-> ABAAA P X3@x3.test :EXPIRE
+log info: (#beta) Channel registration expired.
+<- AzAAD M #beta -Rz 1798804830
+<- AzAAD L #beta :#beta registration expired.
+<- AzAAB O ABAAA :#beta registration expired.
+<- AzAAD O ABAAA :1 channels expired.
+log [13:04:00 01/31/2027] (X3:) [alice!alice@host.example.com:alice]: EXPIRE
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [13:04:05 01/31/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :SEARCH PRINT NAME *
+<- AzAAD O ABAAA :Channels Found Matching Search
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#gamma
+<- AzAAD O ABAAA :#bravo
+<- AzAAD O ABAAA :#alpha
+<- AzAAD O ABAAA :-----------Found   3 Matches------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #gamma -Rz 1798812100
+<- AzAAD L #gamma :#gamma terminating.
+<- AzAAB O ABAAA :#gamma terminating.
+<- AzAAD M #bravo -Rz 1798804830
+<- AzAAD L #bravo :#bravo terminating.
+<- AzAAB O ABAAA :#bravo terminating.
+<- AzAAD M #alpha -Rz 1798804830
+<- AzAAD L #alpha :#alpha terminating.
+<- AzAAB O ABAAA :#alpha terminating.

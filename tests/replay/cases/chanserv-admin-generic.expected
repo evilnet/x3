@@ -1,0 +1,307 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #test *bob 200
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+-> ABAAC P X3@x3.test :HELP
+<- AzAAD O ABAAC :Help topic: <INDEX>
+<- AzAAD O ABAAC :=---------------------------------------=
+<- AzAAD O ABAAC : Hello there!                           
+<- AzAAD O ABAAC : I'm X3, your handy channel services bot.
+<- AzAAD O ABAAC : 
+<- AzAAD O ABAAC : Please select the area you would like  
+<- AzAAD O ABAAC : help with from the list below. The     
+<- AzAAD O ABAAC : help system uses the format:          
+<- AzAAD O ABAAC :   /MSG X3 HELP <subject>       
+<- AzAAD O ABAAC : (In help, words in <> represent required
+<- AzAAD O ABAAC : parameters. Words in [] are optional.)
+<- AzAAD O ABAAC : For example: /msg X3 HELP UBM      
+<- AzAAD O ABAAC : shows help with the Un-Ban Me command.   
+<- AzAAD O ABAAC :=---------------------------------------=
+<- AzAAD O ABAAC : GENERAL  - How to get and communicate with X3  
+<- AzAAD O ABAAC : USER     - Commands to add and remove
+<- AzAAD O ABAAC :            bans, ops and managers from 
+<- AzAAD O ABAAC :            your channel.
+<- AzAAD O ABAAC : CHANNEL  - Other channel related info
+<- AzAAD O ABAAC :            like setting permanent modes
+<- AzAAD O ABAAC :            and topic.
+<- AzAAD O ABAAC : INFORMATION - Informative commands.
+<- AzAAD O ABAAC : OPER     - Commands for IRC Operators.
+<- AzAAD O ABAAC :
+<- AzAAD O ABAAC :Also see /MSG AuthServ HELP for getting
+<- AzAAD O ABAAC :and maintaining your user account.
+<- AzAAD O ABAAC :=------------- End of Help -------------=
+-> ABAAC P X3@x3.test :HELP REGISTER
+<- AzAAD O ABAAC :Command help for: REGISTER
+<- AzAAD O ABAAC :=---------------------------------------=
+<- AzAAD O ABAAC :/msg X3 REGISTER <#channel>
+<- AzAAD O ABAAC :Registers a channel to you with X3.  X3 will protect your channel, preserve your ownership of the channel and provide handy features such as userlists & stats.
+<- AzAAD O ABAAC :If the channel exists, you must have ops (+o) and there is a limit to the number of channels you may have at once.
+<- AzAAD O ABAAC :Network staff see /MSG X3 HELP STAFF REGISTER
+<- AzAAD O ABAAC :See Also: unregister, giveownership
+<- AzAAD O ABAAC :=------------- End of Help -------------=
+-> ABAAC P X3@x3.test :HELP STAFF REGISTER
+<- AzAAD O ABAAC :Help topic: STAFF REGISTER
+<- AzAAD O ABAAC :=---------------------------------------=
+<- AzAAD O ABAAC :/msg X3 REGISTER <#channel> [user|*account] [force]
+<- AzAAD O ABAAC :Registers a channel to the given user with X3.
+<- AzAAD O ABAAC :If staff provides the third argument, force, it will allow the registration even if it is a do-not-register channel or their register limit will be exceeded.
+<- AzAAD O ABAAC :See Also: addowner, noregister, register, unregister
+<- AzAAD O ABAAC :=------------- End of Help -------------=
+-> ABAAC P X3@x3.test :HELP nosuchtopic
+<- AzAAD O ABAAC :No help on that topic.
+-> ABAAC P X3@x3.test :VERSION
+<- AzAAD O ABAAC :X3 2.0+[<masked>] (Based on srvx 1.3.x), Built: <masked>.
+<- AzAAD O ABAAC :See CREDITS for more information.
+log [12:01:30 01/01/2027] (X3:) [carol!carol@third.example.org]: VERSION
+-> ABAAC P X3@x3.test :CREDITS
+<- AzAAD O ABAAC :x3 is based on srvx
+<- AzAAD O ABAAC :Copyright 2000-2007 srvx Development Team.
+<- AzAAD O ABAAC :Copyright 2004-2007 X3 Development Team.
+<- AzAAD O ABAAC :This software is OSI Certified Open Source Software.
+<- AzAAD O ABAAC :OSI Certified is a certification mark of the Open Source Initiative.
+<- AzAAD O ABAAC :
+<- AzAAD O ABAAC :The srvx 1.3.x Development Team includes Paul Chang, Adrian Dewhurst, Miles Peterson, Michael Poole and others.
+<- AzAAD O ABAAC :The X3 Development Team includes Alex Schumann, Reed Loden, Neil Spierling, Matthew Beeching.
+<- AzAAD O ABAAC :The X3 Development Team can be reached at https://github.com/evilnet/x3/ or in #evilnet on irc.afternet.org.
+<- AzAAD O ABAAC :
+<- AzAAD O ABAAC :Thanks goes to ThiefMaster, Joe Hansche (joeatrr), Martijn Smit (wasted), and to any other people who have contributed to X3.
+<- AzAAD O ABAAC :This program is free software; see COPYING in the distribution files.
+log [12:01:35 01/01/2027] (X3:) [carol!carol@third.example.org]: CREDITS
+-> ABAAC P X3@x3.test :COMMAND REGISTER
+<- AzAAD O ABAAC :register is a binding of: ChanServ.register
+<- AzAAD O ABAAC :You must specify a channel that exists.
+<- AzAAD O ABAAC :You must be authenticated with AuthServ.
+<- AzAAD O ABAAC :End of requirements for register.
+-> ABAAC P X3@x3.test :COMMAND NOREGISTER
+<- AzAAD O ABAAC :noregister is a binding of: ChanServ.noregister
+<- AzAAD O ABAAC :You must have security override (helping mode) on to use this command.
+<- AzAAD O ABAAC :End of requirements for noregister.
+-> ABAAC P X3@x3.test :COMMAND ADDOWNER
+<- AzAAD O ABAAC :addowner is an alias for: ChanServ.adduser $1 owner $2
+<- AzAAD O ABAAC :You must have X3 access of at least 300 in the channel.
+<- AzAAD O ABAAC :End of requirements for addowner.
+-> ABAAB P X3@x3.test :COMMAND CSUSPEND
+<- AzAAD O ABAAB :csuspend is a binding of: ChanServ.csuspend
+<- AzAAD O ABAAB :You must have security override (helping mode) on to use this command.
+<- AzAAD O ABAAB :You must specify a channel registered with X3.
+<- AzAAD O ABAAB :End of requirements for csuspend.
+-> ABAAC P X3@x3.test :COMMAND nosuch
+<- AzAAD O ABAAC :Unknown command name nosuch (relative to service X3).
+log debug: Checking for expired bans
+-> ABAAC P X3@x3.test :GOD
+<- AzAAD O ABAAC :You must first authenticate with AuthServ.
+-> ABAAB P X3@x3.test :GOD ON
+<- AzAAD O ABAAB :god is a privileged command.
+-> ABAAA P X3@x3.test :GOD
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:02:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :You already have security override enabled.
+-> ABAAA P X3@x3.test :GOD
+<- AzAAD O ABAAA :Security override has been disabled.
+log [12:02:25 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD
+-> ABAAA P X3@x3.test :GOD OFF
+<- AzAAD O ABAAA :You already have security override disabled.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:02:35 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :GOD maybe
+<- AzAAD O ABAAA :maybe is an invalid binary value.
+-> ABAAA P X3@x3.test :GOD OFF
+<- AzAAD O ABAAA :Security override has been disabled.
+log [12:02:45 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAC P X3@x3.test :SHOWCOMMANDS
+<- AzAAD O ABAAC :SHOWCOMMANDS is an unknown command.
+-> ABAAA P O3@x3.test :BIND X3 SHOWCOMMANDS *modcmd.showcommands
+<- AzAAA O ABAAA :New command SHOWCOMMANDS bound to X3.
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND X3 SHOWCOMMANDS *modcmd.showcommands
+-> ABAAB P X3@x3.test :SHOWCOMMANDS #test
+<- AzAAD O ABAAB :----------------------------------------------------------
+<- AzAAD O ABAAB :Command      ChanServ Access 
+<- AzAAD O ABAAB :----------------------------------------------------------
+<- AzAAD O ABAAB :8ball                      0 access                     0
+<- AzAAD O ABAAB :ban                      200 calc                       0
+<- AzAAD O ABAAB :clist                      0 command                    0
+<- AzAAD O ABAAB :credits                    0 d                          0
+<- AzAAD O ABAAB :dehop                    200 deleteme                   0
+<- AzAAD O ABAAB :delnote                    0 deop                     200
+<- AzAAD O ABAAB :devoice                  200 down                       0
+<- AzAAD O ABAAB :downall                    0 help                       0
+<- AzAAD O ABAAB :helpers                    0 hlist                      0
+<- AzAAD O ABAAB :hop                      200 huggle                     0
+<- AzAAD O ABAAB :info                       0 inviteme                   1
+<- AzAAD O ABAAB :ircops                     0 kick                     200
+<- AzAAD O ABAAB :kickban                  200 lamers                     1
+<- AzAAD O ABAAB :levels                     0 llist                      1
+<- AzAAD O ABAAB :mlist                      0 mode                     200
+<- AzAAD O ABAAB :move                       0 myaccess                   0
+<- AzAAD O ABAAB :names                      0 netinfo                    0
+<- AzAAD O ABAAB :note                       0 olist                      0
+<- AzAAD O ABAAB :op                       200 opchan                     1
+<- AzAAD O ABAAB :open                     200 peek                     200
+<- AzAAD O ABAAB :ping                       0 plist                      0
+<- AzAAD O ABAAB :register                   0 reply                      0
+<- AzAAD O ABAAB :roulette                   0 seen                       0
+<- AzAAD O ABAAB :set                      200 shoot                      0
+<- AzAAD O ABAAB :SHOWCOMMANDS               0 spin                       0
+<- AzAAD O ABAAB :staff                      0 topic                    200
+<- AzAAD O ABAAB :unban                    200 unbanall                 200
+<- AzAAD O ABAAB :unbanme                  200 unf                        0
+<- AzAAD O ABAAB :unregister                 0 up                         0
+<- AzAAD O ABAAB :upall                      0 users                      0
+<- AzAAD O ABAAB :uset                       1 version                    0
+<- AzAAD O ABAAB :voice                    200 wlist                      0
+<- AzAAD O ABAAB :wut                        0
+<- AzAAD O ABAAB :----------------------End (65 rows)-----------------------
+-> ABAAA P X3@x3.test :SHOWCOMMANDS
+<- AzAAD O ABAAA :-------------------------------------------
+<- AzAAD O ABAAA :Command       OpServ Level ChanServ Access 
+<- AzAAD O ABAAA :-------------------------------------------
+<- AzAAD O ABAAA :8ball                    0               0
+<- AzAAD O ABAAA :access                   0               0
+<- AzAAD O ABAAA :addco                    0             300
+<- AzAAD O ABAAA :addcoowner               0             300
+<- AzAAD O ABAAA :addhop                   0             300
+<- AzAAD O ABAAA :addlamer                 0             300
+<- AzAAD O ABAAA :addmanager               0             300
+<- AzAAD O ABAAA :addop                    0             300
+<- AzAAD O ABAAA :addowner                 0             300
+<- AzAAD O ABAAA :addpal                   0             300
+<- AzAAD O ABAAA :addpeon                  0             300
+<- AzAAD O ABAAA :addtimedlamer            0             300
+<- AzAAD O ABAAA :adduser                  0             300
+<- AzAAD O ABAAA :ban                      0             200
+<- AzAAD O ABAAA :calc                     0               0
+<- AzAAD O ABAAA :clist                    0               0
+<- AzAAD O ABAAA :clvl                     0             300
+<- AzAAD O ABAAA :command                  0               0
+<- AzAAD O ABAAA :createnote             800 oper
+<- AzAAD O ABAAA :credits                  0               0
+<- AzAAD O ABAAA :d                        0               0
+<- AzAAD O ABAAA :dehop                    0             200
+<- AzAAD O ABAAA :delcoowner               0             300
+<- AzAAD O ABAAA :deleteme                 0               0
+<- AzAAD O ABAAA :dellamer                 0             300
+<- AzAAD O ABAAA :delmanager               0             300
+<- AzAAD O ABAAA :delnote                  0               0
+<- AzAAD O ABAAA :delop                    0             300
+<- AzAAD O ABAAA :delowner                 0             300
+<- AzAAD O ABAAA :delpal                   0             300
+<- AzAAD O ABAAA :delpeon                  0             300
+<- AzAAD O ABAAA :deluser                  0             300
+<- AzAAD O ABAAA :deop                     0             200
+<- AzAAD O ABAAA :devoice                  0             200
+<- AzAAD O ABAAA :down                     0               0
+<- AzAAD O ABAAA :downall                  0               0
+<- AzAAD O ABAAA :emote                    0 oper
+<- AzAAD O ABAAA :events                   0             300
+<- AzAAD O ABAAA :expire                   0 oper
+<- AzAAD O ABAAA :giveownership            0             500
+<- AzAAD O ABAAA :god                      0 oper
+<- AzAAD O ABAAA :help                     0               0
+<- AzAAD O ABAAA :helpers                  0               0
+<- AzAAD O ABAAA :hlist                    0               0
+<- AzAAD O ABAAA :hop                      0             200
+<- AzAAD O ABAAA :huggle                   0               0
+<- AzAAD O ABAAA :info                     0               0
+<- AzAAD O ABAAA :invite                   0             300
+<- AzAAD O ABAAA :inviteme                 0               1
+<- AzAAD O ABAAA :ircops                   0               0
+<- AzAAD O ABAAA :kick                     0             200
+<- AzAAD O ABAAA :kickban                  0             200
+<- AzAAD O ABAAA :lamers                   0               1
+<- AzAAD O ABAAA :last                     0             300
+<- AzAAD O ABAAA :levels                   0               0
+<- AzAAD O ABAAA :llist                    0               1
+<- AzAAD O ABAAA :mdelcoowner              0             500
+<- AzAAD O ABAAA :mdelhalfop               0             300
+<- AzAAD O ABAAA :mdelmanager              0             400
+<- AzAAD O ABAAA :mdelop                   0             300
+<- AzAAD O ABAAA :mdelpal                  0             300
+<- AzAAD O ABAAA :mdelpeon                 0             300
+<- AzAAD O ABAAA :merge                    0             500
+<- AzAAD O ABAAA :mlist                    0               0
+<- AzAAD O ABAAA :mode                     0             200
+<- AzAAD O ABAAA :move                     0               0
+<- AzAAD O ABAAA :myaccess                 0               0
+<- AzAAD O ABAAA :names                    0               0
+<- AzAAD O ABAAA :netinfo                  0               0
+<- AzAAD O ABAAA :note                     0               0
+<- AzAAD O ABAAA :olist                    0               0
+<- AzAAD O ABAAA :op                       0             200
+<- AzAAD O ABAAA :opchan                   0               1
+<- AzAAD O ABAAA :open                     0             200
+<- AzAAD O ABAAA :peek                     0             200
+<- AzAAD O ABAAA :ping                     0               0
+<- AzAAD O ABAAA :plist                    0               0
+<- AzAAD O ABAAA :register                 0               0
+<- AzAAD O ABAAA :removenote             800 oper
+<- AzAAD O ABAAA :reply                    0               0
+<- AzAAD O ABAAA :resync                   0             300
+<- AzAAD O ABAAA :roulette                 0               0
+<- AzAAD O ABAAA :say                      0 oper
+<- AzAAD O ABAAA :seen                     0               0
+<- AzAAD O ABAAA :set                      0             200
+<- AzAAD O ABAAA :shoot                    0               0
+<- AzAAD O ABAAA :SHOWCOMMANDS             0               0
+<- AzAAD O ABAAA :spin                     0               0
+<- AzAAD O ABAAA :staff                    0               0
+<- AzAAD O ABAAA :suspend                  0             300
+<- AzAAD O ABAAA :topic                    0             200
+<- AzAAD O ABAAA :trim                     0             300
+<- AzAAD O ABAAA :unban                    0             200
+<- AzAAD O ABAAA :unbanall                 0             200
+<- AzAAD O ABAAA :unbanme                  0             200
+<- AzAAD O ABAAA :unf                      0               0
+<- AzAAD O ABAAA :unregister               0               0
+<- AzAAD O ABAAA :unsuspend                0             300
+<- AzAAD O ABAAA :up                       0               0
+<- AzAAD O ABAAA :upall                    0               0
+<- AzAAD O ABAAA :users                    0               0
+<- AzAAD O ABAAA :uset                     0               1
+<- AzAAD O ABAAA :version                  0               0
+<- AzAAD O ABAAA :voice                    0             200
+<- AzAAD O ABAAA :wipeinfo                 0             300
+<- AzAAD O ABAAA :wlist                    0               0
+<- AzAAD O ABAAA :wut                      0               0
+<- AzAAD O ABAAA :-------------End (107 rows)----------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

@@ -1,0 +1,46 @@
+# Global NOTICE: an oper sends a one-off notice to each target class (users,
+# all, authed, helpers, opers, staff/privileged, announcement, channels,
+# rchannels), with and without "from <source>".  alice is the oper, bob is
+# made a support helper, carol is not logged in.
+
+%include include/users.inc
+%include include/channel.inc
+
+# bob becomes a support helper (needs security override), and opts out of
+# community announcements.
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS +h
+ABAAA P O3@x3.test :GOD OFF
+ABAAB P AuthServ@x3.test :SET ANNOUNCEMENTS OFF
+
+# users: one notice to the server mask $*.
+ABAAA P Global@x3.test :NOTICE users Server maintenance at midnight
+# all: every channel, then $*.
+ABAAA P Global@x3.test :NOTICE all Hello everyone
+# authed: only alice and bob have accounts.
+ABAAA P Global@x3.test :NOTICE authed Hello account holders
+# helpers: bob only (helpers who are also opers are skipped).
+ABAAA P Global@x3.test :NOTICE helpers Hello helpers
+# opers: alice only.
+ABAAA P Global@x3.test :NOTICE opers Hello opers
+# staff and its alias privileged: opers and helpers.
+ABAAA P Global@x3.test :NOTICE staff Hello staff
+ABAAA P Global@x3.test :NOTICE privileged Hello privileged
+# announcement and its alias announce: everyone but bob, who opted out.
+ABAAA P Global@x3.test :NOTICE announcement Community news
+ABAAA P Global@x3.test :NOTICE announce More community news
+# channels: every channel X3 knows; rchannels: registered channels only.
+ABAAA P Global@x3.test :NOTICE channels Hello channels
+ABAAA P Global@x3.test :NOTICE rchannels Hello registered channels
+
+# "from" replaces the sender's account name in the header line.
+ABAAA P Global@x3.test :NOTICE users from Santa Ho ho ho
+ABAAA P Global@x3.test :NOTICE opers from The-Management Staff meeting at 5
+
+# Refusals: an unknown target, "from" with no text, too few words, a user
+# who is not an oper (bob is a helper, carol is nobody).
+ABAAA P Global@x3.test :NOTICE nobody hello
+ABAAA P Global@x3.test :NOTICE users from Santa
+ABAAA P Global@x3.test :NOTICE users
+ABAAB P Global@x3.test :NOTICE users I am bob
+ABAAC P Global@x3.test :NOTICE users I am carol

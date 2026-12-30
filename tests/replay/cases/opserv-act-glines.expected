@@ -1,0 +1,243 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N dave 1 1798804800 dave fourth.example.com +i DAAAIH ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N erin 1 1798804800 erin fifth.example.com +i DAAAII ABAAE :Erin
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 0 glines active on the network.
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> ABAAA P O3@x3.test :GLINE *@bad.example.org 1h Spamming the network
+<- Az GL * +*@bad.example.org 3600 1798804855 :<alice> Spamming the network
+<- AzAAA O ABAAA :G-line issued for *@bad.example.org.
+log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GLINE *@bad.example.org 1h Spamming the network
+-> ABAAA P O3@x3.test :GLINE *@*.spam.example.net 3d Open proxies
+<- Az GL * +*@*.spam.example.net 259200 1798804860 :<alice> Open proxies
+<- AzAAA O ABAAA :G-line issued for *@*.spam.example.net.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GLINE *@*.spam.example.net 3d Open proxies
+-> ABAAA P O3@x3.test :GLINE #warez 2h Channel is closed
+<- Az GL * +#warez 7200 1798804865 :<alice> Channel is closed
+<- AzAAA O ABAAA :G-line issued for #warez.
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GLINE #warez 2h Channel is closed
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 3 glines active on the network.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> ABAAA P O3@x3.test :STATS GLINES *@bad.example.org
+<- AzAAA O ABAAA :*@bad.example.org (issued 20s by alice, expires 59m, 40s): Spamming the network
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES *@bad.example.org
+-> ABAAA P O3@x3.test :STATS GLINES *@nothere.example.org
+<- AzAAA O ABAAA :*@nothere.example.org is not a known G-line.
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES *@nothere.example.org
+-> ABAAA P O3@x3.test :GLINE notamask 1h No good
+<- AzAAA O ABAAA :Invalid G-line 'notamask'.
+-> ABAAA P O3@x3.test :GLINE *@* 1h Everybody
+<- AzAAA O ABAAA :Gline *@*?  Now that would be smooth.
+-> ABAAA P O3@x3.test :GLINE *@short.example.org 0 Never
+<- AzAAA O ABAAA :Invalid time span '0'.
+-> ABAAA P O3@x3.test :BLOCK dave
+<- Az GL * +*@192.0.2.7 43200 1798804900 :<alice> G-line requested by alice.
+<- AzAAA O ABAAA :G-line issued for *@192.0.2.7.
+log [12:01:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BLOCK dave
+-> ABAAA P O3@x3.test :BLOCK erin 30m Go away
+<- Az GL * +*@192.0.2.8 1800 1798804905 :<alice> Go away
+<- AzAAA O ABAAA :G-line issued for *@192.0.2.8.
+log [12:01:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BLOCK erin 30m Go away
+-> ABAAA P O3@x3.test :STATS GLINES *@192.0.2.7
+<- AzAAA O ABAAA :*@192.0.2.7 (issued 10s by alice, expires 11h, 59m): G-line requested by alice.
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES *@192.0.2.7
+-> ABAAA P O3@x3.test :STATS GLINES *@192.0.2.8
+<- AzAAA O ABAAA :*@192.0.2.8 (issued 10s by alice, expires 29m, 50s): Go away
+log [12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES *@192.0.2.8
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :BLOCK alice
+<- AzAAA O ABAAA :G-lining alice (*@127.0.0.1) would also hit the IRC operator alice.
+-> ABAAA P O3@x3.test :BLOCK O3
+<- AzAAA O ABAAA :O3 may not be kicked, killed, banned, or deopped.
+-> ABAAA P O3@x3.test :BLOCK nosuchnick
+<- AzAAA O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@192.0.2.8 (issued 35s by alice, expires 29m, 25s): Go away
+<- AzAAA O ABAAA :*@bad.example.org (issued 1m, 25s by alice, expires 58m, 35s): Spamming the network
+<- AzAAA O ABAAA :*@*.spam.example.net (issued 1m, 20s by alice, expires 2d, 23h): Open proxies
+<- AzAAA O ABAAA :*@192.0.2.7 (issued 40s by alice, expires 11h, 59m): G-line requested by alice.
+<- AzAAA O ABAAA :-----------Found   4 Matches------------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :GTRACE PRINT mask subset *@*.example.org
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@bad.example.org (issued 1m, 30s by alice, expires 58m, 30s): Spamming the network
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask subset *@*.example.org
+-> ABAAA P O3@x3.test :GTRACE PRINT mask superset *@host.spam.example.net
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@*.spam.example.net (issued 1m, 30s by alice, expires 2d, 23h): Open proxies
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask superset *@host.spam.example.net
+-> ABAAA P O3@x3.test :GTRACE PRINT mask exact *@bad.example.org
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@bad.example.org (issued 1m, 40s by alice, expires 58m, 20s): Spamming the network
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask exact *@bad.example.org
+-> ABAAA P O3@x3.test :GTRACE PRINT reason *prox*
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@*.spam.example.net (issued 1m, 40s by alice, expires 2d, 23h): Open proxies
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT reason *prox*
+-> ABAAA P O3@x3.test :GTRACE PRINT issuer alice limit 2
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@192.0.2.8 (issued 1m by alice, expires 29m): Go away
+<- AzAAA O ABAAA :*@bad.example.org (issued 1m, 50s by alice, expires 58m, 10s): Spamming the network
+<- AzAAA O ABAAA :-----------Found   5 Matches------------
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT issuer alice limit 2
+-> ABAAA P O3@x3.test :GTRACE COUNT after 1d
+<- AzAAA O ABAAA :-----------Found   1 Matches------------
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE COUNT after 1d
+-> ABAAA P O3@x3.test :GTRACE COUNT before 10s
+<- AzAAA O ABAAA :-----------Found   5 Matches------------
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE COUNT before 10s
+-> ABAAA P O3@x3.test :GTRACE COUNT issuer nobody
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE COUNT issuer nobody
+-> ABAAA P O3@x3.test :GTRACE PRINT colour blue
+<- AzAAA O ABAAA :colour is an invalid search criteria.
+-> ABAAA P O3@x3.test :GTRACE PRINT mask
+<- AzAAA O ABAAA :mask requires more parameters.
+-> ABAAA P O3@x3.test :GTRACE DANCE mask *@*
+<- AzAAA O ABAAA :Unrecognized trace action DANCE.
+-> ABAAA P O3@x3.test :REFRESHG
+<- Az GL * +*@192.0.2.8 1710 1798804995 :<alice> Go away
+<- Az GL * +*@bad.example.org 3455 1798805000 :<alice> Spamming the network
+<- Az GL * +#warez 7065 1798805000 :<alice> Channel is closed
+<- Az GL * +*@*.spam.example.net 259060 1798805000 :<alice> Open proxies
+<- Az GL * +*@192.0.2.7 43100 1798805000 :<alice> G-line requested by alice.
+<- AzAAA O ABAAA :All G-lines refreshed.
+log [12:03:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REFRESHG
+-> ABAAA P O3@x3.test :REFRESHG irc.*
+<- Az GL AB +*@192.0.2.8 1705 1798805000 :<alice> Go away
+<- Az GL AB +*@bad.example.org 3450 1798805005 :<alice> Spamming the network
+<- Az GL AB +#warez 7060 1798805005 :<alice> Channel is closed
+<- Az GL AB +*@*.spam.example.net 259055 1798805005 :<alice> Open proxies
+<- Az GL AB +*@192.0.2.7 43095 1798805005 :<alice> G-line requested by alice.
+<- AzAAA O ABAAA :All G-lines resent to irc.test.
+log [12:03:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REFRESHG irc.*
+-> ABAAA P O3@x3.test :REFRESHG nosuch.*
+<- AzAAA O ABAAA :Server with name nosuch.* does not exist or is not linked.
+-> ABAAA P O3@x3.test :UNGLINE *@bad.example.org
+<- Az GL * -*@bad.example.org 1798805010
+<- AzAAA O ABAAA :G-line removed for *@bad.example.org.
+log [12:03:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNGLINE *@bad.example.org
+-> ABAAA P O3@x3.test :UNGLINE *@bad.example.org
+<- Az GL * -*@bad.example.org 1798805015
+<- AzAAA O ABAAA :Unknown/expired G-line removed for *@bad.example.org.
+log [12:03:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNGLINE *@bad.example.org
+-> ABAAA P O3@x3.test :GTRACE UNGLINE mask *@192.0.2.*
+<- Az GL * -*@192.0.2.8 1798805020
+<- Az GL * -*@192.0.2.7 1798805025
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:03:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE UNGLINE mask *@192.0.2.*
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 2 glines active on the network.
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> ABAAA P O3@x3.test :GSYNC
+<- AzAAA R G :AB
+<- AzAAA O ABAAA :Synchronizing glines from irc.test.
+log [12:03:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GSYNC
+-> AB 247 AzAAA G *@sync1.example.org 1798812000 :Synced from the ircd
+-> AB 247 AzAAA G *@sync2.example.org 1798812000 + :Synced and active
+log debug: Checking for expired bans
+-> AB 247 AzAAA G *@sync3.example.org 1798812000 - :Synced but inactive
+-> AB 219 AzAAA G :End of /STATS report
+-> ABAAA P O3@x3.test :GTRACE PRINT issuer irc.test
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@sync2.example.org (issued 20s by irc.test, expires 1h, 55m): Synced and active
+<- AzAAA O ABAAA :*@sync1.example.org (issued 25s by irc.test, expires 1h, 55m): Synced from the ircd
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:04:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT issuer irc.test
+-> ABAAA P O3@x3.test :GSYNC irc.test
+<- AzAAA R G :AB
+<- AzAAA O ABAAA :Synchronizing glines from irc.test.
+log [12:04:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GSYNC irc.test
+-> ABAAA P O3@x3.test :GSYNC nosuch.test
+<- AzAAA O ABAAA :Server with name nosuch.test does not exist or is not linked.
+-> ABAAA P O3@x3.test :ACCESS bob 100
+log info: Account alice setting oper level for account bob to 100 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 100 access.
+log [12:04:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 100
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :BLOCK dave
+<- Az GL * +*@192.0.2.7 43200 1798805080 :<bob> G-line requested by bob.
+<- AzAAA O ABAAB :G-line issued for *@192.0.2.7.
+log [12:04:45 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: BLOCK dave
+-> ABAAB P O3@x3.test :BLOCK dave 5m Shorter
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :GLINE *@other.example.org 1h Not allowed
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :GTRACE COUNT mask *@*
+<- AzAAA O ABAAB :-----------Found   4 Matches------------
+log [12:05:00 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: GTRACE COUNT mask *@*
+-> ABAAA P O3@x3.test :GLINE *@scratch.example.org 1h For bob to remove
+<- Az GL * +*@scratch.example.org 3600 1798805100 :<alice> For bob to remove
+<- AzAAA O ABAAA :G-line issued for *@scratch.example.org.
+log [12:05:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GLINE *@scratch.example.org 1h For bob to remove
+-> ABAAB P O3@x3.test :UNGLINE *@scratch.example.org
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :GTRACE UNGLINE mask *@scratch.example.org
+<- Az GL * -*@scratch.example.org 1798805110
+<- AzAAA O ABAAB :-----------Found   1 Matches------------
+log [12:05:15 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: GTRACE UNGLINE mask *@scratch.example.org
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 5 glines active on the network.
+log [15:05:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 2 glines active on the network.
+log [15:05:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@192.0.2.7 (issued 3h, 50s by bob, expires 8h, 59m): G-line requested by bob.
+<- AzAAA O ABAAA :*@*.spam.example.net (issued 3h, 4m by alice, expires 2d, 20h): Open proxies
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [15:05:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :GTRACE PRINT mask #*
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [15:05:35 01/05/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask #*
+log debug: Checking for expired bans
+log info: Wrote mondo database to disk.
+log info: Wrote MemoServ database to disk.
+log debug: routing_karma_timer() is running. timer_init=0.
+log debug: routing_karma_timer() scheduling self to run again at 1799247935
+-> ABAAA P O3@x3.test :STATS GLINES
+<- AzAAA O ABAAA :There are 0 glines active on the network.
+log [15:05:40 01/05/2027] (O3:) [alice!alice@host.example.com:alice]: stats GLINES
+-> ABAAA P O3@x3.test :GTRACE COUNT mask *@*
+<- AzAAA O ABAAA :Nothing matched the criteria of your search.
+log [15:05:40 01/05/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE COUNT mask *@*
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

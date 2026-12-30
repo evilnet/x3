@@ -1,0 +1,8 @@
+# ROUTING ADDSERVER with ":" as the server (a port separator and no server
+# name).  X3 crashes copying the missing name.
+%xfail NULL pointer read when ROUTING ADDSERVER is given ":" as the server (opserv_routing_plan_add_server, opserv.c:3161, called from cmd_routing_addserver, opserv.c:4110)
+
+%include include/users.inc
+ABAAA P O3@x3.test :ROUTING ADDPLAN main
+ABAAA P O3@x3.test :ROUTING ADDSERVER main : irc.test
+ABAAA P O3@x3.test :STATS ROUTING main

@@ -1,0 +1,36 @@
+# OpServ RECONNECT, and the refusals of JUMP.  RECONNECT makes X3 leave its
+# uplink and link to it again.  In replay mode there is no socket: X3 sends
+# its goodbye, forgets the network, and sends its introduction again; the
+# script then plays the uplink's side of a new link.
+
+%include include/users.inc
+
+# The uplink in use is "Hub"; the config's other uplink, "Hub-west", is
+# disabled.
+ABAAA P O3@x3.test :STATS UPLINK
+
+# JUMP refusals: the uplink already in use, a disabled one, an unknown one.
+ABAAA P O3@x3.test :JUMP Hub
+ABAAA P O3@x3.test :JUMP Hub-west
+ABAAA P O3@x3.test :JUMP nosuch
+
+# RECONNECT: X3 quits its service bots, sends SQUIT for itself, and starts
+# a new link with PASS and SERVER.
+ABAAA P O3@x3.test :RECONNECT
+
+# The uplink links again and bursts its users.
+PASS :laoo,rpe
+SERVER irc.test 1 1798804800 1798804900 J10 AB]]] +h6 :Test ircd
+AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+AB EB
+AB EA
+
+# The accounts are still there: alice logs in again and uses O3.
+ABAAA P AuthServ@x3.test :AUTH alice secretpw1
+ABAAA P O3@x3.test :STATS LINKS
+ABAAA P O3@x3.test :STATS UPLINK
+
+# Refused: RECONNECT and JUMP need OpServ access 900; bob is not an oper.
+ABAAB P O3@x3.test :RECONNECT
+ABAAB P O3@x3.test :JUMP Hub-west

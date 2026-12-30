@@ -1,0 +1,21 @@
+# ChanServ MERGE with NODELETE: the source channel stays registered after
+# the merge.  The target has no lamers of its own here, and the source's
+# lamer does not arrive in it.
+
+%include include/users.inc
+%include include/channel.inc
+
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :ADDLAMER #test *!*@bad.example.org spam
+ABAAA C #target 1798804900
+ABAAA P X3@x3.test :REGISTER #target
+
+ABAAA P X3@x3.test :MERGE #test #target NODELETE
+ABAAA P X3@x3.test :USERS #target
+ABAAA P X3@x3.test :LAMERS #target
+ABAAA P X3@x3.test :INFO #target
+
+# What is left of the source: a registration with an empty user list.
+ABAAA P X3@x3.test :INFO #test
+ABAAA P X3@x3.test :USERS #test
+ABAAA P X3@x3.test :LAMERS #test

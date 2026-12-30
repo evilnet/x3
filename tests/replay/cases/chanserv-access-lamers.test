@@ -1,0 +1,80 @@
+# ChanServ's stored ban list: ADDLAMER, ADDTIMEDLAMER, DELLAMER, LAMERS and
+# its alias LLIST.  A lamer entry is a ban ChanServ keeps and enforces when
+# a matching user joins; a timed one removes itself.
+#
+# X3 keeps a user it kicked in the channel until the user's server confirms
+# with a PART, as an ircd does, so each kick is followed by that "L" line.
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob op
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAH J #test 1798804830
+
+# ADDLAMER by nick bans the host and kicks; by mask, with a reason.
+ABAAD P X3@x3.test :ADDLAMER #test hank known troublemaker
+ABAAH L #test
+ABAAD P X3@x3.test :ADDLAMER #test *!*@*.spam.example.org spam host
+# Refused: a mask that an existing entry already covers.
+ABAAD P X3@x3.test :ADDLAMER #test *!*@a.spam.example.org
+# The same mask again changes the reason.
+ABAAD P X3@x3.test :ADDLAMER #test *!*@*.spam.example.org spam network
+ABAAD P X3@x3.test :ADDLAMER #test *!*@mail.junk.example.org junk
+# A wider mask replaces the narrower entries it covers.
+ABAAD P X3@x3.test :ADDLAMER #test *!*@*.junk.example.org all of junk
+
+# The ircd's ban is lifted behind ChanServ's back and hank rejoins:
+# ChanServ sets the ban again and kicks him.
+ABAAA M #test -b *!*@bad.example.org
+ABAAH J #test 1798804830
+ABAAH L #test
+
+# ADDTIMEDLAMER: the same with a duration.  A longer duration extends an
+# existing entry.  A shorter one is refused as redundant, but its reason
+# has replaced the entry's reason by then (see LAMERS below).
+ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@timed.example.org 1h for an hour
+ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@timed.example.org 2h for two hours
+ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@timed.example.org 30m for half an hour
+# Refused: under 15 seconds, over two years, and bob (op), who is below
+# the manager level these commands need.
+ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@short.example.org 10s too short
+ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@long.example.org 3y too long
+ABAAB P X3@x3.test :ADDLAMER #test *!*@other.example.org no
+ABAAB P X3@x3.test :DELLAMER #test *!*@timed.example.org
+
+# LAMERS lists them all, or the entries a mask covers, or the entries
+# that match a nick.
+ABAAB P X3@x3.test :LAMERS #test
+ABAAB P X3@x3.test :LLIST #test
+ABAAB P X3@x3.test :LAMERS #test *!*@*.example.org
+ABAAB P X3@x3.test :LAMERS #test *!*@*spam*
+ABAAB P X3@x3.test :LAMERS #test hank
+ABAAB P X3@x3.test :LAMERS #test bob
+ABAAB P X3@x3.test :LAMERS #test nobody
+# Refused: carol has no account.
+ABAAC P X3@x3.test :LAMERS #test
+
+# ADDLAMER on bob, who has access: his host is banned and he loses his
+# op, but users who could invite themselves back (INVITEME) are not kicked.
+ABAAB P X3@x3.test :UP #test
+ABAAD P X3@x3.test :ADDLAMER #test bob behave
+ABAAB P X3@x3.test :LAMERS #test bob
+
+# UNBANME by a manager also deletes the lamer entries that match the
+# caller.  dave is outside the channel when alice adds one for him.
+ABAAD L #test :stepping out
+ABAAA P X3@x3.test :ADDLAMER #test *!dave@* you as well
+ABAAD P X3@x3.test :UNBANME #test
+# UNBANME by bob (op) lifts the ban but leaves the lamer entry.
+ABAAB P X3@x3.test :UNBANME #test
+ABAAB P X3@x3.test :LAMERS #test bob
+
+# DELLAMER by mask and by nick removes the entry and the channel ban.
+ABAAD P X3@x3.test :DELLAMER #test bob
+ABAAD P X3@x3.test :DELLAMER #test *!*@*.junk.example.org
+ABAAD P X3@x3.test :DELLAMER #test hank
+ABAAD P X3@x3.test :DELLAMER #test *!*@never.example.org
+
+# Three hours later the timed entry is gone, from the list and the channel.
+@+3h
+ABAAB P X3@x3.test :LAMERS #test

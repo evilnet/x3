@@ -1,0 +1,18 @@
+# ChanServ SPIN landing on "nickchange": the spinner is renamed to Abused
+# and a number (an SVSNICK to the ircd), and for five minutes a clone
+# introduced by X3 holds the old nick.  The number comes from rand(), which
+# replay mode seeds with the script's start time, so it is the same on every
+# run.
+
+%conf "wheel" ( => "wheel" ("nickchange"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin
+# The nick bob now belongs to the clone, which has no account.
+ABAAA P X3@x3.test :ACCESS #test bob
+# Six minutes later the clone has quit.
+@+6m
+ABAAA P X3@x3.test :ACCESS #test bob

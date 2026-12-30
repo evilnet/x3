@@ -1,0 +1,41 @@
+# What the NoDelete channel setting protects a registration from:
+# UNREGISTER, MOVE, MERGE (as the source), CSUSPEND and expiry.  SEARCH
+# finds such channels with FLAGS NODELETE.
+#
+# The setting can only be turned on with SET.  SET's audit log is turned off
+# (include/set-nolog.inc) to get past the bug recorded in
+# chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+# alice also owns #target, and leaves #test so that only its age matters
+# for expiry.  NoDelete is for staff: alice turns security override on.
+ABAAA C #target 1798804900
+ABAAA P X3@x3.test :REGISTER #target
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :SET #test NODELETE ON
+ABAAA P X3@x3.test :SEARCH PRINT FLAGS NODELETE
+
+# Each of these is refused, with security override on or off.
+ABAAA P X3@x3.test :UNREGISTER #test
+ABAAA P X3@x3.test :MOVE #test #elsewhere
+ABAAA P X3@x3.test :MERGE #test #target
+ABAAA P X3@x3.test :CSUSPEND #test 1h spam
+ABAAA P X3@x3.test :GOD OFF
+ABAAA P X3@x3.test :UNREGISTER #test
+ABAAA P X3@x3.test :MOVE #test #elsewhere
+ABAAA P X3@x3.test :MERGE #test #target
+
+# A NoDelete channel may still be the target of a MERGE.
+ABAAA P X3@x3.test :MERGE #target #test
+
+# 31 days after everyone left, #test is still registered.
+ABAAA L #test :bye
+ABAAB L #test :bye
+ABAAC L #test :bye
+ABAAA P X3@x3.test :EXPIRE
+@+31d
+ABAAA P X3@x3.test :EXPIRE
+ABAAA P X3@x3.test :INFO #test

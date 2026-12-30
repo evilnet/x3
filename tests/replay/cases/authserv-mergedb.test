@@ -1,0 +1,45 @@
+# AuthServ MERGEDB (OpServ level 999): load accounts from a database file.
+# The file is one X3 wrote itself: for this test the NickServ database is
+# kept in its own file in the run directory instead of the combined one,
+# and the periodic save (every 30 minutes) writes it.  Accounts that were
+# unregistered after the save come back from the file.
+#
+# Every account in the file is gone again before the merge, because
+# merging over an account that still exists is a use-after-free (see
+# authserv-bug-mergedb-existing).
+
+%conf "NickServ" { "mondo_section" "NickServ"; }; => "NickServ" { "filename" "authserv-accounts.db"; "frequency" "30m"; };
+# The time the merge took.
+%mask (?<=in )\d+\.\d+(?= seconds)
+
+%include include/users.inc
+ABAAB P AuthServ@x3.test :SET INFO Saved to disk
+ABAAB P AuthServ@x3.test :ADDMASK bob@other.example.net
+
+# The periodic save writes alice and bob to the file.
+@+31m
+ABAAA P AuthServ@x3.test :STATUS
+
+# After the save, a second root account is made for dave, another IRC
+# operator, who then removes alice's account; bob removes his own.
+AB N dave 1 1798807000 dave fourth.example.org +io B]AAAE ABAAD :Dave
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OREGISTER admin secretpw9 dave
+ABAAA P AuthServ@x3.test :OSET *admin LEVEL 1000
+ABAAB P AuthServ@x3.test :MERGEDB authserv-accounts.db
+ABAAB P AuthServ@x3.test :UNREGISTER secretpw2
+ABAAD P O3@x3.test :GOD ON
+ABAAD P AuthServ@x3.test :OUNREGISTER *alice FORCE
+ABAAD P AuthServ@x3.test :STATUS
+
+# MERGEDB: a file that does not exist is reported; the saved file brings
+# both accounts back as they were saved, alice's OpServ level included.
+ABAAD P AuthServ@x3.test :MERGEDB no-such-file.db
+ABAAD P AuthServ@x3.test :MERGEDB authserv-accounts.db
+ABAAD P AuthServ@x3.test :STATUS
+ABAAD P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAD P AuthServ@x3.test :ACCOUNTINFO *alice
+
+# The restored password works for a new client.
+AB N erin 1 1798807100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+ABAAE P AuthServ@x3.test :AUTH bob secretpw2

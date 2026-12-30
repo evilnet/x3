@@ -1,0 +1,15 @@
+# REROUTE asks the network to connect a server that the active routing plan
+# lists but that is not linked.  When the server has not linked 30 seconds
+# later, the timeout handler frees its record of the attempt and then looks
+# the server name up through the freed record.
+%xfail use after free of the pending connection's server name when a REROUTE connect times out (routing_handle_connect_failure, opserv.c:3898)
+
+%include include/users.inc
+ABAAA P O3@x3.test :ROUTING ADDPLAN main
+ABAAA P O3@x3.test :ROUTING ADDSERVER main irc.test:7700 x3.test
+ABAAA P O3@x3.test :ROUTING ADDSERVER main far.test:7701 irc.test
+ABAAA P O3@x3.test :ROUTING SET ACTIVE main
+ABAAA P O3@x3.test :REROUTE C
+ABAAA P O3@x3.test :STATS UPLINK
+@+1m
+ABAAA P O3@x3.test :STATS UPLINK

@@ -1,0 +1,200 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P X3@x3.test :NOREGISTER
+<- AzAAD O ABAAB :You must have security override (helping mode) on to use this command.
+-> ABAAA P X3@x3.test :NOREGISTER
+<- AzAAD O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:00:55 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :NOREGISTER
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :Nothing matched the criteria of your search.
+-> ABAAA P X3@x3.test :NOREGISTER #warez 0 illegal content
+<- AzAAD O ABAAA :#warez has been added to the do-not-register list.
+log [12:01:05 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: NOREGISTER #warez 0 illegal content
+-> ABAAA P X3@x3.test :NOREGISTER #*sex* 2h adult channels are not allowed
+<- AzAAD O ABAAA :#*sex* has been added to the do-not-register list.
+log [12:01:10 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: NOREGISTER #*sex* 2h adult channels are not allowed
+-> ABAAA P X3@x3.test :NOREGISTER *bob 0 abused his last channel
+<- AzAAD O ABAAA :*bob has been added to the do-not-register list.
+log [12:01:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: NOREGISTER *bob 0 abused his last channel
+-> ABAAA P X3@x3.test :NOREGISTER warez 0 no channel prefix
+<- AzAAD O ABAAA :warez is not a valid channel name or *account.
+-> ABAAA P X3@x3.test :NOREGISTER *nobody 0 no such account
+<- AzAAD O ABAAA :Account nobody has not been registered.
+-> ABAAA P X3@x3.test :NOREGISTER #other soon bad duration
+<- AzAAD O ABAAA :Invalid time span 'soon'.
+-> ABAAA P X3@x3.test :NOREGISTER #other 1h
+<- AzAAD O ABAAA :Invalid time span '1h'.
+-> ABAAA P X3@x3.test :NOREGISTER
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :*bob is do-not-register (set 01 Jan 2027 by alice): abused his last channel
+<- AzAAD O ABAAA :#warez is do-not-register (set 01 Jan 2027 by alice): illegal content
+<- AzAAD O ABAAA :#*sex* is do-not-register (set 01 Jan 2027 by alice; expires 01 Jan 2027): adult channels are not allowed
+<- AzAAD O ABAAA :-----------Found   3 Matches------------
+-> ABAAA P X3@x3.test :NOREGISTER #sexy
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :#*sex* is do-not-register (set 01 Jan 2027 by alice; expires 01 Jan 2027): adult channels are not allowed
+-> ABAAA P X3@x3.test :NOREGISTER *bob
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :*bob is do-not-register (set 01 Jan 2027 by alice): abused his last channel
+-> ABAAA P X3@x3.test :NOREGISTER #fine
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Nothing matched the criteria of your search.
+-> ABAAA P X3@x3.test :GOD OFF
+<- AzAAD O ABAAA :Security override has been disabled.
+log [12:02:00 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
+log debug: Checking for expired bans
+-> ABAAB C #bobs 1798804900
+-> ABAAB P X3@x3.test :REGISTER #bobs
+<- AzAAD O ABAAB :Only network staff may register #bobs.
+-> ABAAA C #warez 1798804900
+-> ABAAA P X3@x3.test :REGISTER #warez
+<- AzAAD O ABAAA :Only network staff may register #warez.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:02:25 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :REGISTER #bobs bob
+<- AzAAD O ABAAA :*bob is do-not-register (set 01 Jan 2027 by alice): abused his last channel
+-> ABAAA P X3@x3.test :REGISTER #bobs bob FORCE
+<- AzAAD J #bobs 1798804900
+<- Az M #bobs +tno AzAAD 1798804900
+<- AzAAD M #bobs +R 1798804900
+<- AzAAD O ABAAA :bob now has ownership of #bobs.
+<- AzAAB O ABAAA :#bobs registered to bob by alice.
+log [12:02:35 01/01/2027] (X3:#bobs) [alice!alice@host.example.com:alice]: REGISTER bob FORCE
+-> ABAAA P X3@x3.test :GOD OFF
+<- AzAAD O ABAAA :Security override has been disabled.
+log [12:02:40 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAB P X3@x3.test :MOVE #bobs #sexy
+<- AzAAD O ABAAB :Only network staff may move #sexy.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [12:02:50 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :MOVE #bobs #sexy
+<- AzAAD O ABAAA :*bob is do-not-register (set 01 Jan 2027 by alice): abused his last channel
+<- AzAAD O ABAAA :#*sex* is do-not-register (set 01 Jan 2027 by alice; expires 01 Jan 2027): adult channels are not allowed
+-> ABAAA P X3@x3.test :MOVE #bobs #sexy FORCE
+<- AzAAD M #bobs -Rz 1798804900
+<- AzAAD C #sexy 1798804975
+<- AzAAD M #sexy +o AzAAD 1798804975
+<- AzAAD M #sexy +R 1798804975
+<- AzAAD L #bobs :Channel moved to #sexy by alice.
+<- AzAAB O ABAAA :#bobs moved to #sexy by alice.
+<- AzAAD O ABAAA :Channel registration has been moved to #sexy.
+log [12:03:00 01/01/2027] (X3:#bobs) [alice!alice@host.example.com:alice]: MOVE #sexy FORCE
+-> ABAAA P X3@x3.test :INFO #sexy
+<- AzAAD O ABAAA :Information About #sexy
+<- AzAAD O ABAAA :----------------------------------------
+<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Mode Lock:           +tn
+<- AzAAD O ABAAA :Record Visitors:     2
+<- AzAAD O ABAAA :Owner:               bob
+<- AzAAD O ABAAA :Total User Count:    1
+<- AzAAD O ABAAA :Lamer Count:         0
+<- AzAAD O ABAAA :Visited:             35s ago.
+<- AzAAD O ABAAA :Registered:          35s ago.
+<- AzAAD O ABAAA :Registrar:           alice
+<- AzAAD O ABAAA :#*sex* is do-not-register (set 01 Jan 2027 by alice; expires 01 Jan 2027): adult channels are not allowed
+<- AzAAD O ABAAA :---------------End of Info--------------
+-> ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL *
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :*bob is do-not-register (set 01 Jan 2027 by alice): abused his last channel
+<- AzAAD O ABAAA :#warez is do-not-register (set 01 Jan 2027 by alice): illegal content
+<- AzAAD O ABAAA :#*sex* is do-not-register (set 01 Jan 2027 by alice; expires 01 Jan 2027): adult channels are not allowed
+<- AzAAD O ABAAA :-----------Found   3 Matches------------
+log [12:03:10 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH PRINT CHANNEL *
+-> ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL #warez
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :#warez is do-not-register (set 01 Jan 2027 by alice): illegal content
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+log [12:03:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH PRINT CHANNEL #warez
+-> ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL \*bob
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :*bob is do-not-register (set 01 Jan 2027 by alice): abused his last channel
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+log [12:03:20 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH PRINT CHANNEL \*bob
+-> ABAAA P X3@x3.test :DNRSEARCH COUNT SETTER alice REASON *not?allowed*
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+log [12:03:25 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH COUNT SETTER alice REASON *not?allowed*
+-> ABAAA P X3@x3.test :DNRSEARCH COUNT EXPIRES <3h
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+log [12:03:30 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH COUNT EXPIRES <3h
+-> ABAAA P X3@x3.test :DNRSEARCH PRINT SET >1m LIMIT 1
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :*bob is do-not-register (set 01 Jan 2027 by alice): abused his last channel
+<- AzAAD O ABAAA :-----------Found   3 Matches------------
+log [12:03:35 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH PRINT SET >1m LIMIT 1
+-> ABAAA P X3@x3.test :DNRSEARCH COUNT SETTER bob
+<- AzAAD O ABAAA :Nothing matched the criteria of your search.
+log [12:03:40 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH COUNT SETTER bob
+-> ABAAA P X3@x3.test :DNRSEARCH DELETE CHANNEL *
+<- AzAAD O ABAAA :DELETE is not a recognized do-not-register action.
+-> ABAAA P X3@x3.test :DNRSEARCH PRINT COLOUR blue
+<- AzAAD O ABAAA :COLOUR is an invalid search criteria.
+-> ABAAA P X3@x3.test :DNRSEARCH PRINT CHANNEL
+<- AzAAD O ABAAA :CHANNEL requires more parameters.
+-> ABAAA P X3@x3.test :ALLOWREGISTER #warez
+<- AzAAD O ABAAA :#warez has been removed from the do-not-register list.
+log [12:04:00 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: ALLOWREGISTER #warez
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :ALLOWREGISTER #warez
+<- AzAAD O ABAAA :#warez is not in the do-not-register list.
+-> ABAAA P X3@x3.test :ALLOWREGISTER *bob
+<- AzAAD O ABAAA :*bob has been removed from the do-not-register list.
+log [12:04:10 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: ALLOWREGISTER *bob
+-> ABAAA P X3@x3.test :NOREGISTER #temp 1d short lived
+<- AzAAD O ABAAA :#temp has been added to the do-not-register list.
+log [15:04:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: NOREGISTER #temp 1d short lived
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+-> ABAAA P X3@x3.test :GOD ON
+<- AzAAD O ABAAA :Security override has been enabled.
+log [15:04:20 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P X3@x3.test :NOREGISTER
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :#temp is do-not-register (set 01 Jan 2027 by alice; expires 02 Jan 2027): short lived
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+-> ABAAA P X3@x3.test :DNRSEARCH REMOVE CHANNEL #t*
+<- AzAAD O ABAAA :#temp has been removed from the do-not-register list.
+<- AzAAD O ABAAA :-----------Found   1 Matches------------
+log [15:04:30 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: DNRSEARCH REMOVE CHANNEL #t*
+-> ABAAA P X3@x3.test :NOREGISTER
+<- AzAAD O ABAAA :The following do-not-registers were found:
+<- AzAAD O ABAAA :Nothing matched the criteria of your search.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #sexy -Rz 1798804975
+<- AzAAD L #sexy :#sexy terminating.
+<- AzAAB O ABAAA :#sexy terminating.

@@ -1,0 +1,35 @@
+# MemoServ memo expiry.  Memos older than message_expiry (30 days in the
+# example config) are deleted, with their history entries, by a timer that
+# runs every message_expiry and by the staff command EXPIRE.
+
+%include include/users.inc
+%include include/memoserv-setup.inc
+
+ABAAB P MemoServ@x3.test :EXPIRY
+
+# "old memo" is sent on day 0, "newer memo" on day 2.
+ABAAA P MemoServ@x3.test :SEND bob old memo
+@+2d
+ABAAA P MemoServ@x3.test :SEND bob newer memo
+ABAAB P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :STATUS
+
+# EXPIRE is for opers: bob is refused.  For alice it finds nothing old enough.
+ABAAB P MemoServ@x3.test :EXPIRE
+ABAAA P MemoServ@x3.test :EXPIRE
+
+# Day 31: the timer set for day 30 runs.  "old memo" is 31 days old and goes,
+# together with its history entry (counted as two expired); "newer memo" is
+# 29 days old and stays.
+@+29d
+ABAAB P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :HISTORY
+ABAAA P MemoServ@x3.test :STATUS
+
+# Day 33: "newer memo" is now 31 days old, and the timer is not due again
+# until day 61.  EXPIRE removes it.
+@+2d
+ABAAA P MemoServ@x3.test :EXPIRE
+ABAAB P MemoServ@x3.test :LIST
+ABAAA P MemoServ@x3.test :HISTORY
+ABAAA P MemoServ@x3.test :STATUS

@@ -1,0 +1,74 @@
+# ChanServ channel notes: CREATENOTE and REMOVENOTE for note types (who may
+# set a note, who may see it, maximum length), NOTE to set, show and list
+# notes, DELNOTE, and the notes shown by INFO.
+
+%include include/users.inc
+%include include/channel.inc
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+
+# Note types are made by staff with OpServ access 800: bob is refused.
+ABAAB P X3@x3.test :CREATENOTE url channel op all 100
+
+# Three types: "url" set by channel ops, seen by all; "motto" set by
+# whoever may change settings (SET SETTERS), seen by channel users;
+# "staffnote" set by staff with override on, seen by staff.
+ABAAA P X3@x3.test :CREATENOTE url channel op all 100
+ABAAA P X3@x3.test :CREATENOTE motto setter channel_users 60
+ABAAA P X3@x3.test :CREATENOTE staffnote privileged 600 privileged 200
+# Refused: an unknown channel level, set-access keyword, visibility keyword,
+# and a length outside 20-450.
+ABAAA P X3@x3.test :CREATENOTE bad channel emperor all 100
+ABAAA P X3@x3.test :CREATENOTE bad nobody all 100
+ABAAA P X3@x3.test :CREATENOTE bad setter everyone 100
+ABAAA P X3@x3.test :CREATENOTE bad setter all 5
+
+# NOTE with no note set yet; an unknown type; a type with no note here.
+ABAAB P X3@x3.test :NOTE #test
+ABAAB P X3@x3.test :NOTE #test nosuch
+ABAAB P X3@x3.test :NOTE #test url
+
+# bob, an op, sets the url note and then replaces it.  carol, with no
+# access, may not set it.  bob is not a setter (owner by default), so bob
+# may not set the motto; alice may.
+ABAAB P X3@x3.test :NOTE #test url http://example.com/test
+ABAAB P X3@x3.test :NOTE #test url http://example.com/newer
+ABAAC P X3@x3.test :NOTE #test url http://example.org/carol
+ABAAB P X3@x3.test :NOTE #test motto we are the best
+ABAAA P X3@x3.test :NOTE #test motto we are the best
+# The staff note needs security override to set.
+ABAAA P X3@x3.test :NOTE #test staffnote owner was warned about spam
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :NOTE #test staffnote owner was warned about spam
+ABAAA P X3@x3.test :GOD OFF
+
+# Who sees what.  alice (oper) sees all three, bob (channel user) two,
+# carol (no access) only the url note; the staff note's type is unknown to
+# bob.  INFO shows the same notes to each.
+ABAAA P X3@x3.test :NOTE #test
+ABAAB P X3@x3.test :NOTE #test
+ABAAC P X3@x3.test :NOTE #test
+ABAAC P X3@x3.test :NOTE #test url
+ABAAC P X3@x3.test :NOTE #test motto
+ABAAB P X3@x3.test :NOTE #test staffnote
+ABAAA P X3@x3.test :INFO #test
+ABAAC P X3@x3.test :INFO #test
+
+# CREATENOTE on an existing type changes it: a shorter maximum length cuts
+# the notes already set.
+ABAAA P X3@x3.test :CREATENOTE url channel op all 20
+ABAAA P X3@x3.test :NOTE #test url
+
+# DELNOTE: carol has no access to the channel, bob may not delete the
+# motto (bob could not set it), and deletes the url note.
+ABAAC P X3@x3.test :DELNOTE #test url
+ABAAB P X3@x3.test :DELNOTE #test motto
+ABAAB P X3@x3.test :DELNOTE #test url
+ABAAB P X3@x3.test :DELNOTE #test url
+
+# REMOVENOTE: an unused type goes at once, an unknown one is refused, a
+# type still in use needs FORCE, which deletes its notes too.
+ABAAA P X3@x3.test :REMOVENOTE url
+ABAAA P X3@x3.test :REMOVENOTE url
+ABAAA P X3@x3.test :REMOVENOTE motto
+ABAAA P X3@x3.test :REMOVENOTE motto FORCE
+ABAAA P X3@x3.test :NOTE #test

@@ -1,0 +1,222 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N SpamServ 1 1798804800 SpamServ x3.test +oik AAAAAA AzAAE :Anti Spam Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAF :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +smtinO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE,AzAAF
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P SpamServ@x3.test :REGISTER #test
+<- AzAAE J #test 1798804830
+<- Az M #test +o AzAAE 1798804830
+<- AzAAB O ABAAA :SpamServ (channel #test) registered by alice.
+<- AzAAE O ABAAA :Channel #test registered.
+log [12:01:10 01/01/2027] (SpamServ:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 10
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+<- Az AC ABAAD R dave 1798804880
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:25 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:dave]: REGISTER dave **** dave@example.org
+-> ABAAD J #test 1798804830
+-> ABAAA P X3@x3.test :ADDUSER #test *dave 300
+<- AzAAD O ABAAA :Added dave to the #test user list with access Manager (300).
+log [12:01:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave 300
+-> ABAAB P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAB :Trusted Accounts
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :Account         Added By   Time
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :---------End of Trusted Accounts--------
+log [12:01:40 01/01/2027] (SpamServ:) [bob!bob@other.example.net:bob]: LISTTRUST #test
+-> ABAAD P SpamServ@x3.test :ADDTRUST *bob #test
+<- AzAAE O ABAAD :Added bob to the trusted-accounts list for channel #test.
+log [12:01:45 01/01/2027] (SpamServ:) [dave!dave@fourth.example.org:dave]: ADDTRUST *bob #test
+-> ABAAD P SpamServ@x3.test :ADDTRUST dave #test
+<- AzAAE O ABAAD :Added dave to the trusted-accounts list for channel #test.
+log [12:01:50 01/01/2027] (SpamServ:) [dave!dave@fourth.example.org:dave]: ADDTRUST dave #test
+-> ABAAB P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAB :Trusted Accounts
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :Account         Added By   Time
+<- AzAAE O ABAAB :----------------------------------------
+<- AzAAE O ABAAB :bob             dave       set 15s ago
+<- AzAAE O ABAAB :dave            dave       set 10s ago
+<- AzAAE O ABAAB :---------End of Trusted Accounts--------
+log [12:01:55 01/01/2027] (SpamServ:) [bob!bob@other.example.net:bob]: LISTTRUST #test
+-> ABAAD P SpamServ@x3.test :ADDTRUST bob #test
+<- AzAAE O ABAAD :Account bob is already trusted.
+log debug: Checking for expired bans
+-> ABAAD P SpamServ@x3.test :ADDTRUST *nobody #test
+<- AzAAE O ABAAD :Account nobody has not been registered.
+-> ABAAD P SpamServ@x3.test :ADDTRUST carol #test
+<- AzAAE O ABAAD :carol must first authenticate with AuthServ.
+-> ABAAD P SpamServ@x3.test :ADDTRUST *bob #OperServ
+<- AzAAE O ABAAD :#OperServ has not been registered with SpamServ.
+-> ABAAD P SpamServ@x3.test :ADDTRUST *bob #nosuchchannel
+<- AzAAE O ABAAD :#nosuchchannel has not been registered with SpamServ.
+-> ABAAB P SpamServ@x3.test :ADDTRUST *bob #test
+<- AzAAE O ABAAB :You lack sufficient access to use this command.
+-> ABAAC P SpamServ@x3.test :ADDTRUST *bob #test
+<- AzAAE O ABAAC :You must first authenticate with AuthServ.
+-> ABAAD P SpamServ@x3.test :ADDTRUST *bob
+<- AzAAE O ABAAD :ADDTRUST requires more parameters.
+<- AzAAE O ABAAD :/msg SpamServ ADDTRUST <nick/*account> <#channel>
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAD P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAD :Trusted Accounts
+<- AzAAE O ABAAD :----------------------------------------
+<- AzAAE O ABAAD :Account         Added By   Time
+<- AzAAE O ABAAD :----------------------------------------
+<- AzAAE O ABAAD :bob             dave       set 1h, 1m ago
+<- AzAAE O ABAAD :dave            dave       set 1h, 55s ago
+<- AzAAE O ABAAD :---------End of Trusted Accounts--------
+log [13:02:40 01/01/2027] (SpamServ:) [dave!dave@fourth.example.org:dave]: LISTTRUST #test
+-> ABAAB P SpamServ@x3.test :DELTRUST *bob #test
+<- AzAAE O ABAAB :You lack sufficient access to use this command.
+-> ABAAD P SpamServ@x3.test :DELTRUST *bob #test
+<- AzAAE O ABAAD :Removed bob from channel #test trusted-account list.
+log [13:02:50 01/01/2027] (SpamServ:) [dave!dave@fourth.example.org:dave]: DELTRUST *bob #test
+-> ABAAD P SpamServ@x3.test :DELTRUST *bob #test
+<- AzAAE O ABAAD :Account bob is not trusted.
+-> ABAAD P SpamServ@x3.test :DELTRUST *alice #test
+<- AzAAE O ABAAD :Account #test is not trusted.
+-> ABAAD P SpamServ@x3.test :DELTRUST *bob #nosuchchannel
+<- AzAAE O ABAAD :#nosuchchannel has not been registered with SpamServ.
+-> ABAAD P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAD :Trusted Accounts
+<- AzAAE O ABAAD :----------------------------------------
+<- AzAAE O ABAAD :Account         Added By   Time
+<- AzAAE O ABAAD :----------------------------------------
+<- AzAAE O ABAAD :dave            dave       set 1h, 1m ago
+<- AzAAE O ABAAD :---------End of Trusted Accounts--------
+log [13:03:10 01/01/2027] (SpamServ:) [dave!dave@fourth.example.org:dave]: LISTTRUST #test
+-> ABAAD P SpamServ@x3.test :OADDTRUST *bob global
+<- AzAAE O ABAAD :You must have security override (helping mode) on to use this command.
+-> ABAAA P SpamServ@x3.test :OADDTRUST *bob global
+<- AzAAE O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P SpamServ@x3.test :LISTTRUST global
+<- AzAAE O ABAAA :You must have security override (helping mode) on to use this command.
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [13:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P SpamServ@x3.test :OADDTRUST *bob global
+<- AzAAE O ABAAA :Added bob to the global trusted-accounts list
+log [13:03:35 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADDTRUST *bob global
+-> ABAAA P SpamServ@x3.test :OADDTRUST bob global
+<- AzAAE O ABAAA :Account bob is already trusted.
+-> ABAAA P SpamServ@x3.test :LISTTRUST global
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :bob             alice      set 15s ago
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:03:45 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST global
+-> ABAAA P SpamServ@x3.test :ODELTRUST *bob global
+<- AzAAE O ABAAA :Removed bob from channel global trusted-account list.
+log [13:03:50 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: ODELTRUST *bob global
+-> ABAAA P SpamServ@x3.test :ODELTRUST *bob global
+<- AzAAE O ABAAA :Account global is not trusted.
+-> ABAAA P SpamServ@x3.test :LISTTRUST global
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:04:00 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST global
+-> ABAAA P X3@x3.test :DELUSER #test *alice
+<- AzAAD O ABAAA :Deleted alice (with access 500) from the #test user list.
+log [13:04:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: DELUSER *alice
+-> ABAAA P SpamServ@x3.test :OADDTRUST *bob #test
+<- AzAAE O ABAAA :Added bob to the trusted-accounts list for channel #test.
+log [13:04:10 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADDTRUST *bob #test
+-> ABAAA P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :bob             alice      set 10s ago
+<- AzAAE O ABAAA :dave            dave       set 1h, 2m ago
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:04:15 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST #test
+-> ABAAA P SpamServ@x3.test :ODELTRUST *bob #test
+<- AzAAE O ABAAA :Removed bob from channel #test trusted-account list.
+log [13:04:20 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: ODELTRUST *bob #test
+-> ABAAA P SpamServ@x3.test :ODELTRUST *nobody #test
+<- AzAAE O ABAAA :Account nobody has not been registered.
+-> ABAAA P SpamServ@x3.test :OADDTRUST *bob #nosuchchannel
+<- AzAAE O ABAAA : has not been registered with SpamServ.
+-> ABAAA P SpamServ@x3.test :ODELTRUST *bob #OperServ
+<- AzAAE O ABAAA :#OperServ has not been registered with SpamServ.
+log debug: Checking for expired bans
+-> ABAAA P SpamServ@x3.test :OADDTRUST *bob global
+<- AzAAE O ABAAA :Added bob to the global trusted-accounts list
+log [13:04:40 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADDTRUST *bob global
+-> ABAAA P SpamServ@x3.test :OADDTRUST *bob #test
+<- AzAAE O ABAAA :Added bob to the trusted-accounts list for channel #test.
+log [13:04:45 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADDTRUST *bob #test
+-> ABAAA P SpamServ@x3.test :LISTTRUST global
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:04:50 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST global
+-> ABAAA P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :bob             alice      set 15s ago
+<- AzAAE O ABAAA :dave            dave       set 1h, 3m ago
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:04:55 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST #test
+-> ABAAA P SpamServ@x3.test :LISTTRUST #nosuchchannel
+<- AzAAE O ABAAA :#nosuchchannel has not been registered with SpamServ.
+-> ABAAA P SpamServ@x3.test :LISTTRUST
+<- AzAAE O ABAAA :LISTTRUST requires more parameters.
+<- AzAAE O ABAAA :/msg SpamServ LISTTRUST <#channel/global>
+-> ABAAC P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAC :You must first authenticate with AuthServ.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.

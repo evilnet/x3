@@ -1,0 +1,227 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB C #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ABAAA P O3@x3.test :ACCESS
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+-> ABAAA P O3@x3.test :ACCESS bob
+<- AzAAA O ABAAA :bob (account bob) has 0 access.
+-> ABAAA P O3@x3.test :ACCESS *bob
+<- AzAAA O ABAAA :*bob (account bob) has 0 access.
+-> ABAAA P O3@x3.test :ACCESS carol
+<- AzAAA O ABAAA :carol must first authenticate with AuthServ.
+-> ABAAA P O3@x3.test :ACCESS *
+<- AzAAA O ABAAA :----------------------------------------------------------------------
+<- AzAAA O ABAAA :Account Level Account Level Account Level Account Level Account Level 
+<- AzAAA O ABAAA :----------------------------------------------------------------------
+<- AzAAA O ABAAA :alice    1000
+<- AzAAA O ABAAA :----------------------------End (1 rows)------------------------------
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS *
+-> ABAAA P O3@x3.test :ACCESS bob 300
+log info: Account alice setting oper level for account bob to 300 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 300 access.
+log [12:01:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 300
+-> ABAAA P O3@x3.test :ACCESS *
+<- AzAAA O ABAAA :----------------------------------------------------------------------
+<- AzAAA O ABAAA :Account Level Account Level Account Level Account Level Account Level 
+<- AzAAA O ABAAA :----------------------------------------------------------------------
+<- AzAAA O ABAAA :alice    1000 bob       300
+<- AzAAA O ABAAA :----------------------------End (2 rows)------------------------------
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS *
+-> ABAAA P O3@x3.test :ACCESS alice 900
+<- AzAAA O ABAAA :Please ask someone else to demote you.
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+-> ABAAB P O3@x3.test :ACCESS
+<- AzAAA O ABAAB :O3 is a privileged service.
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :ACCESS
+<- AzAAA O ABAAB :bob (account bob) has 300 access.
+-> ABAAB P O3@x3.test :MARK carol sneaky
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :ACCESS bob 500
+<- AzAAA O ABAAB :Access denied.
+<- AzAAA O ABAAB :bob (account bob) has 300 access.
+-> ABAAB P O3@x3.test :ACCESS alice 10
+<- AzAAA O ABAAB :Access denied.
+<- AzAAA O ABAAB :alice (account alice) has 1000 access.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :WHOIS bob
+<- AzAAA O ABAAA :Nick         : bob
+<- AzAAA O ABAAA :Host         : bob@other.example.net
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 127.0.0.2
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +oi (registered account) 
+<- AzAAA O ABAAA :Info         : Bob
+<- AzAAA O ABAAA :Numnick      : ABAAB
+<- AzAAA O ABAAA :Server       : irc.test
+<- AzAAA O ABAAA :Account      : bob
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 2m, 5s
+<- AzAAA O ABAAA :Channels     : @#lobby 
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS bob
+-> ABAAA P O3@x3.test :WHOIS *ABAAC
+<- AzAAA O ABAAA :Nick         : carol
+<- AzAAA O ABAAA :Host         : carol@third.example.org
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 127.0.0.3
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i 
+<- AzAAA O ABAAA :Info         : Carol
+<- AzAAA O ABAAA :Numnick      : ABAAC
+<- AzAAA O ABAAA :Server       : irc.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 2m, 10s
+<- AzAAA O ABAAA :Channels     : #lobby 
+log [12:02:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS *ABAAC
+-> ABAAA P O3@x3.test :WHOIS O3
+<- AzAAA O ABAAA :Nick         : O3
+<- AzAAA O ABAAA :Host         : O3@X3.AfterNET.Services
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : ::
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +oik 
+<- AzAAA O ABAAA :Info         : Oper Service Bot
+<- AzAAA O ABAAA :Numnick      : AzAAA
+<- AzAAA O ABAAA :Server       : x3.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 2m, 15s
+<- AzAAA O ABAAA :Channels     : @#TheOps @#OperServ 
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS O3
+-> ABAAA P O3@x3.test :WHOIS nosuchnick
+<- AzAAA O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :MARK carol sneaky
+<- Az MARK carol DNSBL +m sneaky.third.example.org
+<- Az MARK carol DNSBL_DATA sneaky
+<- Az FAKE ABAAC sneaky.third.example.org
+<- Az MODE carol +x
+<- AzAAA O ABAAA :Set the MARK.
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MARK carol sneaky
+-> ABAAA P O3@x3.test :MARK carol not_valid!
+<- AzAAA O ABAAA :Sorry, marks must contain only letters, numbers, and dashes ('-').
+-> ABAAA P O3@x3.test :MARK nosuchnick sneaky
+<- AzAAA O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :MARK alice staff
+<- Az MARK alice DNSBL +m staff.host.example.com
+<- Az MARK alice DNSBL_DATA staff
+<- Az FAKE ABAAA staff.host.example.com
+<- Az MODE alice +x
+<- AzAAA O ABAAA :Set the MARK.
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MARK alice staff
+-> ABAAA P O3@x3.test :WHOIS carol
+<- AzAAA O ABAAA :Nick         : carol
+<- AzAAA O ABAAA :Host         : carol@third.example.org
+<- AzAAA O ABAAA :Fakehost     : sneaky.third.example.org
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 127.0.0.3
+<- AzAAA O ABAAA :Mark         : sneaky
+<- AzAAA O ABAAA :Marks        : staff
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i 
+<- AzAAA O ABAAA :Info         : Carol
+<- AzAAA O ABAAA :Numnick      : ABAAC
+<- AzAAA O ABAAA :Server       : irc.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 2m, 45s
+<- AzAAA O ABAAA :Channels     : #lobby 
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS carol
+-> ABAAA P O3@x3.test :PRIVSET carol +CHAN_LIMIT
+<- Az PRIVS ABAAC +CHAN_LIMIT
+<- AzAAA O ABAAA :Privilege flag +CHAN_LIMIT has been set
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: PRIVSET carol +CHAN_LIMIT
+-> ABAAA P O3@x3.test :PRIVSET carol SHOW_INVIS
+<- Az PRIVS ABAAC +SHOW_INVIS
+<- AzAAA O ABAAA :Privilege flag SHOW_INVIS has been set
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: PRIVSET carol SHOW_INVIS
+-> ABAAA P O3@x3.test :PRIVSET carol -CHAN_LIMIT
+<- Az PRIVS ABAAC -CHAN_LIMIT
+<- AzAAA O ABAAA :Privilege flag -CHAN_LIMIT has been unset
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: PRIVSET carol -CHAN_LIMIT
+-> ABAAA P O3@x3.test :PRIVSET carol +NO_SUCH_PRIV
+<- AzAAA O ABAAA :Unknown privilege flag +NO_SUCH_PRIV, see /msg O3 HELP PRIVFLAGS for a flag list
+-> ABAAA P O3@x3.test :PRIVSET nosuchnick +CHAN_LIMIT
+<- AzAAA O ABAAA :User with nick nosuchnick does not exist.
+-> ABAAA P O3@x3.test :SVSJOIN carol #elsewhere
+<- Az SJ ABAAC #elsewhere 1798804990
+<- AzAAA O ABAAA :Sent the SVSJOIN.
+log [12:03:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SVSJOIN carol #elsewhere
+-> ABAAC C #elsewhere 1798804990
+-> ABAAA P O3@x3.test :SVSJOIN carol #elsewhere
+<- AzAAA O ABAAA :carol is already in #elsewhere.
+-> ABAAA P O3@x3.test :SVSJOIN carol elsewhere
+<- AzAAA O ABAAA :The channel name you specified is not a valid channel name.
+-> ABAAA P O3@x3.test :SVSPART carol #elsewhere
+<- Az SP ABAAC #elsewhere
+<- AzAAA O ABAAA :Sent the SVSPART.
+log [12:03:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SVSPART carol #elsewhere
+-> ABAAC L #elsewhere
+-> ABAAA P O3@x3.test :SVSPART bob #nosuchchan
+<- AzAAA O ABAAA :The channel name you specified does not exist.
+-> ABAAA P O3@x3.test :SVSNICK carol caroline
+<- Az SN ABAAC caroline 1798805025
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SVSNICK carol caroline
+-> ABAAC N caroline 1798805030
+-> ABAAA P O3@x3.test :SVSNICK caroline 9lives
+<- AzAAA O ABAAA :9lives is an invalid nickname.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :WHOIS caroline
+<- AzAAA O ABAAA :Nick         : caroline
+<- AzAAA O ABAAA :Host         : carol@third.example.org
+<- AzAAA O ABAAA :Fakehost     : sneaky.third.example.org
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 127.0.0.3
+<- AzAAA O ABAAA :Mark         : sneaky
+<- AzAAA O ABAAA :Marks        : staff
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i 
+<- AzAAA O ABAAA :Info         : Carol
+<- AzAAA O ABAAA :Numnick      : ABAAC
+<- AzAAA O ABAAA :Server       : irc.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : SHOW_INVIS 
+<- AzAAA O ABAAA :Nick Age     : 15s
+<- AzAAA O ABAAA :Channels     : #lobby 
+log [12:04:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS caroline
+-> ABAAA P O3@x3.test :SVSPART alice #lobby
+<- AzAAA O ABAAA :O3 does not seem to be on #lobby.
+-> ABAAA P O3@x3.test :SVSNICK O3 Oper
+<- AzAAA O ABAAA :O3 is an invalid target for SVSNICK.
+-> ABAAA P O3@x3.test :SVSJOIN O3 #lobby
+<- AzAAA O ABAAA :O3 is an invalid target for SVSJOIN.
+-> ABAAA P O3@x3.test :SVSPART O3 #TheOps
+<- AzAAA O ABAAA :O3 is an invalid target for SVSPART.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

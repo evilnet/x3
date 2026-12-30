@@ -1,0 +1,68 @@
+# OpServ DEFCON: showing the level, setting each of the levels 4, 3, 2, 1
+# and 5 as the example configuration defines them, and one effect of each:
+# refused registrations and mode changes and a smaller clone limit (4), +r
+# forced on every channel (3), services deaf to non-opers (2), new clients
+# G-lined (1).  The level falls back to 5 by itself after DefConTimeOut (15m).
+
+%include include/users.inc
+ABAAB C #lobby 1798804840
+ABAAC J #lobby 1798804840
+
+# Level 5 is the normal state.
+ABAAA P O3@x3.test :DEFCON
+
+# Level 4.  Non-opers cannot register accounts or channels.  A channel mode
+# change by one (bob's +m) is not applied by X3; OpServ answers with a
+# notice, a MODE that carries no modes, so the ircd keeps the +m, and
+# DefConChanModes (+r).  An oper (alice) is not restricted.
+ABAAA P O3@x3.test :DEFCON 4
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+ABAAB P X3@x3.test :REGISTER #lobby
+ABAAB M #lobby +m
+ABAAA C #staffroom 1798804840
+ABAAA P X3@x3.test :REGISTER #staffroom
+
+# Level 4 also lowers the clone limit to DefConSessionLimit (2): the second
+# client from an address brings the warning, the third the G-line.
+AB N nat1 1 1798804840 nat cafe.example.com +i DAAAIH ABAAD :Nat
+AB N nat2 1 1798804840 nat cafe.example.com +i DAAAIH ABAAE :Nat
+AB N nat3 1 1798804840 nat cafe.example.com +i DAAAIH ABAAF :Nat
+
+# Level 3 adds DefConChanModes (+r) on every channel.
+ABAAA P O3@x3.test :DEFCON 3
+
+# Level 2: services ignore non-opers without a word.  bob gets no answer,
+# alice does.
+ABAAA P O3@x3.test :DEFCON 2
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+ABAAA P O3@x3.test :ACCESS
+
+# Level 1: a new client gets its host G-lined for DefConGlineExpire (5m),
+# unless it is an oper.
+ABAAA P O3@x3.test :DEFCON 1
+AB N newbie 1 1798804840 new dsl.example.org +i DAAAIK ABAAG :Newbie
+AB N admin2 1 1798804840 adm staff.example.org +io DAAAIL ABAAH :Another oper
+ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+
+# Naming the current level, or no level, only shows the settings.  Levels
+# outside 1-5 are refused.
+ABAAA P O3@x3.test :DEFCON 1
+ABAAA P O3@x3.test :DEFCON 0
+ABAAA P O3@x3.test :DEFCON 9
+ABAAA P O3@x3.test :DEFCON high
+
+# bob is an oper with access 800, below the 900 DEFCON needs.
+ABAAA P O3@x3.test :ACCESS bob 800
+ABAAB M bob +o
+ABAAB P O3@x3.test :DEFCON 5
+
+# Level 5 by hand: the forced channel modes are taken off again and users
+# are told that services are back.  carol can register now.
+ABAAA P O3@x3.test :DEFCON 5
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+
+# Left alone at level 3, DefCon returns to level 5 after 15 minutes.
+ABAAA P O3@x3.test :DEFCON 3
+ABAAA P O3@x3.test :ACCESS
+@+20m
+ABAAA P O3@x3.test :DEFCON

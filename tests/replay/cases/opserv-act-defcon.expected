@@ -1,0 +1,192 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB C #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ABAAA P O3@x3.test :DEFCON
+<- AzAAA O ABAAA :DefCon is at level 5 and allowing everything
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON
+-> ABAAA P O3@x3.test :DEFCON 4
+<- AzAAA O ABAAA :DefCon is at level 4 and enforcing:
+<- AzAAA O ABAAA :No Channel Registrations
+<- AzAAA O ABAAA :No Nickname/Account Registrations
+<- AzAAA O ABAAA :No Channel Mode Changes
+<- AzAAA O ABAAA :Forcing Reduced Session: 2
+<- AzAAB O ABAAA :alice is changing the DefCon level to 4
+log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 4
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+<- AzAAC O ABAAC :You cannot register new accounts at this time, please try again soon
+-> ABAAB P X3@x3.test :REGISTER #lobby
+<- AzAAD O ABAAB :You cannot register new channels at this time, please try again soon.
+-> ABAAB M #lobby +m
+<- AzAAA O ABAAB :Channel modes cannot be changed due to DefCon level 4 in effect, please try again soon
+<- AzAAA M #lobby  1798804840
+<- AzAAA M #lobby +r 1798804840
+-> ABAAA C #staffroom 1798804840
+-> ABAAA P X3@x3.test :REGISTER #staffroom
+<- AzAAD J #staffroom 1798804840
+<- Az M #staffroom +tno AzAAD 1798804840
+<- AzAAD M #staffroom +R 1798804840
+<- AzAAB O ABAAA :#staffroom registered to alice by alice.
+log [12:01:25 01/01/2027] (X3:#staffroom) [alice!alice@host.example.com:alice]: REGISTER
+-> AB N nat1 1 1798804840 nat cafe.example.com +i DAAAIH ABAAD :Nat
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N nat2 1 1798804840 nat cafe.example.com +i DAAAIH ABAAE :Nat
+<- AzAAA O ABAAD :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+<- AzAAA O ABAAE :WARNING: You have connected the maximum permitted number of clients from one IP address (clones).  If you connect any more, your host will be temporarily banned from the network.
+-> AB N nat3 1 1798804840 nat cafe.example.com +i DAAAIH ABAAF :Nat
+<- Az GL * +*@192.0.2.7 7200 1798804895 :AUTO <O3> Excessive connections from a single host.
+-> ABAAA P O3@x3.test :DEFCON 3
+<- AzAAA O ABAAA :DefCon is at level 3 and enforcing:
+<- AzAAA O ABAAA :No Channel Registrations
+<- AzAAA O ABAAA :No Nickname/Account Registrations
+<- AzAAA O ABAAA :No Channel Mode Changes
+<- AzAAA O ABAAA :Forcing Channel Mode(s): +r
+<- AzAAA O ABAAA :Forcing Reduced Session: 2
+<- AzAAB O ABAAA :alice is changing the DefCon level to 3
+<- AzAAA M #Help +r 1798804800
+<- AzAAA M #lobby +r 1798804840
+<- AzAAA M #Operations +r 1798804800
+<- AzAAA M #OperServ +r 1798804800
+<- AzAAA M #staffroom +r 1798804840
+<- AzAAA M #TheOps +r 1798804800
+log [12:01:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 3
+-> ABAAA P O3@x3.test :DEFCON 2
+<- AzAAA O ABAAA :DefCon is at level 2 and enforcing:
+<- AzAAA O ABAAA :No Channel Registrations
+<- AzAAA O ABAAA :No Nickname/Account Registrations
+<- AzAAA O ABAAA :No Channel Mode Changes
+<- AzAAA O ABAAA :Forcing Channel Mode(s): +r
+<- AzAAA O ABAAA :Forcing Reduced Session: 2
+<- AzAAA O ABAAA :Allowing Services Communication With Opers Only AND Silently Ignoring Regular Users
+<- AzAAB O ABAAA :alice is changing the DefCon level to 2
+log [12:01:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 2
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+-> ABAAA P O3@x3.test :ACCESS
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :DEFCON 1
+<- AzAAA O ABAAA :DefCon is at level 1 and enforcing:
+<- AzAAA O ABAAA :No Channel Registrations
+<- AzAAA O ABAAA :No Nickname/Account Registrations
+<- AzAAA O ABAAA :No Channel Mode Changes
+<- AzAAA O ABAAA :Forcing Channel Mode(s): +r
+<- AzAAA O ABAAA :Forcing Reduced Session: 2
+<- AzAAA O ABAAA :Allowing Services Communication With Opers Only AND Silently Ignoring Regular Users
+<- AzAAA O ABAAA :Glining New Clients
+<- AzAAB O ABAAA :alice is changing the DefCon level to 1
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 1
+-> AB N newbie 1 1798804840 new dsl.example.org +i DAAAIK ABAAG :Newbie
+<- Az GL * +*@dsl.example.org 300 1798804925 :<O3> This network is currently not accepting connections, please try again later
+<- AzAAB O ABAAA :New user count record: 12
+-> AB N admin2 1 1798804840 adm staff.example.org +io DAAAIL ABAAH :Another oper
+-> ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@dsl.example.org (issued 15s by O3, expires 4m, 45s): This network is currently not accepting connections, please try again later
+<- AzAAA O ABAAA :*@192.0.2.7 (issued 45s by O3, expires 1h, 59m): Excessive connections from a single host.
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :DEFCON 1
+<- AzAAA O ABAAA :DefCon is at level 1 and enforcing:
+<- AzAAA O ABAAA :No Channel Registrations
+<- AzAAA O ABAAA :No Nickname/Account Registrations
+<- AzAAA O ABAAA :No Channel Mode Changes
+<- AzAAA O ABAAA :Forcing Channel Mode(s): +r
+<- AzAAA O ABAAA :Forcing Reduced Session: 2
+<- AzAAA O ABAAA :Allowing Services Communication With Opers Only AND Silently Ignoring Regular Users
+<- AzAAA O ABAAA :Glining New Clients
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 1
+-> ABAAA P O3@x3.test :DEFCON 0
+<- AzAAA O ABAAA :DefCon level 0 is invalid, please choose a value between 1 and 5
+-> ABAAA P O3@x3.test :DEFCON 9
+<- AzAAA O ABAAA :DefCon level 9 is invalid, please choose a value between 1 and 5
+-> ABAAA P O3@x3.test :DEFCON high
+<- AzAAA O ABAAA :DefCon level 0 is invalid, please choose a value between 1 and 5
+-> ABAAA P O3@x3.test :ACCESS bob 800
+log info: Account alice setting oper level for account bob to 800 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 800 access.
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 800
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :DEFCON 5
+<- AzAAA O ABAAB :Access denied.
+-> ABAAA P O3@x3.test :DEFCON 5
+<- AzAAA O ABAAA :DefCon is at level 5 and allowing everything
+<- AzAAB O $* :Services are now back to normal, sorry for any inconvenience
+<- AzAAB O ABAAH :alice is changing the DefCon level to 5
+<- AzAAB O ABAAA :alice is changing the DefCon level to 5
+<- AzAAB O ABAAB :alice is changing the DefCon level to 5
+<- AzAAA M #Help -r 1798804800
+<- AzAAA M #lobby -r 1798804840
+<- AzAAA M #Operations -r 1798804800
+<- AzAAA M #OperServ -r 1798804800
+<- AzAAA M #staffroom -r 1798804840
+<- AzAAA M #TheOps -r 1798804800
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 5
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
+<- Az AC ABAAC R carol 1798804980
+<- AzAAC O ABAAC :Account has been registered to you.
+log [12:03:05 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol **** carol@example.org
+-> ABAAA P O3@x3.test :DEFCON 3
+<- AzAAA O ABAAA :DefCon is at level 3 and enforcing:
+<- AzAAA O ABAAA :No Channel Registrations
+<- AzAAA O ABAAA :No Nickname/Account Registrations
+<- AzAAA O ABAAA :No Channel Mode Changes
+<- AzAAA O ABAAA :Forcing Channel Mode(s): +r
+<- AzAAA O ABAAA :Forcing Reduced Session: 2
+<- AzAAB O ABAAH :alice is changing the DefCon level to 3
+<- AzAAB O ABAAA :alice is changing the DefCon level to 3
+<- AzAAB O ABAAB :alice is changing the DefCon level to 3
+<- AzAAA M #Help +r 1798804800
+<- AzAAA M #lobby +r 1798804840
+<- AzAAA M #Operations +r 1798804800
+<- AzAAA M #OperServ +r 1798804800
+<- AzAAA M #staffroom +r 1798804840
+<- AzAAA M #TheOps +r 1798804800
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 3
+-> ABAAA P O3@x3.test :ACCESS
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+log debug: Checking for expired bans
+<- AzAAB O $* :Services are now back to normal, sorry for any inconvenience
+<- AzAAB O ABAAH :The DefCon has changed back to level 5 (timeout)
+<- AzAAB O ABAAA :The DefCon has changed back to level 5 (timeout)
+<- AzAAB O ABAAB :The DefCon has changed back to level 5 (timeout)
+<- AzAAA M #Help -r 1798804800
+<- AzAAA M #lobby -r 1798804840
+<- AzAAA M #Operations -r 1798804800
+<- AzAAA M #OperServ -r 1798804800
+<- AzAAA M #staffroom -r 1798804840
+<- AzAAA M #TheOps -r 1798804800
+-> ABAAA P O3@x3.test :DEFCON
+<- AzAAA O ABAAA :DefCon is at level 5 and allowing everything
+log [12:23:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #staffroom -Rz 1798804840
+<- AzAAD L #staffroom :#staffroom terminating.
+<- AzAAB O ABAAA :#staffroom terminating.
+<- AzAAB O ABAAH :#staffroom terminating.
+<- AzAAB O ABAAB :#staffroom terminating.

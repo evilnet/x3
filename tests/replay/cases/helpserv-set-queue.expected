@@ -1,0 +1,245 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804845
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804850
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:55 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804855
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804860
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:05 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804865
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:10 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAB C #helpdesk 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAF J #helpdesk 1798804830
+-> ABAAC J #helpdesk 1798804830
+-> ABAAE J #helpdesk 1798804830
+-> ABAAA P O3@x3.test :BIND O3 helpserv *helpserv.helpserv
+<- AzAAA O ABAAA :New command helpserv bound to O3.
+log [12:01:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 helpserv *helpserv.helpserv
+-> ABAAA P O3@x3.test :HELPSERV REGISTER HelpBot #helpdesk *bob
+<- Az N HelpBot 1 1798804900 HelpBot x3.test +oik AAAAAA AzAAF :Help Queue Manager
+<- AzAAF J #helpdesk 1798804830
+<- Az M #helpdesk +o AzAAF 1798804830
+<- AzAAA O ABAAA :bob now has ownership of bot HelpBot.
+<- AzAAB O ABAAA :HelpServ HelpBot (#helpdesk) registered to bob by alice.
+-> ABAAB P HelpBot@x3.test :ADDHELPER dave
+<- AzAAF O ABAAB :Added new Helper dave to the user list.
+log [12:01:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: ADDHELPER dave
+-> ABAAB P HelpBot@x3.test :SET AUTOVOICE
+<- AzAAF O ABAAB :AutoVoice        Off
+-> ABAAB P HelpBot@x3.test :SET AUTOVOICE on
+<- AzAAF O ABAAB :AutoVoice        On
+log [12:02:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET AUTOVOICE on
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :SET AUTODEVOICE
+<- AzAAF O ABAAB :AutoDevoice      Off
+-> ABAAB P HelpBot@x3.test :SET AUTODEVOICE on
+<- AzAAF O ABAAB :AutoDevoice      On
+log [12:02:10 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET AUTODEVOICE on
+-> ABAAC P HelpBot@x3.test :Please help.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#1:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:10 UTC (10s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Please help.
+<- AzAAF O ABAAC :Your helper for request ID#1 is dave (Current nick: dave)
+<- AzAAF M #helpdesk +v ABAAC 1798804830
+log [12:02:20 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAD P HelpBot@x3.test :CLOSE 1
+<- AzAAF O ABAAD :Request 1 has been closed.
+<- AzAAF M #helpdesk -v ABAAC 1798804830
+log [12:02:25 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: CLOSE 1
+-> ABAAE P HelpBot@x3.test :Please help me too.
+<- AzAAF O ABAAE :Your message has been recorded and assigned request ID#2. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#2:
+<- AzAAF O ABAAD : - Nick erin / Account erin
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:25 UTC (10s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   Please help me too.
+<- AzAAF O ABAAE :Your helper for request ID#2 is dave (Current nick: dave)
+<- AzAAF M #helpdesk +v ABAAE 1798804830
+log [12:02:35 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAE P HelpBot@x3.test :@closereq All good.
+<- AzAAF O ABAAE :Request 2 has been closed.
+<- AzAAF M #helpdesk -v ABAAE 1798804830
+-> ABAAC P HelpBot@x3.test :One more thing.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#3. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD P HelpBot@x3.test :NEXT
+<- AzAAF O ABAAD :You have been assigned request ID#3:
+<- AzAAF O ABAAD : - Nick carol / Not authed
+<- AzAAF O ABAAD : - Opened at Fri, 01 Jan 2027 12:02:40 UTC (10s ago)
+<- AzAAF O ABAAD : - Message:
+<- AzAAF O ABAAD :   One more thing.
+<- AzAAF O ABAAC :Your helper for request ID#3 is dave (Current nick: dave)
+<- AzAAF M #helpdesk +v ABAAC 1798804830
+log [12:02:50 01/01/2027] (HelpBot:#helpdesk) [dave:dave]: NEXT
+-> ABAAD L #helpdesk
+<- AzAAF O ABAAC :Your helper for request ID#3 has parted #helpdesk, so your request is no longer being handled by them. It has been placed near the front of the unhandled request queue, based on how long ago your request was opened.
+<- AzAAF M #helpdesk -v ABAAC 1798804830
+-> ABAAD J #helpdesk 1798804830
+-> ABAAB P HelpBot@x3.test :CLOSE 3
+<- AzAAF O ABAAB :Request 3 has been closed.
+log [12:03:05 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE 3
+-> ABAAB P HelpBot@x3.test :SET AUTOVOICE off
+<- AzAAF O ABAAB :AutoVoice        Off
+log [12:03:10 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET AUTOVOICE off
+-> ABAAB P HelpBot@x3.test :SET AUTODEVOICE off
+<- AzAAF O ABAAB :AutoDevoice      Off
+log [12:03:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET AUTODEVOICE off
+-> ABAAB P HelpBot@x3.test :SET REQMAXLEN
+<- AzAAF O ABAAB :ReqMaxLen        0
+-> ABAAB P HelpBot@x3.test :SET REQMAXLEN 2
+<- AzAAF O ABAAB :ReqMaxLen        2
+log [12:03:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET REQMAXLEN 2
+-> ABAAC P HelpBot@x3.test :Line one.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#4. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAC P HelpBot@x3.test :Line two.
+-> ABAAC P HelpBot@x3.test :Line three.
+<- AzAAF O ABAAC :Sorry, but your request has reached the maximum number of lines. Please wait to be assigned to a helper and continue explaining your request to them.
+-> ABAAB P HelpBot@x3.test :SHOW carol
+<- AzAAF O ABAAB :Request ID#4:
+<- AzAAF O ABAAB : - Nick carol / Not authed
+<- AzAAF O ABAAB : - Opened at Fri, 01 Jan 2027 12:03:25 UTC (20s ago)
+<- AzAAF O ABAAB : - Message:
+<- AzAAF O ABAAB :   Line one.
+<- AzAAF O ABAAB :   Line two.
+log [12:03:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SHOW carol
+-> ABAAB P HelpBot@x3.test :CLOSE carol
+<- AzAAF O ABAAB :Request 4 has been closed.
+log [12:03:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE carol
+-> ABAAB P HelpBot@x3.test :SET REQMAXLEN 0
+<- AzAAF O ABAAB :ReqMaxLen        0
+log [12:03:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET REQMAXLEN 0
+-> ABAAB P HelpBot@x3.test :SET IDWRAP
+<- AzAAF O ABAAB :IDWrap           0
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :SET IDWRAP 7
+<- AzAAF O ABAAB :IDWrap           7
+log [12:04:05 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET IDWRAP 7
+-> ABAAC P HelpBot@x3.test :Request five.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#5. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAB P HelpBot@x3.test :CLOSE carol
+<- AzAAF O ABAAB :Request 5 has been closed.
+log [12:04:15 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE carol
+-> ABAAC P HelpBot@x3.test :Request six.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#6. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAB P HelpBot@x3.test :CLOSE carol
+<- AzAAF O ABAAB :Request 6 has been closed.
+log [12:04:25 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE carol
+-> ABAAC P HelpBot@x3.test :Request seven.
+<- AzAAF O ABAAC :Your message has been recorded and assigned request ID#7. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAE P HelpBot@x3.test :After the wrap.
+<- AzAAF O ABAAE :Your message has been recorded and assigned request ID#1. A helper should contact you shortly. The oldest unhandled request has been waiting for 5s. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAB P HelpBot@x3.test :LIST
+<- AzAAF O ABAAB :Listing all unassigned requests (2 in list).
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :ID# User  Helper       Time open User status 
+<- AzAAF O ABAAB :---------------------------------------------
+<- AzAAF O ABAAB :  1 erin  (Unassigned) 10s       Online
+<- AzAAF O ABAAB :  7 carol (Unassigned) 15s       Online
+<- AzAAF O ABAAB :---------------End (2 rows)------------------
+log [12:04:40 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: LIST
+-> ABAAB P HelpBot@x3.test :CLOSE 7
+<- AzAAF O ABAAB :Request 7 has been closed.
+log [12:04:45 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE 7
+-> ABAAB P HelpBot@x3.test :CLOSE 1
+<- AzAAF O ABAAB :Request 1 has been closed.
+log [12:04:50 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: CLOSE 1
+-> ABAAB P HelpBot@x3.test :SET IDWRAP 0
+<- AzAAF O ABAAB :IDWrap           0
+log [12:04:55 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET IDWRAP 0
+-> ABAAB P HelpBot@x3.test :SET REQONJOIN
+<- AzAAF O ABAAB :ReqOnJoin        Off
+-> ABAAB P HelpBot@x3.test :SET REQONJOIN on
+<- AzAAF O ABAAB :ReqOnJoin        On
+log [12:05:05 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET REQONJOIN on
+-> ABAAC L #helpdesk
+-> ABAAC J #helpdesk 1798804830
+<- AzAAF O ABAAC :Welcome to #helpdesk. You have been assigned request ID#2. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAD L #helpdesk
+-> ABAAD J #helpdesk 1798804830
+-> ABAAC P HelpBot@x3.test :I was sent here by a friend.
+-> ABAAB P HelpBot@x3.test :SHOW carol
+<- AzAAF O ABAAB :Request ID#2:
+<- AzAAF O ABAAB : - Nick carol / Not authed
+<- AzAAF O ABAAB : - Opened at Fri, 01 Jan 2027 12:05:10 UTC (25s ago)
+<- AzAAF O ABAAB : - Message:
+<- AzAAF O ABAAB :   I was sent here by a friend.
+log [12:05:35 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SHOW carol
+-> ABAAC L #helpdesk
+<- AzAAF O ABAAC :You have left #helpdesk. Your help request (ID#2) has been deleted.
+-> ABAAE L #helpdesk
+-> ABAAE J #helpdesk 1798804830
+<- AzAAF O ABAAE :Welcome to #helpdesk. You have been assigned request ID#3. A helper should contact you shortly. There are no other unhandled requests. Everything you tell me until you are helped (or you leave #helpdesk) will be recorded. If you part #helpdesk, your request will be lost.
+-> ABAAE L #helpdesk
+-> ABAAB P HelpBot@x3.test :LIST all
+<- AzAAF O ABAAB :Listing all requests (0 in list).
+<- AzAAF O ABAAB :There are no matching requests.
+log [12:06:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: LIST all
+log debug: Checking for expired bans
+-> ABAAB P HelpBot@x3.test :SET
+<- AzAAF O ABAAB :HelpServ Queue Options:
+<- AzAAF O ABAAB :PageTarget       None
+<- AzAAF O ABAAB :AlertPageTarget  None
+<- AzAAF O ABAAB :StatusPageTarget None
+<- AzAAF O ABAAB :PageType         None
+<- AzAAF O ABAAB :AlertPageType    None
+<- AzAAF O ABAAB :StatusPageType   None
+<- AzAAF O ABAAB :Greeting         None
+<- AzAAF O ABAAB :ReqOpened        None
+<- AzAAF O ABAAB :ReqAssigned      None
+<- AzAAF O ABAAB :ReqClosed        None
+<- AzAAF O ABAAB :IdleDelay        0 (Disabled)
+<- AzAAF O ABAAB :WhineDelay       0 (Disabled)
+<- AzAAF O ABAAB :WhineInterval    0 (Disabled)
+<- AzAAF O ABAAB :EmptyInterval    0 (Disabled)
+<- AzAAF O ABAAB :StaleDelay       0 (Disabled)
+<- AzAAF O ABAAB :ReqPersist       part
+<- AzAAF O ABAAB :HelperPersist    part
+<- AzAAF O ABAAB :Notification     None
+<- AzAAF O ABAAB :IDWrap           0
+<- AzAAF O ABAAB :ReqMaxLen        0
+<- AzAAF O ABAAB :PrivmsgOnly      Off
+<- AzAAF O ABAAB :ReqOnJoin        On
+<- AzAAF O ABAAB :AutoVoice        Off
+<- AzAAF O ABAAB :AutoDevoice      Off
+<- AzAAF O ABAAB :JoinTotal        Off
+<- AzAAF O ABAAB :AlertNew         Off
+log [12:06:00 01/01/2027] (HelpBot:#helpdesk) [bob:bob]: SET
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

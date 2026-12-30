@@ -1,0 +1,13 @@
+# ChanServ SPIN landing on "shun": a shun on the spinner's host for 2 to 12
+# minutes.  The length comes from rand(), which replay mode seeds with the
+# script's start time, so it is the same on every run.
+
+%conf "wheel" ( => "wheel" ("shun"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin
+# The shun is in OpServ's list.
+ABAAA P O3@x3.test :STRACE COUNT MASK *@other.example.net

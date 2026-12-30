@@ -1,0 +1,78 @@
+# ChanServ DELUSER and the DEL* aliases, the mass deletes (MDELOWNER,
+# MDELCOOWNER, MDELMANAGER, MDELOP, MDELHALFOP, MDELPEON, MDELPAL) and
+# DELETEME.
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob coowner
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAA P X3@x3.test :ADDUSER #test erin op
+ABAAA P X3@x3.test :ADDUSER #test frank halfop
+ABAAA P X3@x3.test :ADDUSER #test gina peon
+
+# DELUSER with a level deletes only if the user has that level.
+ABAAA P X3@x3.test :DELUSER #test manager erin
+ABAAA P X3@x3.test :DELUSER #test op erin
+# Without a level; by account name.
+ABAAA P X3@x3.test :DELUSER #test *frank
+
+# Refused: someone who is not on the list, and someone who outranks you.
+ABAAA P X3@x3.test :DELUSER #test erin
+ABAAD P X3@x3.test :DELUSER #test bob
+
+# The aliases are DELUSER with the level filled in.
+ABAAA P X3@x3.test :DELCOOWNER #test bob
+ABAAA P X3@x3.test :DELMANAGER #test dave
+ABAAA P X3@x3.test :DELPEON #test gina
+ABAAA P X3@x3.test :ADDUSER #test gina pal
+ABAAA P X3@x3.test :DELPAL #test gina
+ABAAA P X3@x3.test :ADDUSER #test erin op
+ABAAA P X3@x3.test :DELOP #test erin
+# An owner can only be deleted by staff with security override on.
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :ADDOWNER #test frank
+ABAAA P X3@x3.test :DELOWNER #test frank
+ABAAA P X3@x3.test :GOD off
+ABAAA P X3@x3.test :USERS #test
+
+# Mass deletes take an account-name glob and delete the matching users at
+# one level.  Refill the list first: two users at each level below owner.
+ABAAA P X3@x3.test :ADDUSER #test bob coowner
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAA P X3@x3.test :ADDUSER #test erin op
+ABAAA P X3@x3.test :ADDUSER #test frank op
+ABAAA P X3@x3.test :ADDUSER #test gina peon
+ABAAA P X3@x3.test :MDELOP #test e*
+ABAAA P X3@x3.test :OLIST #test
+ABAAA P X3@x3.test :MDELOP #test *
+ABAAA P X3@x3.test :ADDUSER #test erin halfop
+ABAAA P X3@x3.test :MDELHALFOP #test *
+ABAAA P X3@x3.test :MDELPEON #test *
+ABAAA P X3@x3.test :ADDUSER #test gina pal
+ABAAA P X3@x3.test :MDELPAL #test g?na
+ABAAA P X3@x3.test :MDELMANAGER #test *
+ABAAA P X3@x3.test :MDELCOOWNER #test *
+ABAAA P X3@x3.test :USERS #test
+
+# Refused: bob, a manager, may not mass-delete managers.
+ABAAA P X3@x3.test :ADDUSER #test bob manager
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAB P X3@x3.test :MDELMANAGER #test *
+
+# MDELOWNER is for staff with security override on.  The mask keeps alice.
+ABAAA P X3@x3.test :MDELOWNER #test f*
+ABAAA P X3@x3.test :GOD on
+ABAAA P X3@x3.test :ADDOWNER #test frank
+ABAAA P X3@x3.test :MDELOWNER #test f*
+ABAAA P X3@x3.test :GOD off
+ABAAA P X3@x3.test :WLIST #test
+
+# DELETEME asks for a confirmation code (derived from the account and
+# channel names) and removes the caller when given it.  An owner may not use
+# it, nor may carol, who has no access to delete.
+ABAAB P X3@x3.test :DELETEME #test
+ABAAB P X3@x3.test :DELETEME #test 00000000
+ABAAB P X3@x3.test :DELETEME #test 8dce26c0
+ABAAA P X3@x3.test :DELETEME #test
+ABAAC P X3@x3.test :DELETEME #test
+ABAAA P X3@x3.test :USERS #test

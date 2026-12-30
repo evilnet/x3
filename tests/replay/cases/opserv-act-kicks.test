@@ -1,0 +1,73 @@
+# OpServ commands that remove users from a channel or move OpServ and opers
+# in and out of one: KICK, KICKBAN, FORCEKICK, KICKALL, KICKBANALL, JOIN,
+# PART, INVITE, INVITEME.  The channels are not registered with ChanServ.
+
+# X3 keeps a kicked user in the channel until the user's server confirms the
+# kick with a PART, so the script sends that PART after each kick.
+
+%include include/users.inc
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+
+ABAAB C #lobby 1798804840
+ABAAC J #lobby 1798804840
+ABAAD J #lobby 1798804840
+
+# INVITE invites the oper who asks; it is refused once she is in the channel.
+ABAAA P O3@x3.test :INVITE #lobby
+ABAAA J #lobby 1798804840
+ABAAA P O3@x3.test :INVITE #lobby
+
+# INVITEME invites to the debug channel (#TheOps), the oper or a given nick.
+ABAAA P O3@x3.test :INVITEME
+ABAAA P O3@x3.test :INVITEME bob
+ABAAA P O3@x3.test :INVITEME nosuchnick
+
+# KICK with a reason, then with the default reason; then a nick that is not
+# in the channel.
+ABAAA P O3@x3.test :KICK #lobby dave You have been warned
+ABAAD L #lobby
+ABAAD J #lobby 1798804840
+ABAAA P O3@x3.test :KICK #lobby dave
+ABAAD L #lobby
+ABAAA P O3@x3.test :KICK #lobby dave
+
+# KICKBAN bans the nick's hostmask and kicks.
+ABAAD J #lobby 1798804840
+ABAAA P O3@x3.test :KICKBAN #lobby dave Out you go
+ABAAD L #lobby
+ABAAA P O3@x3.test :CHANINFO #lobby
+
+# FORCEKICK sends the same KICK for a user on another server.
+ABAAA P O3@x3.test :FORCEKICK #lobby carol Forced out
+ABAAC L #lobby
+ABAAA P O3@x3.test :FORCEKICK #lobby carol
+
+# JOIN brings OpServ into an existing channel as an op, or creates one.
+ABAAA P O3@x3.test :JOIN #lobby
+ABAAA P O3@x3.test :JOIN #lobby
+ABAAA P O3@x3.test :JOIN #brandnew
+ABAAA P O3@x3.test :CHANINFO #brandnew
+ABAAA P O3@x3.test :PART #brandnew
+ABAAA P O3@x3.test :PART #lobby Done here
+ABAAA P O3@x3.test :PART #lobby
+
+# KICKALL kicks everyone whose OpServ access is below the oper's own: bob,
+# carol and dave go, alice stays.  OpServ joins for the kicks and leaves again.
+ABAAC J #lobby 1798804840
+ABAAD J #lobby 1798804840
+ABAAA P O3@x3.test :KICKALL #lobby Clearing the room
+ABAAD L #lobby
+ABAAC L #lobby
+ABAAB L #lobby
+ABAAA P O3@x3.test :CHANINFO #lobby
+
+# KICKBANALL also sets +b *!*@* first.
+ABAAB J #lobby 1798804840
+ABAAC J #lobby 1798804840
+ABAAA P O3@x3.test :KICKBANALL #lobby
+ABAAC L #lobby
+ABAAB L #lobby
+ABAAA P O3@x3.test :CHANINFO #lobby
+
+# carol is not an oper.
+ABAAC P O3@x3.test :KICKALL #lobby

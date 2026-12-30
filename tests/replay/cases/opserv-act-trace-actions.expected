@@ -1,0 +1,277 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+-> AC N dave 2 1798804800 dave dsl-7.fourth.example.com +i DAAAIH ACAAA :Dave
+-> AC N erin 2 1798804800 erin dsl-8.fourth.example.com +iw DAAAII ACAAB : Erin
+-> AC N frank 2 1798804800 frank 192.0.2.9 +i DAAAIJ ACAAC :frank
+-> AC N grace 2 1798804800 ~grace 192.0.2.9 +i DAAAIJ ACAAD :Grace
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+-> AC EA
+-> ABAAB C #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ACAAA J #lobby 1798804840
+-> ACAAB J #lobby 1798804840
+-> ACAAC J #lobby 1798804840
+-> ABAAB M #lobby +vo ACAAA ACAAB
+-> ABAAA P O3@x3.test :TRACE PRIVMSG server leaf.test reason Server maintenance in five minutes
+<- AzAAA P ACAAA :Server maintenance in five minutes
+<- AzAAA P ACAAB :Server maintenance in five minutes
+<- AzAAA P ACAAC :Server maintenance in five minutes
+<- AzAAA P ACAAD :Server maintenance in five minutes
+<- AzAAA O ABAAA :There were    4 matches
+log [12:01:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRIVMSG server leaf.test reason Server maintenance in five minutes
+-> ABAAA P O3@x3.test :TRACE NOTICE channel @#lobby reason Please keep the channel tidy
+<- AzAAA O ABAAB :Please keep the channel tidy
+<- AzAAA O ACAAB :Please keep the channel tidy
+<- AzAAA O ABAAA :There were    2 matches
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE NOTICE channel @#lobby reason Please keep the channel tidy
+-> ABAAA P O3@x3.test :TRACE NOTICE nick grace
+<- AzAAA O ABAAA :There were    1 matches
+log [12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE NOTICE nick grace
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :TRACE VERSION mask *!*@*.fourth.example.com
+<- AzAAA P ACAAA :VERSION
+<- AzAAA P ACAAB :VERSION
+<- AzAAA O ABAAA :There were    2 matches
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE VERSION mask *
+-> ACAAA O AzAAA :VERSION mIRC v7.72
+-> AC MK erin CVERSION :HexChat 2.16.1
+-> ABAAA P O3@x3.test :TRACE PRINT version *mirc*
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :dave                  dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :------------ Found    1 matches -----------
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT version *mirc*
+-> ABAAA P O3@x3.test :TRACE COUNT version *2*
+<- AzAAA O ABAAA :There were    2 matches
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT version *2*
+-> ABAAA P O3@x3.test :WHOIS dave
+<- AzAAA O ABAAA :Nick         : dave
+<- AzAAA O ABAAA :Host         : dave@dsl-7.fourth.example.com
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 192.0.2.7
+<- AzAAA O ABAAA :Version      : mIRC v7.72
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +i 
+<- AzAAA O ABAAA :Info         : Dave
+<- AzAAA O ABAAA :Numnick      : ACAAA
+<- AzAAA O ABAAA :Server       : leaf.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 2m, 30s
+<- AzAAA O ABAAA :Channels     : +#lobby 
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS dave
+-> ABAAA P O3@x3.test :WHOIS erin
+<- AzAAA O ABAAA :Nick         : erin
+<- AzAAA O ABAAA :Host         : erin@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :Crypt Host   : 
+<- AzAAA O ABAAA :Crypt IP     : 
+<- AzAAA O ABAAA :Real IP      : 192.0.2.8
+<- AzAAA O ABAAA :Version      : HexChat 2.16.1
+<- AzAAA O ABAAA :No_notices   : NO
+<- AzAAA O ABAAA :Modes        : +iw 
+<- AzAAA O ABAAA :Info         :  Erin
+<- AzAAA O ABAAA :Numnick      : ACAAB
+<- AzAAA O ABAAA :Server       : leaf.test
+<- AzAAA O ABAAA :Account      : Not authenticated
+<- AzAAA O ABAAA :IRCd Privs   : 
+<- AzAAA O ABAAA :Nick Age     : 2m, 35s
+<- AzAAA O ABAAA :Channels     : @#lobby 
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WHOIS erin
+-> ABAAA P O3@x3.test :TRACE MARK ip 192.0.2.9 mark proxy
+<- Az MARK frank DNSBL +m proxy.192.0.2.9
+<- Az MARK frank DNSBL_DATA proxy
+<- Az FAKE ACAAC proxy.192.0.2.9
+<- Az MODE frank +x
+<- Az MARK grace DNSBL +m proxy.192.0.2.9
+<- Az MARK grace DNSBL_DATA proxy
+<- Az FAKE ACAAD proxy.192.0.2.9
+<- Az MODE grace +x
+<- AzAAA O ABAAA :There were    2 matches
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE MARK ip 192.0.2.9 mark proxy
+-> ABAAA P O3@x3.test :TRACE PRINT marked proxy
+<- AzAAA O ABAAA :The following users were found:
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :Nick                  User@Host   (Account)
+<- AzAAA O ABAAA :-------------------------------------------
+<- AzAAA O ABAAA :frank                frank@192.0.2.9
+<- AzAAA O ABAAA :grace               ~grace@192.0.2.9
+<- AzAAA O ABAAA :------------ Found    2 matches -----------
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE PRINT marked proxy
+-> ABAAA P O3@x3.test :TRACE COUNT marked p*
+<- AzAAA O ABAAA :There were    2 matches
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT marked p*
+-> ABAAA P O3@x3.test :TRACE MARK ip 192.0.2.9
+<- AzAAA O ABAAA :MARK action requires mark criteria (what do you want to mark them as?)
+-> ABAAA P O3@x3.test :TRACE MARK ip 192.0.2.9 mark not_valid!
+<- AzAAA O ABAAA :Sorry, marks must contain only letters, numbers, and dashes ('-').
+-> ABAAA P O3@x3.test :TRACE PRINT ip 192.0.2.9 mark proxy
+<- AzAAA O ABAAA :Action not mark but mark supplied. (Did you mean marked?)
+-> ABAAA P O3@x3.test :TRACE SVSJOIN ip 192.0.2.9 chantarget #quarantine
+<- Az SJ ACAAC #quarantine 1798804985
+<- Az SJ ACAAD #quarantine 1798804990
+<- AzAAA O ABAAA :There were    2 matches
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SVSJOIN ip 192.0.2.9 chantarget #quarantine
+-> ACAAC C #quarantine 1798805000
+-> ACAAD J #quarantine 1798805000
+-> ABAAA P O3@x3.test :TRACE SVSJOIN ip 192.0.2.9 chantarget #quarantine
+<- AzAAA O ABAAA :There were    2 matches
+log [12:03:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SVSJOIN ip 192.0.2.9 chantarget #quarantine
+-> ABAAA P O3@x3.test :TRACE SVSPART ip 192.0.2.9 chantarget #quarantine
+<- Az SP ACAAC #quarantine
+<- Az SP ACAAD #quarantine
+<- AzAAA O ABAAA :There were    2 matches
+log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SVSPART ip 192.0.2.9 chantarget #quarantine
+-> ACAAD L #quarantine
+-> ABAAA P O3@x3.test :TRACE SVSPART nick grace chantarget #quarantine
+<- AzAAA O ABAAA :There were    1 matches
+log [12:03:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SVSPART nick grace chantarget #quarantine
+-> ABAAA P O3@x3.test :TRACE SVSJOIN nick grace
+<- AzAAA O ABAAA :SVSJOIN action requires chantarget criteria (where should they join?)
+-> ABAAA P O3@x3.test :TRACE SVSPART nick grace
+<- AzAAA O ABAAA :SVSPART action requires chantarget criteria (where should they join?)
+-> ABAAA P O3@x3.test :TRACE SVSJOIN nick grace chantarget quarantine
+<- AzAAA O ABAAA :The channel name you specified is not a valid channel name.
+-> ABAAB C #closed 1798805000
+-> ABAAB M #closed +i
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :TRACE SVSJOIN nick grace chantarget #closed checkrestrictions yes
+<- AzAAA O ABAAA :There were    1 matches
+log [12:04:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SVSJOIN nick grace chantarget #closed checkrestrictions yes
+-> ABAAA P O3@x3.test :TRACE SVSJOIN nick grace chantarget #closed checkrestrictions no
+<- Az SJ ACAAD #closed 1798805050
+<- AzAAA O ABAAA :There were    1 matches
+log [12:04:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SVSJOIN nick grace chantarget #closed checkrestrictions no
+-> ABAAA P O3@x3.test :TRACE GAG nick dave duration 10m reason Cooling off
+<- AzAAA O ABAAA :There were    1 matches
+log [12:04:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE GAG nick dave duration 10m reason Cooling off
+-> ABAAA P O3@x3.test :TRACE GAG nick erin
+<- AzAAA O ABAAA :There were    1 matches
+log [12:04:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE GAG nick erin
+-> ABAAA P O3@x3.test :STATS GAGS
+<- AzAAA O ABAAA :-------------------------------------------------------------------
+<- AzAAA O ABAAA :Mask                         Owner Expires Reason 
+<- AzAAA O ABAAA :-------------------------------------------------------------------
+<- AzAAA O ABAAA :*!*@dsl-8.fourth.example.com alice Never   Gag requested by alice.
+<- AzAAA O ABAAA :*!*@dsl-7.fourth.example.com alice 9m, 50s Cooling off
+<- AzAAA O ABAAA :--------------------------End (2 rows)-----------------------------
+log [12:04:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats GAGS
+-> ABAAA P O3@x3.test :UNGAG *!*@dsl-8.fourth.example.com
+<- AzAAA O ABAAA :Ungagged *!*@dsl-8.fourth.example.com, affecting 1 users.
+log [12:04:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNGAG *!*@dsl-8.fourth.example.com
+-> ABAAA P O3@x3.test :TRACE GLINE nick dave duration 1h reason Drones
+<- Az GL * +*@192.0.2.7 3600 1798805075 :<alice> Drones
+<- AzAAA O ABAAA :There were    1 matches
+log [12:04:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE GLINE nick dave duration 1h reason Drones
+-> ABAAA P O3@x3.test :TRACE GLINE nick erin silent yes
+<- Az GL * +*@192.0.2.8 43200 1798805080 :AUTO <alice> G-line requested by alice.
+<- AzAAA O ABAAA :There were    1 matches
+log [12:04:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE GLINE nick erin silent yes
+-> ABAAA P O3@x3.test :GTRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following glines were found:
+<- AzAAA O ABAAA :*@192.0.2.7 (issued 15s by alice, expires 59m, 45s): Drones
+<- AzAAA O ABAAA :*@192.0.2.8 (issued 10s by alice, expires 11h, 59m): G-line requested by alice.
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:04:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GTRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :TRACE SHUN nick dave duration 2h reason Too loud
+<- Az SU * +*@dsl-7.fourth.example.com 7200 1798805090 :<alice> Too loud
+<- AzAAA O ABAAA :There were    1 matches
+log [12:04:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SHUN nick dave duration 2h reason Too loud
+-> ABAAA P O3@x3.test :TRACE SHUN nick erin
+<- Az SU * +*@dsl-8.fourth.example.com 43200 1798805095 :<alice> Shun requested by alice.
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE SHUN nick erin
+-> ABAAA P O3@x3.test :STRACE PRINT mask *@*
+<- AzAAA O ABAAA :The following shun were found:
+<- AzAAA O ABAAA :*@dsl-7.fourth.example.com (issued 15s by alice, expires 1h, 59m): Too loud
+<- AzAAA O ABAAA :*@dsl-8.fourth.example.com (issued 10s by alice, expires 11h, 59m): Shun requested by alice.
+<- AzAAA O ABAAA :-----------Found   2 Matches------------
+log [12:05:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: STRACE PRINT mask *@*
+-> ABAAA P O3@x3.test :TRACE TEMPSHUN nick dave reason Quiet for now
+<- AzAAA TS + ACAAA :Quiet for now
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE TEMPSHUN nick dave reason Quiet for now
+-> ABAAB M bob +o
+-> ABAAA P O3@x3.test :TRACE GLINE nick bob reason Not this time
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE GLINE nick bob reason Not this time
+-> ABAAA P O3@x3.test :TRACE GLINE nick bob abuse opers reason Even opers
+<- Az GL * +*@127.0.0.2 43200 1798805120 :<alice> Even opers
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE GLINE nick bob abuse opers reason Even opers
+-> ABAAA P O3@x3.test :TRACE KILL nick bob
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE KILL nick bob
+-> ABAAA P O3@x3.test :TRACE KILL nick O3 abuse opers
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE KILL nick O3 abuse opers
+-> ABAAA P O3@x3.test :TRACE KILL nick grace reason Clone of frank
+<- AzAAA D ACAAD :x3.test!O3 (Clone of frank)
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE KILL nick grace reason Clone of frank
+-> ABAAA P O3@x3.test :TRACE KILL mask *!*@*.fourth.example.com
+<- AzAAA D ACAAA :x3.test!O3 (Kill requested by alice.)
+<- AzAAA D ACAAB :x3.test!O3 (Kill requested by alice.)
+<- AzAAA O ABAAA :There were    2 matches
+log [12:05:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE KILL mask *
+-> ABAAA P O3@x3.test :TRACE COUNT server leaf.test
+<- AzAAA O ABAAA :There were    1 matches
+log [12:05:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TRACE COUNT server leaf.test
+-> ABAAA P O3@x3.test :ACCESS bob 300
+log info: Account alice setting oper level for account bob to 300 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 300 access.
+log [12:05:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 300
+-> ABAAB P O3@x3.test :TRACE PRINT nick frank
+<- AzAAA O ABAAB :The following users were found:
+<- AzAAA O ABAAB :-------------------------------------------
+<- AzAAA O ABAAB :Nick                  User@Host   (Account)
+<- AzAAA O ABAAB :-------------------------------------------
+<- AzAAA O ABAAB :frank                frank@192.0.2.9
+<- AzAAA O ABAAB :------------ Found    1 matches -----------
+log [12:06:00 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: TRACE PRINT nick frank
+log debug: Checking for expired bans
+-> ABAAB P O3@x3.test :TRACE KILL nick frank
+<- AzAAA O ABAAB :Access denied.
+-> ABAAA P O3@x3.test :ACCESS bob 650
+log info: Account alice setting oper level for account bob to 650 (from 300).
+<- AzAAA O ABAAA :bob (account bob) has 650 access.
+log [12:06:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 650
+-> ABAAB P O3@x3.test :TRACE GLINE nick frank silent yes
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :TRACE MARK nick frank mark evil
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :TRACE GLINE nick frank duration 5m reason Allowed at 650
+<- Az GL * +*@192.0.2.9 300 1798805180 :<bob> Allowed at 650
+<- AzAAA O ABAAB :There were    1 matches
+log [12:06:20 01/01/2027] (O3:) [bob!bob@other.example.net:bob]: TRACE GLINE nick frank duration 5m reason Allowed at 650
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

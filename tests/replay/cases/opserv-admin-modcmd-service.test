@@ -1,0 +1,64 @@
+# The SERVICE commands of modcmd, sent to OpServ (O3) by alice (root): a new
+# service bot is added, given commands, a trigger character and the
+# privileged setting, renamed and removed.
+
+%include include/users.inc
+%include include/channel.inc
+
+# SERVICE ADD introduces a new bot on the network.  It has no commands yet.
+# A second bot of the same name and an invalid nick are refused.
+ABAAA P O3@x3.test :SERVICE ADD HelpBot help.example.net Network help bot
+ABAAA P O3@x3.test :SERVICE ADD HelpBot help.example.net Network help bot
+ABAAA P O3@x3.test :SERVICE ADD 9bad help.example.net Bad nick
+ABAAA P O3@x3.test :STATS SERVICES
+ABAAC P HelpBot@x3.test :COMMAND command
+
+# Give it two commands with BIND; carol can now use COMMAND on it.  SAY is
+# TELL, which is for opers, so carol may not inspect it.
+ABAAA P O3@x3.test :BIND HelpBot command *modcmd.command
+ABAAA P O3@x3.test :BIND HelpBot say *modcmd.tell
+ABAAC P HelpBot@x3.test :COMMAND command
+ABAAC P HelpBot@x3.test :COMMAND say
+ABAAA P O3@x3.test :STATS SERVICES HelpBot
+
+# SERVICE TRIGGER: show (none), refuse a character another service uses,
+# set, show.  With "~" set, "~command ..." said in a channel is a command
+# for HelpBot.
+ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot
+ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot !
+ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot ~
+ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot
+ABAAC P #test :~command command
+# "none" removes the trigger; the same channel line then does nothing.
+ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot none
+ABAAC P #test :~command command
+ABAAA P O3@x3.test :SERVICE TRIGGER NoSuchBot ~
+
+# SERVICE PRIVILEGED: show, turn on (only opers may then talk to the bot:
+# carol is refused, alice is not), turn off.
+ABAAA P O3@x3.test :SERVICE PRIVILEGED HelpBot
+ABAAA P O3@x3.test :SERVICE PRIVILEGED HelpBot on
+ABAAC P HelpBot@x3.test :COMMAND command
+ABAAA P HelpBot@x3.test :COMMAND command
+ABAAA P O3@x3.test :SERVICE PRIVILEGED HelpBot off
+ABAAC P HelpBot@x3.test :COMMAND command
+ABAAA P O3@x3.test :SERVICE PRIVILEGED NoSuchBot on
+
+# SERVICE RENAME changes the bot's nick; it keeps its commands and answers
+# under the new name.  The old name is then unknown.
+ABAAA P O3@x3.test :SERVICE RENAME HelpBot Helper
+ABAAA P O3@x3.test :SERVICE RENAME HelpBot Helper
+ABAAC P Helper@x3.test :COMMAND command
+ABAAA P O3@x3.test :STATS SERVICES
+
+# SERVICE REMOVE makes the bot quit, with the given reason or a default
+# one, and forgets the service.
+ABAAA P O3@x3.test :SERVICE REMOVE Helper Retired
+ABAAA P O3@x3.test :SERVICE REMOVE Helper
+ABAAC P Helper@x3.test :COMMAND command
+ABAAA P O3@x3.test :STATS SERVICES
+ABAAA P O3@x3.test :SERVICE ADD TempBot temp.example.net Temporary
+ABAAA P O3@x3.test :SERVICE REMOVE TempBot
+
+# Refused: bob is not an oper.
+ABAAB P O3@x3.test :SERVICE ADD EvilBot evil.example.net Nope

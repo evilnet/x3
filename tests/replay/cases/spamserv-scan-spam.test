@@ -1,0 +1,90 @@
+# SpamServ spam scan: a user who repeats a line is warned when the repeat
+# count reaches SpamLimit and punished on the next repeat with the
+# WarnReaction (kick, kickban, short or long timed ban).  Shows SPAMLIMIT,
+# WARNREACTION and SPAMSCAN acting, and a timed ban expiring.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+ABAAD J #test 1798804830
+ABAAE J #test 1798804830
+
+# The flood scan is on by default and its timer reads freed memory once a
+# speaker falls silent (spamserv-bug-flood-timer-uaf.test), so it is off here.
+ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
+
+# Defaults: SpamLimit 1 (the same line 3 times), WarnReaction 2 (short timed
+# ban).  carol's third "buy now" earns a warning, her fourth a 15-minute ban
+# and a kick; the ban is on ChanServ's list.  Case does not matter.
+ABAAC P #test :buy now
+ABAAC P #test :Buy Now
+ABAAC P #test :BUY NOW
+ABAAC P #test :buy now
+ABAAA P X3@x3.test :LAMERS #test
+
+# A different line in between starts the count again: bob is not warned.
+ABAAB P #test :good morning
+ABAAB P #test :good morning
+ABAAB P #test :how are you
+ABAAB P #test :good morning
+ABAAB P #test :good morning
+
+# SpamLimit 0: the second identical line is warned, the third punished.
+# WarnReaction 0: a kick, no ban.
+ABAAA P SpamServ@x3.test :SET #test WARNREACTION 0
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 0
+
+# 15 minutes later ChanServ has lifted carol's ban.
+@+15m
+ABAAA P X3@x3.test :LAMERS #test
+
+ABAAD P #test :cheap watches
+ABAAD P #test :cheap watches
+ABAAD P #test :cheap watches
+ABAAD J #test 1798804830
+
+# WarnReaction 1: a ban that SpamServ sets on the channel only (not on
+# ChanServ's list, so it never expires), and a kick.
+ABAAA P SpamServ@x3.test :SET #test WARNREACTION 1
+ABAAE P #test :cheap watches
+ABAAE P #test :cheap watches
+ABAAE P #test :cheap watches
+ABAAA P X3@x3.test :LAMERS #test
+
+# The reaction a user has earned sticks to them: with WarnReaction back at
+# 0 (kick), dave is kicked again but erin, banned before, is banned again.
+ABAAA P SpamServ@x3.test :SET #test WARNREACTION 0
+ABAAE J #test 1798804830
+ABAAD P #test :last chance
+ABAAD P #test :last chance
+ABAAD P #test :last chance
+ABAAE P #test :last chance
+ABAAE P #test :last chance
+ABAAE P #test :last chance
+
+# WarnReaction 3: long timed ban (1 hour) for bob, who has an account but
+# no access to the channel.  SpamLimit 4: six identical lines allowed.
+ABAAA P SpamServ@x3.test :SET #test WARNREACTION 3
+ABAAA P SpamServ@x3.test :SET #test SPAMLIMIT 4
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAB P #test :one
+ABAAA P X3@x3.test :LAMERS #test
+
+# SpamScan off: carol can repeat herself as often as she likes.  An hour
+# later bob's ban is gone too.
+ABAAA P SpamServ@x3.test :SET #test SPAMSCAN OFF
+@+1h
+ABAAA P X3@x3.test :LAMERS #test
+ABAAC J #test 1798804830
+ABAAC P #test :buy now
+ABAAC P #test :buy now
+ABAAC P #test :buy now
+ABAAC P #test :buy now
+ABAAC P #test :buy now
+ABAAA P SpamServ@x3.test :SET #test SPAMSCAN

@@ -1,0 +1,172 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :SERVICE ADD HelpBot help.example.net Network help bot
+<- Az N HelpBot 1 1798804860 HelpBot help.example.net +oik AAAAAA AzAAF :Network help bot
+<- AzAAA O ABAAA :Added new service bot HelpBot.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service ADD HelpBot help.example.net Network help bot
+-> ABAAA P O3@x3.test :SERVICE ADD HelpBot help.example.net Network help bot
+<- AzAAA O ABAAA :HelpBot is already a service.
+-> ABAAA P O3@x3.test :SERVICE ADD 9bad help.example.net Bad nick
+<- AzAAA O ABAAA :9bad is an invalid nickname.
+-> ABAAA P O3@x3.test :STATS SERVICES
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :  Global        8      no        
+<- AzAAA O ABAAA : HelpBot        0      no        
+<- AzAAA O ABAAA :MemoServ        0      no        
+<- AzAAA O ABAAA :      O3      167     yes       ?
+<- AzAAA O ABAAA :      X3      152      no       !
+<- AzAAA O ABAAA :----------End (6 rows)------------
+-> ABAAC P HelpBot@x3.test :COMMAND command
+<- AzAAF O ABAAC :COMMAND is an unknown command.
+-> ABAAA P O3@x3.test :BIND HelpBot command *modcmd.command
+<- AzAAA O ABAAA :New command command bound to HelpBot.
+log [12:01:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND HelpBot command *modcmd.command
+-> ABAAA P O3@x3.test :BIND HelpBot say *modcmd.tell
+<- AzAAA O ABAAA :New command say bound to HelpBot.
+log [12:01:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND HelpBot say *modcmd.tell
+-> ABAAC P HelpBot@x3.test :COMMAND command
+<- AzAAF O ABAAC :command is a binding of: modcmd.command
+<- AzAAF O ABAAC :End of requirements for command.
+-> ABAAC P HelpBot@x3.test :COMMAND say
+<- AzAAF O ABAAC :say is a binding of: modcmd.tell
+<- AzAAF O ABAAC :You do not have access to inspect command say.
+-> ABAAA P O3@x3.test :STATS SERVICES HelpBot
+<- AzAAA O ABAAA :Commands bound to service HelpBot:
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :Command Module  ModCmd Alias? Uses 
+<- AzAAA O ABAAA :-----------------------------------
+<- AzAAA O ABAAA :command modcmd command     no    2
+<- AzAAA O ABAAA :    say modcmd    tell     no    0
+<- AzAAA O ABAAA :----------End (2 rows)-------------
+-> ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot
+<- AzAAA O ABAAA :HelpBot does not have an in-channel trigger.
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service TRIGGER HelpBot
+-> ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot !
+<- AzAAA O ABAAA :X3 already uses trigger !.
+log [12:02:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service TRIGGER HelpBot !
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot ~
+<- AzAAA O ABAAA :Changed trigger for HelpBot to ~.
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service TRIGGER HelpBot ~
+-> ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot
+<- AzAAA O ABAAA :Trigger for HelpBot is ~.
+log [12:02:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service TRIGGER HelpBot
+-> ABAAC P #test :~command command
+<- AzAAF O ABAAC :command is a binding of: modcmd.command
+<- AzAAF O ABAAC :End of requirements for command.
+-> ABAAA P O3@x3.test :SERVICE TRIGGER HelpBot none
+log warning: Re-registering new chanmsg handler for character `~'.
+<- AzAAA O ABAAA :Removed trigger from HelpBot.
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service TRIGGER HelpBot none
+-> ABAAC P #test :~command command
+-> ABAAA P O3@x3.test :SERVICE TRIGGER NoSuchBot ~
+<- AzAAA O ABAAA :Unknown service NoSuchBot.
+-> ABAAA P O3@x3.test :SERVICE PRIVILEGED HelpBot
+<- AzAAA O ABAAA :Service HelpBot privileged: Off.
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service PRIVILEGED HelpBot
+-> ABAAA P O3@x3.test :SERVICE PRIVILEGED HelpBot on
+<- AzAAA O ABAAA :Service HelpBot privileged: On.
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service PRIVILEGED HelpBot on
+-> ABAAC P HelpBot@x3.test :COMMAND command
+<- AzAAF O ABAAC :HelpBot is a privileged service.
+-> ABAAA P HelpBot@x3.test :COMMAND command
+<- AzAAF O ABAAA :command is a binding of: modcmd.command
+<- AzAAF O ABAAA :End of requirements for command.
+-> ABAAA P O3@x3.test :SERVICE PRIVILEGED HelpBot off
+<- AzAAA O ABAAA :Service HelpBot privileged: Off.
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service PRIVILEGED HelpBot off
+-> ABAAC P HelpBot@x3.test :COMMAND command
+<- AzAAF O ABAAC :command is a binding of: modcmd.command
+<- AzAAF O ABAAC :End of requirements for command.
+-> ABAAA P O3@x3.test :SERVICE PRIVILEGED NoSuchBot on
+<- AzAAA O ABAAA :Unknown service NoSuchBot.
+-> ABAAA P O3@x3.test :SERVICE RENAME HelpBot Helper
+<- AzAAF N Helper 1798804985
+<- AzAAA O ABAAA :Service renamed to Helper.
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service RENAME HelpBot Helper
+-> ABAAA P O3@x3.test :SERVICE RENAME HelpBot Helper
+<- AzAAA O ABAAA :Unknown service HelpBot.
+-> ABAAC P Helper@x3.test :COMMAND command
+<- AzAAF O ABAAC :command is a binding of: modcmd.command
+<- AzAAF O ABAAC :End of requirements for command.
+-> ABAAA P O3@x3.test :STATS SERVICES
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :  Global        8      no        
+<- AzAAA O ABAAA :  Helper        2      no        
+<- AzAAA O ABAAA :MemoServ        0      no        
+<- AzAAA O ABAAA :      O3      167     yes       ?
+<- AzAAA O ABAAA :      X3      152      no       !
+<- AzAAA O ABAAA :----------End (6 rows)------------
+-> ABAAA P O3@x3.test :SERVICE REMOVE Helper Retired
+<- AzAAF Q :Retired
+<- AzAAA O ABAAA :Service Helper has been deleted.
+log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service REMOVE Helper Retired
+-> ABAAA P O3@x3.test :SERVICE REMOVE Helper
+<- AzAAA O ABAAA :Unknown service Helper.
+-> ABAAC P Helper@x3.test :COMMAND command
+<- :x3.test 401 carol Helper@x3.test :No such nick
+-> ABAAA P O3@x3.test :STATS SERVICES
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :  Global        8      no        
+<- AzAAA O ABAAA :MemoServ        0      no        
+<- AzAAA O ABAAA :      O3      167     yes       ?
+<- AzAAA O ABAAA :      X3      152      no       !
+<- AzAAA O ABAAA :----------End (5 rows)------------
+-> ABAAA P O3@x3.test :SERVICE ADD TempBot temp.example.net Temporary
+<- Az N TempBot 1 1798805025 TempBot temp.example.net +oik AAAAAA AzAAF :Temporary
+<- AzAAA O ABAAA :Added new service bot TempBot.
+log [12:03:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service ADD TempBot temp.example.net Temporary
+-> ABAAA P O3@x3.test :SERVICE REMOVE TempBot
+<- AzAAF Q :Removing bot
+<- AzAAA O ABAAA :Service TempBot has been deleted.
+log [12:03:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service REMOVE TempBot
+-> ABAAB P O3@x3.test :SERVICE ADD EvilBot evil.example.net Nope
+<- AzAAA O ABAAB :O3 is a privileged service.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

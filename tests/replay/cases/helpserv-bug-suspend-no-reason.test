@@ -1,0 +1,9 @@
+# HELPSERV SUSPEND with a bot and a duration but no reason.  cmd_suspend()
+# joins zero words into the reason, and unsplit_string() then writes its
+# terminating NUL 4 GB past the buffer.
+
+%xfail SEGV writing far outside the buffer when joining zero words: unsplit_string (tools.c:1076) called from cmd_suspend (mod-helpserv.c:3053)
+%include include/helpserv-setup.inc
+
+ABAAA P O3@x3.test :HELPSERV SUSPEND HelpBot 1h
+ABAAA P O3@x3.test :HELPSERV BOTS

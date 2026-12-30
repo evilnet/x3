@@ -1,0 +1,71 @@
+# ChanServ SET DefaultTopic (and its alias SET Topic), EnfTopic, TopicSnarf,
+# TopicMask and TopicRefresh: the topic ChanServ keeps for a channel, who may
+# change it, and when ChanServ puts it back.
+#
+# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
+# recorded in chanserv-set-bug-set-audit-uaf.test.
+
+%include include/users.inc
+%include include/channel.inc
+%include include/set-nolog.inc
+
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+
+# A topic mask without a default topic gets a warning.  "*" removes the mask.
+ABAAA P X3@x3.test :SET #test TopicMask Hello *
+ABAAA P X3@x3.test :SET #test TopicMask *
+
+# Setting the default topic also sets the channel's topic.
+ABAAA P X3@x3.test :SET #test DefaultTopic Welcome to the test channel
+ABAAA P X3@x3.test :SET #test DefaultTopic
+ABAAA P X3@x3.test :SET #test Topic
+
+# EnfTopic is 200.  carol has no access, so her topic change is undone; bob
+# (200) may change the topic.  TOPIC with no text puts the default back.
+ABAAC T #test :carol was here
+ABAAB T #test :bob was here
+ABAAA P X3@x3.test :TOPIC #test
+
+# With EnfTopic 300 bob may not change the topic either, by the ircd or
+# through ChanServ, and may not change the default topic.
+ABAAA P X3@x3.test :SET #test EnfTopic 300
+ABAAB T #test :bob was here again
+ABAAB P X3@x3.test :TOPIC #test bob says hi
+ABAAA P X3@x3.test :CLVL #test *bob 400
+ABAAA P X3@x3.test :SET #test EnfTopic 500
+ABAAB P X3@x3.test :SET #test DefaultTopic bob says hi
+ABAAB P X3@x3.test :SET #test TopicMask bob *
+ABAAA P X3@x3.test :SET #test EnfTopic op
+
+# TopicSnarf is 501: a topic set on the channel does not become the default.
+# With TopicSnarf 400 a topic set by alice or bob does.
+ABAAA T #test :Meeting at noon
+ABAAA P X3@x3.test :SET #test DefaultTopic
+ABAAA P X3@x3.test :SET #test TopicSnarf 400
+ABAAA T #test :Meeting at one
+ABAAA P X3@x3.test :SET #test DefaultTopic
+ABAAA P X3@x3.test :SET #test TopicSnarf 501
+
+# A topic mask: setting one that the default topic does not match, and a
+# default topic that does not match the mask, each get a warning.  A topic
+# that does not match is fitted into the mask, whether it is set through
+# ChanServ or by the ircd.
+ABAAA P X3@x3.test :SET #test TopicMask Today: *
+ABAAA P X3@x3.test :SET #test TopicMask
+ABAAA P X3@x3.test :TOPIC #test cake in the kitchen
+ABAAA T #test :fire drill at three
+ABAAA P X3@x3.test :SET #test DefaultTopic Nothing planned
+ABAAA P X3@x3.test :SET #test DefaultTopic Today: nothing planned
+ABAAA P X3@x3.test :SET #test TopicMask *
+
+# TopicRefresh 1: the topic was changed away from the default; when
+# refresh_period (10 hours) has passed ChanServ sets the default topic again.
+ABAAA T #test :Today: something came up
+ABAAA P X3@x3.test :SET #test TopicRefresh 4
+ABAAA P X3@x3.test :SET #test TopicRefresh 1
+ABAAA P X3@x3.test :SET #test TopicRefresh
+@+10h
+ABAAA P X3@x3.test :SET #test TopicRefresh 0
+
+# "*" removes the default topic and clears the channel's topic.
+ABAAA P X3@x3.test :SET #test DefaultTopic *

@@ -1,0 +1,89 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+-> AC N dave 2 1798804800 dave fourth.example.com +i DAAAIH ACAAA :Dave
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+-> AC EA
+-> ABAAA P O3@x3.test :JUPE broken.test 40 Flapping link, keep it out
+<- Az SERVER broken.test 2 1798804860 1798804860 P10 Ao]]] +s6or :JUPE Flapping link, keep it out
+<- AzAAA O ABAAA :Added new jupe server broken.test.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: JUPE broken.test 40 Flapping link, keep it out
+-> ABAAA P O3@x3.test :MAP
+<- AzAAA O ABAAA :x3.test (5 clients; AfterNET Network Services)
+<- AzAAA O ABAAA :|-irc.test (3 clients; Test ircd)
+<- AzAAA O ABAAA :| `-leaf.test (1 clients; A leaf)
+<- AzAAA O ABAAA :`-broken.test (0 clients; JUPE Flapping link, keep it out)
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MAP
+-> ABAAA P O3@x3.test :JUPE nodots 41 No dots in the name
+<- AzAAA O ABAAA :Server name must contain a '.'.
+-> ABAAA P O3@x3.test :JUPE leaf.test 42 Name is linked
+<- AzAAA O ABAAA :That name is already in use.
+-> ABAAA P O3@x3.test :JUPE broken.test 43 Name is juped already
+<- AzAAA O ABAAA :That name is already in use.
+-> ABAAA P O3@x3.test :JUPE other.test 2 Numeric of leaf.test
+<- AzAAA O ABAAA :Numeric 2 (AC]]]) is already in use.
+-> ABAAA P O3@x3.test :JUPE other.test 40 Numeric of the jupe
+<- AzAAA O ABAAA :Numeric 40 (Ao]]]) is already in use.
+-> ABAAA P O3@x3.test :JUPE other.test zero Not a number
+<- AzAAA O ABAAA :Invalid numeric
+-> ABAAA P O3@x3.test :UNJUPE leaf.test
+<- AzAAA O ABAAA :That server is not a juped server.
+-> ABAAA P O3@x3.test :UNJUPE nosuch.test
+<- AzAAA O ABAAA :Server with name nosuch.test does not exist or is not linked.
+-> ABAAA P O3@x3.test :UNJUPE broken.test
+<- Az SQ broken.test 0 :Unjuping server
+<- AzAAA O ABAAA :Server jupe removed.
+log [12:01:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNJUPE broken.test
+-> ABAAA P O3@x3.test :UNJUPE broken.test
+<- AzAAA O ABAAA :Server with name broken.test does not exist or is not linked.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :MAP
+<- AzAAA O ABAAA :x3.test (5 clients; AfterNET Network Services)
+<- AzAAA O ABAAA :`-irc.test (3 clients; Test ircd)
+<- AzAAA O ABAAA :  `-leaf.test (1 clients; A leaf)
+log [12:02:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MAP
+-> ABAAA P O3@x3.test :JUPE broken.test 40 Second try
+<- Az SERVER broken.test 2 1798804925 1798804925 P10 Ao]]] +s6or :JUPE Second try
+<- AzAAA O ABAAA :Added new jupe server broken.test.
+log [12:02:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: JUPE broken.test 40 Second try
+-> ABAAA P O3@x3.test :UNJUPE broken.test Link is stable again
+<- Az SQ broken.test 0 :Link is stable again
+<- AzAAA O ABAAA :Server jupe removed.
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNJUPE broken.test Link is stable again
+-> ABAAA P O3@x3.test :ACCESS bob 800
+log info: Account alice setting oper level for account bob to 800 (from 0).
+<- AzAAA O ABAAA :bob (account bob) has 800 access.
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ACCESS bob 800
+-> ABAAB M bob +o
+-> ABAAB P O3@x3.test :JUPE other.test 44 Not allowed
+<- AzAAA O ABAAB :Access denied.
+-> ABAAB P O3@x3.test :UNJUPE broken.test
+<- AzAAA O ABAAB :Access denied.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

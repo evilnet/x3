@@ -1,0 +1,69 @@
+# ChanServ commands that give and take channel status: UP, DOWN, UPALL,
+# DOWNALL, OP, DEOP, HOP, DEHOP, VOICE, DEVOICE and RESYNC.
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob op
+ABAAA P X3@x3.test :ADDUSER #test dave halfop
+ABAAA P X3@x3.test :ADDUSER #test erin peon
+ABAAA P X3@x3.test :ADDUSER #test frank manager
+
+# UP gives the caller what their level earns: op, halfop, or voice.
+ABAAB P X3@x3.test :UP #test
+ABAAD P X3@x3.test :UP #test
+ABAAE P X3@x3.test :UP #test
+# Refused: already opped; gina has no access.
+ABAAB P X3@x3.test :UP #test
+ABAAG P X3@x3.test :UP #test
+
+# DOWN removes whatever the caller has.
+ABAAB P X3@x3.test :DOWN #test
+ABAAB P X3@x3.test :DOWN #test
+ABAAD P #test :!down
+
+# UPALL and DOWNALL do the same in every channel the caller has access to
+# and is in, without a reply.  bob is op in #test and peon in #second.
+ABAAA C #second 1798805100
+ABAAA P X3@x3.test :REGISTER #second
+ABAAA P X3@x3.test :ADDUSER #second bob peon
+# Refused: UP and DOWN in a channel the caller is not in.
+ABAAB P X3@x3.test :UP #second
+ABAAB P X3@x3.test :DOWN #second
+ABAAB J #second 1798805100
+ABAAB P X3@x3.test :UPALL
+ABAAB P X3@x3.test :DOWNALL
+
+# OP, HOP and VOICE take a list of nicks; so do DEOP, DEHOP and DEVOICE.
+# alice (owner) may op people with no access, such as carol.
+ABAAA P X3@x3.test :OP #test bob carol
+ABAAA P X3@x3.test :DEOP #test bob carol
+ABAAA P X3@x3.test :HOP #test dave gina
+ABAAA P X3@x3.test :DEHOP #test dave gina
+ABAAA P X3@x3.test :VOICE #test erin carol
+ABAAA P X3@x3.test :DEVOICE #test erin carol
+# In the channel with the ! trigger.
+ABAAA P #test :!op bob
+ABAAB P #test :!voice carol
+ABAAB P #test :!devoice carol
+
+# A nick that is not in the channel is skipped and reported.
+ABAAA P X3@x3.test :VOICE #test carol hank
+ABAAA P X3@x3.test :DEVOICE #test carol
+
+# Refused: bob (op) may not op gina, who has no access (the EnfOps setting
+# reserves that for managers), nor deop alice, who outranks him, nor deop
+# ChanServ; erin (peon) is below the level OP needs.
+ABAAB P X3@x3.test :OP #test gina
+ABAAB P X3@x3.test :HOP #test gina
+ABAAB P X3@x3.test :DEOP #test alice
+ABAAB P X3@x3.test :DEHOP #test alice
+ABAAB P X3@x3.test :DEOP #test X3
+ABAAE P X3@x3.test :OP #test erin
+
+# RESYNC sets everyone's status to what their access earns.  Before it:
+# carol (no access) is opped by alice directly, bob (op) has op, dave
+# (halfop), erin (peon) and frank (manager) have nothing.
+ABAAA M #test +o ABAAC
+ABAAF P X3@x3.test :RESYNC #test
+# Refused: dave (halfop) is below the manager level RESYNC needs.
+ABAAD P X3@x3.test :RESYNC #test

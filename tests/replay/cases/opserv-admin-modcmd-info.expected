@@ -1,0 +1,293 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+<- AzAAB O ABAAA :New user count record: 9
+<- AzAAB O ABAAD :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+<- Az AC ABAAD R erin 1798804845
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAA P O3@x3.test :HELP
+<- AzAAA O ABAAA :Help topic: <INDEX>
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA : O3 provides Oper Services for the Network.    
+<- AzAAA O ABAAA : Please choose from the following categories:  
+<- AzAAA O ABAAA :  INFORMATION Get information about users. 
+<- AzAAA O ABAAA :              or O3, X3, and AuthServ.           
+<- AzAAA O ABAAA :  PUNISH      Commands to discipline users.
+<- AzAAA O ABAAA :  CHANNEL     Channel commands.            
+<- AzAAA O ABAAA :  USER        User commands.               
+<- AzAAA O ABAAA :  TRACES      Powerful commands for       
+<- AzAAA O ABAAA :              viewing or acting on lists of
+<- AzAAA O ABAAA :              IRC objects.                 
+<- AzAAA O ABAAA :  ALERTS      Automated responses.         
+<- AzAAA O ABAAA :  GOD         Enabling channel override.   
+<- AzAAA O ABAAA :  TRACKING    Tracking commands. (if enabled)
+<- AzAAA O ABAAA :  CLONES      Manage trusts and limits.    
+<- AzAAA O ABAAA :  ROUTING     Manage the Auto Routing System.
+<- AzAAA O ABAAA :  SETTINGS    View and temporarily change  
+<- AzAAA O ABAAA :              config file settings.        
+<- AzAAA O ABAAA :  ADMIN       Misc Administrator Commands. 
+<- AzAAA O ABAAA :  OWNERONLY   O3 operator only commands.   
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELP READHELP
+<- AzAAA O ABAAA :Command help for: READHELP
+<- AzAAA O ABAAA :=---------------------------------------=
+<- AzAAA O ABAAA :/msg O3 READHELP <module>
+<- AzAAA O ABAAA :Re-reads the module's help file from disk.
+<- AzAAA O ABAAA :See Also: help
+<- AzAAA O ABAAA :=------------- End of Help -------------=
+-> ABAAA P O3@x3.test :HELP nosuchtopic
+<- AzAAA O ABAAA :No help on that topic.
+-> ABAAA P O3@x3.test :COMMAND bind
+<- AzAAA O ABAAA :bind is a binding of: modcmd.bind
+<- AzAAA O ABAAA :You must have O3 access of at least 800.
+<- AzAAA O ABAAA :End of requirements for bind.
+-> ABAAA P O3@x3.test :COMMAND stats uptime
+<- AzAAA O ABAAA :STATS UPTIME is a binding of: OpServ.STATS UPTIME
+<- AzAAA O ABAAA :You must be an IRC operator.
+<- AzAAA O ABAAA :End of requirements for STATS UPTIME.
+-> ABAAA P O3@x3.test :COMMAND X3.register
+<- AzAAA O ABAAA :register is a binding of: ChanServ.register
+<- AzAAA O ABAAA :You must specify a channel that exists.
+<- AzAAA O ABAAA :You must be authenticated with AuthServ.
+<- AzAAA O ABAAA :End of requirements for register.
+-> ABAAA P O3@x3.test :COMMAND X3.addowner
+<- AzAAA O ABAAA :addowner is an alias for: ChanServ.adduser $1 owner $2
+<- AzAAA O ABAAA :You must have X3 access of at least 300 in the channel.
+<- AzAAA O ABAAA :End of requirements for addowner.
+-> ABAAA P O3@x3.test :COMMAND nosuch
+<- AzAAA O ABAAA :Unknown command name nosuch (relative to service O3).
+-> ABAAA P O3@x3.test :SHOWCOMMANDS 100
+<- AzAAA O ABAAA :------------------------------------------
+<- AzAAA O ABAAA :Command      OpServ Level ChanServ Access 
+<- AzAAA O ABAAA :------------------------------------------
+<- AzAAA O ABAAA :ACCESS                  0 oper
+<- AzAAA O ABAAA :BAN                   100 oper
+<- AzAAA O ABAAA :BLOCK                 100 oper
+<- AzAAA O ABAAA :CHANINFO                0 oper
+<- AzAAA O ABAAA :command                 0               0
+<- AzAAA O ABAAA :credits                 0               0
+<- AzAAA O ABAAA :CSEARCH               100 oper
+<- AzAAA O ABAAA :DEHOP                 100 oper
+<- AzAAA O ABAAA :DEOP                  100 oper
+<- AzAAA O ABAAA :god                     0 oper
+<- AzAAA O ABAAA :GTRACE                100 oper
+<- AzAAA O ABAAA :help                    0               0
+<- AzAAA O ABAAA :HOP                   100 oper
+<- AzAAA O ABAAA :INVITE                100 oper
+<- AzAAA O ABAAA :INVITEME              100 oper
+<- AzAAA O ABAAA :joiner                  0               0
+<- AzAAA O ABAAA :KICK                  100 oper
+<- AzAAA O ABAAA :KICKBAN               100 oper
+<- AzAAA O ABAAA :MAP                     0 oper
+<- AzAAA O ABAAA :MODE                  100 oper
+<- AzAAA O ABAAA :OP                    100 oper
+<- AzAAA O ABAAA :QUERY                   0 oper
+<- AzAAA O ABAAA :routing               100               0
+<- AzAAA O ABAAA :SBLOCK                100 oper
+<- AzAAA O ABAAA :showcommands            0               0
+<- AzAAA O ABAAA :STRACE                100 oper
+<- AzAAA O ABAAA :tell                    0 oper
+<- AzAAA O ABAAA :timecmd                 1 oper
+<- AzAAA O ABAAA :TRACE                 100 oper
+<- AzAAA O ABAAA :UNBAN                 100 oper
+<- AzAAA O ABAAA :version                 0               0
+<- AzAAA O ABAAA :WHOIS                   0 oper
+<- AzAAA O ABAAA :--------------End (32 rows)---------------
+-> ABAAD P O3@x3.test :SHOWCOMMANDS
+<- AzAAA O ABAAD :----------------------------------------------------------
+<- AzAAA O ABAAD :Command      ChanServ Access 
+<- AzAAA O ABAAD :----------------------------------------------------------
+<- AzAAA O ABAAD :ACCESS       oper            CHANINFO     oper
+<- AzAAA O ABAAD :command                    0 credits                    0
+<- AzAAA O ABAAD :god          oper            help                       0
+<- AzAAA O ABAAD :joiner                     0 MAP          oper
+<- AzAAA O ABAAD :QUERY        oper            showcommands               0
+<- AzAAA O ABAAD :tell         oper            version                    0
+<- AzAAA O ABAAD :WHOIS        oper
+<- AzAAA O ABAAD :----------------------End (13 rows)-----------------------
+-> ABAAA P O3@x3.test :STATS MODULES
+<- AzAAA O ABAAA :------------------------------------
+<- AzAAA O ABAAA :  Module Commands          Helpfile 
+<- AzAAA O ABAAA :------------------------------------
+<- AzAAA O ABAAA :ChanServ      132     chanserv.help
+<- AzAAA O ABAAA :  Global        5       global.help
+<- AzAAA O ABAAA :helpserv        1 mod-helpserv.help
+<- AzAAA O ABAAA :MemoServ       11 mod-memoserv.help
+<- AzAAA O ABAAA :  modcmd       23       modcmd.help
+<- AzAAA O ABAAA :NickServ       34     nickserv.help
+<- AzAAA O ABAAA :  OpServ      135       opserv.help
+<- AzAAA O ABAAA :   saxdb        3        saxdb.help
+<- AzAAA O ABAAA :sendmail        3         mail.help
+<- AzAAA O ABAAA :-----------End (9 rows)-------------
+-> ABAAA P O3@x3.test :STATS MODULES modcmd
+<- AzAAA O ABAAA :Commands exported by module modcmd:
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :           Command Min. Args Bind Count 
+<- AzAAA O ABAAA :----------------------------------------
+<- AzAAA O ABAAA :              bind         4          1
+<- AzAAA O ABAAA :           command         2          2
+<- AzAAA O ABAAA :           credits         1          4
+<- AzAAA O ABAAA :      dumpmessages         1          1
+<- AzAAA O ABAAA :               god         0          2
+<- AzAAA O ABAAA :              help         1          4
+<- AzAAA O ABAAA :         helpfiles         2          1
+<- AzAAA O ABAAA :            joiner         1          4
+<- AzAAA O ABAAA :            modcmd         2          1
+<- AzAAA O ABAAA :          readhelp         2          1
+<- AzAAA O ABAAA :         rebindall         0          1
+<- AzAAA O ABAAA :       service add         4          1
+<- AzAAA O ABAAA :service privileged         2          1
+<- AzAAA O ABAAA :    service remove         2          1
+<- AzAAA O ABAAA :    service rename         3          1
+<- AzAAA O ABAAA :   service trigger         2          1
+<- AzAAA O ABAAA :      showcommands         1          1
+<- AzAAA O ABAAA :     stats modules         1          1
+<- AzAAA O ABAAA :    stats services         1          1
+<- AzAAA O ABAAA :              tell         3          1
+<- AzAAA O ABAAA :           timecmd         2          1
+<- AzAAA O ABAAA :            unbind         3          1
+<- AzAAA O ABAAA :           version         1          4
+<- AzAAA O ABAAA :-------------End (23 rows)--------------
+-> ABAAA P O3@x3.test :STATS MODULES nosuch
+<- AzAAA O ABAAA :Unknown module nosuch.
+-> ABAAA P O3@x3.test :STATS SERVICES
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
+<- AzAAA O ABAAA :----------------------------------
+<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :  Global        8      no        
+<- AzAAA O ABAAA :MemoServ        0      no        
+<- AzAAA O ABAAA :      O3      167     yes       ?
+<- AzAAA O ABAAA :      X3      152      no       !
+<- AzAAA O ABAAA :----------End (5 rows)------------
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :STATS SERVICES Global
+<- AzAAA O ABAAA :Commands bound to service Global:
+<- AzAAA O ABAAA :-------------------------------------
+<- AzAAA O ABAAA : Command Module   ModCmd Alias? Uses 
+<- AzAAA O ABAAA :-------------------------------------
+<- AzAAA O ABAAA : credits modcmd  credits     no    0
+<- AzAAA O ABAAA :    help modcmd     help     no    0
+<- AzAAA O ABAAA :    LIST Global     LIST     no    0
+<- AzAAA O ABAAA : MESSAGE Global  MESSAGE     no    0
+<- AzAAA O ABAAA :MESSAGES Global MESSAGES     no    0
+<- AzAAA O ABAAA :  NOTICE Global   NOTICE     no    0
+<- AzAAA O ABAAA :  REMOVE Global   REMOVE     no    0
+<- AzAAA O ABAAA : version modcmd  version     no    0
+<- AzAAA O ABAAA :-----------End (8 rows)--------------
+-> ABAAA P O3@x3.test :STATS SERVICES nosuch
+<- AzAAA O ABAAA :Unknown service nosuch.
+-> ABAAA P O3@x3.test :HELPFILES O3
+<- AzAAA O ABAAA :Help priority 1: OpServ
+<- AzAAA O ABAAA :Help priority 2: modcmd
+<- AzAAA O ABAAA :Help priority 3: sendmail
+<- AzAAA O ABAAA :Help priority 4: saxdb
+-> ABAAA P O3@x3.test :JOINER
+<- AzAAA O ABAAA :Subcommands of joiner: 
+log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: JOINER
+-> ABAAA P O3@x3.test :SERVICE
+<- AzAAA O ABAAA :Subcommands of service: service add, service privileged, service remove, service rename, service trigger
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SERVICE
+-> ABAAA P O3@x3.test :ROUTING
+<- AzAAA O ABAAA :Subcommands of routing: ROUTING ADDPLAN, ROUTING ADDSERVER, ROUTING DELPLAN, ROUTING DELSERVER, ROUTING MAP, ROUTING SET
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ROUTING
+-> ABAAA P O3@x3.test :STATS UPLINK
+<- AzAAA O ABAAA :Uplink Hub:
+<- AzAAA O ABAAA :Address: 127.0.0.1:8888
+log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats UPLINK
+-> ABAAA P O3@x3.test :STATS nosuch
+<- AzAAA O ABAAA :stats nosuch is an unknown command.
+-> ABAAA P O3@x3.test :VERSION
+<- AzAAA O ABAAA :X3 2.0+[<masked>] (Based on srvx 1.3.x), Built: <masked>.
+<- AzAAA O ABAAA :See CREDITS for more information.
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: VERSION
+-> ABAAA P O3@x3.test :CREDITS
+<- AzAAA O ABAAA :x3 is based on srvx
+<- AzAAA O ABAAA :Copyright 2000-2007 srvx Development Team.
+<- AzAAA O ABAAA :Copyright 2004-2007 X3 Development Team.
+<- AzAAA O ABAAA :This software is OSI Certified Open Source Software.
+<- AzAAA O ABAAA :OSI Certified is a certification mark of the Open Source Initiative.
+<- AzAAA O ABAAA :
+<- AzAAA O ABAAA :The srvx 1.3.x Development Team includes Paul Chang, Adrian Dewhurst, Miles Peterson, Michael Poole and others.
+<- AzAAA O ABAAA :The X3 Development Team includes Alex Schumann, Reed Loden, Neil Spierling, Matthew Beeching.
+<- AzAAA O ABAAA :The X3 Development Team can be reached at https://github.com/evilnet/x3/ or in #evilnet on irc.afternet.org.
+<- AzAAA O ABAAA :
+<- AzAAA O ABAAA :Thanks goes to ThiefMaster, Joe Hansche (joeatrr), Martijn Smit (wasted), and to any other people who have contributed to X3.
+<- AzAAA O ABAAA :This program is free software; see COPYING in the distribution files.
+log [12:02:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: CREDITS
+-> ABAAA P O3@x3.test :TIMECMD STATS UPLINK
+<- AzAAA O ABAAA :Uplink Hub:
+<- AzAAA O ABAAA :Address: 127.0.0.1:8888
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats UPLINK
+<- AzAAA O ABAAA :Command STATS UPLINK finished in <masked> seconds.
+log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TIMECMD STATS UPLINK
+-> ABAAA P O3@x3.test :READHELP modcmd
+<- AzAAA O ABAAA :Read modcmd help database in <masked> seconds.
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: READHELP modcmd
+-> ABAAA P O3@x3.test :READHELP nosuch
+<- AzAAA O ABAAA :No module has been registered with name nosuch.
+-> ABAAA P O3@x3.test :TELL bob Hello from OpServ
+<- AzAAA O ABAAB :Hello from OpServ
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: TELL bob Hello from OpServ
+-> ABAAA P O3@x3.test :TELL nobody Hello
+<- AzAAA O ABAAA :You must provide the name of a channel or user.
+-> ABAAA P O3@x3.test :GOD
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:03:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD
+-> ABAAA P O3@x3.test :GOD on
+<- AzAAA O ABAAA :You already have security override enabled.
+-> ABAAA P O3@x3.test :GOD off
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD off
+-> ABAAA P O3@x3.test :GOD off
+<- AzAAA O ABAAA :You already have security override disabled.
+-> ABAAA P O3@x3.test :GOD maybe
+<- AzAAA O ABAAA :maybe is an invalid binary value.
+-> ABAAA P O3@x3.test :GOD on
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:34:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD on
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD O ABAAA :Security override expired.
+-> ABAAA P O3@x3.test :GOD on
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:34:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD on
+-> ABAAA P O3@x3.test :GOD off
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:34:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD off
+-> ABAAD P O3@x3.test :READHELP modcmd
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :TIMECMD VERSION
+<- AzAAA O ABAAD :Access denied.
+-> ABAAB P O3@x3.test :VERSION
+<- AzAAA O ABAAB :O3 is a privileged service.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

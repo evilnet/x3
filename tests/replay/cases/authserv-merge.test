@@ -1,0 +1,44 @@
+# AuthServ MERGE: fold one account into another.  The target gets the
+# source's hostmasks and ignores (unless one of its own already covers
+# them), its logged-in clients, its channel access (the higher level where
+# both have some), its OpServ level if higher, its karma added on, and its
+# fake host if the target has none; the source account is removed.
+
+%include include/users.inc
+%include include/channel.inc
+
+# carol gets an account.  In #test bob has access 200 and carol 300; in
+# #two only carol has access.  Each account has one hostmask of its own;
+# carol also has an ignore, karma, a fake host and OpServ level 100.
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+ABAAA C #two 1798804900
+ABAAA P X3@x3.test :REGISTER #two
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :ADDUSER #test *carol 300
+ABAAA P X3@x3.test :ADDUSER #two *carol 400
+ABAAB P AuthServ@x3.test :ADDMASK bob@other.example.net
+ABAAB P AuthServ@x3.test :DELMASK *@*
+ABAAC P AuthServ@x3.test :ADDMASK carol@third.example.org
+ABAAC P AuthServ@x3.test :DELMASK *@*
+ABAAC P AuthServ@x3.test :ADDIGNORE *!*@spam.example
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *carol KARMA +4
+ABAAA P AuthServ@x3.test :OSET *bob KARMA +1
+ABAAA P AuthServ@x3.test :OSET *carol FAKEHOST carol.example.org
+ABAAA P AuthServ@x3.test :OSET *carol LEVEL 100
+ABAAA P O3@x3.test :GOD OFF
+
+# MERGE needs OpServ level 750: bob is refused.  Unknown accounts and
+# merging an account into itself are refused too.
+ABAAB P AuthServ@x3.test :MERGE *carol *bob
+ABAAA P AuthServ@x3.test :MERGE *nobody *bob
+ABAAA P AuthServ@x3.test :MERGE *carol *nobody
+ABAAA P AuthServ@x3.test :MERGE *bob *bob
+
+# The merge.  Opers are told; carol's client now belongs to bob's account.
+ABAAA P AuthServ@x3.test :MERGE *carol *bob
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *carol
+ABAAA P AuthServ@x3.test :USERINFO carol
+ABAAA P X3@x3.test :USERS #test
+ABAAA P X3@x3.test :USERS #two

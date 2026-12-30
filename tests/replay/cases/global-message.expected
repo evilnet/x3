@@ -1,0 +1,271 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS +h
+<- AzAAC O ABAAA :FLAGS:        hc
+log [12:01:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS +h
+-> ABAAA P O3@x3.test :GOD OFF
+<- AzAAA O ABAAA :Security override has been disabled.
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD OFF
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :There are no messages for you.
+log [12:01:20 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
+-> ABAAC P Global@x3.test :MESSAGES
+<- AzAAB O ABAAC :There are no messages for you.
+log [12:01:25 01/01/2027] (Global:) [carol!carol@third.example.org]: MESSAGES
+-> ABAAA P Global@x3.test :MESSAGE text Welcome to the test network
+<- AzAAB O ABAAA :Message to users with ID 8 added.
+log [12:01:30 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE text Welcome to the test network
+-> ABAAA P Global@x3.test :MESSAGE target opers duration 1h text Oper meeting in one hour
+<- AzAAB O ABAAA :Message to opers with ID 9 added.
+log [12:01:35 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target opers duration 1h text Oper meeting in one hour
+-> ABAAA P Global@x3.test :MESSAGE target helpers from Boss text Helpers, read the new guide
+<- AzAAB O ABAAA :Message to helpers with ID 10 added.
+log [12:01:40 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target helpers from Boss text Helpers, read the new guide
+-> ABAAA P Global@x3.test :MESSAGE target staff text Staff rota has changed
+<- AzAAB O ABAAA :Message to staff with ID 11 added.
+log [12:01:45 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target staff text Staff rota has changed
+-> ABAAA P Global@x3.test :MESSAGE target privileged text Privileged is another name for staff
+<- AzAAB O ABAAA :Message to staff with ID 12 added.
+log [12:01:50 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target privileged text Privileged is another name for staff
+-> ABAAA P Global@x3.test :MESSAGE target all text For users and channels
+<- AzAAB O ABAAA :Message to all with ID 13 added.
+log [12:01:55 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target all text For users and channels
+-> ABAAA P Global@x3.test :MESSAGE target authed text Thanks for registering
+<- AzAAB O ABAAA :Message to authed with ID 14 added.
+log [12:02:00 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target authed text Thanks for registering
+log debug: Checking for expired bans
+-> ABAAA P Global@x3.test :MESSAGE target announcement text Community quiz on Friday
+<- AzAAB O ABAAA :Message to announcement with ID 15 added.
+log [12:02:05 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target announcement text Community quiz on Friday
+-> ABAAA P Global@x3.test :MESSAGE target announce text Announce is the same class
+<- AzAAB O ABAAA :Message to announcement with ID 16 added.
+log [12:02:10 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target announce text Announce is the same class
+-> ABAAA P Global@x3.test :MESSAGE target channels text For every channel
+<- AzAAB O ABAAA :Message to channels with ID 17 added.
+log [12:02:15 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target channels text For every channel
+-> ABAAA P Global@x3.test :MESSAGE target rchannels text For registered channels
+<- AzAAB O ABAAA :Message to rchannels with ID 18 added.
+log [12:02:20 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target rchannels text For registered channels
+-> ABAAA P Global@x3.test :MESSAGE target users target channels duration 30m text Two targets
+<- AzAAB O ABAAA :Message to all with ID 19 added.
+log [12:02:25 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE target users target channels duration 30m text Two targets
+-> ABAAA P Global@x3.test :MESSAGE sourceless x target users text A line with no header
+<- AzAAB O ABAAA :Message to users with ID 20 added.
+log [12:02:30 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGE sourceless x target users text A line with no header
+-> ABAAA P Global@x3.test :MESSAGE sourceless target users text sourceless ate the word target
+<- AzAAB O ABAAA :users is an invalid search criteria.
+-> ABAAA P Global@x3.test :MESSAGE target nobody text hello
+<- AzAAB O ABAAA :nobody is an invalid message target.
+-> ABAAA P Global@x3.test :MESSAGE colour red text hello
+<- AzAAB O ABAAA :colour is an invalid search criteria.
+-> ABAAA P Global@x3.test :MESSAGE target users duration 1h
+<- AzAAB O ABAAA :You must provide a message to send.
+-> ABAAA P Global@x3.test :MESSAGE text
+<- AzAAB O ABAAA :MESSAGE requires more parameters.
+<- AzAAB O ABAAA :/msg Global MESSAGE [<options> <value>] text <message>
+-> ABAAB P Global@x3.test :MESSAGE text I am bob
+<- AzAAB O ABAAB :MESSAGE is a privileged command.
+-> ABAAB P Global@x3.test :LIST
+<- AzAAB O ABAAB :LIST is a privileged command.
+-> ABAAB P Global@x3.test :REMOVE 1
+<- AzAAB O ABAAB :REMOVE is a privileged command.
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :--------------------------------------------------------------------
+<- AzAAB O ABAAA :ID Target       Expires  From  Message 
+<- AzAAB O ABAAA :--------------------------------------------------------------------
+<- AzAAB O ABAAA :20 users        Never.   alice A line with no header
+<- AzAAB O ABAAA :19 all          29m, 10s alice Two targets
+<- AzAAB O ABAAA :18 rchannels    Never.   alice For registered channels
+<- AzAAB O ABAAA :17 channels     Never.   alice For every channel
+<- AzAAB O ABAAA :16 announcement Never.   alice Announce is the same class
+<- AzAAB O ABAAA :15 announcement Never.   alice Community quiz on Friday
+<- AzAAB O ABAAA :14 authed       Never.   alice Thanks for registering
+<- AzAAB O ABAAA :13 all          Never.   alice For users and channels
+<- AzAAB O ABAAA :12 staff        Never.   alice Privileged is another name for staff
+<- AzAAB O ABAAA :11 staff        Never.   alice Staff rota has changed
+<- AzAAB O ABAAA :10 helpers      Never.   Boss  Helpers, read the new guide
+<- AzAAB O ABAAA : 9 opers        58m, 20s alice Oper meeting in one hour
+<- AzAAB O ABAAA : 8 users        Never.   alice Welcome to the test network
+<- AzAAB O ABAAA :---------------------------End (13 rows)----------------------------
+log [12:03:15 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
+-> ABAAA P Global@x3.test :MESSAGES
+<- AzAAB O ABAAA :A line with no header
+<- AzAAB O ABAAA :Notice to [all] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAA :Two targets
+<- AzAAB O ABAAA :Notice to [rchannels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAA :For registered channels
+<- AzAAB O ABAAA :Notice to [channels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAA :For every channel
+<- AzAAB O ABAAA :Notice to [authed] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAA :Thanks for registering
+<- AzAAB O ABAAA :Notice to [all] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAA :For users and channels
+<- AzAAB O ABAAA :Notice to [staff] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAA :Privileged is another name for staff
+<- AzAAB O ABAAA :Notice to [staff] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAA :Staff rota has changed
+<- AzAAB O ABAAA :Notice to [opers] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAA :Oper meeting in one hour
+<- AzAAB O ABAAA :Notice to [users] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAA :Welcome to the test network
+<- AzAAB O ABAAA :10 messages found.
+log [12:03:20 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: MESSAGES
+-> ABAAB P Global@x3.test :MESSAGES
+<- AzAAB O ABAAB :A line with no header
+<- AzAAB O ABAAB :Notice to [all] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAB :Two targets
+<- AzAAB O ABAAB :Notice to [rchannels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAB :For registered channels
+<- AzAAB O ABAAB :Notice to [channels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAB :For every channel
+<- AzAAB O ABAAB :Notice to [authed] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAB :Thanks for registering
+<- AzAAB O ABAAB :Notice to [all] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAB :For users and channels
+<- AzAAB O ABAAB :Notice to [staff] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAB :Privileged is another name for staff
+<- AzAAB O ABAAB :Notice to [staff] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAB :Staff rota has changed
+<- AzAAB O ABAAB :Notice to [helpers] from Boss, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAB :Helpers, read the new guide
+<- AzAAB O ABAAB :Notice to [users] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAB :Welcome to the test network
+<- AzAAB O ABAAB :10 messages found.
+log [12:03:25 01/01/2027] (Global:) [bob!bob@other.example.net:bob]: MESSAGES
+-> ABAAC P Global@x3.test :MESSAGES
+<- AzAAB O ABAAC :A line with no header
+<- AzAAB O ABAAC :Notice to [all] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAC :Two targets
+<- AzAAB O ABAAC :Notice to [rchannels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAC :For registered channels
+<- AzAAB O ABAAC :Notice to [channels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAC :For every channel
+<- AzAAB O ABAAC :Notice to [authed] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAC :Thanks for registering
+<- AzAAB O ABAAC :Notice to [all] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAC :For users and channels
+<- AzAAB O ABAAC :Notice to [users] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAC :Welcome to the test network
+<- AzAAB O ABAAC :7 messages found.
+log [12:48:30 01/01/2027] (Global:) [carol!carol@third.example.org]: MESSAGES
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :-------------------------------------------------------------------
+<- AzAAB O ABAAA :ID Target       Expires From  Message 
+<- AzAAB O ABAAA :-------------------------------------------------------------------
+<- AzAAB O ABAAA :20 users        Never.  alice A line with no header
+<- AzAAB O ABAAA :18 rchannels    Never.  alice For registered channels
+<- AzAAB O ABAAA :17 channels     Never.  alice For every channel
+<- AzAAB O ABAAA :16 announcement Never.  alice Announce is the same class
+<- AzAAB O ABAAA :15 announcement Never.  alice Community quiz on Friday
+<- AzAAB O ABAAA :14 authed       Never.  alice Thanks for registering
+<- AzAAB O ABAAA :13 all          Never.  alice For users and channels
+<- AzAAB O ABAAA :12 staff        Never.  alice Privileged is another name for staff
+<- AzAAB O ABAAA :11 staff        Never.  alice Staff rota has changed
+<- AzAAB O ABAAA :10 helpers      Never.  Boss  Helpers, read the new guide
+<- AzAAB O ABAAA : 9 opers        13m     alice Oper meeting in one hour
+<- AzAAB O ABAAA : 8 users        Never.  alice Welcome to the test network
+<- AzAAB O ABAAA :--------------------------End (12 rows)----------------------------
+log [13:08:35 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
+log debug: Checking for expired bans
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :-------------------------------------------------------------------
+<- AzAAB O ABAAA :ID Target       Expires From  Message 
+<- AzAAB O ABAAA :-------------------------------------------------------------------
+<- AzAAB O ABAAA :20 users        Never.  alice A line with no header
+<- AzAAB O ABAAA :18 rchannels    Never.  alice For registered channels
+<- AzAAB O ABAAA :17 channels     Never.  alice For every channel
+<- AzAAB O ABAAA :16 announcement Never.  alice Announce is the same class
+<- AzAAB O ABAAA :15 announcement Never.  alice Community quiz on Friday
+<- AzAAB O ABAAA :14 authed       Never.  alice Thanks for registering
+<- AzAAB O ABAAA :13 all          Never.  alice For users and channels
+<- AzAAB O ABAAA :12 staff        Never.  alice Privileged is another name for staff
+<- AzAAB O ABAAA :11 staff        Never.  alice Staff rota has changed
+<- AzAAB O ABAAA :10 helpers      Never.  Boss  Helpers, read the new guide
+<- AzAAB O ABAAA : 8 users        Never.  alice Welcome to the test network
+<- AzAAB O ABAAA :--------------------------End (11 rows)----------------------------
+log [13:08:40 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
+-> ABAAA P Global@x3.test :REMOVE 13
+<- AzAAB O ABAAA :Message 13 deleted.
+log [13:08:45 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: REMOVE 13
+-> ABAAA P Global@x3.test :REMOVE 13
+<- AzAAB O ABAAA :13 is an invalid message ID.
+-> ABAAA P Global@x3.test :REMOVE 20
+<- AzAAB O ABAAA :Message 20 deleted.
+log [13:08:55 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: REMOVE 20
+-> ABAAA P Global@x3.test :REMOVE 999
+<- AzAAB O ABAAA :999 is an invalid message ID.
+-> ABAAA P Global@x3.test :REMOVE
+<- AzAAB O ABAAA :REMOVE requires more parameters.
+<- AzAAB O ABAAA :/msg Global REMOVE <message id>
+-> ABAAA P Global@x3.test :LIST
+<- AzAAB O ABAAA :-------------------------------------------------------------------
+<- AzAAB O ABAAA :ID Target       Expires From  Message 
+<- AzAAB O ABAAA :-------------------------------------------------------------------
+<- AzAAB O ABAAA :18 rchannels    Never.  alice For registered channels
+<- AzAAB O ABAAA :17 channels     Never.  alice For every channel
+<- AzAAB O ABAAA :16 announcement Never.  alice Announce is the same class
+<- AzAAB O ABAAA :15 announcement Never.  alice Community quiz on Friday
+<- AzAAB O ABAAA :14 authed       Never.  alice Thanks for registering
+<- AzAAB O ABAAA :12 staff        Never.  alice Privileged is another name for staff
+<- AzAAB O ABAAA :11 staff        Never.  alice Staff rota has changed
+<- AzAAB O ABAAA :10 helpers      Never.  Boss  Helpers, read the new guide
+<- AzAAB O ABAAA : 8 users        Never.  alice Welcome to the test network
+<- AzAAB O ABAAA :--------------------------End (9 rows)-----------------------------
+log [13:09:10 01/01/2027] (Global:) [alice!alice@host.example.com:alice]: LIST
+-> ABAAC P Global@x3.test :MESSAGES
+<- AzAAB O ABAAC :Notice to [rchannels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAC :For registered channels
+<- AzAAB O ABAAC :Notice to [channels] from alice, posted 12:02 PM, 01/01/2027:
+<- AzAAB O ABAAC :For every channel
+<- AzAAB O ABAAC :Notice to [authed] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAC :Thanks for registering
+<- AzAAB O ABAAC :Notice to [users] from alice, posted 12:01 PM, 01/01/2027:
+<- AzAAB O ABAAC :Welcome to the test network
+<- AzAAB O ABAAC :4 messages found.
+log [13:09:10 01/01/2027] (Global:) [carol!carol@third.example.org]: MESSAGES
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.
+<- AzAAB O ABAAB :#test terminating.

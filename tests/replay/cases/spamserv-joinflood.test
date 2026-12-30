@@ -1,0 +1,55 @@
+# SpamServ join flood scan: a user who joins the channel a fourth time
+# while the earlier joins still count is banned for 15 minutes and kicked.
+# Shows JOINFLOODSCAN acting, the join count draining over time, and the
+# ban expiring.
+# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
+AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+ABAAA P SpamServ@x3.test :SET #test JOINFLOODSCAN
+
+# dave joins and parts three times, then joins a fourth time: banned for
+# 15 minutes (on ChanServ's list) and kicked.
+ABAAD J #test 1798804830
+ABAAD L #test
+ABAAD J #test 1798804830
+ABAAD L #test
+ABAAD J #test 1798804830
+ABAAD L #test
+ABAAD J #test 1798804830
+ABAAA P X3@x3.test :LAMERS #test
+
+# erin joins three times.  Ten minutes later one of those joins no longer
+# counts, so her next join is allowed; the one after that is the fourth
+# again and gets her banned.
+ABAAE J #test 1798804830
+ABAAE L #test
+ABAAE J #test 1798804830
+ABAAE L #test
+ABAAE J #test 1798804830
+ABAAE L #test
+ABAAA P SpamServ@x3.test :STATUS
+@+10m
+ABAAA P SpamServ@x3.test :STATUS
+ABAAE J #test 1798804830
+ABAAE L #test
+ABAAE J #test 1798804830
+
+# By now dave's 15-minute ban has been lifted.
+@+5m
+ABAAA P X3@x3.test :LAMERS #test
+
+# JoinFloodScan off: frank cycles as often as he likes.
+ABAAA P SpamServ@x3.test :SET #test JOINFLOODSCAN OFF
+ABAAF J #test 1798804830
+ABAAF L #test
+ABAAF J #test 1798804830
+ABAAF L #test
+ABAAF J #test 1798804830
+ABAAF L #test
+ABAAF J #test 1798804830
+ABAAF L #test
+ABAAF J #test 1798804830
+ABAAA P SpamServ@x3.test :SET #test JOINFLOODSCAN

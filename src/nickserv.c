@@ -1051,61 +1051,6 @@ reg_handle_rename_func(handle_rename_func_t func, void *extra)
     rf_list_extra[rf_list_used++] = extra;
 }
 
-static char *
-generate_fakehost(struct handle_info *handle)
-{
-    struct userNode *target;
-    extern const char *hidden_host_suffix;
-    static char buffer[HOSTLEN+1];
-    char *data;
-    int style = 1;
-
-    if (!handle->fakehost) {
-        data = conf_get_data("server/hidden_host_type", RECDB_QSTRING);
-        if (data)
-            style = atoi(data);
-
-        if ((style == 1) || (style == 3))
-            snprintf(buffer, sizeof(buffer), "%s.%s", handle->handle, hidden_host_suffix);
-        else if (style == 2) {
-            /* Due to the way fakehost is coded theres no way i can
-               get the exact user, so for now ill just take the first
-               authed user. */
-            for (target = handle->users; target; target = target->next_authed)
-               break;
-
-            if (target)
-               snprintf(buffer, sizeof(buffer), "%s", target->crypthost);
-            else
-               strncpy(buffer, "none", sizeof(buffer));
-        }
-        return buffer;
-    } else if (handle->fakehost[0] == '.') {
-        /* A leading dot indicates the stored value is actually a title. */
-        snprintf(buffer, sizeof(buffer), "%s.%s.%s", handle->handle, handle->fakehost+1, nickserv_conf.titlehost_suffix);
-        return buffer;
-    }
-    return handle->fakehost;
-}
-
-static void
-apply_fakehost(struct handle_info *handle)
-{
-    struct userNode *target;
-    char *fake;
-
-    if (!handle->users)
-        return;
-    fake = generate_fakehost(handle);
-    for (target = handle->users; target; target = target->next_authed) {
-        assign_fakehost(target, fake, 1);
-        /* No fakehost or title of the handle's own: the default form is
-         * now pinned on the user (see pinned_fakehost). */
-        if (!handle->fakehost)
-            target->pinned_fakehost = 1;
-    }
-}
-
 /* The host generate_fakehost() gives a user of the account <name> when the
  * account has no fakehost or title of its own: <name>.<hidden_host> for
  * hidden_host_type 1 and 3 (what the ircd shows a +x user logged in to
@@ -1127,9 +1072,43 @@ default_fakehost(const char *name, struct userNode *user)
         snprintf(buffer, sizeof(buffer), "%s.%s", name, hidden_host_suffix);
         return buffer;
     }
-    if ((style == 2) && user->crypthost[0])
+    if ((style == 2) && user && user->crypthost[0])
         return user->crypthost;
     return NULL;
+}
+
+/* The host a login to <handle> shows on <user>: the handle's fakehost or
+ * title, else the default form (NULL when there is none to give). */
+static const char *
+generate_fakehost(struct handle_info *handle, struct userNode *user)
+{
+    static char buffer[HOSTLEN+1];
+
+    if (!handle->fakehost)
+        return default_fakehost(handle->handle, user);
+    if (handle->fakehost[0] == '.') {
+        /* A leading dot indicates the stored value is actually a title. */
+        snprintf(buffer, sizeof(buffer), "%s.%s.%s", handle->handle, handle->fakehost+1, nickserv_conf.titlehost_suffix);
+        return buffer;
+    }
+    return handle->fakehost;
+}
+
+static void
+apply_fakehost(struct handle_info *handle)
+{
+    struct userNode *target;
+    const char *fake;
+
+    for (target = handle->users; target; target = target->next_authed) {
+        if (!(fake = generate_fakehost(handle, target)))
+            continue;
+        assign_fakehost(target, fake, 1);
+        /* No fakehost or title of the handle's own: the default form is
+         * now pinned on the user (see pinned_fakehost). */
+        if (!handle->fakehost)
+            target->pinned_fakehost = 1;
+    }
 }
 
 /* Overwrite a fakehost X3 pinned on the user (user->pinned_fakehost) with
@@ -3881,6 +3860,9 @@ static OPTION_FUNC(opt_announcements)
 static OPTION_FUNC(opt_password)
 {
     char crypted[MD5_CRYPT_LENGTH+1];
+    const char *new_pass;
+    unsigned int ii;
+
     if(argc < 2) {
        return 0;
     }
@@ -3890,7 +3872,14 @@ static OPTION_FUNC(opt_password)
 	return 0;
     }
 
-    cryptpass(argv[1], crypted);
+    /* Wipe out the pass for the logs, any words after it included (emptied:
+     * the logged line must not grow, its buffer is sized for the input). */
+    new_pass = argv[1];
+    argv[1] = "****";
+    for (ii = 2; ii < argc; ii++)
+        argv[ii] = "";
+
+    cryptpass(new_pass, crypted);
 #ifdef WITH_LDAP
     if(nickserv_conf.ldap_enable && nickserv_conf.ldap_admin_dn && nickserv_conf.ldap_writeback) {
         int rc;
@@ -4161,7 +4150,7 @@ static OPTION_FUNC(opt_epithet)
 
 static OPTION_FUNC(opt_title)
 {
-    char *title;
+    char *title = NULL;
     const char *none = NULL;
     char *sptr;
 
@@ -4210,24 +4199,18 @@ static OPTION_FUNC(opt_title)
            be the first part of hidden_host in x3.conf, so for
            consistency with opt_fakehost we will print this here.
            This isnt actually used in P10, its just handled to keep from crashing... */
-        char *hs, *hidden_suffix, *rest;
+        static char suffix[HOSTLEN+1];
+        const char *hs = conf_get_data("server/hidden_host", RECDB_QSTRING);
+        char *rest;
 
-        hs = conf_get_data("server/hidden_host", RECDB_QSTRING);
-        hidden_suffix = strdup(hs);
-
-        /* Yes we do this twice */
-        if((rest = strchr(hidden_suffix, '.')))
-        {
-            *rest = '\0';
-            title = hidden_suffix;
+        if (hs) {
+            safestrncpy(suffix, hs, sizeof(suffix));
+            if ((rest = strchr(suffix, '.')))
+                *rest = '\0';
+            else    /* A lame default if someone configured hidden_host to something lame */
+                strcpy(suffix, "users");
+            title = suffix;
         }
-        else
-        {
-            /* A lame default if someone configured hidden_host to something lame */
-            title = strdup("users");
-            free(hidden_suffix);
-        }
-
     }
 
     if (!title)
@@ -4336,7 +4319,7 @@ static OPTION_FUNC(opt_fakehost)
         apply_fakehost(hi);
         fake = hi->fakehost;
     } else
-        fake = generate_fakehost(hi);
+        fake = generate_fakehost(hi, hi->users);
 
     /* Tell them we set the host */
     if (!fake)
@@ -6455,24 +6438,31 @@ sasl_get_session(const char *uid)
     return sess;
 }
 
-void
+/* Returns 1 if it deleted the session, 0 if the session lives on. */
+static int
 sasl_packet(struct SASLSession *session)
 {
-    log_module(NS_LOG, LOG_DEBUG, "SASL: Got packet containing: %s", session->buf);
+    /* Never log the packet itself: for PLAIN it is the base64 of
+     * authzid\0authcid\0password. */
+    log_module(NS_LOG, LOG_DEBUG, "SASL: Got packet of %d bytes for %s", session->buflen, session->uid);
 
     if (!session->mech[0])
     {
-        log_module(NS_LOG, LOG_DEBUG, "SASL: No mechanism stored yet, using %s", session->buf);
         if (strcmp(session->buf, "PLAIN") && (strcmp(session->buf, "EXTERNAL") || !session->sslclifp)) {
+            /* Not a mechanism name we know, so not logged either: a
+             * client's credentials land here when its session was
+             * dropped between the mechanism and the response. */
+            log_module(NS_LOG, LOG_DEBUG, "SASL: No mechanism stored yet, and the packet names none we offer");
             if (!session->sslclifp)
                 irc_sasl(session->source, session->uid, "M", "PLAIN");
             else
                 irc_sasl(session->source, session->uid, "M", "PLAIN,EXTERNAL");
             irc_sasl(session->source, session->uid, "D", "F");
             sasl_delete_session(session);
-            return;
+            return 1;
         }
 
+        log_module(NS_LOG, LOG_DEBUG, "SASL: No mechanism stored yet, using %s", session->buf);
         strncpy(session->mech, session->buf, 10);
         irc_sasl(session->source, session->uid, "C", "+");
     }
@@ -6486,8 +6476,12 @@ sasl_packet(struct SASLSession *session)
 
         base64_decode_alloc(session->buf, session->buflen, &raw, &rawlen);
 
-        if (rawlen != 0)
+        if (rawlen != 0) {
+            /* base64_decode_alloc() does not terminate its output. */
+            raw = (char *)realloc(raw, rawlen+1);
+            raw[rawlen] = '\0';
             authzid = raw;
+        }
 
         log_module(NS_LOG, LOG_DEBUG, "SASL: Checking supplied credentials");
 
@@ -6512,7 +6506,7 @@ sasl_packet(struct SASLSession *session)
         sasl_delete_session(session);
 
         free(raw);
-        return;
+        return 1;
     }
     else
     {
@@ -6598,11 +6592,25 @@ sasl_packet(struct SASLSession *session)
         sasl_delete_session(session);
 
         free(raw);
-        return;
+        return 1;
     }
 
     /* clear stale state */
     session->flags &= ~SDFLAG_STALE;
+    return 0;
+}
+
+/* Hand a complete payload to sasl_packet(), then reset the buffer for the
+ * next one if the session is still alive. */
+static void
+sasl_end_packet(struct SASLSession *sess)
+{
+    if (sasl_packet(sess))
+        return; /* sess was freed */
+    sess->buflen = 0;
+    if (sess->buf != NULL)
+      free(sess->buf);
+    sess->buf = sess->p = NULL;
 }
 
 void
@@ -6628,6 +6636,18 @@ handle_sasl_input(struct server* source ,const char *uid, const char *subcmd, co
     if (strcmp(subcmd, "S") && strcmp(subcmd, "C"))
         return;
 
+    /* The exchange is live: the stale sweep must not delete it between
+     * the chunks of a payload. */
+    sess->flags &= ~SDFLAG_STALE;
+
+    /* After a 400-byte chunk, "+" is an empty chunk: it ends a payload
+     * that is an exact multiple of 400 bytes. (On its own, "+" is an
+     * empty response, which sasl_packet() decodes as such.) */
+    if (sess->p != NULL && !strcmp(data, "+")) {
+        sasl_end_packet(sess);
+        return;
+    }
+
     if (len == 0)
         return;
 
@@ -6652,20 +6672,14 @@ handle_sasl_input(struct server* source ,const char *uid, const char *subcmd, co
     }
 
     memcpy(sess->p, data, len);
-    sess->buf[len] = '\0';
+    sess->buf[sess->buflen] = '\0';
 
     if (ext != NULL)
         sess->sslclifp = strdup(ext);
 
     /* Messages not exactly 400 bytes are the end of a packet. */
     if(len < 400)
-    {
-        sasl_packet(sess);
-        sess->buflen = 0;
-        if (sess->buf != NULL)
-          free(sess->buf);
-        sess->buf = sess->p = NULL;
-    }
+        sasl_end_packet(sess);
 }
 
 static void

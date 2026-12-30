@@ -1,0 +1,73 @@
+# ChanServ USET, a user's own settings in a channel: the listing, and AutoOp
+# (AutoVoice for users below halfop), Info, AutoInvite and AutoJoin, each
+# shown, changed and seen to take effect.
+
+%include include/users.inc
+%include include/channel.inc
+
+# bob is an op (200), dave a pal (1), carol is not logged in.
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+ABAAA P X3@x3.test :ADDUSER #test *bob op
+ABAAA P X3@x3.test :ADDUSER #test *dave pal
+
+# The listing, by message and in the channel.  For dave the first option is
+# called AutoVoice.
+ABAAB P X3@x3.test :USET #test
+ABAAD P X3@x3.test :USET #test
+ABAAB P #test :!uset
+
+# Each option by name.
+ABAAB P X3@x3.test :USET #test AutoOp
+ABAAB P X3@x3.test :USET #test AutoInvite
+ABAAB P X3@x3.test :USET #test AutoJoin
+ABAAB P X3@x3.test :USET #test Info
+
+# AutoOp is on: bob is opped when he joins.  With AutoOp off he is not.
+ABAAB L #test
+ABAAB J #test 1798804830
+ABAAB P X3@x3.test :USET #test AutoOp off
+ABAAB L #test
+ABAAB J #test 1798804830
+ABAAB P #test :!uset autoop on
+
+# The same setting under its other name, for dave: no voice when he joins
+# with AutoVoice off, voice with it on.
+ABAAD P X3@x3.test :USET #test AutoVoice off
+ABAAD J #test 1798804830
+ABAAD P X3@x3.test :USET #test AutoVoice on
+ABAAD L #test
+ABAAD J #test 1798804830
+
+# Info: the infoline is shown to the channel when bob joins after more than
+# info_delay (120 seconds) away.  "*" removes it.  It may not contain a
+# CTCP delimiter.
+ABAAB P X3@x3.test :USET #test Info Bob the builder
+ABAAB L #test
+@+3m
+ABAAB J #test 1798804830
+ABAAB P X3@x3.test :USET #test Info *
+ABAAB P X3@x3.test :USET #test Info one two three
+
+# AutoInvite: bob leaves; a second client that logs in to his account is
+# invited to the channel.
+ABAAB P X3@x3.test :USET #test AutoInvite on
+ABAAB L #test
+AB N robert 1 1798804800 bob other.example.net +i B]AAAC ABAAE :Bob again
+ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+
+# AutoJoin: a third client that logs in to his account is joined to the
+# channel by ChanServ.
+ABAAB P X3@x3.test :USET #test AutoInvite off
+ABAAB P X3@x3.test :USET #test AutoJoin on
+AB N bobby 1 1798804800 bob other.example.net +i B]AAAC ABAAF :Bob once more
+ABAAF P AuthServ@x3.test :AUTH bob secretpw2
+ABAAB P X3@x3.test :USET #test
+
+# Not an option, and not a value.
+ABAAB P X3@x3.test :USET #test Colour blue
+ABAAB P X3@x3.test :USET #test AutoJoin maybe
+
+# carol has no account and so no access to #test: she has no settings there.
+ABAAC P X3@x3.test :USET #test
+ABAAC P X3@x3.test :USET #test Info hello

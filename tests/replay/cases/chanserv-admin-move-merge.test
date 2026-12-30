@@ -1,0 +1,76 @@
+# ChanServ MOVE, MERGE and OPCHAN: a registration moved to a new and to an
+# existing channel, two registrations merged (user lists, lamer lists), and
+# ChanServ re-opping itself with OPCHAN, which is allowed once per server
+# link.
+
+%include include/users.inc
+%include include/channel.inc
+AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+
+# OPCHAN: carol has no access.  bob has, but no server has linked since
+# #test was registered, so bob is refused; after a server links and ends its
+# burst it works once.  With security override alice may repeat it.
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAC P X3@x3.test :OPCHAN #test
+ABAAB P X3@x3.test :OPCHAN #test
+AB S leaf.test 2 0 1798804800 J10 ACAAB +h6 :A leaf
+AC EB
+ABAAB P X3@x3.test :OPCHAN #test
+ABAAB P X3@x3.test :OPCHAN #test
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :OPCHAN #test
+ABAAA P X3@x3.test :GOD OFF
+
+# MOVE to a channel that does not exist: ChanServ creates and joins #moved,
+# marks it +R and leaves #test, which loses its marker.  The user list goes
+# along.  alice then joins #moved.
+ABAAA P X3@x3.test :MOVE #test #moved
+ABAAA P X3@x3.test :USERS #moved
+ABAAA P X3@x3.test :INFO #test
+ABAAA J #moved 1798804915
+
+# MOVE to an existing channel.  alice is not in #carols, then in it without
+# a mode: refused both times.  Once carol voices alice the move is accepted;
+# alice is still not a channel operator there.
+ABAAC C #carols 1798804900
+ABAAA P X3@x3.test :MOVE #moved #carols
+ABAAA J #carols 1798804900
+ABAAA P X3@x3.test :MOVE #moved #carols
+ABAAC M #carols +v ABAAA
+ABAAA P X3@x3.test :MOVE #moved #carols
+ABAAA P X3@x3.test :INFO #carols
+
+# A registered channel cannot be the target of a MOVE.
+ABAAD C #dave 1798804900
+ABAAD P X3@x3.test :REGISTER #dave
+ABAAA P X3@x3.test :MOVE #carols #dave
+
+# dave has an account but no access in #carols; dave's MOVE of it is accepted.
+ABAAD P X3@x3.test :MOVE #carols #source
+ABAAA P X3@x3.test :ACCESS #source
+ABAAD P X3@x3.test :ACCESS #source
+
+# MERGE.  alice owns #source (bob op, dave peon) and registers #target, where
+# bob is a manager.  Each has a lamer; #target's is the broader mask.
+ABAAA C #target 1798804950
+ABAAA P X3@x3.test :REGISTER #target
+ABAAA P X3@x3.test :ADDUSER #target *bob 300
+ABAAA P X3@x3.test :ADDUSER #source *dave 100
+ABAAA P X3@x3.test :ADDLAMER #source *!*@bad.example.org spam
+ABAAA P X3@x3.test :ADDLAMER #target *!*@*.example.org flood
+
+# Refused: bob is not the owner of #source; a channel cannot be merged
+# into itself, into an unregistered channel, or into one the caller does not
+# own.
+ABAAB P X3@x3.test :MERGE #source #target
+ABAAA P X3@x3.test :MERGE #source #source
+ABAAA P X3@x3.test :MERGE #source #test
+ABAAA P X3@x3.test :MERGE #source #dave
+
+# The merge: #source is unregistered; #target has bob at the higher of bob's
+# two levels, dave added, and the broader of the two lamers.
+ABAAA P X3@x3.test :MERGE #source #target
+ABAAA P X3@x3.test :USERS #target
+ABAAA P X3@x3.test :LAMERS #target
+ABAAA P X3@x3.test :INFO #source

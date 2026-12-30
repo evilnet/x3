@@ -1,0 +1,85 @@
+# ChanServ KICK, KICKBAN, BAN, UNBAN, UNBANALL and UNBANME: removing users
+# and setting and lifting channel bans (the ircd's ban list, not the stored
+# LAMER list, which is in chanserv-access-lamers).
+#
+# X3 keeps a user it kicked in the channel until the user's server confirms
+# with a PART, as an ircd does, so each kick is followed by that "L" line.
+
+%include include/chanserv-access-cast.inc
+
+ABAAA P X3@x3.test :ADDUSER #test bob op
+ABAAA P X3@x3.test :ADDUSER #test dave manager
+ABAAA P X3@x3.test :ADDUSER #test erin peon
+ABAAH J #test 1798804830
+
+# KICK by nick, with a reason and with the default one ("Bye.").
+ABAAB P X3@x3.test :KICK #test hank that is enough
+ABAAH L #test
+ABAAH J #test 1798804830
+ABAAB P #test :!kick hank
+ABAAH L #test
+ABAAH J #test 1798804830
+# KICK by mask kicks everyone who matches: carol, frank and hank.
+ABAAB P X3@x3.test :KICK #test *!*@*.example.org take a break
+ABAAC L #test
+ABAAF L #test
+ABAAH L #test
+ABAAC J #test 1798804830
+ABAAF J #test 1798804830
+# KICK by account kicks everyone logged in to it (the mask is the
+# account's hidden host, *!*@<account>.*).
+ABAAB P X3@x3.test :KICK #test *gina
+ABAAG L #test
+ABAAG J #test 1798804830
+
+# Refused: ChanServ; alice, who outranks bob; a mask that matches alice;
+# someone not in the channel; an unknown nick; a mask nobody matches; an
+# unknown account; and erin (peon), who is below the level KICK needs.
+ABAAB P X3@x3.test :KICK #test X3
+ABAAB P X3@x3.test :KICK #test alice
+ABAAB P X3@x3.test :KICK #test *!*@host.example.com
+ABAAB P X3@x3.test :KICK #test hank
+ABAAB P X3@x3.test :KICK #test nobody
+ABAAB P X3@x3.test :KICK #test *!*@nowhere.example.org
+ABAAB P X3@x3.test :KICK #test *nobody
+ABAAE P X3@x3.test :KICK #test carol
+
+# KICKBAN bans the nick's host (*!*@host) and kicks.
+ABAAH J #test 1798804830
+ABAAB P X3@x3.test :KICKBAN #test hank and stay out
+ABAAH L #test
+# By mask: the mask is banned and everyone matching it is kicked.
+ABAAB P X3@x3.test :KICKBAN #test *!carol@* you too
+ABAAC L #test
+
+# BAN sets a ban without kicking: by nick (gina stays in the channel), by
+# mask, and by account.
+ABAAB P X3@x3.test :BAN #test gina
+ABAAB P X3@x3.test :BAN #test *!*@*.example.invalid
+ABAAB P X3@x3.test :BAN #test *frank
+# Refused: a ban that is already set, a mask that matches alice, and (for
+# alice herself) a mask that matches everyone.  (Extended bans are in
+# chanserv-access-extban.)
+ABAAB P X3@x3.test :BAN #test *!*@*.example.invalid
+ABAAB P X3@x3.test :BAN #test *!alice@*
+ABAAA P X3@x3.test :BAN #test *!*@*
+
+# UNBAN by mask removes the bans that mask covers; by nick, the bans that
+# match that user; by account, the ban on *!*@<account>.*.  UNBAN of
+# something not banned says so.
+ABAAB P X3@x3.test :UNBAN #test *!*@*.example.invalid
+ABAAB P X3@x3.test :UNBAN #test gina
+ABAAB P X3@x3.test :UNBAN #test *frank
+ABAAB P X3@x3.test :UNBAN #test *!*@never.example.org
+ABAAB P X3@x3.test :UNBAN #test nobody
+
+# UNBANME removes the bans that match the caller.
+ABAAA M #test +b *!bob@*
+ABAAA M #test +b *!*@other.example.net
+ABAAB P X3@x3.test :UNBANME #test
+# Refused: gina has no access.
+ABAAG P X3@x3.test :UNBANME #test
+
+# UNBANALL removes every ban: the two left from KICKBAN.
+ABAAB P X3@x3.test :UNBANALL #test
+ABAAB P X3@x3.test :UNBANALL #test

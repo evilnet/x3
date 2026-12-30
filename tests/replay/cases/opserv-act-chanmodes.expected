@@ -1,0 +1,188 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB C #lobby 1798804840
+-> ABAAC J #lobby 1798804840
+-> ABAAA J #lobby 1798804840
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+<- AzAAA O ABAAA :  carol (carol@third.example.org)
+<- AzAAA O ABAAA :  alice (alice@host.example.com)
+log [12:01:00 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :OP #lobby carol alice nosuchnick
+<- Az M #lobby +oo ABAAC ABAAA 1798804840
+<- AzAAA O ABAAA :Opped the requested lusers.
+log [12:01:05 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: OP carol alice nosuchnick
+-> ABAAA P O3@x3.test :DEOP #lobby carol bob
+<- Az M #lobby -oo ABAAC ABAAB 1798804840
+<- AzAAA O ABAAA :Deopped the requested lusers.
+log [12:01:10 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: DEOP carol bob
+-> ABAAA P O3@x3.test :HOP #lobby carol bob
+<- Az M #lobby +hh ABAAC ABAAB 1798804840
+<- AzAAA O ABAAA :Halfopped the requested lusers.
+log [12:01:15 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: HOP carol bob
+-> ABAAA P O3@x3.test :DEHOP #lobby bob
+<- Az M #lobby -h ABAAB 1798804840
+<- AzAAA O ABAAA :Dehalfopped the requested lusers.
+log [12:01:20 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: DEHOP bob
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : @alice (alice@host.example.com)
+<- AzAAA O ABAAA : %carol (carol@third.example.org)
+<- AzAAA O ABAAA :  bob (bob@other.example.net)
+log [12:01:25 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :DEHOPALL #lobby
+<- Az M #lobby -h ABAAC 1798804840
+<- AzAAA O ABAAA :Dehalfopped everyone on #lobby.
+log [12:01:30 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: DEHOPALL
+-> ABAAA P O3@x3.test :DEOPALL #lobby
+<- Az M #lobby -o ABAAA 1798804840
+<- AzAAA O ABAAA :Deopped everyone on #lobby.
+log [12:01:35 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: DEOPALL
+-> ABAAA P O3@x3.test :VOICEALL #lobby
+<- Az M #lobby +vvv ABAAB ABAAC ABAAA 1798804840
+<- AzAAA O ABAAA :All users on #lobby voiced.
+log [12:01:40 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: VOICEALL
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : +bob (bob@other.example.net)
+<- AzAAA O ABAAA : +carol (carol@third.example.org)
+<- AzAAA O ABAAA : +alice (alice@host.example.com)
+log [12:01:45 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :DEVOICEALL #lobby
+<- Az M #lobby -vvv ABAAB ABAAC ABAAA 1798804840
+<- AzAAA O ABAAA :All voiced users on #lobby de-voiced.
+log [12:01:50 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: DEVOICEALL
+-> ABAAA P O3@x3.test :HOPALL #lobby
+<- Az M #lobby +hhh ABAAB ABAAC ABAAA 1798804840
+<- AzAAA O ABAAA :Halfopped everyone on #lobby.
+log [12:01:55 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: HOPALL
+-> ABAAA P O3@x3.test :OPALL #lobby
+<- Az M #lobby +ooo ABAAB ABAAC ABAAA 1798804840
+<- AzAAA O ABAAA :Opped everyone on #lobby.
+log [12:02:00 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: OPALL
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :MODE #lobby +mntkl-o sekrit 12 carol
+<- Az M #lobby -o+mtnk ABAAC sekrit 1798804840
+<- Az M #lobby +l 12 1798804840
+<- AzAAA O ABAAA :I have set the modes for #lobby.
+log [12:02:05 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: MODE +mntkl-o sekrit 12 carol
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: +mtnkl sekrit 12
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+<- AzAAA O ABAAA : @alice (alice@host.example.com)
+<- AzAAA O ABAAA : %carol (carol@third.example.org)
+log [12:02:10 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :MODE #lobby +Q~
+<- AzAAA O ABAAA :+Q~ is an invalid set of channel modes.
+-> ABAAA P O3@x3.test :CLEARMODES #lobby
+<- Az M #lobby -mtnlk sekrit 1798804840
+<- AzAAA O ABAAA :Cleared all modes from channel #lobby.
+log [12:02:20 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CLEARMODES
+-> ABAAA P O3@x3.test :CLEARMODES #lobby
+<- AzAAA O ABAAA :Channel #lobby had no modes to clear.
+-> ABAAA P O3@x3.test :BAN #lobby *!*@bad.example.org
+<- Az M #lobby +b *!*@bad.example.org 1798804840
+<- AzAAA O ABAAA :I have banned *!*@bad.example.org from #lobby.
+log [12:02:30 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: BAN *!*@bad.example.org
+-> ABAAA P O3@x3.test :BAN #lobby carol
+<- Az M #lobby +b *!*carol@*.example.org 1798804840
+<- AzAAA O ABAAA :I have banned *!*carol@*.example.org from #lobby.
+log [12:02:35 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: BAN carol
+-> ABAAA P O3@x3.test :BAN #lobby nosuchnick
+<- AzAAA O ABAAA :nosuchnick is an invalid IRC hostmask.
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (2):
+<- AzAAA O ABAAA :*!*@bad.example.org by O3 (Fri Jan 01 12:02:30 2027)
+<- AzAAA O ABAAA :*!*carol@*.example.org by O3 (Fri Jan 01 12:02:35 2027)
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+<- AzAAA O ABAAA : @alice (alice@host.example.com)
+<- AzAAA O ABAAA : %carol (carol@third.example.org)
+log [12:02:45 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :UNBAN #lobby *!*@bad.example.org
+<- Az M #lobby -b *!*@bad.example.org 1798804840
+<- AzAAA O ABAAA :Ban(s) removed from channel #lobby.
+log [12:02:50 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: UNBAN *!*@bad.example.org
+-> ABAAA P O3@x3.test :CLEARBANS #lobby
+<- Az M #lobby -b *!*carol@*.example.org 1798804840
+<- AzAAA O ABAAA :Cleared all bans from channel #lobby.
+log [12:02:55 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CLEARBANS
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #lobby
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+<- AzAAA O ABAAA : @alice (alice@host.example.com)
+<- AzAAA O ABAAA : %carol (carol@third.example.org)
+log [12:03:00 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAB T #lobby :Welcome to the lobby
+-> ABAAA P O3@x3.test :CHANINFO #lobby
+<- AzAAA O ABAAA :#lobby Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:40 2027 (1798804840)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA O ABAAA :Topic (set by bob, Fri Jan 01 12:03:00 2027): Welcome to the lobby
+<- AzAAA O ABAAA :Users (3):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+<- AzAAA O ABAAA : @alice (alice@host.example.com)
+<- AzAAA O ABAAA : %carol (carol@third.example.org)
+log [12:03:10 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
+-> ABAAA P O3@x3.test :OPALL
+<- AzAAA O ABAAA :The channel name you specified does not exist.
+-> ABAAB P O3@x3.test :DEOPALL #lobby
+<- AzAAA O ABAAB :O3 is a privileged service.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

@@ -1,0 +1,10 @@
+# One line said in a SpamServ channel, then silence: with ChanFloodScan on
+# (the default) the line creates a flood record for the speaker; SpamServ's
+# 5-second flood timer counts it down, frees it when it reaches zero, and
+# then reads the freed record's "next" pointer to continue its loop.
+
+%include include/spamserv-channel.inc
+%xfail SpamServ's flood timer reads a flood record it has just freed (timeq_flood, spamserv.c:857)
+ABAAC P #test :hello there
+@+10s
+ABAAA P SpamServ@x3.test :STATUS

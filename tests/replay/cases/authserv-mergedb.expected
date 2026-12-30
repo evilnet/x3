@@ -1,0 +1,124 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P AuthServ@x3.test :SET INFO Saved to disk
+<- AzAAC O ABAAB :INFO:         Saved to disk
+log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET INFO Saved to disk
+-> ABAAB P AuthServ@x3.test :ADDMASK bob@other.example.net
+<- AzAAC O ABAAB :Hostmask bob@other.example.net added.
+log [12:31:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDMASK bob@other.example.net
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote NickServ database to disk.
+log info: Wrote mondo database to disk.
+-> ABAAA P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAA :There are 2 accounts registered.
+log [12:31:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: STATUS
+-> AB N dave 1 1798807000 dave fourth.example.org +io B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+<- AzAAB O ABAAD :New user count record: 9
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:32:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OREGISTER admin secretpw9 dave
+<- Az AC ABAAD R admin 1798806725
+<- AzAAC O ABAAA :Account has been registered.
+<- AzAAC O ABAAD :alice has registered a new account for you (named admin).
+log [12:32:10 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OREGISTER admin **** dave
+-> ABAAA P AuthServ@x3.test :OSET *admin LEVEL 1000
+log info: Account alice setting oper level for account admin to 1000 (from 0).
+<- AzAAC O ABAAA :LEVEL:        1000
+log [12:32:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *admin LEVEL 1000
+-> ABAAB P AuthServ@x3.test :MERGEDB authserv-accounts.db
+<- AzAAC O ABAAB :MERGEDB is a privileged command.
+-> ABAAB P AuthServ@x3.test :UNREGISTER secretpw2
+<- Az AC ABAAB U
+<- AzAAC O ABAAB :Account bob has been unregistered.
+log [12:32:25 01/01/2027] (AuthServ:) [bob!bob@other.example.net]: UNREGISTER ****
+-> ABAAD P O3@x3.test :GOD ON
+<- AzAAA O ABAAD :Security override has been enabled.
+log [12:32:30 01/01/2027] (O3:) [dave!dave@fourth.example.org:admin]: GOD ON
+-> ABAAD P AuthServ@x3.test :OUNREGISTER *alice FORCE
+<- AzAAB O ABAAA :admin unregistered account alice.
+<- AzAAB O ABAAD :admin unregistered account alice.
+<- Az AC ABAAA U
+<- AzAAC O ABAAD :Account alice has been unregistered.
+log [12:32:35 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:admin]: OUNREGISTER *alice FORCE
+-> ABAAD P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAD :There are 1 accounts registered.
+log [12:32:40 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:admin]: STATUS
+-> ABAAD P AuthServ@x3.test :MERGEDB no-such-file.db
+log error: Unable to open database file 'no-such-file.db' for reading: No such file or directory
+<- AzAAC O ABAAD :Unable to read database file no-such-file.db; check the log for more information.
+-> ABAAD P AuthServ@x3.test :MERGEDB authserv-accounts.db
+<- AzAAC O ABAAD :AuthServ merged DB from authserv-accounts.db (in <masked> seconds).
+log [12:32:50 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:admin]: MERGEDB authserv-accounts.db
+-> ABAAD P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAD :There are 3 accounts registered.
+log [12:32:55 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:admin]: STATUS
+-> ABAAD P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAD :Account Information for bob
+<- AzAAC O ABAAD :----------------------------------------
+<- AzAAC O ABAAD :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAD :Last seen: 32m, 25s
+<- AzAAC O ABAAD :Infoline: Saved to disk
+<- AzAAC O ABAAD :Karma: 0
+<- AzAAC O ABAAD :Flags: +c
+<- AzAAC O ABAAD :Last quit hostmask: Unknown
+<- AzAAC O ABAAD :Hostmask(s): *@* bob@other.example.net
+<- AzAAC O ABAAD :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAD :Ignore(s): None
+<- AzAAC O ABAAD :Channel(s): None
+<- AzAAC O ABAAD :----------End of Account Info-----------
+log [12:33:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:admin]: ACCOUNTINFO *bob
+-> ABAAD P AuthServ@x3.test :ACCOUNTINFO *alice
+<- AzAAC O ABAAD :Account Information for alice
+<- AzAAC O ABAAD :----------------------------------------
+<- AzAAC O ABAAD :Registered on: Fri Jan  1 12:00:30 2027
+<- AzAAC O ABAAD :Last seen: 32m, 35s
+<- AzAAC O ABAAD :Infoline: None
+<- AzAAC O ABAAD :Karma: 0
+<- AzAAC O ABAAD :Flags: +c
+<- AzAAC O ABAAD :Opserv level: 1000 
+<- AzAAC O ABAAD :Epithet: None
+<- AzAAC O ABAAD :Last quit hostmask: Unknown
+<- AzAAC O ABAAD :Hostmask(s): *@*
+<- AzAAC O ABAAD :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAD :Ignore(s): None
+<- AzAAC O ABAAD :Channel(s): None
+<- AzAAC O ABAAD :----------End of Account Info-----------
+log [12:33:05 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:admin]: ACCOUNTINFO *alice
+-> AB N erin 1 1798807100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+<- AzAAB O ABAAA :New user count record: 10
+<- AzAAB O ABAAD :New user count record: 10
+-> ABAAE P AuthServ@x3.test :AUTH bob secretpw2
+<- Az AC ABAAE R bob 1798804835
+<- AzAAC O ABAAE :I recognize you.
+log [12:33:10 01/01/2027] (AuthServ:) [erin!erin@sixth.example.com:bob]: AUTH bob ****
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+log info: Wrote NickServ database to disk.

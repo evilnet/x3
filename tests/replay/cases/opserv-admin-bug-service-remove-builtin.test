@@ -1,0 +1,12 @@
+# SERVICE REMOVE on a built-in service (here ChanServ, nick X3) frees its
+# bot, but ChanServ keeps its own pointer to it.  The next time ChanServ
+# acts (here: alice, the owner, rejoins #test and ChanServ goes to op her)
+# it reads the freed bot.
+%xfail use after free of ChanServ's bot after SERVICE REMOVE of a built-in service (GetUserMode, hash.c:1118, called from handle_join, chanserv.c:9252)
+
+%include include/users.inc
+%include include/channel.inc
+ABAAA L #test
+ABAAA P O3@x3.test :SERVICE REMOVE X3
+ABAAA J #test 1798804830
+ABAAA P O3@x3.test :STATS UPLINK

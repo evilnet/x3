@@ -1,0 +1,84 @@
+# AuthServ SEARCH (OpServ level 100): the actions PRINT, COUNT, SET and
+# UNREGISTER (level 800), and the criteria LIMIT, FLAGS, REGISTERED, SEEN,
+# ACCOUNTMASK/ACCOUNT, HOSTMASK (plain, EXACT, SUBSET, SUPERSET, LASTQUIT),
+# ACCESS, KARMA, TITLE and EMAIL.
+
+%include include/users.inc
+
+# The accounts searched: alice (root), bob, and three made by staff: temp1
+# and temp2 with their own hostmasks, and oper2 for dave, a second IRC
+# operator who gets OpServ level 200.
+AB N dave 1 1798804900 dave fourth.example.org +io B]AAAE ABAAD :Dave
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OREGISTER temp1 secretpw4 *@*.temp.example
+ABAAA P AuthServ@x3.test :OREGISTER temp2 secretpw5 joe@host.temp.example
+ABAAA P AuthServ@x3.test :OREGISTER oper2 secretpw6 dave
+ABAAA P AuthServ@x3.test :OSET *oper2 LEVEL 200
+ABAAA P AuthServ@x3.test :OSET *temp1 KARMA +7
+ABAAA P AuthServ@x3.test :OSET *temp2 TITLE Helper
+ABAAA P AuthServ@x3.test :OSET *temp2 FLAGS +n
+ABAAA P O3@x3.test :GOD OFF
+
+# bob has no OpServ access; SEARCH needs level 100.
+ABAAB P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+
+# PRINT and COUNT with a name glob; LIMIT cuts the list short.
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT *
+ABAAA P AuthServ@x3.test :SEARCH COUNT ACCOUNTMASK temp*
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT * LIMIT 2
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT nomatch*
+
+# FLAGS, ACCESS, KARMA and TITLE.
+ABAAA P AuthServ@x3.test :SEARCH PRINT FLAGS +n
+ABAAA P AuthServ@x3.test :SEARCH PRINT FLAGS -n ACCOUNT temp*
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCESS >100
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCESS =200
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCESS <1000
+ABAAA P AuthServ@x3.test :SEARCH PRINT KARMA >5
+ABAAA P AuthServ@x3.test :SEARCH PRINT KARMA =0 ACCOUNT temp*
+ABAAA P AuthServ@x3.test :SEARCH PRINT TITLE help*
+
+# HOSTMASK: plain and SUPERSET find accounts a client with that mask could
+# log in to; EXACT wants the mask itself on the list; SUBSET finds accounts
+# with a mask the given one covers.
+ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK joe@host.temp.example
+ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK SUPERSET sue@box.temp.example
+ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK EXACT *@*.temp.example
+ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK SUBSET *@*.temp.example
+
+# Two hours later carol registers and bob quits.  REGISTERED <1h finds only
+# the new account and >1h the old ones; SEEN finds accounts not seen for at
+# least that long (nobody logged in to the temp accounts; bob just left);
+# HOSTMASK LASTQUIT matches the host of the last client to leave.
+@+2h
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3
+ABAAB Q :Quit
+ABAAA P AuthServ@x3.test :SEARCH PRINT REGISTERED <1h
+ABAAA P AuthServ@x3.test :SEARCH PRINT REGISTERED >1h
+ABAAA P AuthServ@x3.test :SEARCH PRINT SEEN 1h
+ABAAA P AuthServ@x3.test :SEARCH PRINT HOSTMASK LASTQUIT *@*.example.net
+
+# EMAIL needs level 600: dave (200) is refused, alice finds nothing because
+# no account has an address when email is off.
+ABAAD P AuthServ@x3.test :SEARCH PRINT EMAIL *@example.net
+ABAAA P AuthServ@x3.test :SEARCH PRINT EMAIL *@example.net
+
+# Errors: an unknown action, an unknown criterion, a criterion without a
+# value, SET without SETWHAT/SETVALUE, SET with an unknown option.
+ABAAA P AuthServ@x3.test :SEARCH EXPLODE ACCOUNT *
+ABAAA P AuthServ@x3.test :SEARCH PRINT SHOESIZE 44
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT
+ABAAA P AuthServ@x3.test :SEARCH SET ACCOUNT temp*
+ABAAA P AuthServ@x3.test :SEARCH SET ACCOUNT temp* SETWHAT SHOESIZE SETVALUE 44
+
+# SET changes an option on every match, as OSET would.
+ABAAA P AuthServ@x3.test :SEARCH SET ACCOUNT temp* SETWHAT INFO SETVALUE Temporary
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *temp1
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *temp2
+
+# UNREGISTER needs level 800: dave may search but not unregister.  alice
+# removes the two temp accounts.
+ABAAD P AuthServ@x3.test :SEARCH COUNT ACCOUNT temp*
+ABAAD P AuthServ@x3.test :SEARCH UNREGISTER ACCOUNT temp*
+ABAAA P AuthServ@x3.test :SEARCH UNREGISTER ACCOUNT temp*
+ABAAA P AuthServ@x3.test :SEARCH PRINT ACCOUNT *

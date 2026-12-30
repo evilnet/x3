@@ -1,0 +1,119 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
+<- AzAAA O ABAAA :Option FLAGS for set has been set.
+<- AzAAA O ABAAA :set is a binding of: ChanServ.set
+<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
+<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
+<- AzAAA O ABAAA :set has been used 0 times.
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+<- Az AC ABAAD R dave 1798804870
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:15 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.org
+-> ABAAA P X3@x3.test :ADDUSER #test *bob op
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob op
+-> ABAAA P X3@x3.test :ADDUSER #test *dave pal
+<- AzAAD O ABAAA :Added dave to the #test user list with access Peon (1).
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *dave pal
+-> ABAAA P X3@x3.test :SET #test AutoMode
+<- AzAAD O ABAAA :AutoMode     1 - Give voice to pals, half-op to halfops, and op to ops.
+-> ABAAB L #test
+-> ABAAB J #test 1798804830
+<- AzAAD M #test +o ABAAB 1798804830
+-> ABAAD J #test 1798804830
+<- AzAAD M #test +v ABAAD 1798804830
+-> ABAAC L #test
+-> ABAAC J #test 1798804830
+-> ABAAA P X3@x3.test :SET #test AutoMode 2
+<- AzAAD O ABAAA :AutoMode     2 - #1 plus give voice to everyone.
+log debug: Checking for expired bans
+-> ABAAC L #test
+-> ABAAC J #test 1798804830
+<- AzAAD M #test +v ABAAC 1798804830
+-> ABAAA P X3@x3.test :SET #test AutoMode 3
+<- AzAAD O ABAAA :AutoMode     3 - #1 plus give halfops to everyone.
+-> ABAAC L #test
+-> ABAAC J #test 1798804830
+<- AzAAD M #test +h ABAAC 1798804830
+-> ABAAA P X3@x3.test :SET #test AutoMode 4
+<- AzAAD O ABAAA :AutoMode     4 - #1 plus give ops to everyone (not advised)
+-> ABAAC L #test
+-> ABAAC J #test 1798804830
+<- AzAAD M #test +o ABAAC 1798804830
+-> ABAAA P X3@x3.test :SET #test AutoMode 5
+<- AzAAD O ABAAA :AutoMode     5 - Give half-op to halfops, and op to ops only.
+-> ABAAD L #test
+-> ABAAD J #test 1798804830
+-> ABAAB L #test
+-> ABAAB J #test 1798804830
+<- AzAAD M #test +o ABAAB 1798804830
+-> ABAAA P X3@x3.test :SET #test AutoMode 6
+<- AzAAD O ABAAA :AutoMode     6 - Just voice everyone with access.
+-> ABAAB L #test
+-> ABAAB J #test 1798804830
+<- AzAAD M #test +v ABAAB 1798804830
+-> ABAAA P X3@x3.test :SET #test AutoMode 0
+<- AzAAD O ABAAA :AutoMode     0 - Noone will be automatically oped, half-oped, or voiced.
+-> ABAAB L #test
+-> ABAAB J #test 1798804830
+-> ABAAD L #test
+-> ABAAD J #test 1798804830
+-> ABAAA P X3@x3.test :SET #test AutoMode 1
+<- AzAAD O ABAAA :AutoMode     1 - Give voice to pals, half-op to halfops, and op to ops.
+-> ABAAA P X3@x3.test :SET #test Resync 4
+<- AzAAD O ABAAA :Resync       4 - Resync userlist every 24 hours.
+-> ABAAA P X3@x3.test :SET #test Resync 1
+<- AzAAD O ABAAA :Resync       1 - Resync userlist every 3 hours.
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :SET #test Resync
+<- AzAAD O ABAAA :Resync       1 - Resync userlist every 3 hours.
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -o+ov ABAAC ABAAB ABAAD 1798804830
+-> ABAAA P X3@x3.test :SET #test Resync 0
+<- AzAAD O ABAAA :Resync       0 - Never automaticly resync userlist.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

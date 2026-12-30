@@ -1,0 +1,39 @@
+# OpServ JUPE and UNJUPE: X3 introduces a dummy server under itself so that
+# the real server of that name or numeric cannot link, and removes it again.
+# A second server, leaf.test (numeric AC = 2), is linked to show the refusals.
+
+%include include/users.inc
+AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+AC N dave 2 1798804800 dave fourth.example.com +i DAAAIH ACAAA :Dave
+AC EB
+AC EA
+
+# JUPE name numeric description.  MAP shows the juped server under x3.test.
+ABAAA P O3@x3.test :JUPE broken.test 40 Flapping link, keep it out
+ABAAA P O3@x3.test :MAP
+
+# Refused: a name without a dot, a name or a numeric that is in use, and a
+# numeric that is not a number.
+ABAAA P O3@x3.test :JUPE nodots 41 No dots in the name
+ABAAA P O3@x3.test :JUPE leaf.test 42 Name is linked
+ABAAA P O3@x3.test :JUPE broken.test 43 Name is juped already
+ABAAA P O3@x3.test :JUPE other.test 2 Numeric of leaf.test
+ABAAA P O3@x3.test :JUPE other.test 40 Numeric of the jupe
+ABAAA P O3@x3.test :JUPE other.test zero Not a number
+
+# UNJUPE works only on a jupe: not on a real server, not on an unknown one.
+ABAAA P O3@x3.test :UNJUPE leaf.test
+ABAAA P O3@x3.test :UNJUPE nosuch.test
+ABAAA P O3@x3.test :UNJUPE broken.test
+ABAAA P O3@x3.test :UNJUPE broken.test
+ABAAA P O3@x3.test :MAP
+
+# With a reason, which goes into the SQUIT.
+ABAAA P O3@x3.test :JUPE broken.test 40 Second try
+ABAAA P O3@x3.test :UNJUPE broken.test Link is stable again
+
+# bob is an oper with access 800, below the 900 that JUPE needs.
+ABAAA P O3@x3.test :ACCESS bob 800
+ABAAB M bob +o
+ABAAB P O3@x3.test :JUPE other.test 44 Not allowed
+ABAAB P O3@x3.test :UNJUPE broken.test

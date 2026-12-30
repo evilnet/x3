@@ -1,0 +1,9 @@
+# ChanServ SPIN landing on a wheel entry it has no action for.
+
+%conf "wheel" ( => "wheel" ("bogus"); "wheel_unused" (
+
+%include include/users.inc
+%include include/channel.inc
+%include include/chanserv-admin-spin.inc
+
+ABAAB P #test :!spin

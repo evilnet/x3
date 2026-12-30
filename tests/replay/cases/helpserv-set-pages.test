@@ -1,0 +1,73 @@
+# HelpServ SET, the paging options: PAGETARGET, ALERTPAGETARGET and
+# STATUSPAGETARGET name the channels pages go to; PAGETYPE (also spelled
+# PAGE), ALERTPAGETYPE and STATUSPAGETYPE say how (notice, privmsg, onotice,
+# none).  The PAGE command sends a command page; opening, assigning and
+# closing a request send status pages.  Alert pages are in
+# helpserv-set-timers.
+
+%include include/helpserv-setup.inc
+ABAAB P HelpBot@x3.test :ADDHELPER dave
+ABAAB P HelpBot@x3.test :ADDTRIAL frank
+ABAAA C #staff 1798804900
+
+# SET with no option lists everything; with an option it shows that one.
+ABAAB P HelpBot@x3.test :SET
+ABAAB P HelpBot@x3.test :SET PAGETARGET
+ABAAB P HelpBot@x3.test :SET NOSUCHOPTION
+
+# Changing a setting is for managers and owners: dave (helper) may look but
+# not change; frank (trial) may not use SET at all.
+ABAAD P HelpBot@x3.test :SET PAGETYPE
+ABAAD P HelpBot@x3.test :SET PAGETYPE notice
+ABAAF P HelpBot@x3.test :SET PAGETYPE
+
+# With no target and no type, PAGE and a new request page nobody.
+ABAAD P HelpBot@x3.test :PAGE Is anybody out there?
+
+# A page target can only be set by an oper: bob is refused, alice sets them
+# through OpServ.  The bot joins each channel (creating #alerts and #status,
+# which do not exist).
+ABAAB P HelpBot@x3.test :SET PAGETARGET #staff
+ABAAA P O3@x3.test :HELPSERV SET HelpBot PAGETARGET #staff
+ABAAA P O3@x3.test :HELPSERV SET HelpBot PAGETARGET staff
+ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET
+ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET #alerts
+ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET
+ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET #status
+
+# The three page types.  PAGE is another name for PAGETYPE.
+ABAAB P HelpBot@x3.test :SET PAGETYPE notice
+ABAAB P HelpBot@x3.test :SET PAGETYPE loud
+ABAAB P HelpBot@x3.test :SET ALERTPAGETYPE
+ABAAB P HelpBot@x3.test :SET ALERTPAGETYPE onotice
+ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE
+ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE privmsg
+ABAAB P HelpBot@x3.test :SET
+
+# PAGE sends a command page to #staff: as a NOTICE, then (type privmsg) as a
+# PRIVMSG, then (type onotice) to the channel's ops only.
+ABAAD P HelpBot@x3.test :PAGE Need a second pair of eyes.
+ABAAB P HelpBot@x3.test :SET PAGE privmsg
+ABAAD P HelpBot@x3.test :PAGE Still need help.
+ABAAB P HelpBot@x3.test :SET PAGE onotice
+ABAAD P HelpBot@x3.test :PAGE Anyone?
+ABAAD P HelpBot@x3.test :PAGE
+
+# Status pages go to #status as PRIVMSGs: a new request from carol (not
+# logged in) and from erin (account erin), an assignment, a close by the
+# helper, and a close by the user.
+ABAAC P HelpBot@x3.test :My nick is stuck.
+ABAAE P HelpBot@x3.test :I need a vhost.
+ABAAD P HelpBot@x3.test :NEXT
+ABAAD P HelpBot@x3.test :PICKUP 2
+ABAAD P HelpBot@x3.test :CLOSE 1 Done.
+ABAAE P HelpBot@x3.test :@closereq Never mind.
+
+# Type none turns status pages off again; target * clears a target, and the
+# bot leaves that channel.
+ABAAB P HelpBot@x3.test :SET STATUSPAGETYPE none
+ABAAC P HelpBot@x3.test :Stuck again.
+ABAAA P O3@x3.test :HELPSERV SET HelpBot STATUSPAGETARGET *
+ABAAA P O3@x3.test :HELPSERV SET HelpBot ALERTPAGETARGET #staff
+ABAAA P O3@x3.test :HELPSERV SET HelpBot PAGETARGET *
+ABAAA P O3@x3.test :HELPSERV SET HelpBot

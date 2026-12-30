@@ -1,0 +1,127 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+<- AzAAB O ABAAA :New user count record: 9
+<- AzAAB O ABAAD :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+<- Az AC ABAAD R erin 1798804845
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAA P O3@x3.test :STATS DATABASES
+<- AzAAA O ABAAA :--------------------------------------------------------------
+<- AzAAA O ABAAA :Database Filename/Section Interval Last Written Last Duration 
+<- AzAAA O ABAAA :--------------------------------------------------------------
+<- AzAAA O ABAAA :MemoServ memoserv.db      30m      Never        Never
+<- AzAAA O ABAAA :mondo    x3.db            30m      Never        Never
+<- AzAAA O ABAAA :------------------------End (2 rows)--------------------------
+-> ABAAA P O3@x3.test :WRITE MemoServ
+log info: Wrote MemoServ database to disk.
+<- AzAAA O ABAAA :Wrote database MemoServ (in <masked> seconds).
+log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WRITE MemoServ
+-> ABAAA P O3@x3.test :WRITE mondo
+log info: Wrote mondo database to disk.
+<- AzAAA O ABAAA :Wrote database mondo (in <masked> seconds).
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WRITE mondo
+-> ABAAA P O3@x3.test :WRITE MemoServ nosuch mondo
+log info: Wrote MemoServ database to disk.
+<- AzAAA O ABAAA :Wrote database MemoServ (in <masked> seconds).
+<- AzAAA O ABAAA :I do not know of a database named nosuch.
+log info: Wrote mondo database to disk.
+<- AzAAA O ABAAA :Wrote database mondo (in <masked> seconds).
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WRITE MemoServ nosuch mondo
+-> ABAAA P O3@x3.test :WRITE ChanServ
+<- AzAAA O ABAAA :Database ChanServ is in the "mondo" database and cannot be written separately.
+-> ABAAA P O3@x3.test :WRITE nosuch
+<- AzAAA O ABAAA :I do not know of a database named nosuch.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :STATS DATABASES
+<- AzAAA O ABAAA :--------------------------------------------------------------
+<- AzAAA O ABAAA :Database Filename/Section Interval Last Written Last Duration 
+<- AzAAA O ABAAA :--------------------------------------------------------------
+<- AzAAA O ABAAA :MemoServ memoserv.db      30m      2m, 15s      <masked>
+<- AzAAA O ABAAA :mondo    x3.db            30m      2m, 10s      <masked>
+<- AzAAA O ABAAA :------------------------End (2 rows)--------------------------
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :WRITEALL
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAA O ABAAA :Wrote all databases (in <masked> seconds).
+log [12:13:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: WRITEALL
+-> ABAAA P O3@x3.test :STATS DATABASES
+<- AzAAA O ABAAA :--------------------------------------------------------------
+<- AzAAA O ABAAA :Database Filename/Section Interval Last Written Last Duration 
+<- AzAAA O ABAAA :--------------------------------------------------------------
+<- AzAAA O ABAAA :MemoServ memoserv.db      30m      5s           <masked>
+<- AzAAA O ABAAA :mondo    x3.db            30m      5s           <masked>
+<- AzAAA O ABAAA :------------------------End (2 rows)--------------------------
+-> ABAAA P O3@x3.test :STATS EMAIL
+<- AzAAA O ABAAA :All email addresses are accepted.
+-> ABAAA P O3@x3.test :BANEMAIL nobody@example.org Bounces
+<- AzAAA O ABAAA :Email to nobody@example.org has been forbidden.
+log [12:13:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BANEMAIL nobody@example.org Bounces
+-> ABAAA P O3@x3.test :BANEMAIL *@spam.example Throwaway mail domain
+<- AzAAA O ABAAA :Email to *@spam.example has been forbidden.
+log [12:13:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BANEMAIL *@spam.example Throwaway mail domain
+-> ABAAA P O3@x3.test :BANEMAIL *@spam.example Again
+<- AzAAA O ABAAA :*@spam.example is already banned (Throwaway mail domain).
+-> ABAAA P O3@x3.test :STATS EMAIL
+<- AzAAA O ABAAA :nobody@example.org: Bounces
+<- AzAAA O ABAAA :*@spam.example: Throwaway mail domain
+-> ABAAA P O3@x3.test :SET services/nickserv/email_enabled 1
+log error: Unable to open database file 'languages/strings.db' for reading: No such file or directory
+<- AzAAA O ABAAA :services/nickserv/email_enabled has been set to 1.
+log [12:14:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SET services/nickserv/email_enabled 1
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 nobody@example.org
+<- AzAAC O ABAAC :nobody@example.org may not be used as an email address: Bounces
+-> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@spam.example
+<- AzAAC O ABAAC :carol@spam.example may not be used as an email address: Throwaway mail domain
+-> ABAAA P O3@x3.test :SET services/nickserv/email_enabled 0
+log error: Unable to open database file 'languages/strings.db' for reading: No such file or directory
+<- AzAAA O ABAAA :services/nickserv/email_enabled has been set to 0.
+log [12:14:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: SET services/nickserv/email_enabled 0
+-> ABAAA P O3@x3.test :UNBANEMAIL *@spam.example
+<- AzAAA O ABAAA :Email to *@spam.example is now allowed.
+log [12:14:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNBANEMAIL *@spam.example
+-> ABAAA P O3@x3.test :UNBANEMAIL *@spam.example
+<- AzAAA O ABAAA :Email to *@spam.example was not forbidden.
+log [12:14:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNBANEMAIL *@spam.example
+-> ABAAA P O3@x3.test :UNBANEMAIL nobody@example.org
+<- AzAAA O ABAAA :Email to nobody@example.org is now allowed.
+log [12:14:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNBANEMAIL nobody@example.org
+-> ABAAA P O3@x3.test :STATS EMAIL
+<- AzAAA O ABAAA :All email addresses are accepted.
+-> ABAAD P O3@x3.test :WRITEALL
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :WRITE MemoServ
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :BANEMAIL *@example.net No access
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :STATS EMAIL
+<- AzAAA O ABAAD :Access denied.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

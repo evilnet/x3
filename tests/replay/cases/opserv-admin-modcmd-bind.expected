@@ -1,0 +1,255 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+<- AzAAB O ABAAA :New user count record: 9
+<- AzAAB O ABAAD :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+<- Az AC ABAAD R erin 1798804845
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :NETMAP is an unknown command.
+-> ABAAA P O3@x3.test :BIND O3 netmap *OpServ.stats\ links
+<- AzAAA O ABAAA :New command netmap bound to O3.
+log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 netmap *OpServ.stats\ links
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :x3.test (5 clients; AfterNET Network Services)
+<- AzAAA O ABAAA :`-irc.test (4 clients; Test ircd)
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: NETMAP
+-> ABAAA P O3@x3.test :BIND O3 greet *modcmd.tell $1 Greetings from $2-
+<- AzAAA O ABAAA :New command greet bound to O3.
+log [12:01:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 greet *modcmd.tell $1 Greetings from $2-
+-> ABAAA P O3@x3.test :GREET bob the network staff
+<- AzAAA O ABAAB :Greetings from the network staff
+log [12:01:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: *modcmd.tell bob Greetings from the network staff
+-> ABAAA P O3@x3.test :COMMAND greet
+<- AzAAA O ABAAA :greet is an alias for: modcmd.tell $1 Greetings from $2-
+<- AzAAA O ABAAA :You must be an IRC operator.
+<- AzAAA O ABAAA :End of requirements for greet.
+-> ABAAA P O3@x3.test :BIND Global whatis O3.command
+<- AzAAA O ABAAA :New command whatis bound to Global.
+log [12:01:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND Global whatis O3.command
+-> ABAAC P Global@x3.test :WHATIS whatis
+<- AzAAB O ABAAC :whatis is a binding of: modcmd.command
+<- AzAAB O ABAAC :End of requirements for whatis.
+-> ABAAA P O3@x3.test :BIND O3 netmap *OpServ.map
+<- AzAAA O ABAAA :O3 already has a command bound as netmap.
+-> ABAAA P O3@x3.test :BIND NoSuchBot netmap *OpServ.map
+<- AzAAA O ABAAA :Unknown service NoSuchBot.
+-> ABAAA P O3@x3.test :BIND O3 netmap2 *OpServ.nosuch
+<- AzAAA O ABAAA :Unknown command name *OpServ.nosuch (relative to service O3).
+-> ABAAA P O3@x3.test :BIND O3 netmap2 *nosuch.*
+<- AzAAA O ABAAA :No module has been registered with name *nosuch.
+-> ABAAA P O3@x3.test :BIND O3 greet2 greet
+<- AzAAA O ABAAA :You cannot bind to a complex (argument-carrying) bind.
+-> ABAAA P O3@x3.test :BIND O3 greet3 *modcmd.tell $1 $x
+<- AzAAA O ABAAA :Invalid alias argument $x.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :MODCMD netmap
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 1 times.
+-> ABAAD P O3@x3.test :NETMAP
+<- AzAAA O ABAAD :x3.test (5 clients; AfterNET Network Services)
+<- AzAAA O ABAAD :`-irc.test (4 clients; Test ircd)
+log [12:02:10 01/01/2027] (O3:) [erin!erin@oper.example.net:erin]: NETMAP
+-> ABAAA P O3@x3.test :MODCMD netmap OPER_ACCESS 500
+<- AzAAA O ABAAA :Option OPER_ACCESS for netmap has been set.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 500.
+<- AzAAA O ABAAA :netmap has been used 2 times.
+log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD netmap OPER_ACCESS 500
+-> ABAAD P O3@x3.test :NETMAP
+<- AzAAA O ABAAD :Access denied.
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :x3.test (5 clients; AfterNET Network Services)
+<- AzAAA O ABAAA :`-irc.test (4 clients; Test ircd)
+log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: NETMAP
+-> ABAAA P O3@x3.test :MODCMD netmap FLAGS +disabled
+<- AzAAA O ABAAA :Option FLAGS for netmap has been set.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are disabled,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 500.
+<- AzAAA O ABAAA :netmap has been used 3 times.
+log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD netmap FLAGS +disabled
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :netmap is a disabled command.
+-> ABAAA P O3@x3.test :COMMAND netmap
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :netmap is a disabled command.
+-> ABAAA P O3@x3.test :MODCMD netmap FLAGS -disabled,+nolog OPER_ACCESS 0 ACCOUNT_FLAGS +H
+<- AzAAA O ABAAA :Option FLAGS for netmap has been set.
+<- AzAAA O ABAAA :Option OPER_ACCESS for netmap has been set.
+<- AzAAA O ABAAA :Option ACCOUNT_FLAGS for netmap has been set.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +H, prohibits account flags +.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 3 times.
+log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD netmap FLAGS -disabled,+nolog OPER_ACCESS 0 ACCOUNT_FLAGS +H
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :netmap is a privileged command.
+-> ABAAA P O3@x3.test :COMMAND netmap
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :You must have account flags H.
+<- AzAAA O ABAAA :You must be an IRC operator.
+<- AzAAA O ABAAA :End of requirements for netmap.
+-> ABAAA P O3@x3.test :MODCMD netmap ACCOUNT_FLAGS -b
+<- AzAAA O ABAAA :Option ACCOUNT_FLAGS for netmap has been set.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 3 times.
+log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD netmap ACCOUNT_FLAGS -b
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :x3.test (5 clients; AfterNET Network Services)
+<- AzAAA O ABAAA :`-irc.test (4 clients; Test ircd)
+-> ABAAA P O3@x3.test :MODCMD netmap CHANNEL_ACCESS op
+<- AzAAA O ABAAA :Option CHANNEL_ACCESS for netmap has been set.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed,channel,chanuser,regchan).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 4 times.
+log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD netmap CHANNEL_ACCESS op
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :The channel name you specified does not exist.
+-> ABAAA P O3@x3.test :MODCMD netmap CHANNEL_ACCESS none
+<- AzAAA O ABAAA :Option CHANNEL_ACCESS for netmap has been set.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 4 times.
+log [12:03:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD netmap CHANNEL_ACCESS none
+-> ABAAA P O3@x3.test :MODCMD netmap FLAGS disabled
+<- AzAAA O ABAAA :Flag disabled must be preceded by a + or -.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 4 times.
+-> ABAAA P O3@x3.test :MODCMD netmap FLAGS +nosuch
+<- AzAAA O ABAAA :Unknown module flag nosuch.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 4 times.
+-> ABAAA P O3@x3.test :MODCMD netmap OPER_ACCESS 2000
+<- AzAAA O ABAAA :Invalid O3 access level 2000.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 4 times.
+-> ABAAA P O3@x3.test :MODCMD netmap CHANNEL_ACCESS nosuch
+<- AzAAA O ABAAA :Invalid X3 access level nosuch.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 4 times.
+-> ABAAA P O3@x3.test :MODCMD netmap NOSUCH 1
+<- AzAAA O ABAAA :Unknown option NOSUCH.
+<- AzAAA O ABAAA :netmap is a binding of: OpServ.STATS LINKS
+<- AzAAA O ABAAA :Command flags are nolog,oper (inferred: authed).
+<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +b.
+<- AzAAA O ABAAA :Requires channel access 0 and O3 access 0.
+<- AzAAA O ABAAA :netmap has been used 4 times.
+-> ABAAA P O3@x3.test :MODCMD nosuch
+<- AzAAA O ABAAA :Unknown command name nosuch (relative to service O3).
+-> ABAAA P O3@x3.test :UNBIND O3 netmap
+<- AzAAA O ABAAA :Unbound command netmap from O3.
+log [12:03:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNBIND O3 netmap
+-> ABAAA P O3@x3.test :NETMAP
+<- AzAAA O ABAAA :NETMAP is an unknown command.
+log debug: Checking for expired bans
+-> ABAAA P O3@x3.test :UNBIND O3 netmap
+<- AzAAA O ABAAA :O3 has nothing bound as command netmap.
+-> ABAAA P O3@x3.test :UNBIND O3 bind
+<- AzAAA O ABAAA :It wouldn't be very much fun to unbind the last bind command, now would it?
+-> ABAAA P O3@x3.test :UNBIND NoSuchBot bind
+<- AzAAA O ABAAA :Unknown service NoSuchBot.
+-> ABAAA P O3@x3.test :UNBIND O3 banemail
+<- AzAAA O ABAAA :Unbound command banemail from O3.
+log [12:04:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNBIND O3 banemail
+-> ABAAA P O3@x3.test :COMMAND banemail
+<- AzAAA O ABAAA :Unknown command name banemail (relative to service O3).
+-> ABAAA P O3@x3.test :BIND O3 * *sendmail.*
+<- AzAAA O ABAAA :Bound 3 commands from sendmail to O3.
+log [12:04:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 * *sendmail.*
+-> ABAAA P O3@x3.test :COMMAND banemail
+<- AzAAA O ABAAA :banemail is a binding of: sendmail.banemail
+<- AzAAA O ABAAA :You must have O3 access of at least 601.
+<- AzAAA O ABAAA :End of requirements for banemail.
+-> ABAAA P O3@x3.test :UNBIND O3 writeall
+<- AzAAA O ABAAA :Unbound command writeall from O3.
+log [12:04:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNBIND O3 writeall
+-> ABAAA P O3@x3.test :UNBIND O3 stats
+<- AzAAA O ABAAA :Unbound command stats from O3.
+log [12:04:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: UNBIND O3 stats
+-> ABAAA P O3@x3.test :COMMAND writeall
+<- AzAAA O ABAAA :Unknown command name writeall (relative to service O3).
+-> ABAAA P O3@x3.test :STATS UPLINK
+<- AzAAA O ABAAA :STATS is an unknown command.
+-> ABAAA P O3@x3.test :REBINDALL
+<- AzAAA O ABAAA :Re-binding all default commands to respective services..
+log [12:05:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REBINDALL
+-> ABAAA P O3@x3.test :COMMAND writeall
+<- AzAAA O ABAAA :writeall is a binding of: saxdb.writeall
+<- AzAAA O ABAAA :You must have O3 access of at least 800.
+<- AzAAA O ABAAA :End of requirements for writeall.
+-> ABAAA P O3@x3.test :STATS UPLINK
+<- AzAAA O ABAAA :Uplink Hub:
+<- AzAAA O ABAAA :Address: 127.0.0.1:8888
+log [12:05:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: stats UPLINK
+-> ABAAA P O3@x3.test :HELPFILES O3 modcmd OpServ nosuch
+<- AzAAA O ABAAA :Unknown module nosuch.
+<- AzAAA O ABAAA :Set helpfile priority sequence for O3.
+log [12:05:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: HELPFILES O3 modcmd OpServ nosuch
+-> ABAAA P O3@x3.test :HELPFILES O3
+<- AzAAA O ABAAA :Help priority 1: modcmd
+<- AzAAA O ABAAA :Help priority 2: OpServ
+-> ABAAA P O3@x3.test :HELPFILES NoSuchBot
+<- AzAAA O ABAAA :Unknown service NoSuchBot.
+-> ABAAA P O3@x3.test :DUMPMESSAGES
+<- AzAAA O ABAAA :Messages written to strings.db.
+log [12:05:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DUMPMESSAGES
+-> ABAAD P O3@x3.test :BIND O3 netmap *OpServ.map
+<- AzAAA O ABAAD :Access denied.
+-> ABAAD P O3@x3.test :DUMPMESSAGES
+<- AzAAA O ABAAD :Access denied.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

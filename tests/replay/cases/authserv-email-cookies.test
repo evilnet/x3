@@ -1,0 +1,121 @@
+# AuthServ with email verification on: REGISTER with an activation cookie,
+# COOKIE, ODELCOOKIE, DELCOOKIE, SET EMAIL / OSET EMAIL, RESETPASS,
+# AUTHCOOKIE and CHECKEMAIL, and a cookie timing out.
+#
+# Mail itself stays off ("mail"/"enable" is 0 in the test config, so
+# mail_send() returns before it forks anything); only AuthServ's
+# email_enabled is turned on.  The cookies are random strings, but X3 seeds
+# rand() with the replay clock's start time, so they come out the same on
+# every run: they are the 10-character strings used below, in the order the
+# cookies are made.
+
+%conf "email_enabled" "0"; => "email_enabled" "1";
+
+AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+AB EB
+AB EA
+
+# REGISTER now needs an email address and leaves the account unusable until
+# the cookie is given: without an address it is a syntax error, and the
+# password does not log in yet.
+ABAAA P AuthServ@x3.test :REGISTER alice secretpw1
+ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 not-an-address
+ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+ABAAA P AuthServ@x3.test :AUTH alice secretpw1
+
+# COOKIE: no cookie for that account, a wrong cookie, then the right one,
+# which activates the account and logs alice in.
+ABAAA P AuthServ@x3.test :COOKIE nobody G2ZYZOVobZ
+ABAAA P AuthServ@x3.test :COOKIE alice wrongcookie
+ABAAA P AuthServ@x3.test :COOKIE alice G2ZYZOVobZ
+ABAAA P AuthServ@x3.test :ACCOUNTINFO
+
+# bob registers.  While his activation cookie is pending nobody else can
+# register with the same address, and he cannot cancel it himself.
+ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 bob@example.net
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# ODELCOOKIE (staff, needs security override) removes bob's activation
+# cookie and restores his password, so he can log in without it.  A second
+# ODELCOOKIE finds nothing.
+ABAAA P AuthServ@x3.test :ODELCOOKIE *bob
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :ODELCOOKIE *bob
+ABAAA P AuthServ@x3.test :ODELCOOKIE *bob
+ABAAB P AuthServ@x3.test :AUTH bob secretpw2
+
+# One account per address: carol cannot use bob's.
+ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 bob@example.net
+
+# SET EMAIL: a user sees only that an address is set; the same address is
+# refused, a bad one too; a new one issues an email-change cookie, which
+# ACCOUNTINFO shows (staff also see the new address).  DELCOOKIE cannot
+# cancel that kind and there cannot be two cookies at once.
+ABAAB P AuthServ@x3.test :DELCOOKIE
+ABAAB P AuthServ@x3.test :SET EMAIL
+ABAAB P AuthServ@x3.test :SET EMAIL bob@example.net
+ABAAB P AuthServ@x3.test :SET EMAIL nonsense
+ABAAB P AuthServ@x3.test :SET EMAIL robert@example.net
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAB P AuthServ@x3.test :DELCOOKIE
+ABAAB P AuthServ@x3.test :SET EMAIL bobby@example.net
+
+# COOKIE with just the cookie confirms the pending email change.
+ABAAB P AuthServ@x3.test :COOKIE wrongcookie
+ABAAB P AuthServ@x3.test :COOKIE wAVlWIWG3S
+ABAAA P AuthServ@x3.test :OSET *bob EMAIL
+
+# A cookie that is not used times out after cookie_timeout (2 days).
+ABAAB P AuthServ@x3.test :SET EMAIL bobby@example.net
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+@+3d
+ABAAB P AuthServ@x3.test :ACCOUNTINFO
+ABAAB P AuthServ@x3.test :COOKIE bob rX2mJbigCd
+
+# OSET EMAIL sets the address at once, without a cookie.  CHECKEMAIL
+# compares an address with the stored one.
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *bob EMAIL bob@example.org
+ABAAA P AuthServ@x3.test :CHECKEMAIL *bob bob@example.org
+ABAAA P AuthServ@x3.test :CHECKEMAIL *bob robert@example.net
+ABAAB P AuthServ@x3.test :CHECKEMAIL *bob bob@example.org
+
+# RESETPASS by someone who is not logged in issues a password-change
+# cookie.  The account's owner can cancel that kind with DELCOOKIE.
+ABAAB P AuthServ@x3.test :RESETPASS bob stolenpw
+ABAAC P AuthServ@x3.test :RESETPASS nobody newsecret2
+ABAAC P AuthServ@x3.test :RESETPASS bob stolenpw
+ABAAB P AuthServ@x3.test :DELCOOKIE
+ABAAC P AuthServ@x3.test :COOKIE bob 9snwBTT7TK
+
+# RESETPASS again, this time completed: COOKIE sets the new password and
+# logs carol in to bob's account.  The old password no longer works.
+ABAAC P AuthServ@x3.test :RESETPASS bob newsecret2
+ABAAC P AuthServ@x3.test :COOKIE bob 4citfux3mU
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+ABAAC Q :Quit
+
+# AUTHCOOKIE: with only *@*.example.net as hostmask, dave's AUTH is refused
+# and points him to AUTHCOOKIE.  The cookie logs him in and adds a hostmask
+# for his host.
+ABAAB P AuthServ@x3.test :ADDMASK
+ABAAB P AuthServ@x3.test :DELMASK *@*
+ABAAD P AuthServ@x3.test :AUTH bob newsecret2
+ABAAB P AuthServ@x3.test :AUTHCOOKIE bob
+ABAAD P AuthServ@x3.test :AUTHCOOKIE nobody
+ABAAD P AuthServ@x3.test :AUTHCOOKIE bob
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAD P AuthServ@x3.test :COOKIE bob o5aApHXNk1
+ABAAD P AuthServ@x3.test :ACCOUNTINFO
+
+# ODELCOOKIE on a cookie that is not an activation: a pending RESETPASS for
+# alice is cancelled by herself as staff.
+AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+ABAAE P AuthServ@x3.test :RESETPASS alice takeover1
+ABAAA P AuthServ@x3.test :ODELCOOKIE *alice
+ABAAE P AuthServ@x3.test :COOKIE alice qHc18umIlF

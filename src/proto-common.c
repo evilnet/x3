@@ -446,6 +446,10 @@ privmsg_chan_helper(struct chanNode *cn, void *data)
     struct chanmsg_func *cf;
     int x;
 
+    /* Killed for what an earlier target got. */
+    if (pd->user->dead)
+        return;
+
     /* Don't complain if it can't find the modeNode because the channel might
      * be -n */
     if ((mn = GetUserMode(cn, pd->user)))
@@ -925,8 +929,7 @@ generate_hostmask(struct userNode *user, int options)
             hostname = alloca(strlen(user->handle_info->handle) + strlen(hidden_host_suffix) + 2);
             sprintf(hostname, "%s.%s", user->handle_info->handle, hidden_host_suffix);
         } else if (((style == 2) || (style == 3)) && !(options & GENMASK_NO_HIDING)) {
-            hostname = alloca(strlen(user->crypthost));
-            sprintf(hostname, "%s", user->crypthost);
+            hostname = user->crypthost;
         }
     } else if (options & GENMASK_STRICT_HOST) {
         if (options & GENMASK_BYIP)
@@ -940,7 +943,7 @@ generate_hostmask(struct userNode *user, int options)
             sprintf(hostname, "%d.%d.*", user->ip.in6_8[12], user->ip.in6_8[13]);
         } else if (irc_in_addr_is_ipv6(user->ip)) {
             /* Who knows what the default mask should be?  Use a /48 to start with. */
-            sprintf(hostname, "%x:%x:%x:*", user->ip.in6[0], user->ip.in6[1], user->ip.in6[2]);
+            sprintf(hostname, "%x:%x:%x:*", ntohs(user->ip.in6[0]), ntohs(user->ip.in6[1]), ntohs(user->ip.in6[2]));
         } else {
             /* Unknown type; just copy IP directly. */
             irc_ntop(hostname, IRC_NTOP_MAX_SIZE, &user->ip);

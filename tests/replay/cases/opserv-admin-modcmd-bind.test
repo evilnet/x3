@@ -1,0 +1,105 @@
+# The modcmd commands that change which commands a service has and who may
+# use them: BIND, UNBIND, MODCMD, REBINDALL, HELPFILES (set) and
+# DUMPMESSAGES.  All are sent to OpServ (O3) by alice (root).
+
+%include include/users.inc
+# erin is an IRC operator with an account but no OpServ access.
+AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
+ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
+
+# BIND a new name to a module's command (the space in "stats links" is
+# escaped with a backslash).  NETMAP is unknown before and works after.
+ABAAA P O3@x3.test :NETMAP
+ABAAA P O3@x3.test :BIND O3 netmap *OpServ.stats\ links
+ABAAA P O3@x3.test :NETMAP
+
+# BIND an alias with arguments: $1 is the first word given, $2- the rest.
+ABAAA P O3@x3.test :BIND O3 greet *modcmd.tell $1 Greetings from $2-
+ABAAA P O3@x3.test :GREET bob the network staff
+ABAAA P O3@x3.test :COMMAND greet
+
+# BIND another service's command (O3.command) on Global, which is not
+# privileged, so carol can use it there.
+ABAAA P O3@x3.test :BIND Global whatis O3.command
+ABAAC P Global@x3.test :WHATIS whatis
+
+# BIND refusals: name taken, unknown service, unknown command, unknown
+# module, binding to an alias, an alias argument that is not $N.
+ABAAA P O3@x3.test :BIND O3 netmap *OpServ.map
+ABAAA P O3@x3.test :BIND NoSuchBot netmap *OpServ.map
+ABAAA P O3@x3.test :BIND O3 netmap2 *OpServ.nosuch
+ABAAA P O3@x3.test :BIND O3 netmap2 *nosuch.*
+ABAAA P O3@x3.test :BIND O3 greet2 greet
+ABAAA P O3@x3.test :BIND O3 greet3 *modcmd.tell $1 $x
+
+# MODCMD shows a binding's rules, and changes them.  With OPER_ACCESS 500
+# erin (access 0) is refused; alice still may.
+ABAAA P O3@x3.test :MODCMD netmap
+ABAAD P O3@x3.test :NETMAP
+ABAAA P O3@x3.test :MODCMD netmap OPER_ACCESS 500
+ABAAD P O3@x3.test :NETMAP
+ABAAA P O3@x3.test :NETMAP
+# FLAGS +disabled turns the command off for everyone; COMMAND says so.
+ABAAA P O3@x3.test :MODCMD netmap FLAGS +disabled
+ABAAA P O3@x3.test :NETMAP
+ABAAA P O3@x3.test :COMMAND netmap
+# Several options at once.  ACCOUNT_FLAGS +H requires the network helper
+# account flag, which alice does not have.
+ABAAA P O3@x3.test :MODCMD netmap FLAGS -disabled,+nolog OPER_ACCESS 0 ACCOUNT_FLAGS +H
+ABAAA P O3@x3.test :NETMAP
+ABAAA P O3@x3.test :COMMAND netmap
+# ACCOUNT_FLAGS -b refuses accounts with the bot flag instead; alice has no
+# such flag and may use the command again.
+ABAAA P O3@x3.test :MODCMD netmap ACCOUNT_FLAGS -b
+ABAAA P O3@x3.test :NETMAP
+# CHANNEL_ACCESS makes the command need ChanServ access in a channel.
+ABAAA P O3@x3.test :MODCMD netmap CHANNEL_ACCESS op
+ABAAA P O3@x3.test :NETMAP
+ABAAA P O3@x3.test :MODCMD netmap CHANNEL_ACCESS none
+# MODCMD refusals: flag without + or -, unknown flag, level above 1000,
+# unknown channel access name, unknown option, unknown command.
+ABAAA P O3@x3.test :MODCMD netmap FLAGS disabled
+ABAAA P O3@x3.test :MODCMD netmap FLAGS +nosuch
+ABAAA P O3@x3.test :MODCMD netmap OPER_ACCESS 2000
+ABAAA P O3@x3.test :MODCMD netmap CHANNEL_ACCESS nosuch
+ABAAA P O3@x3.test :MODCMD netmap NOSUCH 1
+ABAAA P O3@x3.test :MODCMD nosuch
+
+# UNBIND removes the binding: NETMAP is unknown again.  Unbinding it twice,
+# the last BIND, or on an unknown service is refused.
+ABAAA P O3@x3.test :UNBIND O3 netmap
+ABAAA P O3@x3.test :NETMAP
+ABAAA P O3@x3.test :UNBIND O3 netmap
+ABAAA P O3@x3.test :UNBIND O3 bind
+ABAAA P O3@x3.test :UNBIND NoSuchBot bind
+
+# "BIND <service> * *<module>.*" binds every command of a module: after
+# BANEMAIL is unbound it brings it back.
+ABAAA P O3@x3.test :UNBIND O3 banemail
+ABAAA P O3@x3.test :COMMAND banemail
+ABAAA P O3@x3.test :BIND O3 * *sendmail.*
+ABAAA P O3@x3.test :COMMAND banemail
+
+# REBINDALL restores every default binding: after WRITEALL and the STATS
+# joiner are unbound it brings both back.
+ABAAA P O3@x3.test :UNBIND O3 writeall
+ABAAA P O3@x3.test :UNBIND O3 stats
+ABAAA P O3@x3.test :COMMAND writeall
+ABAAA P O3@x3.test :STATS UPLINK
+ABAAA P O3@x3.test :REBINDALL
+ABAAA P O3@x3.test :COMMAND writeall
+ABAAA P O3@x3.test :STATS UPLINK
+
+# HELPFILES with a module list sets the order in which the service's help
+# files are searched; unknown modules are skipped.
+ABAAA P O3@x3.test :HELPFILES O3 modcmd OpServ nosuch
+ABAAA P O3@x3.test :HELPFILES O3
+ABAAA P O3@x3.test :HELPFILES NoSuchBot
+
+# DUMPMESSAGES writes every message string to strings.db in X3's working
+# directory (the test's temporary directory).
+ABAAA P O3@x3.test :DUMPMESSAGES
+
+# Refused: BIND needs OpServ access 800, DUMPMESSAGES 1000; erin has 0.
+ABAAD P O3@x3.test :BIND O3 netmap *OpServ.map
+ABAAD P O3@x3.test :DUMPMESSAGES

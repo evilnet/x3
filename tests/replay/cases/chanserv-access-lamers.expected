@@ -1,0 +1,243 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> AB N erin 1 1798804800 erin fifth.example.net +i B]AAAF ABAAE :Erin
+-> AB N frank 1 1798804800 frank sixth.example.org +i B]AAAG ABAAF :Frank
+-> AB N gina 1 1798804800 gina seventh.example.com +i B]AAAH ABAAG :Gina
+-> AB N hank 1 1798804800 hank bad.example.org +i B]AAAI ABAAH :Hank
+-> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
+<- Az AC ABAAD R dave 1798804885
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:01:30 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+-> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
+<- Az AC ABAAE R erin 1798804890
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:35 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+-> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
+<- Az AC ABAAF R frank 1798804895
+<- AzAAC O ABAAF :Account has been registered to you.
+log [12:01:40 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+-> ABAAG P AuthServ@x3.test :REGISTER gina secretpw7 gina@example.com
+<- Az AC ABAAG R gina 1798804900
+<- AzAAC O ABAAG :Account has been registered to you.
+log [12:01:45 01/01/2027] (AuthServ:) [gina!gina@seventh.example.com:gina]: REGISTER gina **** gina@example.com
+-> ABAAD J #test 1798804830
+-> ABAAE J #test 1798804830
+-> ABAAF J #test 1798804830
+-> ABAAG J #test 1798804830
+log debug: Checking for expired bans
+-> ABAAA P X3@x3.test :ADDUSER #test bob op
+<- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER bob op
+-> ABAAA P X3@x3.test :ADDUSER #test dave manager
+<- AzAAD O ABAAA :Added dave to the #test user list with access Manager (300).
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER dave manager
+-> ABAAH J #test 1798804830
+-> ABAAD P X3@x3.test :ADDLAMER #test hank known troublemaker
+<- AzAAD M #test -ohv+b ABAAH ABAAH ABAAH *!*@bad.example.org 1798804830
+<- AzAAD K #test ABAAH :(dave) known troublemaker
+<- AzAAD O ABAAD :Added *!*@bad.example.org to #test LAMERs.
+log [12:02:25 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDLAMER hank known troublemaker
+-> ABAAH L #test
+-> ABAAD P X3@x3.test :ADDLAMER #test *!*@*.spam.example.org spam host
+<- AzAAD M #test +b *!*@*.spam.example.org 1798804830
+<- AzAAD O ABAAD :Added *!*@*.spam.example.org to #test LAMERs.
+log [12:02:35 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDLAMER *!*@*.spam.example.org spam host
+-> ABAAD P X3@x3.test :ADDLAMER #test *!*@a.spam.example.org
+<- AzAAD O ABAAD :*!*@a.spam.example.org is already LAMER'd in #test.
+-> ABAAD P X3@x3.test :ADDLAMER #test *!*@*.spam.example.org spam network
+<- AzAAD O ABAAD :Reason for LAMER *!*@*.spam.example.org changed.
+<- AzAAD O ABAAD :Added *!*@*.spam.example.org to #test LAMERs.
+log [12:02:45 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDLAMER *!*@*.spam.example.org spam network
+-> ABAAD P X3@x3.test :ADDLAMER #test *!*@mail.junk.example.org junk
+<- AzAAD M #test +b *!*@mail.junk.example.org 1798804830
+<- AzAAD O ABAAD :Added *!*@mail.junk.example.org to #test LAMERs.
+log [12:02:50 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDLAMER *!*@mail.junk.example.org junk
+-> ABAAD P X3@x3.test :ADDLAMER #test *!*@*.junk.example.org all of junk
+<- AzAAD M #test +b *!*@*.junk.example.org 1798804830
+<- AzAAD O ABAAD :Added *!*@*.junk.example.org to #test LAMERs.
+log [12:02:55 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDLAMER *!*@*.junk.example.org all of junk
+-> ABAAA M #test -b *!*@bad.example.org
+-> ABAAH J #test 1798804830
+<- AzAAD M #test +b *!*@bad.example.org 1798804830
+<- AzAAD K #test ABAAH :(dave) known troublemaker
+-> ABAAH L #test
+-> ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@timed.example.org 1h for an hour
+<- AzAAD M #test +b *!*@timed.example.org 1798804830
+<- AzAAD O ABAAD :LAMERed *!*@timed.example.org on #test for 1h.
+log [12:03:15 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDTIMEDLAMER *!*@timed.example.org 1h for an hour
+-> ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@timed.example.org 2h for two hours
+<- AzAAD O ABAAD :Reason for LAMER *!*@timed.example.org changed.
+<- AzAAD O ABAAD :Extended LAMER for *!*@timed.example.org, now expires in 2h.
+<- AzAAD O ABAAD :LAMERed *!*@timed.example.org on #test for 2h.
+log [12:03:20 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDTIMEDLAMER *!*@timed.example.org 2h for two hours
+-> ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@timed.example.org 30m for half an hour
+<- AzAAD O ABAAD :Reason for LAMER *!*@timed.example.org changed.
+<- AzAAD O ABAAD :*!*@timed.example.org is already LAMER'd in #test.
+-> ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@short.example.org 10s too short
+<- AzAAD O ABAAD :Timed bans must last for at least 15 seconds.
+-> ABAAD P X3@x3.test :ADDTIMEDLAMER #test *!*@long.example.org 3y too long
+<- AzAAD O ABAAD :Timed bans must last for less than 2 years.
+-> ABAAB P X3@x3.test :ADDLAMER #test *!*@other.example.org no
+<- AzAAD O ABAAB :You lack sufficient access in #test to use this command.
+-> ABAAB P X3@x3.test :DELLAMER #test *!*@timed.example.org
+<- AzAAD O ABAAB :You lack sufficient access in #test to use this command.
+-> ABAAB P X3@x3.test :LAMERS #test
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :-------------------------------------------------------------------
+<- AzAAD O ABAAB :Mask                   Set By Triggered Expires Reason 
+<- AzAAD O ABAAB :-------------------------------------------------------------------
+<- AzAAD O ABAAB :*!*@timed.example.org  dave   Never     1h, 59m for half an hour
+<- AzAAD O ABAAB :*!*@bad.example.org    dave   50s       Never   known troublemaker
+<- AzAAD O ABAAB :*!*@*.junk.example.org dave   Never     Never   all of junk
+<- AzAAD O ABAAB :*!*@*.spam.example.org dave   Never     Never   spam network
+<- AzAAD O ABAAB :--------------------------End (4 rows)-----------------------------
+-> ABAAB P X3@x3.test :LLIST #test
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :-------------------------------------------------------------------
+<- AzAAD O ABAAB :Mask                   Set By Triggered Expires Reason 
+<- AzAAD O ABAAB :-------------------------------------------------------------------
+<- AzAAD O ABAAB :*!*@timed.example.org  dave   Never     1h, 59m for half an hour
+<- AzAAD O ABAAB :*!*@bad.example.org    dave   55s       Never   known troublemaker
+<- AzAAD O ABAAB :*!*@*.junk.example.org dave   Never     Never   all of junk
+<- AzAAD O ABAAB :*!*@*.spam.example.org dave   Never     Never   spam network
+<- AzAAD O ABAAB :--------------------------End (4 rows)-----------------------------
+-> ABAAB P X3@x3.test :LAMERS #test *!*@*.example.org
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :-------------------------------------------------------------------
+<- AzAAD O ABAAB :Mask                   Set By Triggered Expires Reason 
+<- AzAAD O ABAAB :-------------------------------------------------------------------
+<- AzAAD O ABAAB :*!*@timed.example.org  dave   Never     1h, 59m for half an hour
+<- AzAAD O ABAAB :*!*@bad.example.org    dave   1m        Never   known troublemaker
+<- AzAAD O ABAAB :*!*@*.junk.example.org dave   Never     Never   all of junk
+<- AzAAD O ABAAB :*!*@*.spam.example.org dave   Never     Never   spam network
+<- AzAAD O ABAAB :--------------------------End (4 rows)-----------------------------
+log debug: Checking for expired bans
+-> ABAAB P X3@x3.test :LAMERS #test *!*@*spam*
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :-----------------------------------------------------
+<- AzAAD O ABAAB :Mask                   Set By Triggered Reason 
+<- AzAAD O ABAAB :-----------------------------------------------------
+<- AzAAD O ABAAB :*!*@*.spam.example.org dave   Never     spam network
+<- AzAAD O ABAAB :-------------------End (1 rows)----------------------
+-> ABAAB P X3@x3.test :LAMERS #test hank
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :--------------------------------------------------------
+<- AzAAD O ABAAB :Mask                Set By Triggered Reason 
+<- AzAAD O ABAAB :--------------------------------------------------------
+<- AzAAD O ABAAB :*!*@bad.example.org dave   1m, 10s   known troublemaker
+<- AzAAD O ABAAB :---------------------End (1 rows)-----------------------
+-> ABAAB P X3@x3.test :LAMERS #test bob
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :-----------------------------
+<- AzAAD O ABAAB :Mask Set By Triggered Reason 
+<- AzAAD O ABAAB :-----------------------------
+<- AzAAD O ABAAB :-------End (0 rows)----------
+-> ABAAB P X3@x3.test :LAMERS #test nobody
+<- AzAAD O ABAAB :User with nick nobody does not exist.
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :-----------------------------
+<- AzAAD O ABAAB :Mask Set By Triggered Reason 
+<- AzAAD O ABAAB :-----------------------------
+<- AzAAD O ABAAB :-------End (0 rows)----------
+-> ABAAC P X3@x3.test :LAMERS #test
+<- AzAAD O ABAAC :You lack access to #test.
+-> ABAAB P X3@x3.test :UP #test
+<- AzAAD M #test +o ABAAB 1798804830
+log [12:04:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UP
+-> ABAAD P X3@x3.test :ADDLAMER #test bob behave
+<- AzAAD M #test -ohv+b ABAAB ABAAB ABAAB *!*@other.example.net 1798804830
+<- AzAAD O ABAAD :Added *!*@other.example.net to #test LAMERs.
+log [12:04:35 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: ADDLAMER bob behave
+-> ABAAB P X3@x3.test :LAMERS #test bob
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :----------------------------------------------
+<- AzAAD O ABAAB :Mask                  Set By Triggered Reason 
+<- AzAAD O ABAAB :----------------------------------------------
+<- AzAAD O ABAAB :*!*@other.example.net dave   10s       behave
+<- AzAAD O ABAAB :----------------End (1 rows)------------------
+-> ABAAD L #test :stepping out
+-> ABAAA P X3@x3.test :ADDLAMER #test *!dave@* you as well
+<- AzAAD M #test +b *!dave@* 1798804830
+<- AzAAD O ABAAA :Added *!dave@* to #test LAMERs.
+log [12:04:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDLAMER *!dave@* you as well
+-> ABAAD P X3@x3.test :UNBANME #test
+<- AzAAD M #test -b *!dave@* 1798804830
+<- AzAAD O ABAAD :Ban(s) and LAMER(s) matching dave were removed.
+log [12:04:55 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: UNBANME
+-> ABAAB P X3@x3.test :UNBANME #test
+<- AzAAD M #test -b *!*@other.example.net 1798804830
+<- AzAAD O ABAAB :Ban(s) and LAMER(s) matching bob were removed.
+log [12:05:00 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: UNBANME
+-> ABAAB P X3@x3.test :LAMERS #test bob
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :----------------------------------------------
+<- AzAAD O ABAAB :Mask                  Set By Triggered Reason 
+<- AzAAD O ABAAB :----------------------------------------------
+<- AzAAD O ABAAB :*!*@other.example.net dave   35s       behave
+<- AzAAD O ABAAB :----------------End (1 rows)------------------
+-> ABAAD P X3@x3.test :DELLAMER #test bob
+<- AzAAD O ABAAD :Ban(s) and LAMER(s) matching bob were removed.
+log [12:05:10 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: DELLAMER bob
+-> ABAAD P X3@x3.test :DELLAMER #test *!*@*.junk.example.org
+<- AzAAD M #test -b *!*@*.junk.example.org 1798804830
+<- AzAAD O ABAAD :Ban(s) and LAMER(s) matching *!*@*.junk.example.org were removed.
+log [12:05:15 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: DELLAMER *!*@*.junk.example.org
+-> ABAAD P X3@x3.test :DELLAMER #test hank
+<- AzAAD M #test -b *!*@bad.example.org 1798804830
+<- AzAAD O ABAAD :Ban(s) and LAMER(s) matching hank were removed.
+log [12:05:20 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: DELLAMER hank
+-> ABAAD P X3@x3.test :DELLAMER #test *!*@never.example.org
+<- AzAAD O ABAAD :Sorry, no ban or LAMER found: *!*@never.example.org.
+log [15:05:25 01/01/2027] (X3:#test) [dave!dave@fourth.example.com:dave]: DELLAMER *!*@never.example.org
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -b *!*@timed.example.org 1798804830
+-> ABAAB P X3@x3.test :LAMERS #test
+<- AzAAD O ABAAB :Lamers in #test
+<- AzAAD O ABAAB :-----------------------------------------------------
+<- AzAAD O ABAAB :Mask                   Set By Triggered Reason 
+<- AzAAD O ABAAB :-----------------------------------------------------
+<- AzAAD O ABAAB :*!*@*.spam.example.org dave   Never     spam network
+<- AzAAD O ABAAB :-------------------End (1 rows)----------------------
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

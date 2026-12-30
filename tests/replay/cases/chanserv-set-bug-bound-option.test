@@ -1,0 +1,12 @@
+# A SET option bound as a command of its own (OpServ BIND) and then used by
+# private message crashes X3.  The option commands are registered without
+# the flags that make ChanServ look for a channel, so the handler is called
+# with none and dereferences it.  SET itself always passes a channel.
+
+%xfail NULL channel dereference when a SET option is bound as its own command and used by private message (chan_opt_greeting, chanserv.c:6992)
+
+%include include/users.inc
+%include include/channel.inc
+
+ABAAA P O3@x3.test :BIND X3 setgreeting X3.set\ greeting
+ABAAB P X3@x3.test :SETGREETING #test hello

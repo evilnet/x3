@@ -1,0 +1,202 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- AzAAC O ABAAB :You must be an IRC Operator to register the first account.
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804835
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804840
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAB P AuthServ@x3.test :REGISTER bobby secretpw2
+<- AzAAC O ABAAB :You are already authenticated to account bob -- contact the support staff to rename your account.
+-> ABAAC P AuthServ@x3.test :REGISTER alice secretpw3
+<- AzAAC O ABAAC :Account alice is already registered.
+-> ABAAC P AuthServ@x3.test :REGISTER carol pw
+<- AzAAC O ABAAC :Your password must be at least 4 characters long.
+-> ABAAC P AuthServ@x3.test :REGISTER carol carol
+<- AzAAC O ABAAC :Your password may not be the same as your account name.
+-> ABAAC P AuthServ@x3.test :REGISTER carol password
+<- AzAAC O ABAAC :Your password is too simple. You must choose a password that is not just a word or name.
+-> ABAAC P AuthServ@x3.test :REGISTER ca,rol secretpw3
+<- AzAAC O ABAAC :Account ca,rol is not allowed because it is reserved, is too long, or contains invalid characters.
+-> ABAAC P AuthServ@x3.test :STATUS
+<- AzAAC O ABAAC :There are 2 accounts registered.
+log [12:01:20 01/01/2027] (AuthServ:) [carol!carol@third.example.org]: STATUS
+-> ABAAC P AuthServ@x3.test :USERINFO bob
+<- AzAAC O ABAAC :You must first authenticate with AuthServ.
+-> ABAAB P AuthServ@x3.test :USERINFO bob
+<- AzAAC O ABAAB :bob is authenticated to account bob.
+log [12:01:30 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: USERINFO bob
+-> ABAAB P AuthServ@x3.test :USERINFO carol
+<- AzAAC O ABAAB :carol is not authenticated to any account.
+log [12:01:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: USERINFO carol
+-> ABAAB P AuthServ@x3.test :USERINFO nobody
+<- AzAAC O ABAAB :User with nick nobody does not exist.
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:40 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:01:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO alice
+<- AzAAC O ABAAB :Account Information for alice
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:01:50 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO alice
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:40 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAC P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAC :You must be authenticated first.
+log debug: Checking for expired bans
+-> ABAAC P AuthServ@x3.test :ACCOUNTINFO *nobody
+<- AzAAC O ABAAC :Account nobody has not been registered.
+-> ABAAC P AuthServ@x3.test :AUTH nobody secretpw2
+<- AzAAC O ABAAC :Could not find your account -- did you register yet?
+-> ABAAC P AuthServ@x3.test :AUTH bob wrongpass
+<- AzAAC O ABAAC :Incorrect password; please try again.
+log [12:02:15 01/01/2027] (AuthServ:) [carol!carol@third.example.org]: AUTH bob BADPASS
+-> ABAAB P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :You are already authed to account bob; you must reconnect to auth to a different account.
+-> ABAAC P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAB :Warning: carol (carol@third.example.org) authed to your account.
+<- Az AC ABAAC R bob 1798804840
+<- AzAAC O ABAAC :I recognize you.
+log [12:02:25 01/01/2027] (AuthServ:) [carol!carol@third.example.org:bob]: AUTH bob ****
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:40 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: Unknown
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): carol bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [12:02:30 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+-> ABAAB P AuthServ@x3.test :PASS wrongpass newsecret2
+<- AzAAC O ABAAB :Incorrect password; please try again.
+-> ABAAB P AuthServ@x3.test :PASS secretpw2 abc
+<- AzAAC O ABAAB :Your password must be at least 4 characters long.
+-> ABAAB P AuthServ@x3.test :PASS secretpw2 newsecret2
+<- AzAAC O ABAAB :Password changed.
+log [12:02:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :AUTH bob secretpw2
+<- AzAAC O ABAAD :Incorrect password; please try again.
+log [12:02:55 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org]: AUTH bob BADPASS
+-> ABAAD P AuthServ@x3.test :AUTH bob newsecret2
+<- AzAAC O ABAAC :Warning: dave (dave@fourth.example.org) authed to your account.
+<- AzAAC O ABAAB :Warning: dave (dave@fourth.example.org) authed to your account.
+<- Az AC ABAAD R bob 1798804840
+<- AzAAC O ABAAD :I recognize you.
+log [12:03:00 01/01/2027] (AuthServ:) [dave!dave@fourth.example.org:bob]: AUTH bob ****
+-> ABAAD Q :Quit
+-> AB N bob2 1 1798805100 bob fifth.example.org +i B]AAAF ABAAE :Bob again
+-> ABAAE P AuthServ@x3.test :AUTH newsecret2
+<- AzAAC O ABAAE :Could not find your account -- did you register yet?
+-> ABAAB N bob_ 1798805200
+-> ABAAE N bob 1798805210
+-> ABAAE P AuthServ@x3.test :AUTH newsecret2
+<- AzAAC O ABAAC :Warning: bob (bob@fifth.example.org) authed to your account.
+<- AzAAC O ABAAB :Warning: bob (bob@fifth.example.org) authed to your account.
+<- Az AC ABAAE R bob 1798804840
+<- AzAAC O ABAAE :I recognize you.
+log [12:03:30 01/01/2027] (AuthServ:) [bob!bob@fifth.example.org:bob]: AUTH ****
+-> ABAAB P AuthServ@x3.test :VACATION
+<- AzAAC O ABAAB :You are now on vacation.  Your account will be preserved until you authenticate again.
+log [12:03:35 01/01/2027] (AuthServ:) [bob_!bob@other.example.net:bob]: VACATION
+-> ABAAB Q :Quit
+-> ABAAC Q :Quit
+-> ABAAE Q :Quit
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:40 2027
+<- AzAAC O ABAAA :Last seen: 2h, 10s
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :On vacation.
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +cf
+<- AzAAC O ABAAA :Last quit hostmask: bob@fifth.example.org
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [14:03:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log debug: Checking for expired bans
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+-> AB N bob 1 1798813000 bob other.example.net +i B]AAAC ABAAB :Bob
+-> ABAAB P AuthServ@x3.test :AUTH bob newsecret2
+<- Az AC ABAAB R bob 1798804840
+<- AzAAC O ABAAB :I recognize you.
+log [14:04:05 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: AUTH bob ****
+-> ABAAB P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAB :Account Information for bob
+<- AzAAC O ABAAB :----------------------------------------
+<- AzAAC O ABAAB :Registered on: Fri Jan  1 12:00:40 2027
+<- AzAAC O ABAAB :Last seen: Right now!
+<- AzAAC O ABAAB :Infoline: None
+<- AzAAC O ABAAB :Flags: +c
+<- AzAAC O ABAAB :Last quit hostmask: bob@fifth.example.org
+<- AzAAC O ABAAB :Hostmask(s): *@*
+<- AzAAC O ABAAB :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAB :Ignore(s): None
+<- AzAAC O ABAAB :Channel(s): None
+<- AzAAC O ABAAB :Current nickname(s): bob
+<- AzAAC O ABAAB :----------End of Account Info-----------
+log [14:04:05 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ACCOUNTINFO
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
