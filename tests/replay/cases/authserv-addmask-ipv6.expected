@@ -1,0 +1,53 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> AB N sixer 1 1798805000 six 2001:db8:abcd:1:2:3:4:5 +i CABA24KvNAABAACAADAAEAAF ABAAD :Sixer
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER sixer secretpw6 sixer@example.org
+<- Az AC ABAAD R sixer 1798804845
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [sixer!six@2001:db8:abcd:1:2:3:4:5:sixer]: REGISTER sixer **** sixer@example.org
+-> ABAAD P AuthServ@x3.test :ADDMASK
+<- AzAAC O ABAAD :Hostmask *@2001:db8:abcd:* added.
+log [12:00:55 01/01/2027] (AuthServ:) [sixer!six@2001:db8:abcd:1:2:3:4:5:sixer]: ADDMASK
+-> ABAAD P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAD :Account Information for sixer
+<- AzAAC O ABAAD :----------------------------------------
+<- AzAAC O ABAAD :Registered on: Fri Jan  1 12:00:45 2027
+<- AzAAC O ABAAD :Last seen: Right now!
+<- AzAAC O ABAAD :Infoline: None
+<- AzAAC O ABAAD :Flags: +c
+<- AzAAC O ABAAD :Last quit hostmask: Unknown
+<- AzAAC O ABAAD :Hostmask(s): *@* *@2001:db8:abcd:*
+<- AzAAC O ABAAD :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAD :Ignore(s): None
+<- AzAAC O ABAAD :Channel(s): None
+<- AzAAC O ABAAD :Current nickname(s): sixer
+<- AzAAC O ABAAD :----------End of Account Info-----------
+log [12:00:55 01/01/2027] (AuthServ:) [sixer!six@2001:db8:abcd:1:2:3:4:5:sixer]: ACCOUNTINFO
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
