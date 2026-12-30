@@ -18,6 +18,7 @@ noinst_DATA = \
 	saxdb.help \
 	mail.help \
 	spamserv.help \
+	version.c.SH \
 	mod-sockcheck.help \
 	mod-helpserv.help \
 	mod-memoserv.help \
