@@ -852,12 +852,20 @@ AddChannelUser_impl(struct userNode *user, struct chanNode* channel, int run_hoo
             irc_join(user, channel);
         }
 
-        if (run_hooks)
+        if (run_hooks) {
             call_join_funcs(mNode);
+            /* A hook that killed the user (DelUser()) freed mNode, and the
+             * channel if nothing else kept it; the user node stays until
+             * the line is done. */
+            if (user->dead)
+                return NULL;
+        }
 
 	return mNode;
 }
 
+/* Returns the membership, or NULL when a join hook killed the user: then
+ * the channel may be gone as well, unless the caller holds a lock on it. */
 struct modeNode *
 AddChannelUser(struct userNode *user, struct chanNode* channel)
 {
