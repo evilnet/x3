@@ -567,7 +567,7 @@ sar_decode_answer(struct sar_request *req, struct dns_header *hdr, unsigned char
         }
         rr[ii].type = buf[pos+0] << 8 | buf[pos+1];
         rr[ii].class = buf[pos+2] << 8 | buf[pos+3];
-        rr[ii].ttl = buf[pos+4] << 24 | buf[pos+5] << 16 | buf[pos+6] << 8 | buf[pos+7];
+        rr[ii].ttl = (unsigned int)buf[pos+4] << 24 | buf[pos+5] << 16 | buf[pos+6] << 8 | buf[pos+7];
         rr[ii].rdlength = buf[pos+8] << 8 | buf[pos+9];
         rr[ii].rd_start = pos + 10;
         pos = pos + rr[ii].rdlength + 10;
