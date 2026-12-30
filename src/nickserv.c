@@ -6468,12 +6468,17 @@ sasl_get_session(const char *uid)
 static int
 sasl_packet(struct SASLSession *session)
 {
-    log_module(NS_LOG, LOG_DEBUG, "SASL: Got packet containing: %s", session->buf);
+    /* Never log the packet itself: for PLAIN it is the base64 of
+     * authzid\0authcid\0password. */
+    log_module(NS_LOG, LOG_DEBUG, "SASL: Got packet of %d bytes for %s", session->buflen, session->uid);
 
     if (!session->mech[0])
     {
-        log_module(NS_LOG, LOG_DEBUG, "SASL: No mechanism stored yet, using %s", session->buf);
         if (strcmp(session->buf, "PLAIN") && (strcmp(session->buf, "EXTERNAL") || !session->sslclifp)) {
+            /* Not a mechanism name we know, so not logged either: a
+             * client's credentials land here when its session was
+             * dropped between the mechanism and the response. */
+            log_module(NS_LOG, LOG_DEBUG, "SASL: No mechanism stored yet, and the packet names none we offer");
             if (!session->sslclifp)
                 irc_sasl(session->source, session->uid, "M", "PLAIN");
             else
@@ -6483,6 +6488,7 @@ sasl_packet(struct SASLSession *session)
             return 1;
         }
 
+        log_module(NS_LOG, LOG_DEBUG, "SASL: No mechanism stored yet, using %s", session->buf);
         strncpy(session->mech, session->buf, 10);
         irc_sasl(session->source, session->uid, "C", "+");
     }
