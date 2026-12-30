@@ -3089,7 +3089,7 @@ static CHANSERV_FUNC(cmd_move)
     reply("CSMSG_ALREADY_REGGED", target->name);
     return 0;
     }
-    else if((!(mn = GetUserMode(target, user)) || !(mn->modes && MODE_CHANOP))
+    else if((!(mn = GetUserMode(target, user)) || !(mn->modes & MODE_CHANOP))
             && !IsHelping(user))
     {
         reply("CSMSG_MUST_BE_OPPED", target->name);
@@ -3132,11 +3132,11 @@ static CHANSERV_FUNC(cmd_move)
         DelChannelUser(chanserv, channel, reason2, 0);
     }
 
-    LockChannel(target);
     global_message_args(MESSAGE_RECIPIENT_OPERS | MESSAGE_RECIPIENT_HELPERS, "CSMSG_CHANNEL_MOVED",
                         channel->name, target->name, user->handle_info->handle);
-    /* Last: this frees the channel when ChanServ was the only one in it. */
-    UnlockChannel(channel);
+
+    LockChannel(target);
+    UnlockChannel(channel);    /* this frees it when it is empty */
 
     reply("CSMSG_MOVE_SUCCESS", target->name);
     return 1;

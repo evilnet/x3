@@ -97,6 +97,9 @@ log [12:02:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: MOVE 
 <- AzAAD O ABAAA :You must be a channel operator (+o) in #carols to register it.
 -> ABAAC M #carols +v ABAAA
 -> ABAAA P X3@x3.test :MOVE #moved #carols
+<- AzAAD O ABAAA :You must be a channel operator (+o) in #carols to register it.
+-> ABAAC M #carols +o ABAAA
+-> ABAAA P X3@x3.test :MOVE #moved #carols
 <- AzAAD M #moved -Rz 1798804920
 <- AzAAD J #carols 1798804900
 <- Az M #carols +o AzAAD 1798804900
@@ -104,7 +107,7 @@ log [12:02:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: MOVE 
 <- AzAAD L #moved :Channel moved to #carols by alice.
 <- AzAAB O ABAAA :#moved moved to #carols by alice.
 <- AzAAD O ABAAA :Channel registration has been moved to #carols.
-log [12:02:50 01/01/2027] (X3:#moved) [alice!alice@host.example.com:alice]: MOVE #carols
+log [12:03:00 01/01/2027] (X3:#moved) [alice!alice@host.example.com:alice]: MOVE #carols
 -> ABAAA P X3@x3.test :INFO #carols
 <- AzAAD O ABAAA :Information About #carols
 <- AzAAD O ABAAA :----------------------------------------
@@ -114,8 +117,8 @@ log [12:02:50 01/01/2027] (X3:#moved) [alice!alice@host.example.com:alice]: MOVE
 <- AzAAD O ABAAA :Owner:               alice
 <- AzAAD O ABAAA :Total User Count:    2
 <- AzAAD O ABAAA :Lamer Count:         0
-<- AzAAD O ABAAA :Visited:             40s ago.
-<- AzAAD O ABAAA :Registered:          2m, 10s ago.
+<- AzAAD O ABAAA :Visited:             50s ago.
+<- AzAAD O ABAAA :Registered:          2m, 20s ago.
 <- AzAAD O ABAAA :Registrar:           alice
 <- AzAAD O ABAAA :---------------End of Info--------------
 -> ABAAD C #dave 1798804900
@@ -125,18 +128,18 @@ log [12:02:50 01/01/2027] (X3:#moved) [alice!alice@host.example.com:alice]: MOVE
 <- AzAAD M #dave +R 1798804900
 <- AzAAD O ABAAD :You now have ownership of #dave.
 <- AzAAB O ABAAA :#dave registered to dave by dave.
-log [12:03:05 01/01/2027] (X3:#dave) [dave!dave@fourth.example.com:dave]: REGISTER
+log [12:03:15 01/01/2027] (X3:#dave) [dave!dave@fourth.example.com:dave]: REGISTER
 -> ABAAA P X3@x3.test :MOVE #carols #dave
 <- AzAAD O ABAAA :#dave is registered to someone else.
 -> ABAAD P X3@x3.test :MOVE #carols #source
 <- AzAAD M #carols -Rz 1798804900
-<- AzAAD C #source 1798804990
-<- AzAAD M #source +o AzAAD 1798804990
-<- AzAAD M #source +R 1798804990
+<- AzAAD C #source 1798805000
+<- AzAAD M #source +o AzAAD 1798805000
+<- AzAAD M #source +R 1798805000
 <- AzAAD L #carols :Channel moved to #source by dave.
 <- AzAAB O ABAAA :#carols moved to #source by dave.
 <- AzAAD O ABAAD :Channel registration has been moved to #source.
-log [12:03:15 01/01/2027] (X3:#carols) [dave!dave@fourth.example.com:dave]: MOVE #source
+log [12:03:25 01/01/2027] (X3:#carols) [dave!dave@fourth.example.com:dave]: MOVE #source
 -> ABAAA P X3@x3.test :ACCESS #source
 <- AzAAD O ABAAA :alice AfterNET IRC Operator (IRC operator).
 <- AzAAD O ABAAA :alice (alice) has Owner access (500) in #source.
@@ -149,24 +152,24 @@ log [12:03:15 01/01/2027] (X3:#carols) [dave!dave@fourth.example.com:dave]: MOVE
 <- AzAAD M #target +R 1798804950
 <- AzAAD O ABAAA :You now have ownership of #target.
 <- AzAAB O ABAAA :#target registered to alice by alice.
-log [12:03:35 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: REGISTER
+log [12:03:45 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAA P X3@x3.test :ADDUSER #target *bob 300
 <- AzAAD O ABAAA :Added bob to the #target user list with access Manager (300).
-log [12:03:40 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: ADDUSER *bob 300
+log [12:03:50 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: ADDUSER *bob 300
 -> ABAAA P X3@x3.test :ADDUSER #source *dave 100
 <- AzAAD O ABAAA :Added dave to the #source user list with access Peon (100).
-log [12:03:45 01/01/2027] (X3:#source) [alice!alice@host.example.com:alice]: ADDUSER *dave 100
+log [12:03:55 01/01/2027] (X3:#source) [alice!alice@host.example.com:alice]: ADDUSER *dave 100
 -> ABAAA P X3@x3.test :ADDLAMER #source *!*@bad.example.org spam
-<- AzAAD M #source +b *!*@bad.example.org 1798804990
+<- AzAAD M #source +b *!*@bad.example.org 1798805000
 <- AzAAD O ABAAA :Added *!*@bad.example.org to #source LAMERs.
-log [12:03:50 01/01/2027] (X3:#source) [alice!alice@host.example.com:alice]: ADDLAMER *!*@bad.example.org spam
+log [12:04:00 01/01/2027] (X3:#source) [alice!alice@host.example.com:alice]: ADDLAMER *!*@bad.example.org spam
+log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :ADDLAMER #target *!*@*.example.org flood
 <- AzAAD M #target +b *!*@*.example.org 1798804950
 <- AzAAD O ABAAA :Added *!*@*.example.org to #target LAMERs.
-log [12:03:55 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: ADDLAMER *!*@*.example.org flood
+log [12:04:05 01/01/2027] (X3:#target) [alice!alice@host.example.com:alice]: ADDLAMER *!*@*.example.org flood
 -> ABAAB P X3@x3.test :MERGE #source #target
 <- AzAAD O ABAAB :You lack sufficient access in #source to use this command.
-log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :MERGE #source #source
 <- AzAAD O ABAAA :Merging cannot be performed if the source and target channels are the same.
 -> ABAAA P X3@x3.test :MERGE #source #test
@@ -174,11 +177,11 @@ log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :MERGE #source #dave
 <- AzAAD O ABAAA :You must be the owner of the target channel (or a helper) to merge into the channel.
 -> ABAAA P X3@x3.test :MERGE #source #target
-<- AzAAD M #source -Rz 1798804990
+<- AzAAD M #source -Rz 1798805000
 <- AzAAD L #source :#source merged into #target by alice.
 <- AzAAB O ABAAA :#source merged into #target by alice.
 <- AzAAD O ABAAA :Channel successfully merged into #target.
-log [12:04:20 01/01/2027] (X3:#source) [alice!alice@host.example.com:alice]: MERGE #target
+log [12:04:30 01/01/2027] (X3:#source) [alice!alice@host.example.com:alice]: MERGE #target
 -> ABAAA P X3@x3.test :USERS #target
 <- AzAAD O ABAAA :#target Users From Level Peon To Owner
 <- AzAAD O ABAAA :----------------------------------------
