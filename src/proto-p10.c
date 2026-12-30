@@ -838,10 +838,8 @@ irc_eob_ack(void)
 {
     putsock("%s " P10_EOB_ACK, self->numeric);
 
-    char *nick;
-    const char *str;
-    str = conf_get_data("services/opserv/nick", RECDB_QSTRING);
-    nick = strdup(str);
+    const char *nick;
+    nick = conf_get_data("services/opserv/nick", RECDB_QSTRING);
 
     if (nick && (DefConLevel < 5)) {
         DefConProcess(GetUserH(nick));
