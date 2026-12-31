@@ -5767,7 +5767,7 @@ static CHANSERV_FUNC(cmd_info)
     if(uData && (uData->access >= UL_OP /*cData->lvlOpts[lvlGiveOps]*/))
     {
         mod_chanmode_format(&cData->modes, modes);
-        reply("CSMSG_CHANNEL_TOPIC", cData->topic);
+        reply("CSMSG_CHANNEL_TOPIC", cData->topic ? cData->topic : user_find_message(user, "MSG_NONE"));
         reply("CSMSG_CHANNEL_MODES", modes[0] ? modes : user_find_message(user, "MSG_NONE"));
     }
 
