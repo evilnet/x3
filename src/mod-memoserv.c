@@ -469,7 +469,9 @@ static MODCMD_FUNC(cmd_send)
 
     estr = conf_get_data("services/nickserv/email_enabled", RECDB_QSTRING);
     netname = conf_get_data("server/network", RECDB_QSTRING);
-    email = atoi(estr);
+    if (!netname)
+        netname = "some IRC network";
+    email = estr && enabled_string(estr);
     if (email && (ma->flags & MEMO_NOTIFY_NEW)) {
         fmt = handle_find_message(hi, "MSEMAIL_NEWMEMO_SUBJECT");
         snprintf(subject, sizeof(subject), fmt, netname, memoserv->nick, user->nick);
