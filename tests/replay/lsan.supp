@@ -48,10 +48,6 @@ leak:opserv_add_user_alert
 # CSEARCH whose last criterion has no value leaks the criteria.
 leak:opserv_cdiscrim_create
 
-# OpServ duplicates its four DefCon strings on every config read (SET,
-# REHASH) without freeing the old ones (pull request #130).
-leak:opserv_conf_read
-
 # OpServ routing plans: server names, plan names, option values and pending
 # connections are not freed when they are deleted or replaced.
 leak:opserv_routing_plan_add_server
