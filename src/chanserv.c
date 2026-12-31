@@ -2693,7 +2693,7 @@ static MODCMD_FUNC(cmd_dnrsearch)
     unsigned int matches;
     char buf[MAXLEN];
 
-    sprintf(buf, "dnrsearch %s", argv[1]);
+    snprintf(buf, sizeof(buf), "dnrsearch %s", argv[1]);
     subcmd = dict_find(cmd->parent->commands, buf, NULL);
     if(!subcmd)
     {
@@ -7421,7 +7421,7 @@ static CHANSERV_FUNC(cmd_set)
         for(ii = 0; ii < chanserv_conf.set_shows->used; ii++)
         {
             const char *name = chanserv_conf.set_shows->list[ii];
-            sprintf(buf, "%s %s", argv[0], name);
+            snprintf(buf, sizeof(buf), "%s %s", argv[0], name);
             subcmd = dict_find(cmd->parent->commands, buf, NULL);
             if(!subcmd)
             {
@@ -7446,7 +7446,7 @@ static CHANSERV_FUNC(cmd_set)
     return 1;
     }
 
-    sprintf(buf, "%s %s", argv[0], argv[1]);
+    snprintf(buf, sizeof(buf), "%s %s", argv[0], argv[1]);
     subcmd = dict_find(cmd->parent->commands, buf, NULL);
     if(!subcmd)
     {
@@ -7605,7 +7605,7 @@ static CHANSERV_FUNC(cmd_uset)
         for(ii = 0; ii < ArrayLength(options); ii++)
         {
             const char *name = options[ii];
-            sprintf(buf, "%s %s", argv[0], name);
+            snprintf(buf, sizeof(buf), "%s %s", argv[0], name);
             subcmd = dict_find(cmd->parent->commands, buf, NULL);
             if(!subcmd)
             {
@@ -7625,7 +7625,7 @@ static CHANSERV_FUNC(cmd_uset)
     return 1;
     }
 
-    sprintf(buf, "%s %s", argv[0], argv[1]);
+    snprintf(buf, sizeof(buf), "%s %s", argv[0], argv[1]);
     subcmd = dict_find(cmd->parent->commands, buf, NULL);
     if(!subcmd)
     {
