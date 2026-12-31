@@ -657,7 +657,7 @@ user_matches_glob(struct userNode *user, const char *orig_glob, int flags, int s
                 return match_ircglob(user->hostname, glob);
             case 'c': // another channel
                 if (!strstr(glob, "#"))
-                    return -1;
+                    return 0;
 
                 if (extreverse) {
                     for (n=count=0; n<user->channels.used; n++) {
@@ -716,7 +716,7 @@ user_matches_glob(struct userNode *user, const char *orig_glob, int flags, int s
             case 'j':
                  if (shared == 0) {
                      if (*glob != '#')
-                         return -1;
+                         return 0;
                      if ((channel = GetChannel(glob))) {
                          for (n = 0; n < channel->banlist.used; n++) {
                              ban = channel->banlist.list[n];
@@ -743,8 +743,8 @@ user_matches_glob(struct userNode *user, const char *orig_glob, int flags, int s
             case 'M': // mute by mark unless authed
                 return false; // can never match a logged in user
 
-            default:
-                return -1;
+            default: /* a type we do not know: we cannot tell, so no match */
+                return 0;
         }
     }
 

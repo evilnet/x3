@@ -37,11 +37,15 @@ struct glob_test glob_globs[] = {
     { 0, { 0 } }
 };
 
+static const char *bans_no[] = { "~z:anything", "~!z:anything", "~c:nochannel", "~j:nochannel", 0 };
+
 int
 main(UNUSED_ARG(int argc), UNUSED_ARG(char *argv[]))
 {
     int i, j;
+    static struct userNode user;
 
+    strcpy(user.hostname, "host.example");
     tools_init();
     for (i = 0; glob_yes[i].glob; i++) {
 	for (j=0; glob_yes[i].texts[j]; j++) {
@@ -69,6 +73,14 @@ main(UNUSED_ARG(int argc), UNUSED_ARG(char *argv[]))
         }
     }
 
+    /* a ban of a type we cannot judge matches nobody */
+    for (i=0; bans_no[i]; i++) {
+        if (user_matches_glob(&user, bans_no[i], MATCH_USENICK, 0)) {
+            fprintf(stderr, "ban %s matched!\n", bans_no[i]);
+            return 1;
+        }
+    }
+
     return 0;
 }
 
@@ -91,3 +103,9 @@ language_find_message(UNUSED_ARG(struct language *lang), UNUSED_ARG(const char *
 struct language *lang_C = NULL;
 struct log_type *MAIN_LOG = NULL;
 const char *hidden_host_suffix;
+
+struct chanNode *
+GetChannel(UNUSED_ARG(const char *name))
+{
+    return NULL;
+}
