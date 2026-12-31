@@ -7240,6 +7240,13 @@ static MODCMD_FUNC(cmd_delalert)
 }
 
 static void
+defcon_string(char **where, const char *value, const char *fallback)
+{
+    free(*where);
+    *where = strdup(value ? value : fallback);
+}
+
+static void
 opserv_conf_read(void)
 {
     struct chanNode *chan;
@@ -7363,7 +7370,7 @@ opserv_conf_read(void)
     DefConLevel = str ? atoi(str) : 5;
 
     str = database_get_data(conf_node, KEY_DEFCON_CHANMODES, RECDB_QSTRING);
-    DefConChanModes = str ? strdup(str) : "+r";
+    defcon_string(&DefConChanModes, str, "+r");
 
     str = database_get_data(conf_node, KEY_DEFCON_SESSION_LIMIT, RECDB_QSTRING);
     DefConSessionLimit = str ? atoi(str) : 2;
@@ -7381,13 +7388,13 @@ opserv_conf_read(void)
     GlobalOnDefconMore = str ? atoi(str) : 0;
 
     str = database_get_data(conf_node, KEY_DEFCON_MESSAGE, RECDB_QSTRING);
-    DefConMessage = str ? strdup(str) : "Put your message to send your users here. Dont forget to uncomment GlobalOnDefconMore";
+    defcon_string(&DefConMessage, str, "Put your message to send your users here. Dont forget to uncomment GlobalOnDefconMore");
 
     str = database_get_data(conf_node, KEY_DEFCON_OFF_MESSAGE, RECDB_QSTRING);
-    DefConOffMessage = str? strdup(str) : "Services are now back to normal, sorry for any inconvenience";
+    defcon_string(&DefConOffMessage, str, "Services are now back to normal, sorry for any inconvenience");
 
     str = database_get_data(conf_node, KEY_DEFCON_GLINE_REASON, RECDB_QSTRING);
-    DefConGlineReason = str ? strdup(str) : "This network is currently not accepting connections, please try again later";
+    defcon_string(&DefConGlineReason, str, "This network is currently not accepting connections, please try again later");
 }
 
 /* lame way to export opserv_conf value to nickserv.c ... */
