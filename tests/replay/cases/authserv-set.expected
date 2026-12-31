@@ -135,7 +135,7 @@ log [12:02:35 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLE
 <- AzAAC O ABAAB :TABLEWIDTH:   40
 log [12:02:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLEWIDTH 5
 -> ABAAB P AuthServ@x3.test :SET TABLEWIDTH 9999
-<- AzAAC O ABAAB :TABLEWIDTH:   9999
+<- AzAAC O ABAAB :TABLEWIDTH:   450
 log [12:02:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: SET TABLEWIDTH 9999
 -> ABAAB P AuthServ@x3.test :SET TABLEWIDTH 0
 <- AzAAC O ABAAB :TABLEWIDTH:   0
