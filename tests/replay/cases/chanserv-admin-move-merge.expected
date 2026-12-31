@@ -20,11 +20,11 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAA C #test 1798804830
 -> ABAAA P X3@x3.test :REGISTER #test
 <- AzAAD J #test 1798804830
@@ -40,7 +40,7 @@ log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGIS
 -> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
 <- Az AC ABAAD R dave 1798804865
 <- AzAAC O ABAAD :Account has been registered to you.
-log [12:01:10 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+log [12:01:10 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** 
 -> ABAAA P X3@x3.test :ADDUSER #test *bob 200
 <- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
 log [12:01:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200

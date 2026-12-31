@@ -20,11 +20,11 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAA P O3@x3.test :BIND O3 byebye unbind O3 byebye
 <- AzAAA O ABAAA :New command byebye bound to O3.
 log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND O3 byebye unbind O3 byebye

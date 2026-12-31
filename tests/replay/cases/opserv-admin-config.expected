@@ -20,18 +20,18 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> AB N erin 1 1798804800 erin oper.example.net +io B]AAAF ABAAD :Erin
 <- AzAAB O ABAAA :New user count record: 9
 <- AzAAB O ABAAD :New user count record: 9
 -> ABAAD P AuthServ@x3.test :REGISTER erin secretpw4 erin@example.net
 <- Az AC ABAAD R erin 1798804845
 <- AzAAC O ABAAD :Account has been registered to you.
-log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** 
 -> ABAAA P O3@x3.test :QUERY
 <- AzAAA O ABAAA :The following keys can be queried:
 <- AzAAA O ABAAA :dbs
@@ -105,22 +105,22 @@ log [12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS ****
 log [12:02:15 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: REOPEN
 -> ABAAA P O3@x3.test :LOG NICK bob
 <- AzAAA O ABAAA :The following log entries were found:
-<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 <- AzAAA O ABAAA :[12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
 <- AzAAA O ABAAA :-----------Found   2 Matches------------
 log [12:02:20 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG NICK bob
 -> ABAAA P O3@x3.test :LOG ACCOUNT alice LIMIT 2
 <- AzAAA O ABAAA :The following log entries were found:
-<- AzAAA O ABAAA :[12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+<- AzAAA O ABAAA :[12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 <- AzAAA O ABAAA :[12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY
 <- AzAAA O ABAAA :[12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: QUERY uplinks
 <- AzAAA O ABAAA :-----------Found   3 Matches------------
 log [12:02:25 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG ACCOUNT alice LIMIT 2
 -> ABAAA P O3@x3.test :LOG BOT AuthServ
 <- AzAAA O ABAAA :The following log entries were found:
-<- AzAAA O ABAAA :[12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
-<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
-<- AzAAA O ABAAA :[12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** erin@example.net
+<- AzAAA O ABAAA :[12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
+<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
+<- AzAAA O ABAAA :[12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTER erin **** 
 <- AzAAA O ABAAA :[12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
 <- AzAAA O ABAAA :-----------Found   4 Matches------------
 log [12:02:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG BOT AuthServ
@@ -139,7 +139,7 @@ log [12:02:35 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG COMMAN
 log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG AGE <20s
 -> ABAAA P O3@x3.test :LOG HOSTMASK *@other.example.net LEVEL command TYPE NickServ
 <- AzAAA O ABAAA :The following log entries were found:
-<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+<- AzAAA O ABAAA :[12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 <- AzAAA O ABAAA :[12:02:10 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: PASS **** ****
 <- AzAAA O ABAAA :-----------Found   2 Matches------------
 log [12:02:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: LOG HOSTMASK *@other.example.net LEVEL command TYPE NickServ
