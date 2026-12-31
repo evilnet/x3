@@ -1067,7 +1067,7 @@ unsplit_string(char *set[], unsigned int max, char *dest)
             dest[pos++] = set[ii][jj];
         dest[pos++] = ' ';
     }
-    dest[--pos] = 0;
+    dest[pos ? pos - 1 : 0] = 0;
     return dest;
 }
 

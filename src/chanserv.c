@@ -6454,6 +6454,7 @@ static CHANSERV_FUNC(cmd_emote)
     }
     else if(GetUserH(argv[1]))
     {
+        REQUIRE_PARAMS(3);
         msg = unsplit_string(argv + 2, argc - 2, NULL);
         send_target_message(5, argv[1], cmd->parent->bot, "\001ACTION %s\001", msg);
     }
