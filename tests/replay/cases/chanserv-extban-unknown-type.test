@@ -1,0 +1,19 @@
+# Extended bans of a type X3 does not know match nobody.  nefarious has a
+# realname ban (~r:) that X3 cannot judge; X3 used to treat such a ban as
+# matching every user, so UNBAN <nick> lifted it for anybody and an exempt
+# of that kind switched off the LAMER list for the whole channel.
+
+%include include/users.inc
+ABAAA C #test 1798804830
+ABAAA P X3@x3.test :REGISTER #test
+ABAAB J #test 1798804830
+# alice bans a real name: a ban type nefarious has and X3 does not know.
+ABAAA M #test +b ~r:*spambot*
+# UNBAN <nick> lifts the bans that match that user.
+ABAAA P X3@x3.test :UNBAN #test bob
+# BAN with a type X3 does not know.
+ABAAA P X3@x3.test :BAN #test ~z:foo
+# carol is on the lamer list; an exempt of an unknown type is on the channel.
+ABAAA P X3@x3.test :ADDLAMER #test *!*@*.example.org go away
+ABAAA M #test +e ~r:*nobody*
+ABAAC J #test 1798804830
