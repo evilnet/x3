@@ -115,7 +115,7 @@ log [12:03:00 01/01/2027] (X3:#bobs) [alice!alice@host.example.com:alice]: MOVE 
 -> ABAAA P X3@x3.test :INFO #sexy
 <- AzAAD O ABAAA :Information About #sexy
 <- AzAAD O ABAAA :----------------------------------------
-<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Default Topic:       None
 <- AzAAD O ABAAA :Mode Lock:           +tn
 <- AzAAD O ABAAA :Record Visitors:     2
 <- AzAAD O ABAAA :Owner:               bob
