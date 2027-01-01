@@ -13,8 +13,7 @@ Nothing has to be done about that beforehand:
 - A login with a different id means the Keycloak user of that name was
   deleted and made again.  The account is deleted and made again too: its
   channel access, memos, registered nicks and the rest go, and opers are
-  told.  A suspended account is never replaced; that login is refused
-  and reported.
+  told.
 
 Two things follow from that:
 

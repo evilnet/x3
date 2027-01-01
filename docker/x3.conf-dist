@@ -255,9 +255,7 @@
         //   was deleted and made again: the account is deleted and made
         //   again too (its channel access, memos, registered nicks and the
         //   rest go), and opers are told.
-        // A suspended account is never replaced: that login is refused and
-        // reported.  A login a server announces without an id is accepted
-        // as before.
+        // A login a server announces without an id is accepted as before.
         //
         // Work in Keycloak that gives EVERY user a new id (a realm made
         // again, a user federation removed and imported again) would

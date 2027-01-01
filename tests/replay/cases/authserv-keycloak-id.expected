@@ -169,26 +169,27 @@ log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
 log [12:02:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS +s
 -> AB N gina 1 1798805300 gina eighth.example.com +i B]AAAH ABAAG :Gina
 -> AB AC ABAAG R bob 1798804835 BBBBBBBBBBBBBBBBBBBBBA
-log warning: gina announced account bob with a different Keycloak id (BBBBBBBBBBBBBBBBBBBBBA, stored AAAAAAAAAAAAAAAAAAAAAA): bind refused; the account is suspended, so it was not reset
+log warning: gina announced account bob with a different Keycloak id (BBBBBBBBBBBBBBBBBBBBBA, was AAAAAAAAAAAAAAAAAAAAAA): account data reset (opserv level was 0)
+<- AzAAB O ABAAA :Account bob was recreated in Keycloak (id BBBBBBBBBBBBBBBBBBBBBA, was AAAAAAAAAAAAAAAAAAAAAA): its data has been reset.
 -> ABAAA P AuthServ@x3.test :USERINFO gina
-<- AzAAC O ABAAA :gina is not authenticated to any account.
+<- AzAAC O ABAAA :gina is authenticated to account bob.
 log [12:03:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO gina
 -> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
 <- AzAAC O ABAAA :Account Information for bob
 <- AzAAC O ABAAA :----------------------------------------
-<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:45 2027
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:02:55 2027
 <- AzAAC O ABAAA :Last seen: Right now!
 <- AzAAC O ABAAA :Infoline: None
 <- AzAAC O ABAAA :Karma: 0
-<- AzAAC O ABAAA :Flags: +sc
-<- AzAAC O ABAAA :Keycloak ID: AAAAAAAAAAAAAAAAAAAAAA
-<- AzAAC O ABAAA :Previous Keycloak IDs (replaced by a reset, newest first): a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Keycloak ID: BBBBBBBBBBBBBBBBBBBBBA
+<- AzAAC O ABAAA :Previous Keycloak IDs (replaced by a reset, newest first): AAAAAAAAAAAAAAAAAAAAAA a6e4EJ2tEdGAtADAT9QwyA
 <- AzAAC O ABAAA :Last quit hostmask: Unknown
 <- AzAAC O ABAAA :Hostmask(s): *@*
 <- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
 <- AzAAC O ABAAA :Ignore(s): None
 <- AzAAC O ABAAA :Channel(s): None
-<- AzAAC O ABAAA :Current nickname(s): erin
+<- AzAAC O ABAAA :Current nickname(s): gina
 <- AzAAC O ABAAA :----------End of Account Info-----------
 log [12:03:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
 log info: Wrote MemoServ database to disk.

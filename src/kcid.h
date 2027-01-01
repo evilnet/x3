@@ -33,8 +33,7 @@ enum kcid_verdict {
     KCID_ADOPT,             /* none stored: store it once the login goes through */
     KCID_RESET,             /* another id: the user was recreated in Keycloak, and
                              * the handle starts over */
-    KCID_REFUSE_STALE,      /* an id this handle had before a reset: refused */
-    KCID_REFUSE_SUSPENDED   /* another id, handle suspended: refused */
+    KCID_REFUSE_STALE       /* an id this handle had before a reset: refused */
 };
 
 /* The decision for id against a handle whose stored id is stored (NULL for
@@ -45,11 +44,8 @@ enum kcid_verdict {
  *   so the handle is deleted and made again too (nickserv_reset_handle()).
  * replaced: id is one the handle had before a reset.  It is refused first:
  * a session of the previous owner that is still connected, or replayed in
- * a burst, must not reset the new owner's handle back.  suspended: the
- * handle is; it is not reset, or deleting and recreating the Keycloak user
- * would be a way out of a suspension. */
-enum kcid_verdict kcid_decide(const char *stored, int replaced, int suspended,
-                              const char *id);
+ * a burst, must not reset the new owner's handle back. */
+enum kcid_verdict kcid_decide(const char *stored, int replaced, const char *id);
 
 /* The oper notices for refused ids (NSMSG_IDENTITY_*), rate-limited: the
  * first goes out at once and opens a minute; the ones that follow within

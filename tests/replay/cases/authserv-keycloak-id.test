@@ -43,8 +43,8 @@ AB AC ABAAF R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
 ABAAA P AuthServ@x3.test :USERINFO frank
 ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
 
-# A suspended account is never replaced: a login with yet another id is
-# refused and the account keeps its id.
+# A suspended account is replaced like any other: the fresh account is not
+# suspended.
 ABAAA P O3@x3.test :GOD ON
 ABAAA P AuthServ@x3.test :OSET *bob FLAGS +s
 AB N gina 1 1798805300 gina eighth.example.com +i B]AAAH ABAAG :Gina

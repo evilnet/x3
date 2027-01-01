@@ -101,7 +101,7 @@ kcid_canonical(const char *compact, char out[23])
 }
 
 enum kcid_verdict
-kcid_decide(const char *stored, int replaced, int suspended, const char *id)
+kcid_decide(const char *stored, int replaced, const char *id)
 {
     if (replaced)
         return KCID_REFUSE_STALE;
@@ -109,8 +109,6 @@ kcid_decide(const char *stored, int replaced, int suspended, const char *id)
         return KCID_ADOPT;
     if (!strcmp(stored, id))
         return KCID_PASS;
-    if (suspended)
-        return KCID_REFUSE_SUSPENDED;
     return KCID_RESET;
 }
 

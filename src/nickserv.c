@@ -376,7 +376,6 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_RECLAIM_KILL", "Unauthenticated user of nick." },
     { "NSMSG_IDENTITY_RESET", "Account $b%s$b was recreated in Keycloak (id %s, was %s): its data has been reset." },
     { "NSMSG_IDENTITY_STALE", "Account $b%s$b was announced with the Keycloak id it had before (%s, now %s): login refused." },
-    { "NSMSG_IDENTITY_SUSPENDED", "Account $b%s$b was announced with a different Keycloak id (%s, stored %s): login refused. The account is suspended, so it was not reset." },
     { "NSMSG_IDENTITY_HELD", "%u more Keycloak id refusal(s) in the last minute; see the log." },
     { "NSMSG_KC_FAIL", "There was a problem contacting the account server. Please try again later." },
     { "NSMSG_KC_BUSY", "The account server is busy. Please try again in a moment." },
@@ -655,8 +654,7 @@ handle_kcid_was_replaced(const struct handle_info *hi, const char *id)
 static enum kcid_verdict
 handle_kcid_decide(const struct handle_info *hi, const char *id)
 {
-    return kcid_decide(hi->kc_id, handle_kcid_was_replaced(hi, id),
-                       HANDLE_FLAGGED(hi, SUSPENDED) ? 1 : 0, id);
+    return kcid_decide(hi->kc_id, handle_kcid_was_replaced(hi, id), id);
 }
 
 /* The oper notices for refused ids go through one rate limit (see
@@ -716,22 +714,6 @@ handle_kcid_refused(const char *who, int burst, const char *account, const char 
                                 account, id, now_id);
         break;
     }
-    case KCID_REFUSE_SUSPENDED:
-        /* A suspended handle is not reset: the fresh record would not
-         * be suspended, so deleting and recreating the Keycloak user
-         * would be a way out of a suspension.  Refuse the bind before
-         * anything is destroyed, and say why.  The handle keeps its
-         * data, its stored id and its suspension; lifting the
-         * suspension lets the next such login reset it. */
-        log_module(MAIN_LOG, LOG_WARNING,
-                   "%s announced account %s with a different Keycloak id%s "
-                   "(%s, stored %s): bind refused; the account is "
-                   "suspended, so it was not reset",
-                   who, account, burst ? " during a burst" : "", id, hi->kc_id);
-        if (identity_notice_allowed())
-            global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_SUSPENDED",
-                                account, id, hi->kc_id);
-        break;
     default:
         break;
     }
@@ -3702,9 +3684,7 @@ auth_finish(struct userNode *user, struct userNode *bot, const char *handle,
                 break;
             default:
                 handle_kcid_refused(user->nick, user->uplink->burst, handle, kcid, hi, verdict);
-                send_message_type(4, user, bot,
-                                  handle_find_message(hi, verdict == KCID_REFUSE_SUSPENDED
-                                                      ? "NSMSG_HANDLE_SUSPENDED" : "NSMSG_NO_ACCESS"));
+                send_message_type(4, user, bot, handle_find_message(hi, "NSMSG_NO_ACCESS"));
                 return "BADID";
             }
         }
@@ -7722,9 +7702,8 @@ handle_account(struct userNode *user, const char *stamp)
     hi = dict_find(nickserv_handle_dict, stamp, NULL);
     /* The identity first: a stored Keycloak id that differs from the
      * announced one is a recreated account under the same name, and the
-     * handle starts over -- unless it is suspended, or the id is one the
-     * handle had before an earlier reset; those are logged, told to opers
-     * and the bind refused.  A reset is final for this announcement:
+     * handle starts over -- unless the id is one the handle had before an
+     * earlier reset; that is logged, told to opers and the bind refused.  A reset is final for this announcement:
      * nothing below may refuse the login that caused it, so the timestamp
      * check is skipped for it (the fresh record is not suspended, and the
      * autocreate does not apply to a handle that exists).  An id equal to

@@ -397,20 +397,15 @@ test_kcid_decide(void)
     static const char A[] = "AAAAAAAAAAAAAAAAAAAAAA";
     static const char B[] = "BBBBBBBBBBBBBBBBBBBBBB";
 
-    /* the stored id: the same user, suspended or not */
-    assert(kcid_decide(A, 0, 0, A) == KCID_PASS);
-    assert(kcid_decide(A, 0, 1, A) == KCID_PASS);
+    /* the stored id: the same user */
+    assert(kcid_decide(A, 0, A) == KCID_PASS);
     /* none stored: the first login gives the handle its id */
-    assert(kcid_decide(NULL, 0, 0, A) == KCID_ADOPT);
-    assert(kcid_decide(NULL, 0, 1, A) == KCID_ADOPT);
-    /* another id: the user was recreated, and the handle starts over ... */
-    assert(kcid_decide(B, 0, 0, A) == KCID_RESET);
-    /* ... unless it is suspended */
-    assert(kcid_decide(B, 0, 1, A) == KCID_REFUSE_SUSPENDED);
+    assert(kcid_decide(NULL, 0, A) == KCID_ADOPT);
+    /* another id: the user was recreated, and the handle starts over */
+    assert(kcid_decide(B, 0, A) == KCID_RESET);
     /* an id the handle had before a reset is refused before anything else */
-    assert(kcid_decide(B, 1, 0, A) == KCID_REFUSE_STALE);
-    assert(kcid_decide(B, 1, 1, A) == KCID_REFUSE_STALE);
-    assert(kcid_decide(NULL, 1, 0, A) == KCID_REFUSE_STALE);
+    assert(kcid_decide(B, 1, A) == KCID_REFUSE_STALE);
+    assert(kcid_decide(NULL, 1, A) == KCID_REFUSE_STALE);
 }
 
 /* The compact form: 22 characters carry 132 bits, the UUID 128, so the
