@@ -1618,6 +1618,7 @@ static CMD_FUNC(cmd_error_nick)
 struct create_desc {
     struct userNode *user;
     time_t when;
+    unsigned int create : 1;    /* CREATE rather than JOIN */
 };
 
 static void
@@ -1648,6 +1649,36 @@ create_helper(char *name, void *data)
     AddChannelUser(cd->user, AddChannel(name, cd->when, NULL, NULL, NULL));
 }
 
+/* A channel that is created had nobody in it: if we kept it (it is locked),
+ * its modes and bans are those of the channel that ended.  A registered one
+ * keeps its own timestamp if that is older: our next MODE gives it back. */
+static void
+recreate_helper(struct chanNode *chan, void *data)
+{
+    struct create_desc *cd = data;
+
+    if (!cd->user->dead && !chan->members.used) {
+        time_t when = cd->when;
+
+        if (cd->create && chan->channel_info && chan->timestamp < when)
+            when = chan->timestamp;
+        chan->timestamp = when + 1; /* so that it gives way to the new one */
+        AddChannel(chan->name, when, NULL, NULL, NULL);
+    }
+    join_helper(chan, data);
+}
+
+/* So is one that gets a new timestamp from the first JOIN: the servers keep
+ * an empty channel for a while too. */
+static void
+dated_join_helper(struct chanNode *chan, void *data)
+{
+    if (chan->timestamp != ((struct create_desc *)data)->when)
+        recreate_helper(chan, data);
+    else
+        join_helper(chan, data);
+}
+
 static CMD_FUNC(cmd_create)
 {
     struct create_desc cd;
@@ -1657,7 +1688,8 @@ static CMD_FUNC(cmd_create)
         return 0;
     cd.user = user;
     cd.when = atoi(argv[2]);
-    parse_foreach(argv[1], join_helper, create_helper, NULL, NULL, &cd);
+    cd.create = 1;
+    parse_foreach(argv[1], recreate_helper, create_helper, NULL, NULL, &cd);
     return 1;
 }
 
@@ -1673,7 +1705,8 @@ static CMD_FUNC(cmd_join)
         cd.when = now;
     else
         cd.when = atoi(argv[2]);
-    parse_foreach(argv[1], join_helper, create_helper, NULL, NULL, &cd);
+    cd.create = 0;
+    parse_foreach(argv[1], (argc < 3) ? join_helper : dated_join_helper, create_helper, NULL, NULL, &cd);
     return 1;
 }
 
