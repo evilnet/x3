@@ -110,18 +110,18 @@ log [12:02:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USER
 <- AzAAB O ABAAA :New user count record: 11
 -> AB AC ABAAF R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
 log warning: frank announced account bob with the Keycloak id it had before (a6e4EJ2tEdGAtADAT9QwyA, now AAAAAAAAAAAAAAAAAAAAAA): bind refused
-<- AzAAB O ABAAA :Account bob was announced with the Keycloak id it had before (a6e4EJ2tEdGAtADAT9QwyA, now AAAAAAAAAAAAAAAAAAAAAA): login refused.
 -> ABAAA P AuthServ@x3.test :USERINFO frank
 <- AzAAC O ABAAA :frank is not authenticated to any account.
 log [12:02:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO frank
 -> ABAAA P AuthServ@x3.test :REBIND *bob *
-<- AzAAC O ABAAA :Keycloak id binding cleared for account bob; the next login will adopt one.
+<- AzAAC O ABAAA :Keycloak id binding cleared for account bob; with Keycloak logins on, nobody can log in to it until it is bound again with REBIND.
 <- AzAAC O ABAAA :1 session(s) logged in under the previous id were detached.
 <- AzAAC O ABAAA :Removed the account's client certificate fingerprints (0) and hostmasks (1), which came with the previous id; hostmasks now: *@*.
 <- AzAAC O ABAAA :The account's password, email address and any pending cookie were cleared as well; the new owner logs in through Keycloak.
 log [12:02:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REBIND *bob *
+<- AzAAB O ABAAA :1 more Keycloak id refusal(s) in the last minute; see the log.
 -> ABAAA P AuthServ@x3.test :REBIND *bob *
-<- AzAAC O ABAAA :Keycloak id binding cleared for account bob; the next login will adopt one.
+<- AzAAC O ABAAA :Keycloak id binding cleared for account bob; with Keycloak logins on, nobody can log in to it until it is bound again with REBIND.
 log [12:02:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REBIND *bob *
 -> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
 <- AzAAC O ABAAA :Account Information for bob
