@@ -44,4 +44,5 @@ COPY docker/sendmail /usr/sbin/sendmail
 
 ENTRYPOINT ["/dockerentrypoint.sh"]
 
-CMD ["/x3/bin/x3", "-c", "/x3/data/x3.conf", "-f", "-d"]
+# To debug, append "-d": it prints every raw line, passwords included.
+CMD ["/x3/bin/x3", "-c", "/x3/data/x3.conf", "-f"]
