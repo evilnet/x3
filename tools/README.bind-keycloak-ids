@@ -207,9 +207,17 @@ Before the day:
   token's "sub" as the user's id.  keycloak_url should be https: X3 reads
   the id and the name from the token without checking its signature and
   trusts them because they came over that connection.
-- Users with a second factor (OTP) cannot log in through the password
-  grant, so not through AUTH, login-on-connect or SASL PLAIN via X3;
-  tell them, or keep OTP off for accounts that log in through X3.
+- A second factor (OTP): IRC cannot send one.  Keycloak's built-in
+  direct grant flow asks for the OTP code of every user who has one set
+  up and answers a login without it like a wrong password, so such
+  users could not log in through AUTH, login-on-connect or SASL PLAIN,
+  and each try would count as a failed login.  Give X3's client a
+  direct grant flow without the "Direct Grant - Conditional OTP" step:
+  copy the built-in flow, remove that step, and choose the copy under
+  Clients > X3's client > Advanced > Authentication flow overrides >
+  Direct grant flow.  Logins on the web use the browser flow and keep
+  their OTP.  Check it before the day: a test user with OTP set up must
+  be able to AUTH with the password alone.
 - keycloak_timeout below the LOC_TIMEOUT the legacy servers really run
   with (3 seconds by default; check their ircd.conf), or their users see
   a failed login before X3's answer arrives.

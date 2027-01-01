@@ -355,9 +355,19 @@
         // pairwise subject mapper (the "sub" must be the user's id), and
         // after a password grant X3 checks that the token's
         // preferred_username is the name that was given (otherwise the
-        // login is refused and logged).  Accounts with a second factor
-        // (OTP) in Keycloak cannot log in through the password grant, so
-        // not through X3's AUTH, login-on-connect or SASL PLAIN either.
+        // login is refused and logged).
+        //
+        // A second factor (OTP): IRC cannot send one, so X3's client
+        // must not be asked for it.  Keycloak's built-in direct grant
+        // flow asks for the OTP code of every user who has one set up,
+        // and answers a login without it like a wrong password: such a
+        // user could not log in through AUTH, login-on-connect or SASL
+        // PLAIN, and each try would count as a failed login.  Give X3's
+        // client a direct grant flow without the "Direct Grant -
+        // Conditional OTP" step: copy the built-in flow, remove that
+        // step, and choose the copy under Clients > X3's client >
+        // Advanced > Authentication flow overrides > Direct grant flow.
+        // Logins on the web use the browser flow and keep their OTP.
         //
         // Keycloak side: X3 needs a confidential client of its own (not
         // the ircd's) with direct access grants enabled and the "email"
