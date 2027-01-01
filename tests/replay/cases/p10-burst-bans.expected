@@ -1,0 +1,130 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+-> ABAAA C #test 1798804830
+-> ABAAA P X3@x3.test :REGISTER #test
+<- AzAAD J #test 1798804830
+<- Az M #test +tno AzAAD 1798804830
+<- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
+<- AzAAB O ABAAA :#test registered to alice by alice.
+log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
+-> ABAAB J #test 1798804830
+-> ABAAC J #test 1798804830
+-> ABAAA P X3@x3.test :ADDLAMER #test *!*@nowhere.example.org stay out
+<- AzAAD M #test +b *!*@nowhere.example.org 1798804830
+<- AzAAD O ABAAA :Added *!*@nowhere.example.org to #test LAMERs.
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDLAMER *!*@nowhere.example.org stay out
+-> ABAAC L #test
+-> AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+-> AC N dave 2 1798804800 dave leaf.example.net +i B]AAAE ACAAA :Dave
+-> AC B #test 1798804830 ACAAA :%~ *!*@third.example.org
+-> AC EB
+log debug: routing_handle_connect(leaf.test, irc.test)
+-> AC EA
+-> ABAAA P O3@x3.test :CHANINFO #test
+<- AzAAA O ABAAA :#test Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:30 2027 (1798804830)
+<- AzAAA O ABAAA :Modes: +tnR
+<- AzAAA T #test
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (1):
+<- AzAAA O ABAAA :*!*@nowhere.example.org by X3 (Fri Jan 01 12:01:05 2027)
+<- AzAAA O ABAAA :Exempts (1):
+<- AzAAA O ABAAA :*!*@third.example.org by <unknown> (Fri Jan 01 12:01:20 2027)
+<- AzAAA O ABAAA :Users (4):
+<- AzAAA O ABAAA : @alice (alice@host.example.com)
+<- AzAAA O ABAAA : @X3 (X3@x3.test)
+<- AzAAA O ABAAA :  bob (bob@other.example.net)
+<- AzAAA O ABAAA :  dave (dave@leaf.example.net)
+log [12:01:40 01/01/2027] (O3:#test) [alice!alice@host.example.com:alice]: CHANINFO
+-> ACAAA N dave2 1798805000
+-> ABAAA P X3@x3.test :ADDLAMER #test *!*@*.example.org stay out
+<- AzAAD M #test +b *!*@*.example.org 1798804830
+<- AzAAD O ABAAA :Added *!*@*.example.org to #test LAMERs.
+log [12:01:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDLAMER *!*@*.example.org stay out
+-> ABAAC J #test 1798804830
+-> AC B #spaced 1798804830 ACAAA :% ~ *!*@one.example.org *!*@two.example.org
+-> ABAAA P O3@x3.test :CHANINFO #spaced
+<- AzAAA O ABAAA :#spaced Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:30 2027 (1798804830)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #spaced
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Exempts (2):
+<- AzAAA O ABAAA :*!*@one.example.org by <unknown> (Fri Jan 01 12:01:55 2027)
+<- AzAAA O ABAAA :*!*@two.example.org by <unknown> (Fri Jan 01 12:01:55 2027)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA :  dave2 (dave@leaf.example.net)
+log [12:02:05 01/01/2027] (O3:#spaced) [alice!alice@host.example.com:alice]: CHANINFO
+log debug: Checking for expired bans
+-> AC B #both 1798804830 ACAAA :%*!*@one.example.org *!*@two.example.org ~ *!*@three.example.org
+-> ABAAA P O3@x3.test :CHANINFO #both
+<- AzAAA O ABAAA :#both Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:30 2027 (1798804830)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #both
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (2):
+<- AzAAA O ABAAA :*!*@one.example.org by <unknown> (Fri Jan 01 12:02:05 2027)
+<- AzAAA O ABAAA :*!*@two.example.org by <unknown> (Fri Jan 01 12:02:05 2027)
+<- AzAAA O ABAAA :Exempts (1):
+<- AzAAA O ABAAA :*!*@three.example.org by <unknown> (Fri Jan 01 12:02:05 2027)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA :  dave2 (dave@leaf.example.net)
+log [12:02:15 01/01/2027] (O3:#both) [alice!alice@host.example.com:alice]: CHANINFO
+-> AC B #bans 1798804830 ACAAA :%*!*@one.example.org *!*@two.example.org
+-> ABAAA P O3@x3.test :CHANINFO #bans
+<- AzAAA O ABAAA :#bans Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:30 2027 (1798804830)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #bans
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (2):
+<- AzAAA O ABAAA :*!*@one.example.org by <unknown> (Fri Jan 01 12:02:15 2027)
+<- AzAAA O ABAAA :*!*@two.example.org by <unknown> (Fri Jan 01 12:02:15 2027)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA :  dave2 (dave@leaf.example.net)
+log [12:02:25 01/01/2027] (O3:#bans) [alice!alice@host.example.com:alice]: CHANINFO
+-> AC B #percent 1798804830 ACAAA :%~c:%#other *!*@50%.example.org
+-> ABAAA P O3@x3.test :CHANINFO #percent
+<- AzAAA O ABAAA :#percent Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:30 2027 (1798804830)
+<- AzAAA O ABAAA :Modes: 
+<- AzAAA T #percent
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Bans (2):
+<- AzAAA O ABAAA :~c:%#other by <unknown> (Fri Jan 01 12:02:25 2027)
+<- AzAAA O ABAAA :*!*@50%.example.org by <unknown> (Fri Jan 01 12:02:25 2027)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA :  dave2 (dave@leaf.example.net)
+log [12:02:30 01/01/2027] (O3:#percent) [alice!alice@host.example.com:alice]: CHANINFO
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.
+<- AzAAD M #test -Rz 1798804830
+<- AzAAD L #test :#test terminating.
+<- AzAAB O ABAAA :#test terminating.

@@ -1,0 +1,37 @@
+# The ban and exception lists of a BURST.  The list is one parameter: "%",
+# the bans, "~" and the exceptions.  A server's own burst writes a list of
+# exceptions alone as "% ~ mask"; a server that relays a burst, as after a
+# relink behind the uplink, writes "%~ mask".
+
+%include include/users.inc
+%include include/channel.inc
+
+# A ban in ChanServ's own list, and an exception on the channel for carol
+# that a relinking server brings.
+ABAAA P X3@x3.test :ADDLAMER #test *!*@nowhere.example.org stay out
+ABAAC L #test
+AB S leaf.test 2 0 1798804800 J10 AC]]] +h6 :A leaf
+AC N dave 2 1798804800 dave leaf.example.net +i B]AAAE ACAAA :Dave
+AC B #test 1798804830 ACAAA :%~ *!*@third.example.org
+AC EB
+AC EA
+ABAAA P O3@x3.test :CHANINFO #test
+
+# A nick change checks the user against the channel's bans.  "~" is not one.
+ACAAA N dave2 1798805000
+
+# carol matches the new entry, but the exception lets her in.
+ABAAA P X3@x3.test :ADDLAMER #test *!*@*.example.org stay out
+ABAAC J #test 1798804830
+
+# The other forms, each on a channel of its own.
+AC B #spaced 1798804830 ACAAA :% ~ *!*@one.example.org *!*@two.example.org
+ABAAA P O3@x3.test :CHANINFO #spaced
+AC B #both 1798804830 ACAAA :%*!*@one.example.org *!*@two.example.org ~ *!*@three.example.org
+ABAAA P O3@x3.test :CHANINFO #both
+AC B #bans 1798804830 ACAAA :%*!*@one.example.org *!*@two.example.org
+ABAAA P O3@x3.test :CHANINFO #bans
+
+# Only the first "%" opens the list; a ban may hold more of them.
+AC B #percent 1798804830 ACAAA :%~c:%#other *!*@50%.example.org
+ABAAA P O3@x3.test :CHANINFO #percent

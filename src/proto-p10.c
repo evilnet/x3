@@ -2267,7 +2267,7 @@ static CMD_FUNC(cmd_burst)
     char modes[MAXLEN], *members = "";
     static char exemptlist[MAXLEN], banlist[MAXLEN];
     unsigned int next = 3, res = 1;
-    int ctype = 0, echeck = 0, bcheck = 0;
+    int ctype = 0;
     struct chanData *cData;
     struct chanNode *cNode;
     struct userNode *un;
@@ -2310,32 +2310,22 @@ static CMD_FUNC(cmd_burst)
         }
         case '%': {
             ctype = 1;
+            /* The list opens with one '%', which may have a space behind it
+             * or not; any other '%' is part of a mask. */
+            argv[next]++;
             for(parm = mysep(&argv[next], " "); /* parm = first param */
                   parm;   /* While param is not null */
                   parm = mysep(&argv[next], " ")  /* parm = next param */
                )
             {
-              if (0 == strcmp("~", parm))
+              if (0 == strcmp("~", parm)) {
                 ctype = 2;
-              if (ctype == 1) {
-                if (bcheck == 0) {
-                  /* strip % char off start of very first ban */
-                  if (strlen(parm) > 1) {
-                    strncat(banlist, strtok(parm, "%"), sizeof(banlist) - 1 - strlen(banlist));
-                    strncat(banlist, " ", sizeof(banlist) - 1 - strlen(banlist));
-                  }
-                  bcheck = 1;
-                } else {
-                  strncat(banlist, parm, sizeof(banlist) - 1 - strlen(banlist));
-                  strncat(banlist, " ", sizeof(banlist) - 1 - strlen(banlist));
-                }
-              } else if (ctype == 2) {
-                if (echeck == 0) {
-                   echeck = 1;
-                } else {
-                  strncat(exemptlist, parm, sizeof(exemptlist) - 1 - strlen(exemptlist));
-                  strncat(exemptlist, " ", sizeof(exemptlist) - 1 - strlen(exemptlist));
-                }
+              } else if (ctype == 1) {
+                strncat(banlist, parm, sizeof(banlist) - 1 - strlen(banlist));
+                strncat(banlist, " ", sizeof(banlist) - 1 - strlen(banlist));
+              } else {
+                strncat(exemptlist, parm, sizeof(exemptlist) - 1 - strlen(exemptlist));
+                strncat(exemptlist, " ", sizeof(exemptlist) - 1 - strlen(exemptlist));
               }
             }
             next++;
