@@ -68,7 +68,7 @@ log [12:01:50 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
 -> ABAAA P X3@x3.test :UNREGISTER #test
 <- AzAAD O ABAAA :#test is protected from unregistration.
 -> ABAAA P X3@x3.test :MOVE #test #elsewhere
-<- AzAAD O ABAAA :#test is protected from unregistration, and cannot be moved.
+<- AzAAD O ABAAA :You must have security override (helping mode) on to use this command.
 log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :MERGE #test #target
 <- AzAAD O ABAAA :You may not merge a channel that is marked NoDelete.

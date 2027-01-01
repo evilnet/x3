@@ -43,7 +43,8 @@ ABAAA P X3@x3.test :GOD ON
 ABAAA P X3@x3.test :REGISTER #bobs bob
 ABAAA P X3@x3.test :REGISTER #bobs bob FORCE
 
-# MOVE to a name on the list is refused too, unless a helper adds FORCE.
+# MOVE is for staff, so bob is refused outright.  For staff, MOVE to a name
+# on the list is refused too, unless FORCE is added.
 # INFO shows staff the entry that matches a registered channel.
 ABAAA P X3@x3.test :GOD OFF
 ABAAB P X3@x3.test :MOVE #bobs #sexy

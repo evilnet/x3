@@ -22,24 +22,23 @@ ABAAA P X3@x3.test :GOD ON
 ABAAA P X3@x3.test :OPCHAN #test
 ABAAA P X3@x3.test :GOD OFF
 
+# MOVE is for staff with security override on.  Refused: alice, who owns
+# #test, without it; dave, who has an account and no access in #test (MOVE
+# used to accept any logged-in user, whatever their access in the channel).
+ABAAA P X3@x3.test :MOVE #test #moved
+ABAAD P X3@x3.test :MOVE #test #moved
+
 # MOVE to a channel that does not exist: ChanServ creates and joins #moved,
 # marks it +R and leaves #test, which loses its marker.  The user list goes
 # along.  alice then joins #moved.
+ABAAA P X3@x3.test :GOD ON
 ABAAA P X3@x3.test :MOVE #test #moved
 ABAAA P X3@x3.test :USERS #moved
 ABAAA P X3@x3.test :INFO #test
 ABAAA J #moved 1798804915
 
-# MOVE to an existing channel.  alice is not in #carols, then in it without
-# a mode, then voiced: refused all three times.  Once carol ops alice the
-# move is accepted.
+# MOVE to an existing channel, which alice is not in.
 ABAAC C #carols 1798804900
-ABAAA P X3@x3.test :MOVE #moved #carols
-ABAAA J #carols 1798804900
-ABAAA P X3@x3.test :MOVE #moved #carols
-ABAAC M #carols +v ABAAA
-ABAAA P X3@x3.test :MOVE #moved #carols
-ABAAC M #carols +o ABAAA
 ABAAA P X3@x3.test :MOVE #moved #carols
 ABAAA P X3@x3.test :INFO #carols
 
@@ -48,8 +47,9 @@ ABAAD C #dave 1798804900
 ABAAD P X3@x3.test :REGISTER #dave
 ABAAA P X3@x3.test :MOVE #carols #dave
 
-# dave has an account but no access in #carols; dave's MOVE of it is accepted.
-ABAAD P X3@x3.test :MOVE #carols #source
+# On to #source, for the MERGE below.  dave still has no access in it.
+ABAAA P X3@x3.test :MOVE #carols #source
+ABAAA P X3@x3.test :GOD OFF
 ABAAA P X3@x3.test :ACCESS #source
 ABAAD P X3@x3.test :ACCESS #source
 
