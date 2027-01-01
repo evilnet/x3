@@ -1,0 +1,24 @@
+# A suspended channel that empties is destroyed by the servers and kept by X3.
+# When a user creates it again, X3 must drop the modes and bans of the old
+# channel (#133): the new one has none. The registration keeps the older
+# timestamp, and after CUNSUSPEND the channel shows the mode lock alone.
+%include include/users.inc
+ABAAA C #test 1798804830
+ABAAA P X3@x3.test :REGISTER #test
+ABAAB J #test 1798804830
+ABAAA M #test +ims
+ABAAA M #test +b *!*@banned.example.com
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :CSUSPEND #test 1h testing
+ABAAA P X3@x3.test :GOD OFF
+# Everybody leaves: the servers destroy the channel, X3 keeps it.
+ABAAA L #test
+ABAAB L #test
+# bob creates it again ten minutes later: a new channel, no modes, no bans.
+@+10m
+ABAAB C #test 1798805500
+ABAAA P O3@x3.test :CHANINFO #test
+ABAAA P X3@x3.test :GOD ON
+ABAAA P X3@x3.test :CUNSUSPEND #test
+ABAAA P X3@x3.test :GOD OFF
+ABAAA P O3@x3.test :CHANINFO #test

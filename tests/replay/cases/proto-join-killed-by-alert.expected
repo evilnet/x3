@@ -42,7 +42,7 @@ log [12:00:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: ADDALERT t
 log [12:01:00 01/01/2027] (O3:#lobby) [alice!alice@host.example.com:alice]: CHANINFO
 -> ABAAA P O3@x3.test :CHANINFO #trap
 <- AzAAA O ABAAA :#trap Information
-<- AzAAA O ABAAA :Created on: Fri Jan 01 12:00:45 2027 (1798804845)
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:01:40 2027 (1798804900)
 <- AzAAA O ABAAA :Modes: 
 <- AzAAA T #trap
 <- AzAAA O ABAAA :Topic: (none / not gathered)
