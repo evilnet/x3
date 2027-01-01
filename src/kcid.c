@@ -101,31 +101,17 @@ kcid_canonical(const char *compact, char out[23])
 }
 
 enum kcid_verdict
-kcid_decide(const char *stored, int replaced, int reset_on, int suspended,
-            int keycloak_mode, const char *id)
+kcid_decide(const char *stored, int replaced, int suspended, const char *id)
 {
     if (replaced)
         return KCID_REFUSE_STALE;
     if (!stored)
-        return keycloak_mode ? KCID_REFUSE_UNBOUND : KCID_ADOPT;
+        return KCID_ADOPT;
     if (!strcmp(stored, id))
         return KCID_PASS;
-    if (reset_on && suspended)
+    if (suspended)
         return KCID_REFUSE_SUSPENDED;
-    if (reset_on)
-        return KCID_RESET;
-    return KCID_REFUSE_MISMATCH;
-}
-
-enum kcid_verdict
-kcid_decide_no_id(const char *stored, int keycloak_mode, unsigned long stamp_ts,
-                  unsigned long registered)
-{
-    if (!keycloak_mode || stored)
-        return KCID_PASS;
-    if (stamp_ts && stamp_ts == registered)
-        return KCID_PASS;
-    return KCID_REFUSE_UNBOUND;
+    return KCID_RESET;
 }
 
 int

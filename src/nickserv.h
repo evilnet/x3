@@ -28,7 +28,7 @@ struct svccmd;
 
 #define NICKSERV_HANDLE_LEN ACCOUNTLEN
 #define COOKIELEN 10
-/* Replaced Keycloak ids a handle remembers.  With keycloak_id_reset on, a
+/* Replaced Keycloak ids a handle remembers.  A
  * session announcing an id that has dropped off the list resets the
  * account, so the list is long enough for every recreate a name is
  * likely to see.  A build with a shorter list keeps the newest it has
@@ -112,7 +112,7 @@ struct handle_info {
     char *handle;
     char *fakehost;
     char *kc_id;    /* Keycloak user id (compact base64url); NULL = unknown */
-    /* The ids a reset or REBIND replaced, newest first, packed from [0]
+    /* The ids a reset replaced, newest first, packed from [0]
      * (the first NULL ends the list; the oldest drops off when it is full):
      * announcements carrying one are this name's earlier sessions, not
      * another recreate. */
@@ -162,7 +162,6 @@ struct nickserv_config {
     unsigned int autogag_enabled : 1;
     unsigned int email_enabled : 1;
     unsigned int email_required : 1;
-    unsigned int kc_id_reset : 1;
     unsigned int default_hostmask : 1;
     unsigned int warn_nick_owned : 1;
     unsigned int warn_clone_auth : 1;

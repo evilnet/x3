@@ -394,72 +394,23 @@ test_stamp_step(void)
 static void
 test_kcid_decide(void)
 {
-    const char *A = "a6e4EJ2tEdGAtADAT9QwyA", *B = "BBBBBBBBBBBBBBBBBBBBBA";
-    int kc;
+    static const char A[] = "AAAAAAAAAAAAAAAAAAAAAA";
+    static const char B[] = "BBBBBBBBBBBBBBBBBBBBBB";
 
-    /* Both modes alike, except for a handle with no id stored. */
-    for (kc = 0; kc <= 1; kc++) {
-        /* equal: passes, whatever the other inputs */
-        assert(kcid_decide(A, 0, 0, 0, kc, A) == KCID_PASS);
-        assert(kcid_decide(A, 0, 1, 1, kc, A) == KCID_PASS);
-        /* an id the handle's binding replaced: refused, stored or not
-         * (after REBIND * nothing is stored, and it must not be bound
-         * again) */
-        assert(kcid_decide(B, 1, 0, 0, kc, A) == KCID_REFUSE_STALE);
-        assert(kcid_decide(B, 1, 1, 0, kc, A) == KCID_REFUSE_STALE);
-        assert(kcid_decide(NULL, 1, 0, 0, kc, A) == KCID_REFUSE_STALE);
-        assert(kcid_decide(NULL, 1, 1, 1, kc, A) == KCID_REFUSE_STALE);
-        /* different: by default refused */
-        assert(kcid_decide(B, 0, 0, 0, kc, A) == KCID_REFUSE_MISMATCH);
-        assert(kcid_decide(B, 0, 0, 1, kc, A) == KCID_REFUSE_MISMATCH);
-        /* different with keycloak_id_reset: reset, unless suspended */
-        assert(kcid_decide(B, 0, 1, 0, kc, A) == KCID_RESET);
-        assert(kcid_decide(B, 0, 1, 1, kc, A) == KCID_REFUSE_SUSPENDED);
-    }
-    /* none stored, LDAP or local mode (an announced id): adopted, as on
-     * master */
-    assert(kcid_decide(NULL, 0, 0, 0, 0, A) == KCID_ADOPT);
-    assert(kcid_decide(NULL, 0, 1, 1, 0, A) == KCID_ADOPT);
-    /* none stored, Keycloak mode: refused -- the binding script bound
-     * every handle it could at the switch, and an oper binds the rest
-     * with REBIND */
-    assert(kcid_decide(NULL, 0, 0, 0, 1, A) == KCID_REFUSE_UNBOUND);
-    assert(kcid_decide(NULL, 0, 1, 0, 1, A) == KCID_REFUSE_UNBOUND);
-    assert(kcid_decide(NULL, 0, 1, 1, 1, A) == KCID_REFUSE_UNBOUND);
-}
-
-/* An account stamp with no Keycloak id on the wire, for a handle X3 has
- * (handle_account(); user ruling 2026-11-21 23:14). */
-static void
-test_kcid_decide_no_id(void)
-{
-    const char *A = "a6e4EJ2tEdGAtADAT9QwyA";
-    const unsigned long REG = 1700000000UL;
-
-    /* Keycloak mode, none stored: refused (an ircd's own login with no
-     * id -- EXTENDED_ACCOUNTS off, no UUID sub, an impersonated login,
-     * AC R with no timestamp -- is not proof that the Keycloak user of
-     * that name owns this handle; an oper binds it with REBIND) ... */
-    assert(kcid_decide_no_id(NULL, 1, 0, REG) == KCID_REFUSE_UNBOUND);
-    assert(kcid_decide_no_id(NULL, 1, REG + 1, REG) == KCID_REFUSE_UNBOUND);
-    assert(kcid_decide_no_id(NULL, 1, REG - 1, REG) == KCID_REFUSE_UNBOUND);
-    /* ... unless it is X3's own stamp: its timestamp is the handle's
-     * registration date (a session X3 logged in, replayed in a burst) */
-    assert(kcid_decide_no_id(NULL, 1, REG, REG) == KCID_PASS);
-    /* a handle registered at 0 (never in practice): a timestamp of 0 is
-     * no timestamp, and is still refused */
-    assert(kcid_decide_no_id(NULL, 1, 0, 0) == KCID_REFUSE_UNBOUND);
-    /* Keycloak mode, an id stored: fail open, as before */
-    assert(kcid_decide_no_id(A, 1, 0, REG) == KCID_PASS);
-    assert(kcid_decide_no_id(A, 1, REG, REG) == KCID_PASS);
-    assert(kcid_decide_no_id(A, 1, REG + 1, REG) == KCID_PASS);
-    /* LDAP or local mode: nothing changes, stored or not */
-    assert(kcid_decide_no_id(NULL, 0, 0, REG) == KCID_PASS);
-    assert(kcid_decide_no_id(NULL, 0, REG, REG) == KCID_PASS);
-    assert(kcid_decide_no_id(NULL, 0, REG + 1, REG) == KCID_PASS);
-    assert(kcid_decide_no_id(A, 0, 0, REG) == KCID_PASS);
-    assert(kcid_decide_no_id(A, 0, REG, REG) == KCID_PASS);
-    assert(kcid_decide_no_id(A, 0, REG + 1, REG) == KCID_PASS);
+    /* the stored id: the same user, suspended or not */
+    assert(kcid_decide(A, 0, 0, A) == KCID_PASS);
+    assert(kcid_decide(A, 0, 1, A) == KCID_PASS);
+    /* none stored: the first login gives the handle its id */
+    assert(kcid_decide(NULL, 0, 0, A) == KCID_ADOPT);
+    assert(kcid_decide(NULL, 0, 1, A) == KCID_ADOPT);
+    /* another id: the user was recreated, and the handle starts over ... */
+    assert(kcid_decide(B, 0, 0, A) == KCID_RESET);
+    /* ... unless it is suspended */
+    assert(kcid_decide(B, 0, 1, A) == KCID_REFUSE_SUSPENDED);
+    /* an id the handle had before a reset is refused before anything else */
+    assert(kcid_decide(B, 1, 0, A) == KCID_REFUSE_STALE);
+    assert(kcid_decide(B, 1, 1, A) == KCID_REFUSE_STALE);
+    assert(kcid_decide(NULL, 1, 0, A) == KCID_REFUSE_STALE);
 }
 
 /* The compact form: 22 characters carry 132 bits, the UUID 128, so the
@@ -543,7 +494,6 @@ int main(void)
 {
     test_kcid_forms();
     test_kcid_decide();
-    test_kcid_decide_no_id();
     test_kcid_notice_limit();
 #ifdef WITH_KEYCLOAK
     test_seam();

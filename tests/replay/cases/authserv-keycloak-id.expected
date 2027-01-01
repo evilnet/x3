@@ -1,0 +1,195 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
+-> ABAAB P AuthServ@x3.test :ADDCERTFP 0123456789abcdef0123456789abcdef01234567
+<- AzAAC O ABAAB :Client certificate fingerprint 0123456789abcdef0123456789abcdef01234567 added.
+log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: ADDCERTFP 0123456789abcdef0123456789abcdef01234567
+-> ABAAB C #bobs 1798804900
+-> ABAAB P X3@x3.test :REGISTER #bobs
+<- AzAAD J #bobs 1798804900
+<- Az M #bobs +tno AzAAD 1798804900
+<- AzAAD M #bobs +R 1798804900
+<- AzAAD O ABAAB :You now have ownership of #bobs.
+<- AzAAB O ABAAA :#bobs registered to bob by bob.
+log [12:00:55 01/01/2027] (X3:#bobs) [bob!bob@other.example.net:bob]: REGISTER
+-> ABAAB P X3@x3.test :USERS #bobs
+<- AzAAD O ABAAB :#bobs Users From Level Peon To Owner
+<- AzAAD O ABAAB :---------------------------------------
+<- AzAAD O ABAAB :Access Account Last Seen Status Expiry 
+<- AzAAD O ABAAB :---------------------------------------
+<- AzAAD O ABAAB :Owner  bob     Here      Normal Never
+<- AzAAD O ABAAB :------------End (1 rows)---------------
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): 0123456789abcdef0123456789abcdef01234567
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): Owner:#bobs
+<- AzAAC O ABAAA :Current nickname(s): bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> AB AC ABAAC R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAB :Warning: carol (carol@third.example.org) authed to your account.
+-> ABAAA P AuthServ@x3.test :USERINFO carol
+<- AzAAC O ABAAA :carol is authenticated to account bob.
+log [12:01:15 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO carol
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:35 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Keycloak ID: a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): 0123456789abcdef0123456789abcdef01234567
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): Owner:#bobs
+<- AzAAC O ABAAA :Current nickname(s): carol bob
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+<- AzAAB O ABAAA :New user count record: 9
+-> AB AC ABAAD R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAC :Warning: dave (dave@fourth.example.org) authed to your account.
+<- AzAAC O ABAAB :Warning: dave (dave@fourth.example.org) authed to your account.
+-> ABAAA P AuthServ@x3.test :USERINFO dave
+<- AzAAC O ABAAA :dave is authenticated to account bob.
+log [12:01:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO dave
+-> AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+-> AB AC ABAAE R bob 1798804835 AAAAAAAAAAAAAAAAAAAAAA
+log warning: erin announced account bob with a different Keycloak id (AAAAAAAAAAAAAAAAAAAAAA, was a6e4EJ2tEdGAtADAT9QwyA): account data reset (opserv level was 0)
+<- AzAAB O ABAAA :Account bob was recreated in Keycloak (id AAAAAAAAAAAAAAAAAAAAAA, was a6e4EJ2tEdGAtADAT9QwyA): its data has been reset.
+<- AzAAD M #bobs -Rz 1798804900
+<- AzAAD L #bobs :#bobs lost all users.
+<- AzAAB O ABAAA :#bobs lost all users.
+-> ABAAA P AuthServ@x3.test :USERINFO erin
+<- AzAAC O ABAAA :erin is authenticated to account bob.
+log [12:01:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO erin
+-> ABAAA P AuthServ@x3.test :USERINFO bob
+<- AzAAC O ABAAA :bob is not authenticated to any account.
+log [12:01:55 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO bob
+-> ABAAA P AuthServ@x3.test :USERINFO carol
+<- AzAAC O ABAAA :carol is not authenticated to any account.
+log [12:02:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO carol
+log debug: Checking for expired bans
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:45 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Keycloak ID: AAAAAAAAAAAAAAAAAAAAAA
+<- AzAAC O ABAAA :Previous Keycloak IDs (replaced by a reset, newest first): a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): erin
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:02:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P X3@x3.test :USERS #bobs
+<- AzAAD O ABAAA :#bobs has not been registered with X3.
+-> ABAAA P O3@x3.test :CHANINFO #bobs
+<- AzAAA O ABAAA :#bobs Information
+<- AzAAA O ABAAA :Created on: Fri Jan 01 12:01:40 2027 (1798804900)
+<- AzAAA O ABAAA :Modes: +tn
+<- AzAAA T #bobs
+<- AzAAA O ABAAA :Topic: (none / not gathered)
+<- AzAAA O ABAAA :Users (1):
+<- AzAAA O ABAAA : @bob (bob@other.example.net)
+log [12:02:15 01/01/2027] (O3:#bobs) [alice!alice@host.example.com:alice]: CHANINFO
+-> AB N frank 1 1798805200 frank seventh.example.com +i B]AAAG ABAAF :Frank
+<- AzAAB O ABAAA :New user count record: 11
+-> AB AC ABAAF R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
+log warning: frank announced account bob with the Keycloak id it had before (a6e4EJ2tEdGAtADAT9QwyA, now AAAAAAAAAAAAAAAAAAAAAA): bind refused
+<- AzAAB O ABAAA :Account bob was announced with the Keycloak id it had before (a6e4EJ2tEdGAtADAT9QwyA, now AAAAAAAAAAAAAAAAAAAAAA): login refused.
+-> ABAAA P AuthServ@x3.test :USERINFO frank
+<- AzAAC O ABAAA :frank is not authenticated to any account.
+log [12:02:30 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO frank
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:45 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Keycloak ID: AAAAAAAAAAAAAAAAAAAAAA
+<- AzAAC O ABAAA :Previous Keycloak IDs (replaced by a reset, newest first): a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): erin
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:02:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> ABAAA P O3@x3.test :GOD ON
+<- AzAAA O ABAAA :Security override has been enabled.
+log [12:02:40 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: GOD ON
+-> ABAAA P AuthServ@x3.test :OSET *bob FLAGS +s
+<- AzAAC O ABAAA :FLAGS:        sc
+log [12:02:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: OSET *bob FLAGS +s
+-> AB N gina 1 1798805300 gina eighth.example.com +i B]AAAH ABAAG :Gina
+-> AB AC ABAAG R bob 1798804835 BBBBBBBBBBBBBBBBBBBBBA
+log warning: gina announced account bob with a different Keycloak id (BBBBBBBBBBBBBBBBBBBBBA, stored AAAAAAAAAAAAAAAAAAAAAA): bind refused; the account is suspended, so it was not reset
+-> ABAAA P AuthServ@x3.test :USERINFO gina
+<- AzAAC O ABAAA :gina is not authenticated to any account.
+log [12:03:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO gina
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account Information for bob
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:01:45 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +sc
+<- AzAAC O ABAAA :Keycloak ID: AAAAAAAAAAAAAAAAAAAAAA
+<- AzAAC O ABAAA :Previous Keycloak IDs (replaced by a reset, newest first): a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): erin
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

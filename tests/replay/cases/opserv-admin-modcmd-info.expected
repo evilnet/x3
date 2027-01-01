@@ -141,7 +141,7 @@ log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTE
 <- AzAAA O ABAAA :helpserv        1 mod-helpserv.help
 <- AzAAA O ABAAA :MemoServ       11 mod-memoserv.help
 <- AzAAA O ABAAA :  modcmd       23       modcmd.help
-<- AzAAA O ABAAA :NickServ       34     nickserv.help
+<- AzAAA O ABAAA :NickServ       33     nickserv.help
 <- AzAAA O ABAAA :  OpServ      135       opserv.help
 <- AzAAA O ABAAA :   saxdb        3        saxdb.help
 <- AzAAA O ABAAA :sendmail        3         mail.help
@@ -181,7 +181,7 @@ log [12:00:50 01/01/2027] (AuthServ:) [erin!erin@oper.example.net:erin]: REGISTE
 <- AzAAA O ABAAA :----------------------------------
 <- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
 <- AzAAA O ABAAA :----------------------------------
-<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :AuthServ       36      no        
 <- AzAAA O ABAAA :  Global        8      no        
 <- AzAAA O ABAAA :MemoServ        0      no        
 <- AzAAA O ABAAA :      O3      167     yes       ?

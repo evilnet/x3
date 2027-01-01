@@ -20,7 +20,7 @@ int kcid_to_uuid(const char *compact, char out[37]);
  * last character (written by something other than the ircd or
  * kcid_from_uuid()): out = the id with them cleared.  Returns 1, or 0 when
  * compact is not 22 base64url characters (out untouched).  Every id X3
- * takes in -- REBIND, x3.db, an account stamp -- goes through this, so the
+ * takes in -- x3.db, an account stamp -- goes through this, so the
  * ids X3 holds compare equal exactly when they name the same user. */
 int kcid_canonical(const char *compact, char out[23]);
 
@@ -30,44 +30,26 @@ int kcid_canonical(const char *compact, char out[23]);
  * PLAIN).  nickserv.c acts on the verdict (handle_kcid_decide()). */
 enum kcid_verdict {
     KCID_PASS,              /* the stored id: go on */
-    KCID_ADOPT,             /* none stored, LDAP or local mode: store it once the login
-                             * goes through */
-    KCID_RESET,             /* a recreated user, keycloak_id_reset on: the handle starts over */
-    KCID_REFUSE_STALE,      /* an id this handle's binding replaced: refused */
-    KCID_REFUSE_MISMATCH,   /* another id, keycloak_id_reset off: refused */
-    KCID_REFUSE_SUSPENDED,  /* another id, keycloak_id_reset on, handle suspended: refused */
-    KCID_REFUSE_UNBOUND     /* none stored, Keycloak mode: refused (an oper binds with REBIND) */
+    KCID_ADOPT,             /* none stored: store it once the login goes through */
+    KCID_RESET,             /* another id: the user was recreated in Keycloak, and
+                             * the handle starts over */
+    KCID_REFUSE_STALE,      /* an id this handle had before a reset: refused */
+    KCID_REFUSE_SUSPENDED   /* another id, handle suspended: refused */
 };
 
 /* The decision for id against a handle whose stored id is stored (NULL for
- * none).  replaced: id is one the handle's binding replaced; reset_on:
- * keycloak_id_reset; suspended: the handle is; keycloak_mode:
- * keycloak_enable.  A replaced id is refused first, stored or not: after
- * REBIND * nothing is stored, and the id the handle was cleared of must not
- * be bound again.  With none stored, Keycloak mode refuses
- * (KCID_REFUSE_UNBOUND): the binding script gives every handle it can its
- * id at the switch, so a handle still unbound is one it found no Keycloak
- * user for, or one an oper unbound on purpose, and a namesake Keycloak
- * user is not proof that it is the same account; an oper binds it with
- * REBIND.  LDAP and local mode adopt an announced id as master does. */
-enum kcid_verdict kcid_decide(const char *stored, int replaced, int reset_on,
-                              int suspended, int keycloak_mode, const char *id);
-
-/* The decision for an account stamp that carries NO Keycloak id, for a
- * handle X3 has (handle_account()).  stored: the handle's id (NULL for
- * none); keycloak_mode: keycloak_enable; stamp_ts: the stamp's account
- * timestamp (0 for none); registered: the handle's registration date.
- * KCID_REFUSE_UNBOUND in Keycloak mode for a handle with no id stored,
- * unless stamp_ts is non-zero and equal to registered -- X3's own stamp
- * (X3 stamps a login it makes as name:registered, with no id; a burst
- * replays it after a restart).  Any other no-id stamp comes from an ircd's
- * own login (EXTENDED_ACCOUNTS off, an ID token without a UUID sub, an
- * impersonated SASL_TRUSTED_AUTHZID login, AC R with no timestamp slot),
- * and a Keycloak user of the handle's name is no proof that it owns the
- * handle; an oper binds it with REBIND.  KCID_PASS otherwise: LDAP and
- * local mode, and a handle with an id stored (fail open, as before). */
-enum kcid_verdict kcid_decide_no_id(const char *stored, int keycloak_mode,
-                                    unsigned long stamp_ts, unsigned long registered);
+ * none).  Keycloak says who a user is, and X3 follows it:
+ * - none stored: the first login under the handle's name gives it its id;
+ * - the stored id: the same user;
+ * - another id: the Keycloak user of that name was deleted and made again,
+ *   so the handle is deleted and made again too (nickserv_reset_handle()).
+ * replaced: id is one the handle had before a reset.  It is refused first:
+ * a session of the previous owner that is still connected, or replayed in
+ * a burst, must not reset the new owner's handle back.  suspended: the
+ * handle is; it is not reset, or deleting and recreating the Keycloak user
+ * would be a way out of a suspension. */
+enum kcid_verdict kcid_decide(const char *stored, int replaced, int suspended,
+                              const char *id);
 
 /* The oper notices for refused ids (NSMSG_IDENTITY_*), rate-limited: the
  * first goes out at once and opens a minute; the ones that follow within
