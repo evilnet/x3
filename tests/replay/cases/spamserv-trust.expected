@@ -147,7 +147,7 @@ log [13:03:35 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADD
 <- AzAAE O ABAAA :----------------------------------------
 <- AzAAE O ABAAA :Account         Added By   Time
 <- AzAAE O ABAAA :----------------------------------------
-<- AzAAE O ABAAA :bob             alice      set 15s ago
+<- AzAAE O ABAAA :bob             dave       set 1h, 2m ago
 <- AzAAE O ABAAA :---------End of Trusted Accounts--------
 log [13:03:45 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST global
 -> ABAAA P SpamServ@x3.test :ODELTRUST *bob global
@@ -173,7 +173,7 @@ log [13:04:10 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADD
 <- AzAAE O ABAAA :----------------------------------------
 <- AzAAE O ABAAA :Account         Added By   Time
 <- AzAAE O ABAAA :----------------------------------------
-<- AzAAE O ABAAA :bob             alice      set 10s ago
+<- AzAAE O ABAAA :bob             dave       set 1h, 2m ago
 <- AzAAE O ABAAA :dave            dave       set 1h, 2m ago
 <- AzAAE O ABAAA :---------End of Trusted Accounts--------
 log [13:04:15 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST #test
@@ -198,6 +198,7 @@ log [13:04:45 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: OADD
 <- AzAAE O ABAAA :----------------------------------------
 <- AzAAE O ABAAA :Account         Added By   Time
 <- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :bob             dave       set 1h, 3m ago
 <- AzAAE O ABAAA :---------End of Trusted Accounts--------
 log [13:04:50 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST global
 -> ABAAA P SpamServ@x3.test :LISTTRUST #test
@@ -205,10 +206,41 @@ log [13:04:50 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LIST
 <- AzAAE O ABAAA :----------------------------------------
 <- AzAAE O ABAAA :Account         Added By   Time
 <- AzAAE O ABAAA :----------------------------------------
-<- AzAAE O ABAAA :bob             alice      set 15s ago
+<- AzAAE O ABAAA :bob             dave       set 1h, 3m ago
 <- AzAAE O ABAAA :dave            dave       set 1h, 3m ago
 <- AzAAE O ABAAA :---------End of Trusted Accounts--------
 log [13:04:55 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST #test
+-> ABAAD P SpamServ@x3.test :DELTRUST *bob #test
+<- AzAAE O ABAAD :Removed bob from channel #test trusted-account list.
+log [13:05:00 01/01/2027] (SpamServ:) [dave!dave@fourth.example.org:dave]: DELTRUST *bob #test
+-> ABAAA P SpamServ@x3.test :LISTTRUST global
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :bob             dave       set 1h, 3m ago
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:05:05 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST global
+-> ABAAD P SpamServ@x3.test :ADDTRUST *bob #test
+<- AzAAE O ABAAD :Added bob to the trusted-accounts list for channel #test.
+log [13:05:10 01/01/2027] (SpamServ:) [dave!dave@fourth.example.org:dave]: ADDTRUST *bob #test
+-> ABAAA P SpamServ@x3.test :LISTTRUST global
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :bob             dave       set 1h, 3m ago
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:05:15 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST global
+-> ABAAA P SpamServ@x3.test :LISTTRUST #test
+<- AzAAE O ABAAA :Trusted Accounts
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :Account         Added By   Time
+<- AzAAE O ABAAA :----------------------------------------
+<- AzAAE O ABAAA :bob             dave       set 1h, 3m ago
+<- AzAAE O ABAAA :dave            dave       set 1h, 3m ago
+<- AzAAE O ABAAA :---------End of Trusted Accounts--------
+log [13:05:20 01/01/2027] (SpamServ:) [alice!alice@host.example.com:alice]: LISTTRUST #test
 -> ABAAA P SpamServ@x3.test :LISTTRUST #nosuchchannel
 <- AzAAE O ABAAA :#nosuchchannel has not been registered with SpamServ.
 -> ABAAA P SpamServ@x3.test :LISTTRUST
