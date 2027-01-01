@@ -1,23 +1,10 @@
 # Leaks that X3 master is known to have, so that a leak a change adds is the
 # only thing the leak check reports.  Remove a line when its leak is fixed.
 
-# irc_eob_ack() strdup()s the OpServ nick and never frees it (once per link).
-leak:irc_eob_ack
-
-# global_message_args() leaks its copy of the format (pull request #106).
-leak:global_message_args
-
-# user_matches_glob() leaks the strings it builds to match a ban against
-# (pull request #113).
-leak:user_matches_glob
-
 # chanserv_expire_tempuser() and chanserv_expire_tempclvl() never free their
 # copy of the account name when a timed ADDUSER or CLVL runs out.
 leak:chanserv_expire_tempuser
 leak:chanserv_expire_tempclvl
-
-# LEVELS never frees the table it builds.
-leak:cmd_levels
 
 # GIVEOWNERSHIP's transfer history is not freed at unregister or exit.
 leak:cmd_giveownership
@@ -29,14 +16,8 @@ leak:is_ircmask
 # goes against the channel's mode lock.
 leak:cmd_mode
 
-# AuthServ: showing the TITLE option leaks the hidden-host label each time.
-leak:opt_title
-
 # AuthServ: SET INFO does not free the infoline it replaces.
 leak:opt_info
-
-# AuthServ: DELIGNORE of a mask that is not on the list leaks its copy.
-leak:nickserv_delignore
 
 # AuthServ: SEARCH SET without SETWHAT/SETVALUE leaks the search criteria.
 leak:nickserv_discrim_create
@@ -44,10 +25,6 @@ leak:nickserv_discrim_create
 # OpServ: routing_karma_timer() leaks a string every time it runs (daily).
 leak:routing_karma_timer
 
-# HelpServ SUSPEND never frees the reason and the suspender's name.  (This
-# also hides a leak in ChanServ's function of the same name, should one
-# appear.)
-leak:cmd_suspend
 
 # ChanServ MERGE drops the source channel's lamers without freeing them when
 # the target has none.  The leaked memory was allocated by ADDLAMER, so this
@@ -71,16 +48,21 @@ leak:opserv_add_user_alert
 # CSEARCH whose last criterion has no value leaks the criteria.
 leak:opserv_cdiscrim_create
 
-# Every NOTICE sent to OpServ leaks a copy of its text.
-leak:opserv_notice_handler
-
-# OpServ duplicates its four DefCon strings on every config read (SET,
-# REHASH) without freeing the old ones (pull request #130).
-leak:opserv_conf_read
-
 # OpServ routing plans: server names, plan names, option values and pending
 # connections are not freed when they are deleted or replaced.
 leak:opserv_routing_plan_add_server
 leak:opserv_add_routing_plan
 leak:cmd_routing_set
 leak:routing_connect_server
+
+# SpamServ.  (These showed once SpamServ stopped crashing at shutdown.)
+# ADDTRUST and OADDTRUST leak their temporary list, and the trusted-account
+# list and its strings are never freed.
+leak:cmd_addtrust
+leak:cmd_oaddtrust
+leak:spamserv_add_trusted_account
+# The caps scan leaks its copy of every line it checks.
+leak:check_caps
+# SET CAPSMIN and SET CAPSPERCENT leak their copy of the value.
+leak:opt_capsmin
+leak:opt_capspercent

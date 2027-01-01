@@ -20,66 +20,72 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAA C #test 1798804830
 -> ABAAA P X3@x3.test :REGISTER #test
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> ABAAA P X3@x3.test :SET #test NoDelete on
 <- AzAAD O ABAAA :NoDelete     On
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET NoDelete on
 -> ABAAA P X3@x3.test :SET #test NoDelete
 <- AzAAD O ABAAA :NoDelete     On
+log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET NoDelete
 -> ABAAA P X3@x3.test :UNREGISTER #test
 <- AzAAD O ABAAA :#test is protected from unregistration.
 -> ABAAA P X3@x3.test :SET #test NoDelete off
 <- AzAAD O ABAAA :NoDelete     Off
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET NoDelete off
 -> ABAAA P X3@x3.test :SET #test Unreviewed
 <- AzAAD O ABAAA :Unreviewed   On
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Unreviewed
 -> ABAAA P X3@x3.test :SET #test Unreviewed off
 <- AzAAD O ABAAA :Unreviewed   Off
+log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Unreviewed off
 -> ABAAA P X3@x3.test :SET #test Unreviewed on
 <- AzAAD O ABAAA :You must have security override (helping mode) on to use this command.
 -> ABAAA P X3@x3.test :GOD on
 <- AzAAD O ABAAA :Security override has been enabled.
-log [12:01:45 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD on
+log [12:01:40 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD on
 -> ABAAA P X3@x3.test :SET #test Unreviewed on
 <- AzAAD O ABAAA :Unreviewed   On
+log [12:01:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Unreviewed on
 -> ABAAA P X3@x3.test :GOD off
 <- AzAAD O ABAAA :Security override has been disabled.
-log [12:01:55 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
+log [12:01:50 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
 -> ABAAA P X3@x3.test :SET #test Unreviewed off
 <- AzAAD O ABAAA :Unreviewed   Off
-log debug: Checking for expired bans
+log [12:01:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Unreviewed off
 -> ABAAA P X3@x3.test :SET #test Greeting Hello
 <- AzAAD O ABAAA :Greeting     Hello
+log [12:02:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Greeting Hello
+log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :SET #test Modes +s
 <- AzAAD M #test -p+s 1798804830
 <- AzAAD O ABAAA :Modes        -p+s
+log [12:02:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Modes +s
 -> ABAAA P X3@x3.test :SET #test EnfOps 400
 <- AzAAD O ABAAA :EnfOps       400 - level and above can op unknown users.
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfOps 400
 -> ABAAA P X3@x3.test :SET #test Protect 0
 <- AzAAD O ABAAA :Protect      0 - Non-users and users will be protected from those of equal or lower access.
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Protect 0
 -> ABAAA P X3@x3.test :SET #test DynLimit on
 <- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
+log [12:02:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DynLimit on
 -> ABAAA P X3@x3.test :SET #test NoDelete on
 <- AzAAD O ABAAA :NoDelete     On
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET NoDelete on
 -> ABAAA P X3@x3.test :SET #test
 <- AzAAD O ABAAA :Channel Options for #test
 <- AzAAD O ABAAA :----------------------------------------
@@ -103,8 +109,10 @@ log debug: Checking for expired bans
 <- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
 <- AzAAD O ABAAA :NoDelete     On
 <- AzAAD O ABAAA :-------------End of Options-------------
+log [12:02:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET
 -> ABAAA P X3@x3.test :SET #test Defaults fa40d0d5
 <- AzAAD O ABAAA :All settings for #test have been reset to default values.
+log [12:02:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Defaults fa40d0d5
 -> ABAAA P X3@x3.test :SET #test
 <- AzAAD O ABAAA :Channel Options for #test
 <- AzAAD O ABAAA :----------------------------------------
@@ -128,23 +136,27 @@ log debug: Checking for expired bans
 <- AzAAD O ABAAA :DynLimit     Off - +l joinflood protection.
 <- AzAAD O ABAAA :NoDelete     Off
 <- AzAAD O ABAAA :-------------End of Options-------------
+log [12:02:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET
 -> ABAAA P X3@x3.test :SET #test Unreviewed
 <- AzAAD O ABAAA :Unreviewed   Off
+log [12:02:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Unreviewed
 -> ABAAB C #bobs 1798804900
 -> ABAAB P X3@x3.test :REGISTER #bobs
 <- AzAAD J #bobs 1798804900
 <- Az M #bobs +tno AzAAD 1798804900
 <- AzAAD M #bobs +R 1798804900
+<- AzAAD O ABAAB :You now have ownership of #bobs.
 <- AzAAB O ABAAA :#bobs registered to bob by bob.
-log [12:03:00 01/01/2027] (X3:#bobs) [bob!bob@other.example.net:bob]: REGISTER
+log [12:02:55 01/01/2027] (X3:#bobs) [bob!bob@other.example.net:bob]: REGISTER
 -> ABAAA P X3@x3.test :GOD on
 <- AzAAD O ABAAA :Security override has been enabled.
-log [12:03:05 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD on
+log [12:03:00 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD on
 -> ABAAA P X3@x3.test :SET #bobs NoDelete on
 <- AzAAD O ABAAA :NoDelete     On
+log [12:03:05 01/01/2027] (X3:#bobs) [alice!alice@host.example.com:alice]: SET NoDelete on
 -> ABAAA P X3@x3.test :GOD off
 <- AzAAD O ABAAA :Security override has been disabled.
-log [12:03:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
+log [12:03:10 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
 -> ABAAB P X3@x3.test :SET #bobs NoDelete off
 <- AzAAD O ABAAB :SET NoDelete is a privileged setting.
 -> ABAAB P X3@x3.test :UNREGISTER #bobs
@@ -153,6 +165,7 @@ log [12:03:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
 <- AzAAD O ABAAB :To reset #bobs's settings to the defaults, you must use 'set defaults 8dc61b8c'.
 -> ABAAB P X3@x3.test :SET #bobs Defaults 8dc61b8c
 <- AzAAD O ABAAB :All settings for #bobs have been reset to default values.
+log [12:03:30 01/01/2027] (X3:#bobs) [bob!bob@other.example.net:bob]: SET Defaults 8dc61b8c
 -> ABAAB P X3@x3.test :SET #bobs
 <- AzAAD O ABAAB :Channel Options for #bobs
 <- AzAAD O ABAAB :----------------------------------------
@@ -176,12 +189,13 @@ log [12:03:15 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
 <- AzAAD O ABAAB :DynLimit     Off - +l joinflood protection.
 <- AzAAD O ABAAB :NoDelete     Off
 <- AzAAD O ABAAB :-------------End of Options-------------
+log [12:03:35 01/01/2027] (X3:#bobs) [bob!bob@other.example.net:bob]: SET
 -> ABAAB P X3@x3.test :UNREGISTER #bobs 8dc61b8c
 <- AzAAD M #bobs -Rz 1798804900
 <- AzAAD L #bobs :#bobs unregistered by bob.
 <- AzAAB O ABAAA :#bobs unregistered by bob.
 <- AzAAD O ABAAB :#bobs has been unregistered.
-log [12:03:40 01/01/2027] (X3:#bobs) [bob!bob@other.example.net:bob]: UNREGISTER 8dc61b8c
+log [12:03:35 01/01/2027] (X3:#bobs) [bob!bob@other.example.net:bob]: UNREGISTER 8dc61b8c
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830

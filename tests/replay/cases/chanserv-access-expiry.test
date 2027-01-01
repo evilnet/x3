@@ -2,7 +2,7 @@
 # a level change that reverts itself.  This test needs
 # "leak:chanserv_expire_tempuser" and "leak:chanserv_expire_tempclvl" in
 # lsan.supp: both expiry functions leak a copy of the account name.
-# No user list is shown while an expiry is pending; that crashes, see
+# No user list is shown while an expiry is pending; that is in
 # chanserv-access-bug-users-expiry.
 
 %include include/chanserv-access-cast.inc

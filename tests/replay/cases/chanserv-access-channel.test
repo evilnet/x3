@@ -27,8 +27,8 @@ ABAAB P X3@x3.test :TOPIC #test *
 ABAAB P X3@x3.test :TOPIC #test
 # A topic set by someone at or above the TopicSnarf level becomes the
 # default topic.  That level is 501 by default, above owner, so only staff
-# with security override reach it.  (SET DEFAULTTOPIC would be the usual
-# way, but SET crashes: see chanserv-set-bug-set-audit-uaf.)
+# with security override reach it.  (SET DEFAULTTOPIC is the usual way; it
+# is in chanserv-set-topic.test.)
 ABAAA P X3@x3.test :GOD on
 ABAAA P X3@x3.test :TOPIC #test The default topic
 ABAAA P X3@x3.test :GOD off

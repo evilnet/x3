@@ -1,0 +1,7 @@
+# MemoServ SEND on a network whose x3.conf has no email_enabled setting.
+%conf "email_enabled" "0"; => // email_enabled is not set
+%include include/users.inc
+%include include/memoserv-setup.inc
+ABAAA P MemoServ@x3.test :SEND bob Hello there.
+ABAAB P MemoServ@x3.test :LIST
+ABAAB P MemoServ@x3.test :READ 0

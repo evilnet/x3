@@ -1,14 +1,10 @@
 # ChanServ SET OffChannel, which exists only when off_channel is 2 in the
 # config: whether ChanServ sits in the channel.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %conf "off_channel" "no"; => "off_channel" "2";
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 # OffChannel is on for a new channel: ChanServ did not join when #test was
 # registered.  Turning it off makes ChanServ join, turning it on makes it

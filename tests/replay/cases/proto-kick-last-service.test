@@ -1,0 +1,9 @@
+# A service kicked from an unregistered channel answers with a PART. Alone
+# in the channel, its leaving frees the channel; the PART used to be sent
+# after that and read the freed name. Then the same with another user present.
+%include include/users.inc
+ABAAA P O3@x3.test :JOIN #lonely
+AB K #lonely AzAAA :out
+ABAAA P O3@x3.test :JOIN #lonely
+ABAAB J #lonely 1798804900
+ABAAB K #lonely AzAAA :out again

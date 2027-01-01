@@ -1,0 +1,7 @@
+# A log file in a directory that does not exist. X3 used to crash at the
+# first line logged to it; its lines are dropped, and REOPEN says how many
+# log files could not be opened.
+%conf "*.*" "std:out"; => "*.*" ("std:out", "file:/nonexistent-dir/everything.log");
+%include include/users.inc
+ABAAA P O3@x3.test :REOPEN
+ABAAA P AuthServ@x3.test :USERINFO bob

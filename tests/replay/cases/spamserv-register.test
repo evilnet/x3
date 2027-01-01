@@ -2,7 +2,6 @@
 # put SpamServ in a channel that ChanServ has registered; the channel's
 # owner removes it again with UNREGISTER ... CONFIRM; STATUS shows counts
 # to anyone and memory use or the channel list to opers.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 
 # STATUS MEMORY prints sizes of C structures, which depend on the build.
 %mask [ ]+[0-9.e+-]+ (Byte|KiloByte|MegaByte)

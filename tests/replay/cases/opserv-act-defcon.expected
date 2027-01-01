@@ -20,11 +20,11 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAB C #lobby 1798804840
 -> ABAAC J #lobby 1798804840
 -> ABAAA P O3@x3.test :DEFCON
@@ -51,6 +51,7 @@ log [12:01:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 4
 <- AzAAD J #staffroom 1798804840
 <- Az M #staffroom +tno AzAAD 1798804840
 <- AzAAD M #staffroom +R 1798804840
+<- AzAAD O ABAAA :You now have ownership of #staffroom.
 <- AzAAB O ABAAA :#staffroom registered to alice by alice.
 log [12:01:25 01/01/2027] (X3:#staffroom) [alice!alice@host.example.com:alice]: REGISTER
 -> AB N nat1 1 1798804840 nat cafe.example.com +i DAAAIH ABAAD :Nat
@@ -149,7 +150,7 @@ log [12:03:00 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: DEFCON 5
 -> ABAAC P AuthServ@x3.test :REGISTER carol secretpw3 carol@example.org
 <- Az AC ABAAC R carol 1798804980
 <- AzAAC O ABAAC :Account has been registered to you.
-log [12:03:05 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol **** carol@example.org
+log [12:03:05 01/01/2027] (AuthServ:) [carol!carol@third.example.org:carol]: REGISTER carol **** 
 -> ABAAA P O3@x3.test :DEFCON 3
 <- AzAAA O ABAAA :DefCon is at level 3 and enforcing:
 <- AzAAA O ABAAA :No Channel Registrations

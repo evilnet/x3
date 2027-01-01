@@ -1,7 +1,14 @@
-# SERVICE REMOVE naming the service the command was sent to frees that
-# service while its command is still running; the command dispatcher then
-# reads the freed service.
-%xfail use after free of the service when SERVICE REMOVE removes the service it was sent to (svccmd_invoke_argv, modcmd.c:830)
+# SERVICE REMOVE naming the service the command is sent to is refused.
+# Shown with a service made by SERVICE ADD, Botty, that has the command
+# bound to it; O3, asked the same, answers that it was not added.  Sent to
+# O3, the command then removes Botty.  X3 used to free the service while
+# its command was still running, and the command dispatcher then read the
+# freed service.
 
 %include include/users.inc
 ABAAA P O3@x3.test :SERVICE REMOVE O3
+ABAAA P O3@x3.test :SERVICE ADD Botty bots.example.net A spare bot
+ABAAA P O3@x3.test :BIND Botty svcremove O3.service\ remove
+ABAAA P Botty@x3.test :SVCREMOVE Botty
+ABAAA P O3@x3.test :SERVICE REMOVE Botty
+ABAAA P O3@x3.test :STATS UPLINK

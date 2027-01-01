@@ -1,0 +1,53 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
+-> ABAAA P O3@x3.test :ROUTING ADDPLAN loop
+<- AzAAA O ABAAA :Added new routing plan 'loop'.
+log [12:00:45 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDPLAN loop
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER loop x3.test x3.test
+log debug: Adding rp server x3.test with uplink x3.test
+<- AzAAA O ABAAA :Added x3.test to the routing plan.
+log [12:00:50 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDSERVER loop x3.test x3.test
+-> ABAAA P O3@x3.test :ROUTING ADDSERVER loop irc.test irc.test
+log debug: Adding rp server irc.test with uplink irc.test
+<- AzAAA O ABAAA :Added irc.test to the routing plan.
+log [12:00:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing ADDSERVER loop irc.test irc.test
+-> ABAAA P O3@x3.test :ROUTING SET ACTIVE loop
+log debug: activate_routing() adding irc.test:4400 irc.test
+log debug: activate_routing() adding x3.test:4400 x3.test
+log debug: change_route_uplinks(): running...
+log debug: change_route_uplinks() changing irc.test uplink to x3.test.
+log debug: change_route_uplinks() changing irc.test uplink to irc.test.
+log warning: Cannot convert routing map to center: its uplinks form a loop. auto routing disabled.
+<- AzAAA O ABAAA :There was an error activating the routing plan. Check for loops, and make sure the map includes my own uplink.
+-> ABAAA P O3@x3.test :ROUTING MAP
+<- AzAAA O ABAAA :No servers in route list
+log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: routing MAP
+-> ABAAA P O3@x3.test :ACCESS
+<- AzAAA O ABAAA :alice (account alice) has 1000 access.
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

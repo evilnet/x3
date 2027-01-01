@@ -1,0 +1,12 @@
+# A new channel exempt that covers two older ones.  X3 drops the older
+# entries; it used to free the entry that moved into the removed slot,
+# which was still on the list, and read it again at once.
+%include include/users.inc
+ABAAA C #ex 1798804900
+ABAAA M #ex +e a!*@one.example
+ABAAA M #ex +e b!*@two.example
+ABAAA M #ex +e c!*@three.other
+ABAAA M #ex +e *!*@*.example
+ABAAA M #ex -e c!*@three.other
+ABAAA M #ex -e *!*@*.example
+ABAAA P O3@x3.test :CHANINFO #ex

@@ -2975,8 +2975,13 @@ static void unregister_helpserv(struct helpserv_bot *hs) {
 }
 
 static void helpserv_free_bot(void *data) {
-    unregister_helpserv(data);
-    free(data);
+    struct helpserv_bot *hs = data;
+
+    /* Here and not in helpserv_unregister(), so that the lock also goes
+     * when the bots are freed at shutdown. */
+    UnlockChannel(hs->helpchan);
+    unregister_helpserv(hs);
+    free(hs);
 }
 
 static void helpserv_expire_suspension(void *data) {
@@ -3004,7 +3009,6 @@ static void helpserv_expire_suspension(void *data) {
 
 static void helpserv_unregister(struct helpserv_bot *bot, const char *quit_fmt, const char *global_fmt, const char *actor) {
     char reason[MAXLEN], channame[CHANNELLEN], botname[NICKLEN];
-    struct chanNode *helpchan = bot->helpchan;
     struct helpserv_botlist *botlist;
     size_t len;
 
@@ -3022,7 +3026,6 @@ static void helpserv_unregister(struct helpserv_bot *bot, const char *quit_fmt, 
     snprintf(reason, sizeof(reason), quit_fmt, actor);
     DelUser(bot->helpserv, NULL, 1, reason);
     dict_remove(helpserv_bots_dict, botname);
-    UnlockChannel(helpchan);
     global_message_args(MESSAGE_RECIPIENT_OPERS, global_fmt, botname, channame, actor);
 }
 

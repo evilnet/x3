@@ -1,12 +1,27 @@
 # A SET option bound as a command of its own (OpServ BIND) and then used by
-# private message crashes X3.  The option commands are registered without
-# the flags that make ChanServ look for a channel, so the handler is called
-# with none and dereferences it.  SET itself always passes a channel.
-
-%xfail NULL channel dereference when a SET option is bound as its own command and used by private message (chan_opt_greeting, chanserv.c:6992)
+# private message, with the channel as its first word.  The bound command
+# follows SET's rules: bob, with no access in #test, is refused; as an op
+# he may see the greeting and not change it (Setters is above op); alice,
+# the owner, changes it.  X3 used to crash here: the option commands were
+# registered without the flag that makes ChanServ look for a channel, so
+# the handler was called with none.
+#
+# The same for the two options registered under a second name, SET TOPIC
+# and USET AUTOVOICE: bound as commands and used with no channel, they ask
+# for one.
 
 %include include/users.inc
 %include include/channel.inc
 
 ABAAA P O3@x3.test :BIND X3 setgreeting X3.set\ greeting
 ABAAB P X3@x3.test :SETGREETING #test hello
+ABAAA P X3@x3.test :ADDUSER #test bob op
+ABAAB P X3@x3.test :SETGREETING #test
+ABAAB P X3@x3.test :SETGREETING #test hello
+ABAAA P X3@x3.test :SETGREETING #test hello
+ABAAB P X3@x3.test :SETGREETING #test
+ABAAA P O3@x3.test :BIND X3 settopic X3.set\ topic
+ABAAA P O3@x3.test :BIND X3 av X3.uset\ autovoice
+ABAAB P X3@x3.test :SETTOPIC
+ABAAB P X3@x3.test :AV
+ABAAB P X3@x3.test :AV #test

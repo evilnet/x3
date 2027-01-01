@@ -2,8 +2,7 @@
 # (by message and by the channel trigger), the level options shown one at a
 # time, values that are rejected, and users who may not change a setting.
 #
-# Naming any other option, or changing any value, runs into the bug recorded
-# in chanserv-set-bug-set-audit-uaf.test and is covered by the %xfail tests.
+# Changing a value is in the other chanserv-set-* tests.
 
 %include include/users.inc
 %include include/channel.inc

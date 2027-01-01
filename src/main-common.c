@@ -170,6 +170,7 @@ uplink_compile(void)
     const char *cycles;
     dict_t conf_node;
     struct uplinkNode *oldUplinks = NULL, *oldUplink = NULL;
+    int reselect;
 
     /* Save the old uplinks, we'll remove them later. */
     oldUplink = cManager.uplink;
@@ -186,8 +187,16 @@ uplink_compile(void)
     cManager.enabled = 0;
     dict_foreach(conf_node, uplink_insert, NULL);
 
-    /* Remove the old uplinks, if any. It doesn't matter if oldUplink (below)
-       is a reference to one of these, because it won't get dereferenced. */
+    /* If the uplink hasn't changed, it's either NULL or one of the old
+       uplinks, which are about to be deleted: leave it while it still
+       exists (the squit reads and writes it), and select a new one below. */
+    reselect = (cManager.uplink == oldUplink);
+    if(reselect && oldUplink)
+    {
+        irc_squit(self, "Uplinks updated; selecting new uplink.", NULL);
+    }
+
+    /* Remove the old uplinks, if any. */
     if(oldUplinks)
     {
         struct uplinkNode *uplink, *next;
@@ -202,15 +211,8 @@ uplink_compile(void)
         }
     }
 
-    /* If the uplink hasn't changed, it's either NULL or pointing at
-       an uplink that was just deleted, select a new one. */
-    if(cManager.uplink == oldUplink)
+    if(reselect)
     {
-        if(oldUplink)
-        {
-            irc_squit(self, "Uplinks updated; selecting new uplink.", NULL);
-        }
-
         cManager.uplink = NULL;
         uplink_select(NULL);
     }

@@ -2,7 +2,6 @@
 # keep a channel's list of accounts SpamServ does not scan; OADDTRUST and
 # ODELTRUST (staff with security override) do the same for any channel and
 # for the "global" list; LISTTRUST shows a list.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 # What trust does to the scans is in spamserv-exempt.test.
 
 %include include/spamserv-channel.inc

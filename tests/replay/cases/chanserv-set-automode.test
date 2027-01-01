@@ -1,13 +1,9 @@
 # ChanServ SET AutoMode and Resync: which modes ChanServ gives a user who
 # joins, for each of the seven AutoMode values, and the periodic resync of
 # the channel's ops and voices with the userlist.
-#
-# SET's audit log is turned off (include/set-nolog.inc) to get past the bug
-# recorded in chanserv-set-bug-set-audit-uaf.test.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 # bob is an op (200), dave a pal (1), carol is not logged in.
 AB N dave 1 1798804800 dave fourth.example.com +i B]AAAE ABAAD :Dave

@@ -22,11 +22,11 @@
 <- Az AC ABAAA R alice 1798804835
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:40 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804840
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:45 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bobby secretpw2
 <- AzAAC O ABAAB :You are already authenticated to account bob -- contact the support staff to rename your account.
 -> ABAAC P AuthServ@x3.test :REGISTER alice secretpw3

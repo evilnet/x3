@@ -842,7 +842,7 @@ timeq_flood(UNUSED_ARG(void *data))
 {
 	dict_iterator_t		it;
 	struct userInfo		*uInfo;
-	struct floodNode	*fNode;
+	struct floodNode	*fNode, *nextnode;
 
 	for(it = dict_first(connected_users_dict); it; it = iter_next(it))
 	{
@@ -854,8 +854,10 @@ timeq_flood(UNUSED_ARG(void *data))
 		if(!(fNode = uInfo->flood))
 			continue;
 
-		for(; fNode; fNode = fNode->next)
+		for(; fNode; fNode = nextnode)
 		{
+			/* fNode may be freed below, as in timeq_joinflood(). */
+			nextnode = fNode->next;
 			if(now - fNode->time > FLOOD_EXPIRE)
 			{
 				if(!(--fNode->count))
@@ -3287,6 +3289,12 @@ spamserv_db_cleanup(UNUSED_ARG(void* extra))
 	while((it = dict_first(registered_channels_dict)))
 	{
 		spamserv_unregister_channel(iter_data(it));
+	}
+
+	/* Nothing else frees these now that the users go later. */
+	while((it = dict_first(connected_users_dict)))
+	{
+		spamserv_delete_user(iter_data(it));
 	}
 
 /* now handled automatically

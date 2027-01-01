@@ -20,16 +20,17 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAA C #test 1798804830
 -> ABAAA P X3@x3.test :REGISTER #test
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
@@ -61,7 +62,7 @@ log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: CSUSP
 -> ABAAA P X3@x3.test :INFO #test
 <- AzAAD O ABAAA :Information About #test
 <- AzAAD O ABAAA :----------------------------------------
-<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Default Topic:       None
 <- AzAAD O ABAAA :Mode Lock:           +tn
 <- AzAAD O ABAAA :Record Visitors:     4
 <- AzAAD O ABAAA :Owner:               alice
@@ -96,7 +97,7 @@ log info: Wrote mondo database to disk.
 -> ABAAA P X3@x3.test :INFO #test
 <- AzAAD O ABAAA :Information About #test
 <- AzAAD O ABAAA :----------------------------------------
-<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Default Topic:       None
 <- AzAAD O ABAAA :Mode Lock:           +tn
 <- AzAAD O ABAAA :Record Visitors:     4
 <- AzAAD O ABAAA :Owner:               alice
@@ -129,7 +130,7 @@ log [16:02:25 01/04/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON
 -> ABAAA P X3@x3.test :INFO #test
 <- AzAAD O ABAAA :Information About #test
 <- AzAAD O ABAAA :----------------------------------------
-<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Default Topic:       None
 <- AzAAD O ABAAA :Mode Lock:           +tn
 <- AzAAD O ABAAA :Record Visitors:     4
 <- AzAAD O ABAAA :Owner:               alice

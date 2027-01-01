@@ -1,8 +1,9 @@
 # REROUTE asks the network to connect a server that the active routing plan
 # lists but that is not linked.  When the server has not linked 30 seconds
-# later, the timeout handler frees its record of the attempt and then looks
-# the server name up through the freed record.
-%xfail use after free of the pending connection's server name when a REROUTE connect times out (routing_handle_connect_failure, opserv.c:3898)
+# later, X3 logs "Failed to connect far.test to irc.test: Connection timed
+# out" and goes on answering.  X3 used to read freed memory then: the
+# timeout handler freed its record of the attempt and then looked the
+# server name up through the freed record.
 
 %include include/users.inc
 ABAAA P O3@x3.test :ROUTING ADDPLAN main

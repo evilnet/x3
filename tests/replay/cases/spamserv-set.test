@@ -1,7 +1,6 @@
 # SpamServ SET: channel coowners and owners display all options, display
 # one, and change each of the 19 options to a value other than its default;
 # bad values and users without access are refused.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 # What the options do to the scans is in the spamserv-scan-*,
 # spamserv-joinflood, spamserv-kill-gline and spamserv-exempt tests.
 

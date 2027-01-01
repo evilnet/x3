@@ -4,8 +4,7 @@
 # compares it with the network and sends CONNECT and SQUIT to fix it.
 #
 # After each CONNECT that X3 sends, the script links that server within 30
-# seconds, because a connect that times out crashes X3 (see
-# opserv-admin-bug-reroute-timeout).
+# seconds; a connect that times out is in opserv-admin-bug-reroute-timeout.
 
 %include include/users.inc
 # erin is an IRC operator with an account but no OpServ access.

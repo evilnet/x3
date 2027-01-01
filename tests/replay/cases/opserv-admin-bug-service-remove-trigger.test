@@ -1,7 +1,8 @@
-# SERVICE REMOVE on a service bot that has an in-channel trigger frees the
-# bot but leaves the trigger registered.  The next channel message that
-# starts with the trigger character reads the freed bot.
-%xfail use after free of a removed service bot whose trigger is still registered (modcmd_chanmsg, modcmd.c:1052)
+# SERVICE REMOVE on a service bot that has an in-channel trigger drops the
+# trigger with the bot (X3 logs "Re-registering new chanmsg handler" as it
+# does).  A channel message that starts with the trigger character then
+# gets no answer.  X3 used to leave the trigger registered, and such a
+# message read the freed bot.
 
 %include include/users.inc
 %include include/channel.inc

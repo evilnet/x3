@@ -20,11 +20,11 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAC C #carol 1798804830
 -> ABAAC P X3@x3.test :REGISTER #carol
 <- AzAAD O ABAAC :You must first authenticate with AuthServ.
@@ -36,6 +36,7 @@ log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER 
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAA P X3@x3.test :REGISTER #test
@@ -53,12 +54,14 @@ log info: regexec error: No match (1)
 <- AzAAD J #bob1 1798804860
 <- Az M #bob1 +tno AzAAD 1798804860
 <- AzAAD M #bob1 +R 1798804860
+<- AzAAD O ABAAB :You now have ownership of #bob1.
 <- AzAAB O ABAAA :#bob1 registered to bob by bob.
 log [12:01:50 01/01/2027] (X3:#bob1) [bob!bob@other.example.net:bob]: REGISTER
 -> ABAAB P #bob2 :!register
 <- AzAAD J #bob2 1798804860
 <- Az M #bob2 +tno AzAAD 1798804860
 <- AzAAD M #bob2 +R 1798804860
+<- AzAAD O ABAAB :You now have ownership of #bob2.
 <- AzAAB O ABAAA :#bob2 registered to bob by bob.
 log [12:01:55 01/01/2027] (X3:#bob2) [bob!bob@other.example.net:bob]: register
 -> ABAAB P X3@x3.test :REGISTER #bob3

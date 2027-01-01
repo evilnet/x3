@@ -1,0 +1,111 @@
+<- PASS :laoo,rpe
+<- SERVER x3.test 1 1798804800 1798804800 J10 AzAD] +s6or :AfterNET Network Services
+-> PASS :laoo,rpe
+-> SERVER irc.test 1 1798804800 1798804800 J10 AB]]] +h6 :Test ircd
+<- Az N O3 1 1798804800 O3 X3.AfterNET.Services +oik AAAAAA AzAAA :Oper Service Bot
+<- Az N Global 1 1798804800 Global x3.test +oik AAAAAA AzAAB :Global Services
+<- Az N AuthServ 1 1798804800 AuthServ x3.test +oik AAAAAA AzAAC :Nick Services
+<- Az N X3 1 1798804800 X3 x3.test +oik AAAAAA AzAAD :Channel Services
+<- Az N MemoServ 1 1798804800 MemoServ x3.test +k AAAAAA AzAAE :User-User Memorandum Services
+-> AB N alice 1 1798804800 alice host.example.com +io B]AAAB ABAAA :Alice
+-> AB N bob 1 1798804800 bob other.example.net +i B]AAAC ABAAB :Bob
+-> AB N carol 1 1798804800 carol third.example.org +i B]AAAD ABAAC :Carol
+-> AB EB
+<- Az B #OperServ 1798804800 +stnO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az B #TheOps 1798804800 +tnSO AzAAA:o,AzAAB,AzAAC,AzAAD,AzAAE
+<- Az EB
+<- Az EA
+-> AB EA
+-> ABAAA P AuthServ@x3.test :REGISTER alice secretpw1 alice@example.com
+<- Az AC ABAAA R alice 1798804830
+<- AzAAC O ABAAA :Account has been registered to you.
+<- AzAAC O ABAAA :Account alice has been granted root-level privileges.
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
+-> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
+<- Az AC ABAAB R bob 1798804835
+<- AzAAC O ABAAB :Account has been registered to you.
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
+-> AB N longa 1 1798805000 longa fifth.example.org +i B]AAAE ABAAD :Long A
+<- AzAAB O ABAAA :New user count record: 9
+-> ABAAD P AuthServ@x3.test :REGISTER longa LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+<- Az AC ABAAD R longa 1798804845
+<- AzAAC O ABAAD :Account has been registered to you.
+log [12:00:50 01/01/2027] (AuthServ:) [longa!longa@fifth.example.org:longa]: REGISTER longa ****
+-> AB N longb 1 1798805000 longb sixth.example.org +i B]AAAF ABAAE :Long B
+-> ABAAE P AuthServ@x3.test :REGISTER longb MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+<- Az AC ABAAE R longb 1798804855
+<- AzAAC O ABAAE :Account has been registered to you.
+log [12:01:00 01/01/2027] (AuthServ:) [longb!longb@sixth.example.org:longb]: REGISTER longb ****
+-> AB SASL Az AB!1.1 S PLAIN
+log debug: SASL: Created session for AB!1.1
+log debug: SASL: Got packet of 5 bytes for AB!1.1
+log debug: SASL: No mechanism stored yet, using PLAIN
+<- Az SASL AB AB!1.1 C +
+-> AB SASL Az AB!1.1 C AGFsaWNlAHNlY3JldHB3MQ==
+log debug: SASL: Found session for AB!1.1
+log debug: SASL: Got packet of 24 bytes for AB!1.1
+log debug: SASL: Checking supplied credentials
+log debug: SASL: Valid credentials supplied
+<- Az SASL AB AB!1.1 L alice 1798804830
+<- Az SASL AB AB!1.1 D S
+-> AB SASL Az AB!1.2 S PLAIN
+log debug: SASL: Created session for AB!1.2
+log debug: SASL: Got packet of 5 bytes for AB!1.2
+log debug: SASL: No mechanism stored yet, using PLAIN
+<- Az SASL AB AB!1.2 C +
+-> AB SASL Az AB!1.2 C AGxvbmdhAExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM
+log debug: SASL: Found session for AB!1.2
+-> AB SASL Az AB!1.2 C TExMTExMTA==
+log debug: SASL: Found session for AB!1.2
+log debug: SASL: Got packet of 412 bytes for AB!1.2
+log debug: SASL: Checking supplied credentials
+log debug: SASL: Valid credentials supplied
+<- Az SASL AB AB!1.2 L longa 1798804845
+<- Az SASL AB AB!1.2 D S
+-> AB SASL Az AB!1.3 S PLAIN
+log debug: SASL: Created session for AB!1.3
+log debug: SASL: Got packet of 5 bytes for AB!1.3
+log debug: SASL: No mechanism stored yet, using PLAIN
+<- Az SASL AB AB!1.3 C +
+log debug: SASL: Checking for stale sessions
+-> AB SASL Az AB!1.3 C AGxvbmdiAE1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N
+log debug: SASL: Found session for AB!1.3
+-> AB SASL Az AB!1.3 C +
+log debug: SASL: Found session for AB!1.3
+log debug: SASL: Got packet of 400 bytes for AB!1.3
+log debug: SASL: Checking supplied credentials
+log debug: SASL: Valid credentials supplied
+<- Az SASL AB AB!1.3 L longb 1798804855
+<- Az SASL AB AB!1.3 D S
+log debug: SASL: Checking for stale sessions
+-> AB SASL Az AB!1.4 S PLAIN
+log debug: SASL: Created session for AB!1.4
+log debug: SASL: Got packet of 5 bytes for AB!1.4
+log debug: SASL: No mechanism stored yet, using PLAIN
+<- Az SASL AB AB!1.4 C +
+-> AB SASL Az AB!1.4 C AGFsaWNlAHdyb25ncGFzcw==
+log debug: SASL: Found session for AB!1.4
+log debug: SASL: Got packet of 24 bytes for AB!1.4
+log debug: SASL: Checking supplied credentials
+log debug: SASL: Invalid credentials supplied
+<- Az SASL AB AB!1.4 D F
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO
+<- AzAAC O ABAAA :Account Information for alice
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:00:30 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Opserv level: 1000 
+<- AzAAC O ABAAA :Epithet: None
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): alice
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:01:50 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO
+log info: Wrote MemoServ database to disk.
+log info: Wrote mondo database to disk.

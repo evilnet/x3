@@ -20,91 +20,113 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAA C #test 1798804830
 -> ABAAA P X3@x3.test :REGISTER #test
 <- AzAAD M #test +tn 1798804830
 <- AzAAD M #test +Rz 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> ABAAA P X3@x3.test :SET #test DefaultTopic Welcome
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804865 :Welcome
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804860 :Welcome
 <- AzAAD O ABAAA :DefaultTopic Welcome
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DefaultTopic Welcome
 -> ABAAA P X3@x3.test :SET #test Topic Welcome to the test channel
-<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804870 :Welcome to the test channel
+<- AzAAD T #test alice!alice@host.example.com 1798804830 1798804865 :Welcome to the test channel
 <- AzAAD O ABAAA :DefaultTopic Welcome to the test channel
+log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Topic Welcome to the test channel
 -> ABAAA P X3@x3.test :SET #test TopicMask Welcome*
 <- AzAAD O ABAAA :TopicMask    Welcome*
+log [12:01:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicMask Welcome*
 -> ABAAA P X3@x3.test :SET #test Greeting Hello
 <- AzAAD O ABAAA :Greeting     Hello
+log [12:01:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Greeting Hello
 -> ABAAA P X3@x3.test :SET #test UserGreeting Hello again
 <- AzAAD O ABAAA :UserGreeting Hello again
+log [12:01:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET UserGreeting Hello again
 -> ABAAA P X3@x3.test :SET #test Modes +s
 <- AzAAD M #test -p+s 1798804830
 <- AzAAD O ABAAA :Modes        -p+s
+log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Modes +s
 -> ABAAA P X3@x3.test :SET #test MaxSetInfo 100
 <- AzAAD O ABAAA :MaxSetInfo   100 - maximum characters in a setinfo line.
+log [12:01:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET MaxSetInfo 100
 -> ABAAA P X3@x3.test :SET #test PubCmd 1
 <- AzAAD O ABAAA :PubCmd       1 - and above can use public commands.
+log [12:01:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET PubCmd 1
 -> ABAAA P X3@x3.test :SET #test InviteMe 100
 <- AzAAD O ABAAA :InviteMe     100 - Userlevel required to invite self.
+log [12:01:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET InviteMe 100
 -> ABAAA P X3@x3.test :SET #test UserInfo op
 <- AzAAD O ABAAA :UserInfo     200 - and above userinfos are shown.
+log [12:01:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET UserInfo op
 -> ABAAA P X3@x3.test :SET #test EnfOps coowner
 <- AzAAD O ABAAA :EnfOps       400 - level and above can op unknown users.
-log debug: Checking for expired bans
+log [12:01:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfOps coowner
 -> ABAAA P X3@x3.test :SET #test EnfHalfOps 250
 <- AzAAD O ABAAA :EnfHalfOps   250 - level and above can hop unknown users.
+log [12:02:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfHalfOps 250
+log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :SET #test EnfModes manager
 <- AzAAD O ABAAA :EnfModes     300 - and above can change channel modes.
+log [12:02:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfModes manager
 -> ABAAA P X3@x3.test :SET #test EnfTopic 150
 <- AzAAD O ABAAA :EnfTopic     150 - and above can set the topic.
+log [12:02:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET EnfTopic 150
 -> ABAAA P X3@x3.test :SET #test TopicSnarf 450
 <- AzAAD O ABAAA :TopicSnarf   450
+log [12:02:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicSnarf 450
 -> ABAAA P X3@x3.test :SET #test Setters owner
 <- AzAAD O ABAAA :Setters      500 - and above can change these settings.
+log [12:02:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Setters owner
 -> ABAAA P X3@x3.test :SET #test CTCPReaction 2
 <- AzAAD O ABAAA :CTCPReaction 2 - Kickban on disallowed CTCPs
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET CTCPReaction 2
 -> ABAAA P X3@x3.test :SET #test BanTimeout 3
 <- AzAAD O ABAAA :BanTimeout   3 - Bans will be removed after 4 hours.
+log [12:02:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET BanTimeout 3
 -> ABAAA P X3@x3.test :SET #test Protect 1
 <- AzAAD O ABAAA :Protect      1 - Users will be protected from those of equal or lower access.
+log [12:02:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Protect 1
 -> ABAAA P X3@x3.test :SET #test Toys 0
 <- AzAAD O ABAAA :Toys         0 - Toys are completely disabled.
+log [12:02:40 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Toys 0
 -> ABAAA P X3@x3.test :SET #test AutoMode 5
 <- AzAAD O ABAAA :AutoMode     5 - Give half-op to halfops, and op to ops only.
+log [12:02:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET AutoMode 5
 -> ABAAA P X3@x3.test :SET #test TopicRefresh 2
 <- AzAAD O ABAAA :TopicRefresh 2 - Refresh every 6 hours.
+log [12:02:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET TopicRefresh 2
 -> ABAAA P X3@x3.test :SET #test Resync 3
 <- AzAAD O ABAAA :Resync       3 - Resync userlist every 12 hours.
+log [12:02:55 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Resync 3
 -> ABAAA P X3@x3.test :SET #test DynLimit on
 <- AzAAD O ABAAA :DynLimit     On - +l joinflood protection.
+log [12:03:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET DynLimit on
 -> ABAAA P X3@x3.test :SET #test NoDelete 1
 <- AzAAD O ABAAA :NoDelete     On
+log [12:03:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET NoDelete 1
 -> ABAAA P X3@x3.test :SET #test Unreviewed off
 <- AzAAD O ABAAA :Unreviewed   Off
+log [12:03:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Unreviewed off
 -> ABAAA P X3@x3.test :SET #test OffChannel off
 <- AzAAD J #test 1798804830
 <- AzAAD M #test +o AzAAD 1798804830
 <- AzAAD O ABAAA :OffChannel   Off
+log [12:03:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET OffChannel off
 -> ABAAA P #test :!set greeting Hello there
 <- AzAAD O ABAAA :Greeting     Hello there
+log [12:03:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: set greeting Hello there
 -> ABAAA P #test :!set greeting
 <- AzAAD O ABAAA :Greeting     Hello there
+log [12:03:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: set greeting
 -> ABAAA P X3@x3.test :SET #test
 <- AzAAD O ABAAA :Channel Options for #test
 <- AzAAD O ABAAA :----------------------------------------
@@ -135,8 +157,10 @@ log debug: Checking for expired bans
 <- AzAAD O ABAAA :Unreviewed   Off
 <- AzAAD O ABAAA :OffChannel   Off
 <- AzAAD O ABAAA :-------------End of Options-------------
+log [12:03:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET
 -> ABAAA P X3@x3.test :SET #test Defaults fa40d0d5
 <- AzAAD O ABAAA :All settings for #test have been reset to default values.
+log [12:03:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Defaults fa40d0d5
 -> ABAAA P X3@x3.test :SET #test
 <- AzAAD O ABAAA :Channel Options for #test
 <- AzAAD O ABAAA :----------------------------------------
@@ -167,6 +191,7 @@ log debug: Checking for expired bans
 <- AzAAD O ABAAA :Unreviewed   Off
 <- AzAAD O ABAAA :OffChannel   On
 <- AzAAD O ABAAA :-------------End of Options-------------
+log [12:03:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830

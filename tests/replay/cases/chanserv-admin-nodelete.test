@@ -2,13 +2,10 @@
 # UNREGISTER, MOVE, MERGE (as the source), CSUSPEND and expiry.  SEARCH
 # finds such channels with FLAGS NODELETE.
 #
-# The setting can only be turned on with SET.  SET's audit log is turned off
-# (include/set-nolog.inc) to get past the bug recorded in
-# chanserv-set-bug-set-audit-uaf.test.
+# The setting can only be turned on with SET.
 
 %include include/users.inc
 %include include/channel.inc
-%include include/set-nolog.inc
 
 # alice also owns #target, and leaves #test so that only its age matters
 # for expiry.  NoDelete is for staff: alice turns security override on.

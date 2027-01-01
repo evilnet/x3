@@ -2,7 +2,6 @@
 # contains www., http:, ftp. or ftp: earns a warning the first time and the
 # AdvReaction after that.  Shows ADVSCAN and ADVREACTION acting, what counts
 # as an advertisement, the exception list, and the 1-hour ban expiring.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 
 %include include/spamserv-channel.inc
 AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
@@ -14,8 +13,7 @@ ABAAF J #test 1798804830
 # A second channel that exists, to advertise.
 ABAAA C #elsewhere 1798804900
 
-# The flood scan is off because its timer reads freed memory once a speaker
-# falls silent (spamserv-bug-flood-timer-uaf.test).
+# The flood scan is off so that only the scan under test acts here.
 ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
 
 # AdvScan is off by default: an advertisement is ignored.

@@ -20,43 +20,40 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAA C #test 1798804830
 -> ABAAA P X3@x3.test :REGISTER #test
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
 -> ABAAC J #test 1798804830
--> ABAAA P O3@x3.test :MODCMD X3.SET FLAGS +nolog
-<- AzAAA O ABAAA :Option FLAGS for set has been set.
-<- AzAAA O ABAAA :set is a binding of: ChanServ.set
-<- AzAAA O ABAAA :Command flags are acceptchan,nolog (inferred: channel,chanuser,regchan).
-<- AzAAA O ABAAA :Requires account flags +, prohibits account flags +.
-<- AzAAA O ABAAA :Requires channel access 200 and O3 access 0.
-<- AzAAA O ABAAA :set has been used 0 times.
-log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: MODCMD X3.SET FLAGS +nolog
 -> ABAAA P X3@x3.test :ADDUSER #test *bob 200
 <- AzAAD O ABAAA :Added bob to the #test user list with access Op (200).
-log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
+log [12:01:05 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUSER *bob 200
 -> ABAAA P X3@x3.test :SET #test Greeting Welcome to the test channel
 <- AzAAD O ABAAA :Greeting     Welcome to the test channel
+log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Greeting Welcome to the test channel
 -> ABAAA P X3@x3.test :SET #test Greeting
 <- AzAAD O ABAAA :Greeting     Welcome to the test channel
+log [12:01:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET Greeting
 -> ABAAB L #test
 -> ABAAB J #test 1798804830
 <- AzAAD M #test +o ABAAB 1798804830
 <- AzAAD O ABAAB :(#test) Welcome to the test channel
 -> ABAAA P X3@x3.test :SET #test UserGreeting Welcome back
 <- AzAAD O ABAAA :UserGreeting Welcome back
+log [12:01:30 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET UserGreeting Welcome back
 -> ABAAA P X3@x3.test :SET #test UserGreeting
 <- AzAAD O ABAAA :UserGreeting Welcome back
+log [12:01:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET UserGreeting
 -> ABAAC L #test
 -> ABAAC J #test 1798804830
 <- AzAAD O ABAAC :(#test) Welcome to the test channel
@@ -64,9 +61,10 @@ log [12:01:10 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: ADDUS
 -> ABAAB J #test 1798804830
 <- AzAAD M #test +o ABAAB 1798804830
 <- AzAAD O ABAAB :(#test) Welcome back
-log debug: Checking for expired bans
 -> ABAAA P #test :!set greeting *
 <- AzAAD O ABAAA :Greeting     None
+log [12:02:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: set greeting *
+log debug: Checking for expired bans
 -> ABAAC L #test
 -> ABAAC J #test 1798804830
 -> ABAAB L #test
@@ -75,9 +73,10 @@ log debug: Checking for expired bans
 <- AzAAD O ABAAB :(#test) Welcome back
 -> ABAAA P X3@x3.test :SET #test UserGreeting *
 <- AzAAD O ABAAA :UserGreeting None
+log [12:02:25 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET UserGreeting *
 -> ABAAB P X3@x3.test :USET #test Info Bob has entered the building
 <- AzAAD O ABAAB :Info         Bob has entered the building
-log [12:02:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info Bob has entered the building
+log [12:02:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info Bob has entered the building
 -> ABAAB L #test
 -> ABAAB J #test 1798804830
 <- AzAAD M #test +o ABAAB 1798804830
@@ -85,12 +84,14 @@ log [12:02:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info 
 log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :SET #test UserInfo 300
 <- AzAAD O ABAAA :UserInfo     300 - and above userinfos are shown.
+log [12:05:45 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET UserInfo 300
 -> ABAAB L #test
 -> ABAAB J #test 1798804830
 <- AzAAD M #test +o ABAAB 1798804830
 log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :SET #test UserInfo pal
 <- AzAAD O ABAAA :UserInfo     1 - and above userinfos are shown.
+log [12:09:00 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET UserInfo pal
 -> ABAAB L #test
 -> ABAAB J #test 1798804830
 <- AzAAD M #test +o ABAAB 1798804830
@@ -98,17 +99,21 @@ log debug: Checking for expired bans
 log debug: Checking for expired bans
 -> ABAAA P X3@x3.test :SET #test MaxSetInfo 20
 <- AzAAD O ABAAA :MaxSetInfo   20 - maximum characters in a setinfo line.
+log [12:12:15 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET MaxSetInfo 20
 -> ABAAA P X3@x3.test :SET #test MaxSetInfo
 <- AzAAD O ABAAA :MaxSetInfo   20 - maximum characters in a setinfo line.
+log [12:12:20 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET MaxSetInfo
 -> ABAAB P X3@x3.test :USET #test Info This infoline has more than twenty characters
 <- AzAAD O ABAAB :Your infoline may not exceed 20 characters.
 -> ABAAB P X3@x3.test :USET #test Info Short and sweet
 <- AzAAD O ABAAB :Info         Short and sweet
-log [12:12:35 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info Short and sweet
+log [12:12:30 01/01/2027] (X3:#test) [bob!bob@other.example.net:bob]: USET Info Short and sweet
 -> ABAAA P X3@x3.test :SET #test MaxSetInfo 0
 <- AzAAD O ABAAA :MaxSetInfo   20 - maximum characters in a setinfo line.
+log [12:12:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET MaxSetInfo 0
 -> ABAAA P X3@x3.test :SET #test MaxSetInfo 401
 <- AzAAD O ABAAA :MaxSetInfo   20 - maximum characters in a setinfo line.
+log [12:12:35 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: SET MaxSetInfo 401
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830

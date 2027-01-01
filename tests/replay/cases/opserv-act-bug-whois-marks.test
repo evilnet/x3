@@ -1,7 +1,7 @@
 # OpServ WHOIS on a user who has a mark, asked by an oper who has none,
-# crashes: cmd_whois tests the target's mark list but then sorts and prints
-# the asking user's list, which is NULL here.
-%xfail WHOIS of a marked user by an unmarked oper dereferences NULL (cmd_whois, opserv.c:2226, in string_list_sort recdb.c:211)
+# shows the user's mark in its "Marks" line.  X3 used to crash here: WHOIS
+# tested the target's mark list but then sorted and printed the asking
+# oper's list, which was NULL.
 
 %include include/users.inc
 

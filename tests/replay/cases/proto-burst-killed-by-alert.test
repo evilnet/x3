@@ -1,0 +1,7 @@
+# A BURST whose two members are each killed by an OpServ alert as they are
+# added: the second is still handled, and the channel is left empty.
+
+%include include/users.inc
+ABAAA P O3@x3.test :ADDALERT trap KILL channel #trap reason Stay out of the trap
+AB B #trap 1798804900 ABAAB,ABAAC
+ABAAA P O3@x3.test :CHANINFO #trap

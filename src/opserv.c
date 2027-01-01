@@ -580,7 +580,7 @@ static discrim_t opserv_discrim_create(struct userNode *user, struct userNode *b
 static unsigned int opserv_discrim_search(discrim_t discrim, discrim_search_func dsf, void *data);
 static int gag_helper_func(struct userNode *match, void *extra);
 static int ungag_helper_func(struct userNode *match, void *extra);
-static void alert_expire(void* name);
+static void alert_expire(void* data);
 
 typedef enum {
     REACT_NOTICE,
@@ -604,6 +604,7 @@ struct opserv_user_alert {
     opserv_alert_reaction reaction;
     int last;
     time_t expire;
+    const char *name; /* its key in opserv_user_alerts */
 };
 
 /* funny type to make it acceptible to dict_set_free_data, far below */
@@ -612,6 +613,8 @@ opserv_free_user_alert(void *data)
 {
     struct opserv_user_alert *alert = data;
     unsigned int i;
+    /* However the alert goes, its expiry must not run after it. */
+    timeq_del(0, alert_expire, alert, TIMEQ_IGNORE_WHEN);
     for(i = 0; i < alert->discrim->channel_count; i++)
         UnlockChannel(alert->discrim->channels[i]);
     free(alert->owner);
@@ -2228,18 +2231,18 @@ static MODCMD_FUNC(cmd_whois)
         char markbuf[MAXLEN] = "";
         unsigned int ii = 0;
 
-        string_list_sort(user->marks);
+        string_list_sort(target->marks);
 
-        for (ii=0; ii<user->marks->used; ii++)
+        for (ii=0; ii<target->marks->used; ii++)
         {
-            if (markbuf[0] && strlen(markbuf) + strlen(user->marks->list[ii]) + 4 > 70) {
+            if (markbuf[0] && strlen(markbuf) + strlen(target->marks->list[ii]) + 4 > 70) {
                 reply("OSMSG_WHOIS_MARKS", markbuf);
                 memset(&markbuf, 0, MAXLEN);
             }
 
             if (markbuf[0])
                 strcat(markbuf, ", ");
-            strcat(markbuf, user->marks->list[ii]);
+            strcat(markbuf, target->marks->list[ii]);
         }
 
         if (markbuf[0])
@@ -3333,9 +3336,12 @@ change_route_uplinks(struct route *route)
     struct routeList *rptr;
     char lastserver[MAXLEN];
     char nextserver[MAXLEN];
+    unsigned int hops = 0, servers = 0;
 
     if(!route->servers)
         return false; /* no map to recenter */
+    for(rptr = route->servers; rptr; rptr = rptr->next)
+        servers++;
     log_module(MAIN_LOG, LOG_DEBUG, "change_route_uplinks(): running...");
     char *servicename = conf_get_data("server/hostname", RECDB_QSTRING);
     strcpy(lastserver, servicename);
@@ -3350,6 +3356,16 @@ change_route_uplinks(struct route *route)
     }
     else { /* else, center it */
         while(rptr) {
+            /* A path to the old center passes each server once at most.
+             * More steps than servers means the plan's uplinks form a loop
+             * (a server that names itself, say), which has no end. */
+            if(++hops > servers) {
+                log_module(MAIN_LOG, LOG_WARNING, "Cannot convert routing map to center: its uplinks form a loop. auto routing disabled.");
+                /* Half turned round, the map is of no use (as in
+                 * rank_outsideness()). */
+                wipe_route_list(route);
+                return false;
+            }
             strcpy(nextserver, rptr->uplink);
             log_module(MAIN_LOG, LOG_DEBUG, "change_route_uplinks() changing %s uplink to %s.", rptr->server, lastserver);
             free(rptr->uplink);
@@ -3510,13 +3526,17 @@ void routing_connect_timeout(void *data)
 {
     struct waitingConnection *wc = data;
     struct server *target = GetServerH(wc->target);
-    if(!target) {
-        dict_remove(opserv_waiting_connections, wc->server);
+    char server[MAXLEN];
+
+    /* The waiting connection goes first, and the failure is reported with
+     * a copy of its server name: the handler drops the waiting connection
+     * of that name, which freed wc and the name under it, and may start a
+     * new attempt, which must be left in place. */
+    safestrncpy(server, wc->server, sizeof(server));
+    dict_remove(opserv_waiting_connections, server);
+    if(!target)
         return; /* server we wanted to connect new server to is gone, just give up */
-    }
-    routing_handle_connect_failure(target, wc->server, "Connection timed out");
-    /* the following invalidates server variable! */
-    dict_remove(opserv_waiting_connections, wc->server);
+    routing_handle_connect_failure(target, server, "Connection timed out");
 }
 
 void routing_delete_connect_timer(char *server)
@@ -4084,7 +4104,7 @@ static MODCMD_FUNC(cmd_routing_delplan)
 static MODCMD_FUNC(cmd_routing_addserver)
 {
     char *plan;
-    char *server;
+    char *server, *serverbuf;
     char *portstr;
     char *uplink;
     char *second;
@@ -4092,8 +4112,15 @@ static MODCMD_FUNC(cmd_routing_addserver)
     struct routingPlan *rp;
 
     plan   = argv[1];
-    server = strdup(argv[2]);
-    server = strtok(server, ":");
+    /* strtok() skips leading colons, so what it returns is not always what
+     * strdup() gave, and is NULL when there is no name at all. */
+    serverbuf = strdup(argv[2]);
+    server = strtok(serverbuf, ":");
+    if(!server) {
+        reply("OSMSG_PLAN_SERVER_NOT_FOUND", argv[2]);
+        free(serverbuf);
+        return 0;
+    }
     portstr = strtok(NULL, ":"); 
     if(portstr)
         port = atoi(portstr);
@@ -4117,12 +4144,12 @@ static MODCMD_FUNC(cmd_routing_addserver)
             activate_routing(cmd, user, NULL);
         }
         
-        free(server);
+        free(serverbuf);
         return 1;
     }
     else {
         reply("OSMSG_PLAN_NOT_FOUND", plan);
-        free(server);
+        free(serverbuf);
         return 0;
     }
 }
@@ -4892,6 +4919,7 @@ opserv_add_user_alert(struct userNode *req, const char *name, opserv_alert_react
     if (!alert->discrim->reason)
         alert->discrim->reason = strdup(name);
     alert->reaction = reaction;
+    alert->name = name_dup;
     dict_insert(opserv_user_alerts, name_dup, alert);
     /* Stick the alert into the appropriate additional alert dict(s).
      * For channel alerts, we only use channels and min_channels;
@@ -4908,7 +4936,7 @@ opserv_add_user_alert(struct userNode *req, const char *name, opserv_alert_react
         dict_insert(opserv_certfp_based_alerts, name_dup, alert);
 
     if (alert->expire)
-        timeq_add(alert->expire, alert_expire, (void*)name_dup);
+        timeq_add(alert->expire, alert_expire, alert);
     return alert;
 }
 
@@ -7216,15 +7244,12 @@ static int delete_alert(char const* name)
     return dict_remove(opserv_user_alerts, (char const*)name);
 }
 
-static void alert_expire(void* name)
+static void alert_expire(void* data)
 {
-    int present = 0;
-    struct opserv_user_alert* alert = NULL;
+    struct opserv_user_alert* alert = data;
 
-    alert = dict_find(opserv_user_alerts, (char const*)name, &present);
-
-    if (present && alert && alert->expire > 0 && alert->expire <= now)
-        delete_alert(name);
+    if (alert->expire > 0 && alert->expire <= now)
+        delete_alert(alert->name);
 }
 
 static MODCMD_FUNC(cmd_delalert)

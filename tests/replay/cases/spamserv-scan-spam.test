@@ -2,7 +2,6 @@
 # count reaches SpamLimit and punished on the next repeat with the
 # WarnReaction (kick, kickban, short or long timed ban).  Shows SPAMLIMIT,
 # WARNREACTION and SPAMSCAN acting, and a timed ban expiring.
-# Expected to trip AddressSanitizer at shutdown: see include/spamserv-on.inc.
 
 %include include/spamserv-channel.inc
 AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
@@ -10,8 +9,8 @@ AB N erin 1 1798804800 erin fifth.example.org +i B]AAAF ABAAE :Erin
 ABAAD J #test 1798804830
 ABAAE J #test 1798804830
 
-# The flood scan is on by default and its timer reads freed memory once a
-# speaker falls silent (spamserv-bug-flood-timer-uaf.test), so it is off here.
+# The flood scan is on by default; it is off here so that only the scan
+# under test acts.
 ABAAA P SpamServ@x3.test :SET #test CHANFLOODSCAN OFF
 
 # Defaults: SpamLimit 1 (the same line 3 times), WarnReaction 2 (short timed

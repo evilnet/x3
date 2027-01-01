@@ -1,8 +1,8 @@
-# MERGEDB of a file that contains an account which still exists replaces
-# the account's record and frees the old one, name included.  MemoServ
-# keeps its per-account data under that name without a copy of its own, so
-# its next lookup reads freed memory.
-%xfail heap-use-after-free in MemoServ's account lookup after MERGEDB replaced an existing account (nickserv_db_read_handle, nickserv.c:5328; read in memoserv_get_account, mod-memoserv.c:201)
+# MERGEDB of a file that contains accounts which still exist.  The merge
+# succeeds and the accounts go on working: carol logs in to bob's.  X3 used
+# to read freed memory at that login: the merge replaced the account's
+# record and freed the old one, name included, while MemoServ still kept
+# its per-account data under that name.
 %conf "NickServ" { "mondo_section" "NickServ"; }; => "NickServ" { "filename" "authserv-accounts.db"; "frequency" "30m"; };
 
 %include include/users.inc

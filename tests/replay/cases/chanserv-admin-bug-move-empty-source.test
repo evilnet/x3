@@ -1,7 +1,7 @@
 # MOVE of a registration whose source channel has nobody in it but ChanServ.
-# ChanServ leaves the source, UnlockChannel() frees it, and cmd_move then
-# reads the freed channel's name for the notice to opers.
-%xfail heap-use-after-free of the source channel's name after UnlockChannel() freed it (cmd_move, chanserv.c:3149)
+# ChanServ leaves the source, joins the target and tells the opers "#moved
+# moved to #again by alice."  X3 used to read the source channel's name for
+# that notice after the channel had been freed.
 
 %include include/users.inc
 

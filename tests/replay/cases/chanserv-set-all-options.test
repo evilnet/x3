@@ -1,8 +1,5 @@
 # ChanServ SET changing every option once, with a full listing afterwards and
-# a reset with SET DEFAULTS.  The first line has OpServ turn off the audit log
-# for SET (MODCMD X3.SET FLAGS +nolog): the bug recorded in
-# chanserv-set-bug-set-audit-uaf.test is in writing that log line, so with it
-# off SET can be used here.  What each option then does is in the other
+# a reset with SET DEFAULTS.  What each option then does is in the other
 # chanserv-set-* tests.
 #
 # set_shows names every option, and off_channel is 2 so that OffChannel exists.
@@ -13,7 +10,6 @@
 %include include/users.inc
 %include include/channel.inc
 
-%include include/set-nolog.inc
 
 # Text options.  Topic is another name for DefaultTopic.
 ABAAA P X3@x3.test :SET #test DefaultTopic Welcome

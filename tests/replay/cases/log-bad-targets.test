@@ -1,0 +1,10 @@
+# Log targets X3 cannot use are skipped: one with no colon ("file", a typo
+# for "file:NAME") and one whose type is longer than any real type.  X3 used
+# to crash on both while it read x3.conf.  It starts, logs to the target
+# that is left, and REOPEN works.
+
+%conf "*.*" "std:out"; => "*.*" ("std:out", "file", "a-type-name-that-is-longer-than-thirty-one-characters:x");
+
+%include include/users.inc
+
+ABAAA P O3@x3.test :REOPEN

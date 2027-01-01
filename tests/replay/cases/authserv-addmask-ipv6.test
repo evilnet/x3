@@ -1,0 +1,7 @@
+# AuthServ ADDMASK with no argument, from an IPv6 address: the mask is the
+# first three groups of the address as it is written.
+%include include/users.inc
+AB N sixer 1 1798805000 six 2001:db8:abcd:1:2:3:4:5 +i CABA24KvNAABAACAADAAEAAF ABAAD :Sixer
+ABAAD P AuthServ@x3.test :REGISTER sixer secretpw6 sixer@example.org
+ABAAD P AuthServ@x3.test :ADDMASK
+ABAAD P AuthServ@x3.test :ACCOUNTINFO

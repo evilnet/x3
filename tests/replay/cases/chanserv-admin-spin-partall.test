@@ -1,8 +1,7 @@
 # ChanServ SPIN landing on "partall": the spinner is parted from every
 # channel they are in.  With a server type below 7 that is one SVSPART per
-# channel; the test sets type 6 for that.  (With the default type 8 X3
-# writes an SVSJOIN straight to the uplink socket, which replay mode does
-# not have: see chanserv-admin-bug-spin-partall-replay.test.)
+# channel; the test sets type 6 for that.  (With the default type 8 it is
+# one SVSJOIN to channel 0: see chanserv-admin-bug-spin-partall-replay.test.)
 
 %conf "wheel" ( => "wheel" ("partall"); "wheel_unused" (
 %conf "type" "8"; => "type" "6";

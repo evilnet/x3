@@ -20,16 +20,17 @@
 <- Az AC ABAAA R alice 1798804830
 <- AzAAC O ABAAA :Account has been registered to you.
 <- AzAAC O ABAAA :Account alice has been granted root-level privileges.
-log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** alice@example.com
+log [12:00:35 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: REGISTER alice **** 
 -> ABAAB P AuthServ@x3.test :REGISTER bob secretpw2 bob@example.net
 <- Az AC ABAAB R bob 1798804835
 <- AzAAC O ABAAB :Account has been registered to you.
-log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** bob@example.net
+log [12:00:40 01/01/2027] (AuthServ:) [bob!bob@other.example.net:bob]: REGISTER bob **** 
 -> ABAAA C #test 1798804830
 -> ABAAA P X3@x3.test :REGISTER #test
 <- AzAAD J #test 1798804830
 <- Az M #test +tno AzAAD 1798804830
 <- AzAAD M #test +R 1798804830
+<- AzAAD O ABAAA :You now have ownership of #test.
 <- AzAAB O ABAAA :#test registered to alice by alice.
 log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGISTER
 -> ABAAB J #test 1798804830
@@ -43,19 +44,19 @@ log [12:00:50 01/01/2027] (X3:#test) [alice!alice@host.example.com:alice]: REGIS
 -> ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.com
 <- Az AC ABAAD R dave 1798804885
 <- AzAAC O ABAAD :Account has been registered to you.
-log [12:01:30 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** dave@example.com
+log [12:01:30 01/01/2027] (AuthServ:) [dave!dave@fourth.example.com:dave]: REGISTER dave **** 
 -> ABAAE P AuthServ@x3.test :REGISTER erin secretpw5 erin@example.net
 <- Az AC ABAAE R erin 1798804890
 <- AzAAC O ABAAE :Account has been registered to you.
-log [12:01:35 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** erin@example.net
+log [12:01:35 01/01/2027] (AuthServ:) [erin!erin@fifth.example.net:erin]: REGISTER erin **** 
 -> ABAAF P AuthServ@x3.test :REGISTER frank secretpw6 frank@example.org
 <- Az AC ABAAF R frank 1798804895
 <- AzAAC O ABAAF :Account has been registered to you.
-log [12:01:40 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** frank@example.org
+log [12:01:40 01/01/2027] (AuthServ:) [frank!frank@sixth.example.org:frank]: REGISTER frank **** 
 -> ABAAG P AuthServ@x3.test :REGISTER gina secretpw7 gina@example.com
 <- Az AC ABAAG R gina 1798804900
 <- AzAAC O ABAAG :Account has been registered to you.
-log [12:01:45 01/01/2027] (AuthServ:) [gina!gina@seventh.example.com:gina]: REGISTER gina **** gina@example.com
+log [12:01:45 01/01/2027] (AuthServ:) [gina!gina@seventh.example.com:gina]: REGISTER gina **** 
 -> ABAAD J #test 1798804830
 -> ABAAE J #test 1798804830
 -> ABAAF J #test 1798804830
@@ -140,7 +141,7 @@ log [14:03:35 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD off
 -> ABAAA P X3@x3.test :INFO #test
 <- AzAAD O ABAAA :Information About #test
 <- AzAAD O ABAAA :----------------------------------------
-<- AzAAD O ABAAA :Default Topic:       (null)
+<- AzAAD O ABAAA :Default Topic:       None
 <- AzAAD O ABAAA :Mode Lock:           +tn
 <- AzAAD O ABAAA :Record Visitors:     8
 <- AzAAD O ABAAA :Owner:               erin

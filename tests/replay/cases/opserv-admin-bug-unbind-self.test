@@ -1,8 +1,15 @@
 # UNBIND of the binding it is run through: "UNBIND O3 unbind" sent to O3.
-# The command replies "Unbound command unbind from O3." and X3 then reads
-# the freed binding to write the audit log entry.
-%xfail use after free of the command binding when UNBIND unbinds the binding it was run through (svccmd_invoke_argv, modcmd.c:830)
+# The command replies "Unbound command unbind from O3." and is written to
+# the audit log.  X3 used to read the freed binding to write that log entry.
+#
+# Before that, an alias that unbinds itself ("byebye" for "unbind O3
+# byebye") is refused, since the words of the alias are the words that are
+# logged; UNBIND itself removes it.
 
 %include include/users.inc
+ABAAA P O3@x3.test :BIND O3 byebye unbind O3 byebye
+ABAAA P O3@x3.test :BYEBYE
+ABAAA P O3@x3.test :UNBIND O3 byebye
+ABAAA P O3@x3.test :BYEBYE
 ABAAA P O3@x3.test :UNBIND O3 unbind
 ABAAA P O3@x3.test :STATS UPLINK

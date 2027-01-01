@@ -1,0 +1,10 @@
+# An alias whose expansion has more words than a command can take (200).
+# The words were written past the end of the argument array on the stack;
+# the expansion is refused, as is one longer than an IRC line.
+%include include/users.inc
+ABAAA P O3@x3.test :BIND O3 greet *modcmd.tell $1 Greetings from $2-
+ABAAA P O3@x3.test :GREET bob hello there
+ABAAA P O3@x3.test :GREET bob a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a
+ABAAA P O3@x3.test :BIND O3 thrice *modcmd.tell $1 $2- $2- $2-
+ABAAA P O3@x3.test :THRICE bob b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+ABAAA P O3@x3.test :THRICE bob once

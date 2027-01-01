@@ -31,13 +31,15 @@ ABAAA P X3@x3.test :INFO #test
 ABAAA J #moved 1798804915
 
 # MOVE to an existing channel.  alice is not in #carols, then in it without
-# a mode: refused both times.  Once carol voices alice the move is accepted;
-# alice is still not a channel operator there.
+# a mode, then voiced: refused all three times.  Once carol ops alice the
+# move is accepted.
 ABAAC C #carols 1798804900
 ABAAA P X3@x3.test :MOVE #moved #carols
 ABAAA J #carols 1798804900
 ABAAA P X3@x3.test :MOVE #moved #carols
 ABAAC M #carols +v ABAAA
+ABAAA P X3@x3.test :MOVE #moved #carols
+ABAAC M #carols +o ABAAA
 ABAAA P X3@x3.test :MOVE #moved #carols
 ABAAA P X3@x3.test :INFO #carols
 
