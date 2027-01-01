@@ -2156,7 +2156,7 @@ static SPAMSERV_FUNC(cmd_addtrust)
         return 0;
     }
 
-    if ((ta = dict_find(spamserv_trusted_accounts, argv[1], NULL))) {
+    if ((ta = dict_find(spamserv_trusted_accounts, hi->handle, NULL))) {
         if (ta->channel->used && (argc > 1)) {
             for (i=0; i < ta->channel->used; i++) {
                 if (!strcmp(ta->channel->list[i], argv[2])) {
@@ -2212,11 +2212,11 @@ static SPAMSERV_FUNC(cmd_oaddtrust)
         return 0;
     }
 
-    if ((ta = dict_find(spamserv_trusted_accounts, argv[1], NULL))) {
+    if ((ta = dict_find(spamserv_trusted_accounts, hi->handle, NULL))) {
         if (ta->channel->used && (argc > 1)) {
             for (i=0; i < ta->channel->used; i++) {
                 if (!strcmp(ta->channel->list[i], argv[2])) {
-                    ss_reply("SSMSG_ALREADY_TRUSTED", argv[1]);
+                    ss_reply("SSMSG_ALREADY_TRUSTED", hi->handle);
                     return 0;
                 }
             }
@@ -2226,9 +2226,9 @@ static SPAMSERV_FUNC(cmd_oaddtrust)
         string_list_append(ta->channel, strdup(argv[2]));
 
         if (global == 1)
-            ss_reply("SSMSG_ADDED_TRUSTED", argv[1]);
+            ss_reply("SSMSG_ADDED_TRUSTED", hi->handle);
         else
-            ss_reply("SSMSG_ADDED_TRUSTED_CHANNEL", argv[1], argv[2]);
+            ss_reply("SSMSG_ADDED_TRUSTED_CHANNEL", hi->handle, argv[2]);
 
         return 1;
     }

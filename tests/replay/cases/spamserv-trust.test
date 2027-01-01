@@ -62,11 +62,15 @@ ABAAA P SpamServ@x3.test :ODELTRUST *nobody #test
 ABAAA P SpamServ@x3.test :OADDTRUST *bob #nosuchchannel
 ABAAA P SpamServ@x3.test :ODELTRUST *bob #OperServ
 
-# An account trusted in one place and then added to another by account
-# name loses the first: bob is added to the global list, then to #test,
-# and is no longer on the global list.
+# An account can be trusted in several places: adding bob to #test, or
+# removing it again, leaves bob on the global list.
 ABAAA P SpamServ@x3.test :OADDTRUST *bob global
 ABAAA P SpamServ@x3.test :OADDTRUST *bob #test
+ABAAA P SpamServ@x3.test :LISTTRUST global
+ABAAA P SpamServ@x3.test :LISTTRUST #test
+ABAAD P SpamServ@x3.test :DELTRUST *bob #test
+ABAAA P SpamServ@x3.test :LISTTRUST global
+ABAAD P SpamServ@x3.test :ADDTRUST *bob #test
 ABAAA P SpamServ@x3.test :LISTTRUST global
 ABAAA P SpamServ@x3.test :LISTTRUST #test
 
