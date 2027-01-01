@@ -439,8 +439,8 @@
 "MODE" ("/msg $C MODE <#channel>",
         "Resets the modes in the channel to their default.",
         "$uSee Also:$u open, set");
-"MOVE" ("/msg $C MOVE <#channel> <destination>",
-        "Transfers a channel's registration to a different channel along with the settings and user/ban lists. All the restrictions that apply for the $bregister$b command apply to $bmove$b.",
+"MOVE" ("/msg $C MOVE <#channel> <destination> [FORCE]",
+        "Transfers a channel's registration to a different channel along with the settings and user/ban lists. This is a staff command: it needs security override ($bGOD ON$b). A destination on the do-not-register list is refused unless $bFORCE$b is added.",
         "$uSee Also:$u register, merge, unregister");
 "NETINFO" ("/msg $C NETINFO",
         "Displays some assorted pieces of information about network-wide $b$C$b statistics.",

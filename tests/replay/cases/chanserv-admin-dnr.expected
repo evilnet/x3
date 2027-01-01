@@ -96,7 +96,7 @@ log [12:02:35 01/01/2027] (X3:#bobs) [alice!alice@host.example.com:alice]: REGIS
 <- AzAAD O ABAAA :Security override has been disabled.
 log [12:02:40 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD OFF
 -> ABAAB P X3@x3.test :MOVE #bobs #sexy
-<- AzAAD O ABAAB :Only network staff may move #sexy.
+<- AzAAD O ABAAB :You must have security override (helping mode) on to use this command.
 -> ABAAA P X3@x3.test :GOD ON
 <- AzAAD O ABAAA :Security override has been enabled.
 log [12:02:50 01/01/2027] (X3:) [alice!alice@host.example.com:alice]: GOD ON

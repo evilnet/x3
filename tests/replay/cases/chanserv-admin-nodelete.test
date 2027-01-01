@@ -15,7 +15,8 @@ ABAAA P X3@x3.test :GOD ON
 ABAAA P X3@x3.test :SET #test NODELETE ON
 ABAAA P X3@x3.test :SEARCH PRINT FLAGS NODELETE
 
-# Each of these is refused, with security override on or off.
+# Each of these is refused, with security override on or off.  (Without
+# it MOVE is refused whatever the setting: it is a staff command.)
 ABAAA P X3@x3.test :UNREGISTER #test
 ABAAA P X3@x3.test :MOVE #test #elsewhere
 ABAAA P X3@x3.test :MERGE #test #target

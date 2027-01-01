@@ -170,25 +170,24 @@ log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND X3 SH
 <- AzAAD O ABAAB :kickban                  200 lamers                     1
 <- AzAAD O ABAAB :levels                     0 llist                      1
 <- AzAAD O ABAAB :mlist                      0 mode                     200
-<- AzAAD O ABAAB :move                       0 myaccess                   0
-<- AzAAD O ABAAB :names                      0 netinfo                    0
-<- AzAAD O ABAAB :note                       0 olist                      0
-<- AzAAD O ABAAB :op                       200 opchan                     1
-<- AzAAD O ABAAB :open                     200 peek                     200
-<- AzAAD O ABAAB :ping                       0 plist                      0
-<- AzAAD O ABAAB :register                   0 reply                      0
-<- AzAAD O ABAAB :roulette                   0 seen                       0
-<- AzAAD O ABAAB :set                      200 shoot                      0
-<- AzAAD O ABAAB :SHOWCOMMANDS               0 spin                       0
-<- AzAAD O ABAAB :staff                      0 topic                    200
-<- AzAAD O ABAAB :unban                    200 unbanall                 200
-<- AzAAD O ABAAB :unbanme                  200 unf                        0
-<- AzAAD O ABAAB :unregister                 0 up                         0
-<- AzAAD O ABAAB :upall                      0 users                      0
-<- AzAAD O ABAAB :uset                       1 version                    0
-<- AzAAD O ABAAB :voice                    200 wlist                      0
-<- AzAAD O ABAAB :wut                        0
-<- AzAAD O ABAAB :----------------------End (65 rows)-----------------------
+<- AzAAD O ABAAB :myaccess                   0 names                      0
+<- AzAAD O ABAAB :netinfo                    0 note                       0
+<- AzAAD O ABAAB :olist                      0 op                       200
+<- AzAAD O ABAAB :opchan                     1 open                     200
+<- AzAAD O ABAAB :peek                     200 ping                       0
+<- AzAAD O ABAAB :plist                      0 register                   0
+<- AzAAD O ABAAB :reply                      0 roulette                   0
+<- AzAAD O ABAAB :seen                       0 set                      200
+<- AzAAD O ABAAB :shoot                      0 SHOWCOMMANDS               0
+<- AzAAD O ABAAB :spin                       0 staff                      0
+<- AzAAD O ABAAB :topic                    200 unban                    200
+<- AzAAD O ABAAB :unbanall                 200 unbanme                  200
+<- AzAAD O ABAAB :unf                        0 unregister                 0
+<- AzAAD O ABAAB :up                         0 upall                      0
+<- AzAAD O ABAAB :users                      0 uset                       1
+<- AzAAD O ABAAB :version                    0 voice                    200
+<- AzAAD O ABAAB :wlist                      0 wut                        0
+<- AzAAD O ABAAB :----------------------End (64 rows)-----------------------
 -> ABAAA P X3@x3.test :SHOWCOMMANDS
 <- AzAAD O ABAAA :-------------------------------------------
 <- AzAAD O ABAAA :Command       OpServ Level ChanServ Access 
@@ -258,7 +257,6 @@ log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND X3 SH
 <- AzAAD O ABAAA :merge                    0             500
 <- AzAAD O ABAAA :mlist                    0               0
 <- AzAAD O ABAAA :mode                     0             200
-<- AzAAD O ABAAA :move                     0               0
 <- AzAAD O ABAAA :myaccess                 0               0
 <- AzAAD O ABAAA :names                    0               0
 <- AzAAD O ABAAA :netinfo                  0               0
@@ -300,7 +298,7 @@ log [12:02:55 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: BIND X3 SH
 <- AzAAD O ABAAA :wipeinfo                 0             300
 <- AzAAD O ABAAA :wlist                    0               0
 <- AzAAD O ABAAA :wut                      0               0
-<- AzAAD O ABAAA :-------------End (107 rows)----------------
+<- AzAAD O ABAAA :-------------End (106 rows)----------------
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.
 <- AzAAD M #test -Rz 1798804830
