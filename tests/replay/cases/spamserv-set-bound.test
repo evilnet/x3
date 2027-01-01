@@ -1,0 +1,29 @@
+# SpamServ options bound as commands of their own follow the rules of SET.
+
+%include include/spamserv-channel.inc
+AB N dave 1 1798804800 dave fourth.example.org +i B]AAAE ABAAD :Dave
+ABAAD P AuthServ@x3.test :REGISTER dave secretpw4 dave@example.org
+# bob is an op (200), dave a coowner (400).
+ABAAA P X3@x3.test :ADDUSER #test *bob 200
+ABAAA P X3@x3.test :ADDUSER #test *dave 400
+ABAAA P O3@x3.test :BIND SpamServ capsmin SpamServ.set\ capsmin
+ABAAA P O3@x3.test :BIND SpamServ advscan SpamServ.set\ advscan
+ABAAA P O3@x3.test :BIND SpamServ spamlimit SpamServ.set\ spamlimit
+
+# A coowner can show and change them.
+ABAAD P SpamServ@x3.test :CAPSMIN #test
+ABAAD P SpamServ@x3.test :CAPSMIN #test 7
+ABAAD P SpamServ@x3.test :ADVSCAN #test on
+ABAAD P SpamServ@x3.test :SPAMLIMIT #test 2
+
+# Refused: an op, someone not logged in, a channel without SpamServ.
+ABAAB P SpamServ@x3.test :CAPSMIN #test 9
+ABAAC P SpamServ@x3.test :ADVSCAN #test off
+ABAAB P SpamServ@x3.test :CAPSMIN #OperServ 9
+ABAAB P SpamServ@x3.test :SPAMLIMIT #OperServ 3
+
+# SET shows what the coowner set, and still changes it.
+ABAAD P SpamServ@x3.test :SET #test CAPSMIN
+ABAAD P SpamServ@x3.test :SET #test ADVSCAN
+ABAAD P SpamServ@x3.test :SET #test SPAMLIMIT
+ABAAD P SpamServ@x3.test :SET #test CAPSMIN 8
