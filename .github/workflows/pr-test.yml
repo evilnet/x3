@@ -4,9 +4,10 @@ name: Integration tests
 # push to master:
 #
 # - testnet: builds X3 and runs the evilnet/testnet integration suite against
-#   it: a real nefarious ircd with this X3 linked to it, once built normally
-#   and once under AddressSanitizer.  The harness, the tests and the workflow
-#   itself live in evilnet/testnet.
+#   it: a real nefarious ircd with this X3 linked to it, once built normally,
+#   once under AddressSanitizer, and once (also under AddressSanitizer) with
+#   a Keycloak beside it that X3 checks logins against.  The harness, the
+#   tests and the workflow itself live in evilnet/testnet.
 # - replay: runs tests/replay: X3 alone, driven by scripted uplink lines and a
 #   scripted clock, under AddressSanitizer with leak checking.
 #
