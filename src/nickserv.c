@@ -401,7 +401,9 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_KC_LEVEL_REJECTED", "The account server refused the level change for $b%s$b; check the account and its Keycloak binding." },
     { "NSMSG_KC_LEVEL_GONE", "Account $b%s$b was removed or rebound while the account server was being updated; no OpServ level was set in X3." },
     { "NSMSG_KC_UNBOUND_SAME", "Account $b%s$b is not bound to a Keycloak user, and its level is already %u; nothing was changed." },
-    { "NSMSG_IDENTITY_ELSEWHERE", "Keycloak user $b%s$b (id %s) logged in, but account $b%s$b already holds that id (was the user renamed in Keycloak?): no account was created for the new name. Rename the user back in Keycloak." },
+    { "NSMSG_IDENTITY_RENAMED", "Account $b%s$b is now $b%s$b: its Keycloak user (id %s) was renamed." },
+    { "NSMSG_IDENTITY_RENAME_TAKEN", "The Keycloak user of account $b%s$b was renamed to $b%s$b (id %s), but another account already has that name: login refused." },
+    { "NSMSG_IDENTITY_RENAME_BADNAME", "The Keycloak user of account $b%s$b was renamed to $b%s$b (id %s), a name X3 does not allow: login refused." },
     { "NSMSG_KC_ID_ELSEWHERE", "Your login is already linked to another account here; ask a network operator." },
     { "NSMSG_KC_RENAME_REFUSED", "Accounts cannot be renamed while X3 uses Keycloak." },
     { "NSMSG_KC_UNREGISTER_OFF", "Accounts are removed by network staff, not with this command." },
@@ -765,13 +767,12 @@ handle_kcid_forget_replaced(struct handle_info *hi)
     }
 }
 
-#ifdef WITH_KEYCLOAK
 /* Handles by Keycloak user: struct handle_info_list*, keyed by the UUID the
  * stored compact id stands for (dict keys compare without case, and a
- * compact id is case-sensitive; a UUID in hex is not).  Auto-create
- * refuses an id another handle holds (kcid_other_holder()), but a kc_id
- * is still not unique across handles: a database can carry shared ones
- * (loaded from before that check, an adopted id, MERGEDB), so an
+ * compact id is case-sensitive; a UUID in hex is not).  A login finds
+ * its handle here when the user was renamed in Keycloak
+ * (nickserv_kcid_follow_rename()).  A kc_id is not unique across handles:
+ * a database can carry shared ones (an adopted id, MERGEDB), so an
  * unregister must not delete a Keycloak user another handle still holds.
  * Kept up to date by handle_kcid_set(), through which every change of a
  * handle's kc_id goes (db load, adopt, auto-create, reset), and
@@ -840,7 +841,6 @@ kcid_other_holder(const char *kcid, const struct handle_info *except)
             return hil->list[i];
     return NULL;
 }
-#endif /* WITH_KEYCLOAK */
 
 /* Sets (id: a string to copy) or clears (NULL) the handle's Keycloak id.
  * Every change of hi->kc_id goes through here. */
@@ -849,14 +849,10 @@ handle_kcid_set(struct handle_info *hi, const char *id)
 {
     char *old = hi->kc_id;
 
-#ifdef WITH_KEYCLOAK
     kcid_index_del(hi);
-#endif
     hi->kc_id = id ? strdup(id) : NULL;
     free(old);
-#ifdef WITH_KEYCLOAK
     kcid_index_add(hi);
-#endif
 }
 
 static void
@@ -2837,16 +2833,80 @@ nickserv_new_owner_masks(struct handle_info *hi, struct userNode *owner,
         string_list_append(hi->masks, canonicalize_hostmask(mask));
 }
 
-static NICKSERV_FUNC(cmd_rename_handle)
+/* Gives hi the name new_handle, which no handle has: the handle
+ * dictionary, the rename hooks, and the sync log when it is on.
+ * tell_ircd: the servers are told the new name for each session logged in
+ * to it.  Returns the old name, for the caller to free. */
+static char *
+nickserv_rename_handle(struct handle_info *hi, const char *new_handle, int tell_ircd)
 {
-    struct handle_info *hi;
     struct userNode *uNode;
     char *old_handle;
     unsigned int nn;
 
+    dict_remove2(nickserv_handle_dict, old_handle = hi->handle, 1);
+    hi->handle = strdup(new_handle);
+    dict_insert(nickserv_handle_dict, hi->handle, hi);
+    for (nn=0; nn<rf_list_used; nn++)
+        rf_list[nn](hi, old_handle, rf_list_extra[nn]);
+    if (tell_ircd)
+        for (uNode = hi->users; uNode; uNode = uNode->next_authed)
+            irc_rename(uNode, hi->handle);
+    if (nickserv_conf.sync_log)
+        SyncLog("RENAME %s %s", old_handle, hi->handle);
+    return old_handle;
+}
+
+/* A login under `name` carries Keycloak id `kcid`.  The id says whose
+ * account it is, not the name: when a handle under another name holds the
+ * id, the user was renamed in Keycloak, and the handle takes the new
+ * name.  who: the user's nick, or what stands for it, for the log.
+ * Returns 0 when there was nothing to follow (no id, nobody holds it, or
+ * the handle called name does), 1 when a handle was renamed to name, and
+ * -1 when the login must be refused: another handle already has the name
+ * (it is not this user's, and is left alone), or X3 does not allow the
+ * name.  Logged and told to opers here. */
+static int
+nickserv_kcid_follow_rename(const char *name, const char *kcid, const char *who)
+{
+    struct handle_info *byname, *holder;
+    char *old_handle;
+
+    if (!name || !kcid || !*kcid)
+        return 0;
+    byname = dict_find(nickserv_handle_dict, name, NULL);
+    if (byname && byname->kc_id && !strcmp(byname->kc_id, kcid))
+        return 0;
+    if (!(holder = kcid_other_holder(kcid, byname)))
+        return 0;
+    if (byname || !is_valid_handle(name) || strchr(name, '<') || strchr(name, '>')
+        || strlen(name) > NICKSERV_HANDLE_LEN) {
+        log_module(NS_LOG, LOG_WARNING, "%s: Keycloak user %s (id %s) was renamed from %s, but %s; login refused.",
+                   who, name, kcid, holder->handle,
+                   byname ? "another account already has the new name" : "X3 does not allow the new name");
+        if (identity_notice_allowed())
+            global_message_args(MESSAGE_RECIPIENT_OPERS,
+                                byname ? "NSMSG_IDENTITY_RENAME_TAKEN" : "NSMSG_IDENTITY_RENAME_BADNAME",
+                                holder->handle, name, kcid);
+        return -1;
+    }
+    old_handle = nickserv_rename_handle(holder, name, 1);
+    log_module(NS_LOG, LOG_INFO, "%s: Keycloak user %s (id %s) was renamed from %s; the account follows.",
+               who, name, kcid, old_handle);
+    global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_RENAMED", old_handle, name, kcid);
+    free(old_handle);
+    return 1;
+}
+
+static NICKSERV_FUNC(cmd_rename_handle)
+{
+    struct handle_info *hi;
+    char *old_handle;
+
 #ifdef WITH_KEYCLOAK
     /* The Keycloak user keeps its name: a renamed handle would no longer
-     * match it. */
+     * match it.  (A rename made in Keycloak is followed at the user's next
+     * login: nickserv_kcid_follow_rename().) */
     if (nickserv_conf.keycloak_enable) {
         reply("NSMSG_KC_RENAME_REFUSED");
         return 0;
@@ -2880,18 +2940,7 @@ static NICKSERV_FUNC(cmd_rename_handle)
     }
 #endif
 
-    dict_remove2(nickserv_handle_dict, old_handle = hi->handle, 1);
-    hi->handle = strdup(argv[2]);
-    dict_insert(nickserv_handle_dict, hi->handle, hi);
-    for (nn=0; nn<rf_list_used; nn++)
-        rf_list[nn](hi, old_handle, rf_list_extra[nn]);
-
-    if (nickserv_conf.sync_log) {
-        for (uNode = hi->users; uNode; uNode = uNode->next_authed)
-            irc_rename(uNode, hi->handle);
-
-        SyncLog("RENAME %s %s", old_handle, hi->handle);
-    }
+    old_handle = nickserv_rename_handle(hi, argv[2], nickserv_conf.sync_log);
 
     reply("NSMSG_HANDLE_CHANGED", old_handle, hi->handle);
     global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_ACCOUNT_RENAMED",
@@ -3180,11 +3229,8 @@ nickserv_kc_refresh_email(struct handle_info *hi, const char *email)
  * refuses one whose address it cannot read.  Nobody is logged in here.
  *
  * Nor is a handle made for a Keycloak user another handle is already bound
- * to: that is a user renamed in Keycloak, logging in under the new name,
- * and a second handle would strand the first one's data under the old
- * name.  Logged, told to opers (as the id refusals are, under their limit),
- * and refused; the holder keeps the id.  X3 cannot follow a rename made in
- * Keycloak yet: an oper renames the user back there.
+ * to: that is a user renamed in Keycloak, and the callers rename that
+ * handle instead (nickserv_kcid_follow_rename()).
  *
  * Returns the handle, or NULL with *refusal (if given) set to the AuthServ
  * reply for the refusal; the refusal is logged here, once, naming who
@@ -3194,23 +3240,17 @@ nickserv_kc_autocreate(const char *name, const char *kcid, const char *email,
                        struct userNode *owner, const char *owner_userhost,
                        const char *who, const char **refusal)
 {
-    struct handle_info *hi, *other;
+    struct handle_info *hi;
 
     if (refusal)
         *refusal = NULL;
+    /* Callers check all of this, and follow a rename first
+     * (nickserv_kcid_follow_rename()): never create twice, and never a
+     * second handle for a Keycloak user that has one. */
     if (!nickserv_conf.keycloak_enable || !nickserv_conf.keycloak_autocreate
-        || !name || !kcid || !*kcid || dict_find(nickserv_handle_dict, name, NULL))
-        return NULL;            /* callers check all of this; never create twice */
-    if ((other = kcid_other_holder(kcid, NULL))) {
-        log_module(NS_LOG, LOG_WARNING, "%s: Keycloak account %s (id %s) is already bound to account %s; no handle created for it (a user renamed in Keycloak?).",
-                   who, name, kcid, other->handle);
-        if (identity_notice_allowed())
-            global_message_args(MESSAGE_RECIPIENT_OPERS, "NSMSG_IDENTITY_ELSEWHERE",
-                                name, kcid, other->handle);
-        if (refusal)
-            *refusal = "NSMSG_KC_ID_ELSEWHERE";
+        || !name || !kcid || !*kcid || dict_find(nickserv_handle_dict, name, NULL)
+        || kcid_other_holder(kcid, NULL))
         return NULL;
-    }
     if (!is_valid_handle(name) || strchr(name, '<') || strchr(name, '>')) {
         log_module(NS_LOG, LOG_WARNING, "%s: Keycloak account %s (id %s) has a name X3 does not allow for an account; no handle created.",
                    who, name, kcid);
@@ -3320,6 +3360,9 @@ loc_auth_kc_accepted(struct loc_pending *lp, const char *kcid, const char *email
     struct handle_info *hi;
     enum kcid_verdict verdict;
 
+    /* A user renamed in Keycloak: the account follows. */
+    if (nickserv_kcid_follow_rename(lp->handle, kcid, LOC_WHO) < 0)
+        return NULL;
     /* No handle (any more, or yet): Keycloak has just confirmed the
      * account, so with keycloak_autocreate it is made now, bound to kcid
      * (the id decision below then passes).  A second login for the same
@@ -3596,6 +3639,12 @@ auth_finish(struct userNode *user, struct userNode *bot, const char *handle,
                 return "NOTSETUP";
             return NULL;
         }
+    }
+    /* A user renamed in Keycloak: the account follows. */
+    if (kc_mode && res == X3KC_OK && kcid
+        && nickserv_kcid_follow_rename(handle, kcid, user->nick) < 0) {
+        send_message(user, bot, "NSMSG_KC_ID_ELSEWHERE");
+        return NULL;
     }
 #else
     (void)kcid;
@@ -7498,10 +7547,21 @@ stamp_lookup_done(enum x3kc_result res, const char *kcid, const char *email, voi
             safestrncpy(stamp, sp->account, sizeof(stamp));
         handle_account(user, stamp);
         break;
-    case X3KC_STAMP_CREATE:
-        if ((hi = nickserv_kc_autocreate(sp->account, kcid, email, user, NULL, user->nick, NULL)))
+    case X3KC_STAMP_CREATE: {
+        /* A user renamed in Keycloak: the account follows, and nothing
+         * is created. */
+        int followed = nickserv_kcid_follow_rename(sp->account, kcid, user->nick);
+
+        if (followed > 0)
+            hi = dict_find(nickserv_handle_dict, sp->account, NULL);
+        else if (!followed)
+            hi = nickserv_kc_autocreate(sp->account, kcid, email, user, NULL, user->nick, NULL);
+        else
+            hi = NULL;
+        if (hi)
             set_user_handle_info(user, hi, 0);
         break;
+    }
     }
     stamp_pending_free(sp);
 }
@@ -7700,6 +7760,16 @@ handle_account(struct userNode *user, const char *stamp)
         timestamp = strtol(colon+1, NULL, 10);
     }
     hi = dict_find(nickserv_handle_dict, stamp, NULL);
+    /* A user renamed in Keycloak: the handle that holds the announced id
+     * takes the announced name. */
+    if (wire_id[0]) {
+        int followed = nickserv_kcid_follow_rename(stamp, wire_id, user->nick);
+
+        if (followed < 0)
+            return;
+        if (followed > 0)
+            hi = dict_find(nickserv_handle_dict, stamp, NULL);
+    }
     /* The identity first: a stored Keycloak id that differs from the
      * announced one is a recreated account under the same name, and the
      * handle starts over -- unless the id is one the handle had before an
@@ -8482,11 +8552,9 @@ nickserv_db_cleanup(UNUSED_ARG(void* extra))
     userList_clean(&curr_helpers);
     policer_params_delete(nickserv_conf.auth_policer_params);
     dict_delete(nickserv_handle_dict);
-#ifdef WITH_KEYCLOAK
     /* After the handles, which leave it as they are freed. */
     dict_delete(nickserv_kcid_dict);
     nickserv_kcid_dict = NULL;
-#endif
     dict_delete(nickserv_nick_dict);
     dict_delete(nickserv_opt_dict);
     dict_delete(nickserv_allow_auth_dict);
@@ -8577,12 +8645,10 @@ init_nickserv(const char *nick)
 
     dict_set_free_keys(nickserv_email_dict, free);
     dict_set_free_data(nickserv_email_dict, nickserv_free_email_addr);
-#ifdef WITH_KEYCLOAK
     /* (Before any handle is read: every kc_id goes in as it is set.) */
     nickserv_kcid_dict = dict_new();
     dict_set_free_keys(nickserv_kcid_dict, free);
     dict_set_free_data(nickserv_kcid_dict, nickserv_free_email_addr);
-#endif
 
     nickserv_module = module_register("NickServ", NS_LOG, "nickserv.help", NULL);
 /* Removed qualified_host as default requirement for AUTH, REGISTER, PASS, etc. nets 

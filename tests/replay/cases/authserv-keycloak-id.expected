@@ -191,6 +191,61 @@ log [12:03:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USER
 <- AzAAC O ABAAA :Channel(s): None
 <- AzAAC O ABAAA :Current nickname(s): gina
 <- AzAAC O ABAAA :----------End of Account Info-----------
-log [12:03:00 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+log [12:03:05 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *bob
+-> AB N henry 1 1798805400 henry ninth.example.com +i B]AAAI ABAAH :Henry
+<- AzAAB O ABAAA :New user count record: 13
+-> AB AC ABAAH R robert 1798805400 BBBBBBBBBBBBBBBBBBBBBA
+<- Az AC ABAAG M robert
+log info: henry: Keycloak user robert (id BBBBBBBBBBBBBBBBBBBBBA) was renamed from bob; the account follows.
+<- AzAAB O ABAAA :Account bob is now robert: its Keycloak user (id BBBBBBBBBBBBBBBBBBBBBA) was renamed.
+<- AzAAC O ABAAG :Warning: henry (henry@ninth.example.com) authed to your account.
+-> ABAAA P AuthServ@x3.test :USERINFO henry
+<- AzAAC O ABAAA :henry is authenticated to account robert.
+log [12:03:20 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO henry
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *robert
+<- AzAAC O ABAAA :Account Information for robert
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:02:55 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Keycloak ID: BBBBBBBBBBBBBBBBBBBBBA
+<- AzAAC O ABAAA :Previous Keycloak IDs (replaced by a reset, newest first): AAAAAAAAAAAAAAAAAAAAAA a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): henry gina
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:25 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *robert
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+<- AzAAC O ABAAA :Account bob has not been registered.
+-> AB N ivy 1 1798805500 ivy tenth.example.com +i B]AAAJ ABAAI :Ivy
+-> AB AC ABAAI R alice 1798805500 BBBBBBBBBBBBBBBBBBBBBA
+log warning: ivy: Keycloak user alice (id BBBBBBBBBBBBBBBBBBBBBA) was renamed from robert, but another account already has the new name; login refused.
+<- AzAAB O ABAAA :The Keycloak user of account robert was renamed to alice (id BBBBBBBBBBBBBBBBBBBBBA), but another account already has that name: login refused.
+-> ABAAA P AuthServ@x3.test :USERINFO ivy
+<- AzAAC O ABAAA :ivy is not authenticated to any account.
+log [12:03:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: USERINFO ivy
+-> ABAAA P AuthServ@x3.test :ACCOUNTINFO *robert
+<- AzAAC O ABAAA :Account Information for robert
+<- AzAAC O ABAAA :----------------------------------------
+<- AzAAC O ABAAA :Registered on: Fri Jan  1 12:02:55 2027
+<- AzAAC O ABAAA :Last seen: Right now!
+<- AzAAC O ABAAA :Infoline: None
+<- AzAAC O ABAAA :Karma: 0
+<- AzAAC O ABAAA :Flags: +c
+<- AzAAC O ABAAA :Keycloak ID: BBBBBBBBBBBBBBBBBBBBBA
+<- AzAAC O ABAAA :Previous Keycloak IDs (replaced by a reset, newest first): AAAAAAAAAAAAAAAAAAAAAA a6e4EJ2tEdGAtADAT9QwyA
+<- AzAAC O ABAAA :Last quit hostmask: Unknown
+<- AzAAC O ABAAA :Hostmask(s): *@*
+<- AzAAC O ABAAA :Client Certificate Fingerprints(s): None
+<- AzAAC O ABAAA :Ignore(s): None
+<- AzAAC O ABAAA :Channel(s): None
+<- AzAAC O ABAAA :Current nickname(s): henry gina
+<- AzAAC O ABAAA :----------End of Account Info-----------
+log [12:03:45 01/01/2027] (AuthServ:) [alice!alice@host.example.com:alice]: ACCOUNTINFO *robert
 log info: Wrote MemoServ database to disk.
 log info: Wrote mondo database to disk.

@@ -51,3 +51,19 @@ AB N gina 1 1798805300 gina eighth.example.com +i B]AAAH ABAAG :Gina
 AB AC ABAAG R bob 1798804835 BBBBBBBBBBBBBBBBBBBBBA
 ABAAA P AuthServ@x3.test :USERINFO gina
 ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# A login under another name that carries the account's id: the user was
+# renamed in Keycloak, and the account follows.  gina's session is told the
+# new name, and nothing is created or replaced.
+AB N henry 1 1798805400 henry ninth.example.com +i B]AAAI ABAAH :Henry
+AB AC ABAAH R robert 1798805400 BBBBBBBBBBBBBBBBBBBBBA
+ABAAA P AuthServ@x3.test :USERINFO henry
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *robert
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# The new name is another account's: refused, and both accounts are left
+# as they are.
+AB N ivy 1 1798805500 ivy tenth.example.com +i B]AAAJ ABAAI :Ivy
+AB AC ABAAI R alice 1798805500 BBBBBBBBBBBBBBBBBBBBBA
+ABAAA P AuthServ@x3.test :USERINFO ivy
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *robert

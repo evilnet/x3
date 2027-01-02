@@ -51,10 +51,12 @@ Before the day
   DNS lookup stalls, logins fail at keycloak_timeout (and on a libcurl
   older than 7.87.0, which X3 warns about at start-up, the stalled lookup
   also holds X3 up); pin it in /etc/hosts if in doubt.
-- X3 does not follow a rename made in Keycloak yet: avoid renames.  A
-  renamed user's login under the new name is refused (X3 makes no second
-  account for a Keycloak user another account is bound to) and opers are
-  told; rename the user back in Keycloak.
+- A user renamed in Keycloak keeps the X3 account: the first login under
+  the new name renames the account too.  With keycloak_autocreate off
+  that only happens for logins a server announces with the id; a password login
+  under a name X3 does not know is refused before Keycloak is asked.  If
+  another account already has the new name, the login is refused and
+  opers are told.
 
 The switch
 ----------
