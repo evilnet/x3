@@ -245,15 +245,22 @@
         "default_style" "n"; // can be: n = normal, c = clean, or a = advanced.
 
 
-        // Keycloak identity: the ircd announces each login's Keycloak user id
-        // and the handle binds to it.  With keycloak_id_reset on, a login under
-        // a bound name that carries a DIFFERENT id (the user was recreated in
-        // Keycloak) resets the handle's data; off (the default), the mismatch
-        // is logged and told to opers and the login is refused; once an oper
-        // REBINDs the account, the user logs in after reconnecting (the
-        // refused connection keeps the account at the ircd and cannot log
-        // in again).  A suspended account is never reset: that login is
-        // refused and reported too.
+        // Keycloak identity: each login carries its Keycloak user's id, from
+        // the ircd that made it or from X3's own Keycloak login (keycloak_enable
+        // below).  Keycloak says who a user is and X3 follows it:
+        // - an account with no id stored takes the id of the first login
+        //   under its name that goes through;
+        // - a login with the stored id is the same user;
+        // - a login with a DIFFERENT id means the Keycloak user of that name
+        //   was deleted and made again: the account is deleted and made
+        //   again too (its channel access, memos, registered nicks and the
+        //   rest go), and opers are told.
+        // A login a server announces without an id is accepted as before.
+        //
+        // Work in Keycloak that gives EVERY user a new id (a realm made
+        // again, a user federation removed and imported again) would
+        // replace every account at its next login: keep a copy of x3.db
+        // before such work.
         //
         // Deploy order: nefarious 8f420128 or later on every server that
         // does local (Keycloak) SASL first, then this X3.  X3 refuses a
@@ -265,7 +272,6 @@
         // they persisted carry that time too, and a burst replays it: those
         // that also carry the id the account is bound to pass, those
         // without an id are refused until the user reconnects.
-        "keycloak_id_reset" "%X3_KC_ID_RESET%";
 
         // LDAP configuration
         // Uses inetOrgAnonAccount schema (x3/tools/ldap/inetorganon.schema)
@@ -287,6 +293,30 @@
         "ldap_field_oslevel" "%X3_LDAP_FIELD_OSLEVEL%";
         "ldap_filter" "%X3_LDAP_FILTER%";
         "ldap_timeout" "%X3_LDAP_TIMEOUT%";
+
+        // Keycloak configuration (logins only: account management happens
+        // on Keycloak's own pages).  Needs a build with Keycloak support;
+        // keycloak_enable and ldap_enable may not both be on, and with
+        // keycloak_enable on, keycloak_url, keycloak_realm,
+        // keycloak_client_id, keycloak_client_secret and
+        // keycloak_account_url must be set.  x3.conf.example describes
+        // every key.  Empty strings mean the key is unset (an empty
+        // sasl_announce: on exactly when keycloak_enable is).
+        "keycloak_enable" "%X3_KEYCLOAK_ENABLE%";
+        "keycloak_url" "%X3_KEYCLOAK_URL%";
+        "keycloak_realm" "%X3_KEYCLOAK_REALM%";
+        "keycloak_client_id" "%X3_KEYCLOAK_CLIENT_ID%";
+        "keycloak_client_secret" "%X3_KEYCLOAK_CLIENT_SECRET%";
+        "keycloak_autocreate" "%X3_KEYCLOAK_AUTOCREATE%";
+        "keycloak_writeback" "%X3_KEYCLOAK_WRITEBACK%";
+        "keycloak_account_url" "%X3_KEYCLOAK_ACCOUNT_URL%";
+        "keycloak_register_url" "%X3_KEYCLOAK_REGISTER_URL%";
+        "keycloak_oper_group" "%X3_KEYCLOAK_OPER_GROUP%";
+        "keycloak_oper_group_level" "%X3_KEYCLOAK_OPER_GROUP_LEVEL%";
+        "keycloak_field_oslevel" "%X3_KEYCLOAK_FIELD_OSLEVEL%";
+        "keycloak_timeout" "%X3_KEYCLOAK_TIMEOUT%";
+        "keycloak_max_pending" "%X3_KEYCLOAK_MAX_PENDING%";
+        "sasl_announce" "%X3_SASL_ANNOUNCE%";
 
     };
 

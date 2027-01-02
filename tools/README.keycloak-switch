@@ -1,0 +1,83 @@
+Switching X3 from LDAP to its Keycloak login backend
+====================================================
+
+How accounts and Keycloak users meet
+------------------------------------
+Every X3 account ("handle") carries the id of its Keycloak user (the
+"kc_id" entry in x3.db).  Accounts made before the switch have none.
+Nothing has to be done about that beforehand:
+
+- An account with no id takes the id of the first Keycloak login under
+  its name that goes through.
+- A login with the stored id is the same user.
+- A login with a different id means the Keycloak user of that name was
+  deleted and made again.  The account is deleted and made again too: its
+  channel access, memos, registered nicks and the rest go, and opers are
+  told.
+
+Two things follow from that:
+
+- The Keycloak users must be the same people as X3's accounts of the same
+  names (a realm filled from the LDAP X3 used).  Whoever holds a name in
+  Keycloak gets the X3 account of that name at the first login.
+- Work in Keycloak that gives every user a new id (a realm made again, a
+  user federation removed and imported again) replaces every account at
+  its next login.  Keep a copy of x3.db before such work; putting the
+  copy back, with X3 stopped, is the only way to undo it.
+
+Before the day
+--------------
+- Keycloak: X3's own confidential client (direct access grants, the email
+  and profile scopes, a service account with realm-management
+  manage-users), and NO pairwise subject mapper on it: X3 takes the ID
+  token's "sub" as the user's id.  keycloak_url should be https: X3 reads
+  the id and the name from the token without checking its signature and
+  trusts them because they came over that connection.
+- A second factor (OTP): IRC cannot send one.  Keycloak's built-in
+  direct grant flow asks for the OTP code of every user who has one set
+  up and answers a login without it like a wrong password, so such
+  users could not log in through AUTH, login-on-connect or SASL PLAIN,
+  and each try would count as a failed login.  Give X3's client a
+  direct grant flow without the "Direct Grant - Conditional OTP" step:
+  copy the built-in flow, remove that step, and choose the copy under
+  Clients > X3's client > Advanced > Authentication flow overrides >
+  Direct grant flow.  Logins on the web use the browser flow and keep
+  their OTP.  Check it before the day: a test user with OTP set up must
+  be able to AUTH with the password alone.
+- keycloak_timeout below the LOC_TIMEOUT the legacy servers really run
+  with (3 seconds by default; check their ircd.conf), or their users see
+  a failed login before X3's answer arrives.
+- The Keycloak host's name must resolve reliably from X3's host: while a
+  DNS lookup stalls, logins fail at keycloak_timeout (and on a libcurl
+  older than 7.87.0, which X3 warns about at start-up, the stalled lookup
+  also holds X3 up); pin it in /etc/hosts if in doubt.
+- A user renamed in Keycloak keeps the X3 account: the first login under
+  the new name renames the account too.  With keycloak_autocreate off
+  that only happens for logins a server announces with the id; a password login
+  under a name X3 does not know is refused before Keycloak is asked.  If
+  another account already has the new name, the login is refused and
+  opers are told.
+
+The switch
+----------
+1. Stop X3.
+2. Copy x3.db, keeping its owner and mode, and keep the copy:
+   cp -p x3.db x3.db.before-keycloak (as root, or as the user X3 runs as).
+3. In x3.conf: ldap_enable 0, keycloak_enable 1 and the keycloak_* keys,
+   keycloak_writeback 0 for the first start (with it on, the first
+   expiry pass deletes the Keycloak users of every account that expired
+   meanwhile).
+4. Start the new build.  In its log, look for "Keycloak logins on".
+5. Once logins work and the expiry pass has run, turn keycloak_writeback
+   on if X3 should delete Keycloak users and write oper levels (rehash).
+
+Going back (rollback)
+---------------------
+1. Stop X3.
+2. Put the copy of x3.db from step 2 back, with its owner and mode.
+3. Restore the LDAP configuration: ldap_enable 1 and its keys,
+   keycloak_enable 0.
+4. Start the previous build (or this one: with keycloak_enable 0 it runs
+   as before).  Accounts made in Keycloak mode since the switch exist only
+   in the x3.db that was replaced; anything users changed meanwhile in X3
+   is lost with it.

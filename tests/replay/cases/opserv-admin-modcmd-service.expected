@@ -47,7 +47,7 @@ log [12:01:05 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service AD
 <- AzAAA O ABAAA :----------------------------------
 <- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
 <- AzAAA O ABAAA :----------------------------------
-<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :AuthServ       36      no        
 <- AzAAA O ABAAA :  Global        8      no        
 <- AzAAA O ABAAA : HelpBot        0      no        
 <- AzAAA O ABAAA :MemoServ        0      no        
@@ -131,7 +131,7 @@ log [12:03:10 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service RE
 <- AzAAA O ABAAA :----------------------------------
 <- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
 <- AzAAA O ABAAA :----------------------------------
-<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :AuthServ       36      no        
 <- AzAAA O ABAAA :  Global        8      no        
 <- AzAAA O ABAAA :  Helper        2      no        
 <- AzAAA O ABAAA :MemoServ        0      no        
@@ -150,7 +150,7 @@ log [12:03:30 01/01/2027] (O3:) [alice!alice@host.example.com:alice]: service RE
 <- AzAAA O ABAAA :----------------------------------
 <- AzAAA O ABAAA : Service Commands Priv'd? Trigger 
 <- AzAAA O ABAAA :----------------------------------
-<- AzAAA O ABAAA :AuthServ       37      no        
+<- AzAAA O ABAAA :AuthServ       36      no        
 <- AzAAA O ABAAA :  Global        8      no        
 <- AzAAA O ABAAA :MemoServ        0      no        
 <- AzAAA O ABAAA :      O3      167     yes       ?

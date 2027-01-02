@@ -129,6 +129,12 @@ unsigned int ldap_check_auth( const char *account, const char *pass)
    if(!nickserv_conf.ldap_enable)
      return LDAP_OTHER;
 
+   /* A simple bind with a DN and no password is an unauthenticated bind,
+    * which a directory that allows them answers with success: never a
+    * password check. */
+   if(!pass || !*pass)
+     return LDAP_INVALID_CREDENTIALS;
+
    memset(buff, 0, MAXLEN);
    snprintf(buff, sizeof(buff)-1, nickserv_conf.ldap_dn_fmt /*"uid=%s,ou=Users,dc=afternet,dc=org"*/, account);
    admin_bind = false;

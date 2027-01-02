@@ -1,0 +1,69 @@
+# The Keycloak user id an account is bound to, as logins announced by the
+# ircd carry it (AC R account timestamp id): the first login gives the
+# account its id, a login with the same id is the same user, and a login
+# with a different id means the Keycloak user was deleted and made again,
+# so the account is deleted and made again too.
+
+%include include/users.inc
+
+# Something of bob's that a replaced account must not keep: a certificate
+# fingerprint and access in a channel.
+ABAAB P AuthServ@x3.test :ADDCERTFP 0123456789abcdef0123456789abcdef01234567
+ABAAB C #bobs 1798804900
+ABAAB P X3@x3.test :REGISTER #bobs
+ABAAB P X3@x3.test :USERS #bobs
+
+# No id stored yet: carol's login as bob gives the account its id.
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+AB AC ABAAC R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
+ABAAA P AuthServ@x3.test :USERINFO carol
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# The same id again: dave is the same user.
+AB N dave 1 1798805000 dave fourth.example.org +i B]AAAE ABAAD :Dave
+AB AC ABAAD R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
+ABAAA P AuthServ@x3.test :USERINFO dave
+
+# A different id: the account starts over for erin.  Opers are told, the
+# sessions of the previous owner are no longer logged in, and the
+# fingerprint and the channel access are gone.
+AB N erin 1 1798805100 erin sixth.example.com +i B]AAAF ABAAE :Erin
+AB AC ABAAE R bob 1798804835 AAAAAAAAAAAAAAAAAAAAAA
+ABAAA P AuthServ@x3.test :USERINFO erin
+ABAAA P AuthServ@x3.test :USERINFO bob
+ABAAA P AuthServ@x3.test :USERINFO carol
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+ABAAA P X3@x3.test :USERS #bobs
+ABAAA P O3@x3.test :CHANINFO #bobs
+
+# A connection still carrying the id the account had before is the previous
+# owner's: refused, and the account is not replaced back.
+AB N frank 1 1798805200 frank seventh.example.com +i B]AAAG ABAAF :Frank
+AB AC ABAAF R bob 1798804835 a6e4EJ2tEdGAtADAT9QwyA
+ABAAA P AuthServ@x3.test :USERINFO frank
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# A suspended account is replaced like any other: the fresh account is not
+# suspended.
+ABAAA P O3@x3.test :GOD ON
+ABAAA P AuthServ@x3.test :OSET *bob FLAGS +s
+AB N gina 1 1798805300 gina eighth.example.com +i B]AAAH ABAAG :Gina
+AB AC ABAAG R bob 1798804835 BBBBBBBBBBBBBBBBBBBBBA
+ABAAA P AuthServ@x3.test :USERINFO gina
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# A login under another name that carries the account's id: the user was
+# renamed in Keycloak, and the account follows.  gina's session is told the
+# new name, and nothing is created or replaced.
+AB N henry 1 1798805400 henry ninth.example.com +i B]AAAI ABAAH :Henry
+AB AC ABAAH R robert 1798805400 BBBBBBBBBBBBBBBBBBBBBA
+ABAAA P AuthServ@x3.test :USERINFO henry
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *robert
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *bob
+
+# The new name is another account's: refused, and both accounts are left
+# as they are.
+AB N ivy 1 1798805500 ivy tenth.example.com +i B]AAAJ ABAAI :Ivy
+AB AC ABAAI R alice 1798805500 BBBBBBBBBBBBBBBBBBBBBA
+ABAAA P AuthServ@x3.test :USERINFO ivy
+ABAAA P AuthServ@x3.test :ACCOUNTINFO *robert
