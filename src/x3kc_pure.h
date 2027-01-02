@@ -118,6 +118,15 @@ enum x3kc_result x3kc_oper_failure(enum x3kc_result res, int wrote);
  * prints them as written.) */
 int x3kc_loc_mask(const char *userhost, char *out, size_t outlen);
 
+/* Is msg kc's line for an HTTP 400 or 401 from Keycloak's token endpoint
+ * ("kc_http: HTTP <status> from <url>")?  That is how Keycloak answers a
+ * password it refuses (a wrong password, a user it does not have, a
+ * disabled or unfinished account), so it is no warning.  The same answer
+ * to X3's own client being refused, and every other failure, has a line of
+ * its own (x3kc.c, and kc's token refresh).  Any other status, and any other
+ * address, is not this line. */
+int x3kc_log_is_refused_grant(const char *msg);
+
 /* Copies in to out without control characters (bytes below 0x20, and 0x7f),
  * with every '$' doubled (X3 expands "$x" codes in replies; "$$" shows a
  * '$'), at most X3KC_REASON_MAX bytes, never ending in a cut UTF-8

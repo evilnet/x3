@@ -134,6 +134,26 @@ test_seam(void)
     assert(x3kc_clean_reason(NULL, r) == NULL);
     assert(x3kc_clean_reason("", r) == NULL);
     assert(x3kc_clean_reason("\r\n\t\x01", r) == NULL);
+    /* The one kc line that is an ordinary refused login... */
+    assert(x3kc_log_is_refused_grant("kc_http: HTTP 400 from https://kc.example/realms/afternet/protocol/openid-connect/token"));
+    assert(x3kc_log_is_refused_grant("kc_http: HTTP 401 from http://keycloak:8080/realms/testnet/protocol/openid-connect/token"));
+    assert(x3kc_log_is_refused_grant("kc_http: HTTP 400 from https://kc.example/realms/a/protocol/openid-connect/token?x=1"));
+    /* ...and the lines that stay warnings: a server error from the same
+     * address, a refusal from the admin API, a failed request, others. */
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 500 from https://kc.example/realms/afternet/protocol/openid-connect/token"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 503 from https://kc.example/realms/afternet/protocol/openid-connect/token"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 403 from https://kc.example/realms/afternet/protocol/openid-connect/token"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 404 from https://kc.example/realms/afternet/protocol/openid-connect/token"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 401 from https://kc.example/admin/realms/afternet/users?username=bob&exact=true"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 403 from https://kc.example/admin/realms/afternet/users/1234"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 400 from https://kc.example/admin/realms/afternet/users?q=/protocol/openid-connect/token"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 4000 from https://kc.example/realms/afternet/protocol/openid-connect/token"));
+    assert(!x3kc_log_is_refused_grant("kc_http: request failed: Timeout was reached (url=https://kc.example/realms/afternet/protocol/openid-connect/token)"));
+    assert(!x3kc_log_is_refused_grant("kc_keycloak: token refresh failed (status=401)"));
+    assert(!x3kc_log_is_refused_grant("kc_http: HTTP 400 from "));
+    assert(!x3kc_log_is_refused_grant(""));
+    assert(!x3kc_log_is_refused_grant(NULL));
+
     assert(x3kc_clean_reason("Account is not fully set up", r) == r);
     assert(strcmp(r, "Account is not fully set up") == 0);
     assert(x3kc_clean_reason("a\r\nb\tc\x01" "d\x7f" "e\x1b[31m", r) == r);
