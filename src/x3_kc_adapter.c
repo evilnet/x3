@@ -60,6 +60,7 @@
 #include "ioset.h"
 #include "log.h"
 #include "x3_kc_adapter.h"
+#include "x3kc_pure.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -392,7 +393,11 @@ x3_kc_poll_hint_ms(long timeout_ms)
 }
 
 /* kc_log_ops.log.  kc never puts the client secret in a message (it goes
- * only into request bodies), and neither does X3's own Keycloak code. */
+ * only into request bodies), and neither does X3's own Keycloak code.
+ *
+ * kc warns about every answer that is not a success before it knows what
+ * the answer means, and Keycloak answers each refused password that way:
+ * that one line is logged at DEBUG (x3kc_log_is_refused_grant()). */
 static void
 x3_kc_log(enum kc_log_level level, const char *fmt, ...)
 {
@@ -411,6 +416,8 @@ x3_kc_log(enum kc_log_level level, const char *fmt, ...)
     case KC_LOG_ERROR:   sev = LOG_ERROR;   break;
     default:             sev = LOG_INFO;    break;
     }
+    if (level == KC_LOG_WARNING && x3kc_log_is_refused_grant(buf))
+        sev = LOG_DEBUG;
     if (KC_LOG)
         log_module(KC_LOG, sev, "%s", buf);
 }

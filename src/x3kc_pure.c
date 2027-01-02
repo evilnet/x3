@@ -222,6 +222,32 @@ is_control(unsigned char c)
     return c < 0x20 || c == 0x7f;
 }
 
+int
+x3kc_log_is_refused_grant(const char *msg)
+{
+    static const char head[] = "kc_http: HTTP ";
+    static const char from[] = " from ";
+    static const char path[] = "/protocol/openid-connect/token";
+    const char *p, *end;
+    size_t len;
+
+    if (!msg || strncmp(msg, head, sizeof(head) - 1))
+        return 0;
+    p = msg + sizeof(head) - 1;
+    if (strncmp(p, "400", 3) && strncmp(p, "401", 3))
+        return 0;
+    p += 3;
+    if (strncmp(p, from, sizeof(from) - 1))
+        return 0;
+    p += sizeof(from) - 1;
+    /* The address ends at a query string, if it has one. */
+    end = strchr(p, '?');
+    len = end ? (size_t)(end - p) : strlen(p);
+    if (len < sizeof(path) - 1)
+        return 0;
+    return !strncmp(p + len - (sizeof(path) - 1), path, sizeof(path) - 1);
+}
+
 const char *
 x3kc_clean_reason(const char *in, char out[X3KC_REASON_MAX + 1])
 {
