@@ -1103,6 +1103,11 @@
     // "file:chanserv.log").  For "replay" severity, you must ALWAYS
     // list a target to log it -- this is because it is very rarely
     // useful.
+    // WARNING: The "replay" severity, and starting X3 with -d (debug
+    // mode), log every line X3 sends and receives exactly as it is,
+    // including the link password and the passwords users log in with.
+    // Both are for debugging only: never use either on a production
+    // network.
     "*.*" ("std:out", "file:everything.log"); // does NOT suppress any defaults
     "*.override,error,fatal" "irc:#TheOps"; // report all uses of staff commands
     "*.staff" "irc:#MrSnoopy"; // report all uses of staff commands
