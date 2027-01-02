@@ -380,7 +380,7 @@ static const struct message_entry msgtab[] = {
     { "NSMSG_KC_FAIL", "There was a problem contacting the account server. Please try again later." },
     { "NSMSG_KC_BUSY", "The account server is busy. Please try again in a moment." },
     { "NSMSG_KC_DISABLED", "That account is disabled." },
-    { "NSMSG_KC_NOT_SET_UP", "That account is not fully set up: %s" },
+    { "NSMSG_KC_NOT_SET_UP", "That account is not ready for logins here (the account server says: %s). Log in on the web to finish setting it up, then log in here again: %s" },
     { "NSMSG_KC_PENDING", "A login for this connection is already in progress." },
     { "NSMSG_KC_NO_EMAIL", "Your account has no email address at the account server, and this network requires one. Add one there, then log in again." },
     { "NSMSG_KC_NO_EMAIL_URL", "Your account has no email address at the account server, and this network requires one. Add one on the web: %s  Then log in again." },
@@ -3630,7 +3630,8 @@ auth_finish(struct userNode *user, struct userNode *bot, const char *handle,
          * and none of them is a failed password. */
         if ((msg = x3kc_login_reply(res))) {
             if (res == X3KC_NOT_SET_UP)
-                send_message(user, bot, msg, reason ? reason : "no reason given");
+                send_message(user, bot, msg, reason ? reason : "no reason given",
+                             nickserv_conf.keycloak_account_url);
             else
                 send_message(user, bot, msg);
             if (res == X3KC_DISABLED)
